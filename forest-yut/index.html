@@ -38,7 +38,7 @@ body[data-theme="spring"]{
   --paper:#fffaf0; --paper2:#f5ecd8; --card-line:#e0cfa8;
   --ink:#223d28; --ink2:#4c6a4f;
   --accent:#3f8a3c; --accent2:#63ad4b; --accentDark:#27591f; --on-accent:#fffdf2;
-  --gold:#f4c23f; --gold2:#ffe88f; --pieceBg:#f7e9c8;
+  --gold:#f4c23f; --gold2:#ffe88f; --pieceBg:#f7e9c8; --boardLabel:rgba(72,42,12,.88);
   --body-bg1:#e9f5d0; --body-bg2:#c9e6a2;
 }
 body[data-theme="autumn"]{
@@ -49,7 +49,7 @@ body[data-theme="autumn"]{
   --paper:#fff8ec; --paper2:#f6e7cb; --card-line:#e3c99b;
   --ink:#3d2a12; --ink2:#6c4c23;
   --accent:#b8501f; --accent2:#dd7a31; --accentDark:#6e2c0f; --on-accent:#fffaf0;
-  --gold:#eda22c; --gold2:#ffd87a; --pieceBg:#f7e4c0;
+  --gold:#eda22c; --gold2:#ffd87a; --pieceBg:#f7e4c0; --boardLabel:rgba(62,34,8,.9);
   --body-bg1:#f9ecd2; --body-bg2:#e6c58c;
 }
 body[data-theme="night"]{
@@ -60,7 +60,7 @@ body[data-theme="night"]{
   --paper:#1d2c2c; --paper2:#263937; --card-line:#3c5853;
   --ink:#e8f3df; --ink2:#b3c8b0;
   --accent:#8fce68; --accent2:#6cb154; --accentDark:#234621; --on-accent:#10201b;
-  --gold:#ffd66b; --gold2:#fff1ad; --pieceBg:#3a4c44;
+  --gold:#ffd66b; --gold2:#fff1ad; --pieceBg:#3a4c44; --boardLabel:rgba(255,240,205,.92);
   --body-bg1:#132322; --body-bg2:#1c3532;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -441,13 +441,13 @@ body[data-theme="night"] .resultBanner small{background:rgba(16,28,26,.85)}
 .sway.s2{animation-duration:6.4s;animation-delay:-2s}
 .sway.s3{animation-duration:7.1s;animation-delay:-3.4s}
 .flow{stroke-dasharray:16 20;animation:dashFlow 4s linear infinite}
-.dmGlow{animation:glowPulse 1.15s ease-in-out infinite}
+.dmGlow{animation:glowPulse 1.15s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
 .dmLeafW{animation:leafPulse 1.15s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
 .destMark{cursor:pointer}
 .destMark .dmHit{fill:transparent}
 .stack .bob{animation:bob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 .stack.mine .ring{animation:ringPulse 1.3s ease-in-out infinite}
-.stack.captured{animation:capturedShake .38s ease-in forwards}
+.stack .bob.captured{animation:capturedShake .38s ease-in forwards}
 .stack.newborn,.stack.finishedFly{}
 .firefly{opacity:0;transition:opacity .4s}
 body[data-theme="night"] .firefly{opacity:1;animation:firefly 4.6s ease-in-out infinite}
@@ -1292,13 +1292,13 @@ function flagIcon(x, y) {
 function boardDefs() {
   return `
   <linearGradient id="g-meadow" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" class="sk1"/><stop offset=".13" class="sk2"/><stop offset=".2" class="g2"/><stop offset=".62" class="g1"/><stop offset="1" class="g3"/>
+    <stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".13" style="stop-color:var(--sky2)"/><stop offset=".2" style="stop-color:var(--grass2)"/><stop offset=".62" style="stop-color:var(--grass1)"/><stop offset="1" style="stop-color:var(--grass3)"/>
   </linearGradient>
   <linearGradient id="g-wood" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" class="bd1"/><stop offset=".55" class="bd2"/><stop offset="1" class="bd3"/>
+    <stop offset="0" style="stop-color:var(--board1)"/><stop offset=".55" style="stop-color:var(--board2)"/><stop offset="1" style="stop-color:var(--board3)"/>
   </linearGradient>
   <linearGradient id="g-woodEdge" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" class="bd2"/><stop offset="1" class="bd3"/>
+    <stop offset="0" style="stop-color:var(--board2)"/><stop offset="1" style="stop-color:var(--board3)"/>
   </linearGradient>
   <radialGradient id="g-btn" cx=".36" cy=".28" r=".9">
     <stop offset="0" stop-color="#fbf0d2"/><stop offset=".55" stop-color="#e6c893"/><stop offset="1" stop-color="#bd8f57"/>
@@ -1313,7 +1313,7 @@ function boardDefs() {
     <stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffeaa0" stop-opacity=".5"/><stop offset="1" stop-color="#ffeaa0" stop-opacity="0"/>
   </radialGradient>
   <linearGradient id="g-water" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" class="w2"/><stop offset="1" class="w1"/>
+    <stop offset="0" style="stop-color:var(--water2)"/><stop offset="1" style="stop-color:var(--water)"/>
   </linearGradient>
   <filter id="f-blur" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="7"/></filter>
   <clipPath id="clipFace"><rect x="48" y="82" width="464" height="464" rx="24"/></clipPath>`;
@@ -1353,6 +1353,10 @@ function sceneBackSVG() {
   // 냇가 조약돌
   [[120, 592, 7, 3.4], [335, 610, 8, 3.6], [505, 592, 6, 3], [215, 626, 5, 2.4], [410, 634, 6, 2.8]].forEach(([x, y, rx, ry]) => {
     s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#cdbfa6"/><ellipse cx="${x - 1.5}" cy="${y - 1}" rx="${rx * 0.5}" ry="${ry * 0.4}" fill="#efe6d2" opacity=".7"/>`;
+  });
+  // 돌마당 징검다리 (판 앞쪽 두 귀퉁이)
+  [[30, 560, 11, 5], [19, 574, 10, 4.5], [33, 587, 9, 4], [526, 558, 11, 5], [541, 572, 10, 4.5], [528, 585, 9, 4]].forEach(([x, y, rx, ry]) => {
+    s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#b7a88c"/><ellipse cx="${x}" cy="${y - 1.6}" rx="${rx * 0.95}" ry="${ry * 0.9}" fill="#e4d7bd"/><ellipse cx="${x - rx * 0.3}" cy="${y - 2.4}" rx="${rx * 0.42}" ry="${ry * 0.36}" fill="#f7efdd" opacity=".8"/>`;
   });
   // 나무들 (위쪽)
   s += treeSVG(46, 66, 0.92, 'sway');
@@ -1416,7 +1420,7 @@ function nodeSVG(id) {
   else if (id === 'o0') s += flagIcon(n.x, n.y);
   else if (id === 'c') s += `<text x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle" font-size="17" font-weight="800" fill="#7a4d1f" font-family="Jua, Pretendard, sans-serif">방</text>`;
   else if (CORNER_LABEL[id]) s += `<text x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle" font-size="17" font-weight="800" fill="#7a4d1f" font-family="Jua, Pretendard, sans-serif">${CORNER_LABEL[id]}</text>`;
-  if (id === 'o0') s += `<text x="${n.x}" y="${n.y - r - 8}" text-anchor="middle" font-size="11.5" font-weight="800" fill="rgba(255,245,220,.9)" font-family="Pretendard, sans-serif">출발 · 도착</text>`;
+  if (id === 'o0') s += `<text x="${n.x}" y="${n.y - r - 8}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--boardLabel)" font-family="Pretendard, sans-serif">출발 · 도착</text>`;
   return s;
 }
 function nodesSVG() { return ALL_NODES.map(nodeSVG).join(''); }
@@ -1730,7 +1734,10 @@ async function animateMove(st, lm) {
       const owner = +c.dataset.owner;
       if (!caps.some((k) => k.owner === owner)) return;
       const id = c.getAttribute('data-stack');
-      if (!st.stacks.some((s) => s.id === id)) c.classList.add('captured');
+      if (!st.stacks.some((s) => s.id === id)) {
+        const bob = c.querySelector('.bob');
+        if (bob) bob.classList.add('captured'); else c.classList.add('captured');
+      }
     });
     Sound.capture();
     await sleep(300);
@@ -1795,11 +1802,16 @@ function loadPrefs() {
     S.me.animal = ANIMAL_BY_ID[me.animal] ? me.animal : 'dog';
     S.me.name = typeof me.name === 'string' ? me.name.slice(0, 10) : '';
   }
+  const others = store.get('fy-others', null);
+  if (Array.isArray(others)) {
+    S.others = others.filter((o) => o && ANIMAL_BY_ID[o.animal]).map((o) => ({ animal: o.animal, name: typeof o.name === 'string' ? o.name.slice(0, 10) : '' }));
+  }
   S.sound = store.get('fy-sound', true) !== false;
 }
 function savePrefs() {
   store.set('fy-cfg', S.cfg);
   store.set('fy-me', S.me);
+  store.set('fy-others', S.others);
   store.set('fy-sound', S.sound);
 }
 function applyTheme(id) {
@@ -2231,7 +2243,7 @@ function renderPlayers(st) {
       <div class="pAv">${animalBust(p.animal)}</div>
       <div class="pMeta">
         <div class="pName">${esc(p.name)}${p.isAI ? ' <i>AI</i>' : ''}</div>
-        <div class="pSub">🏁 ${done}/${total}${wait ? ` · 대기 ${wait}` : ''}${teamTxt}</div>
+        <div class="pSub">🏁 ${done}/${total}${teamTxt}</div>
       </div>
       ${active ? '<span class="pTurn">차례</span>' : ''}
     </div>`;
