@@ -1173,7 +1173,7 @@ function fit() {
     const s = $('screen'); w = s.clientWidth; h = s.clientHeight; const r = w / h; E.W = 720; E.H = Math.round(clamp(720 / r, 700, 1300)); if (720 / r > 1300) h = w * 1300 / 720; else if (720 / r < 700) w = h * 720 / 700;
   }
   w = Math.max(60, Math.floor(w)); h = Math.max(60, Math.floor(h));
-  let d = Math.min(window.devicePixelRatio || 1, 2); d = Math.min(d, Math.sqrt(3.3e6 / (w * h)));
+  let d = Math.min(window.devicePixelRatio || 1, 2); /* 픽셀 예산 상한(3.3Mpx) 제거: 기기 DPR 그대로(최대 2x) */
   cv.style.width = w + 'px'; cv.style.height = h + 'px'; const pw = Math.round(w * d), ph = Math.round(h * d); if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
   const key = [pw, ph, E.W, E.H, mode].join(), same = key === fitKey && E.laid === E.G; fitKey = key; E.k = pw / E.W; E.mode = mode; E.tall = mode === 'tall'; if (same) return; bgStore = {}; E.laid = E.G; if (E.G) { E.G.layout && E.G.layout(); }
 }

@@ -815,7 +815,7 @@ let last=0,acc=0,slow=0,uiT=0,err=0;const TOUR=[[1500,2660],[2975,2700],[4350,26
 function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000||0;last=now;const dt=min(raw,.1);try{
  if(!G.play){G.t+=dt;G.tm=(G.tm+dt*.05)%24;const k=G.t*.05%TOUR.length,i=floor(k),f=k-i,e=f*f*(3-2*f),A=TOUR[i],B=TOUR[(i+1)%TOUR.length];cam.z=clamp(Math.sqrt(cam.pw*cam.ph)/1150,.5,1);cam.w=cam.pw/cam.z;cam.h=cam.ph/cam.z;cam.x=clamp(lerp(A[0],B[0],e),cam.w/2,WW-cam.w/2);cam.y=clamp(lerp(A[1],B[1],e),cam.h/2,WH-cam.h/2);render();titleArt()}
  else{if(!G.pause){acc+=dt;let n=0;while(acc>1/60&&n++<5){update(1/60);acc-=1/60}if(n>=5)acc=0;render();arrow();if((uiT+=dt)>.1){uiT=0;minimap();clock()}}
-  if(!G.pause&&raw<.2){slow=lerp(slow,raw,.03);if(slow>.03&&G.q>.55&&G.t>4){G.q=G.q>.8?.75:.55;slow=.016;cres=1;CK.clear();resize()}}}
+  if(!G.pause&&raw<.2){slow=lerp(slow,raw,.03)}/* 자동 해상도 저하 제거 */}
  }catch(e){if(!err++)console.error(e)}}
 window.YULMU={get S(){return S},get M(){return M},get FOL(){return FOL},G,P,cam,D,VEH,TRAF,PED,SG,LAMPS,NPC,ND,ED,CW,ZN,VT,GOLD,STORY,SIDE,WW,WH,HOME,KD,J,blocked,hitS,isWater,freeAt,zoneAt,roadD,landD,fix,mkV,update,render,start,ride,leave,act,doAct,doBark,doJump,dlgNext,dlgOn,step,target,startM,mkSide,dropM,save,load,stars,isNight,reward,spawnT,spawnP,resize,finishM,sceneOff(){NOPAUSE=true}};
 document.body.classList.add('pre');readCss();G.t=0;G.tm=9;resize();refillSide();for(let i=0;i<14;i++)spawnT(true);for(let i=0;i<26;i++)spawnP(true);sysUI();hud();requestAnimationFrame(frame);

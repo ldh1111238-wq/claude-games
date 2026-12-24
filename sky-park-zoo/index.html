@@ -1177,7 +1177,7 @@ const cv = $('cv'), main = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const cam = { x: 0, y: isoY(14, 12), z: 1 };
 let follow = null;
-function resize() { DPR = lite ? Math.min(1, window.devicePixelRatio || 1) * .85 : Math.min(1.5, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; }
+function resize() { DPR = lite ? Math.min(1, window.devicePixelRatio || 1) * .85 : Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; }
 const toWorld = (sx, sy) => [(sx - W / 2) / cam.z + cam.x, (sy - H / 2) / cam.z + cam.y];
 const toGrid = (sx, sy) => { const [wx, wy] = toWorld(sx, sy); return [(wx / HW + wy / HH) / 2, (wy / HH - wx / HW) / 2]; };
 function clampCam() { cam.x = clamp(cam.x, -N * HW * .85, N * HW * .85); cam.y = clamp(cam.y, 0, N * HH * 2); }
@@ -1977,9 +1977,7 @@ function watch(now) {
   const d = now - fLast; fLast = now;
   if (d > 0 && d < 500) { fN++; fT += d; }
   if (fN >= 60) { // 움직일 때 느려지는 것도 계속 감시
-  if (chosen === null && !lite) {
-    if (fT / fN > 24) { setLite(true); toast('⚡ 버벅임이 있어 부드럽게 모드로 바꿨어요 (위쪽 버튼으로 변경)'); }
-  }
+  /* 자동 부드럽게(저화질) 전환 제거: 기본은 항상 고화질, 버튼으로 직접 바꿀 때만 부드럽게 */
   fN = fT = 0;
   }
   requestAnimationFrame(watch);
