@@ -47,7 +47,7 @@ kbd{font-family:"Pretendard",sans-serif;font-size:.86em;font-weight:700;backgrou
   max-width:980px;margin:0 auto;position:relative;
   padding:calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(30px + var(--safe-b)) calc(14px + var(--safe-l));
 }
-.lobby-top{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.lobby-top{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;position:relative;z-index:2}
 .profile{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.78);border-radius:20px;padding:5px 14px 5px 6px;box-shadow:var(--shadow);min-width:0}
 .pet-avatar{width:52px;height:52px;display:block;flex:0 0 52px}
 .pf-text{min-width:0}
@@ -61,7 +61,7 @@ kbd{font-family:"Pretendard",sans-serif;font-size:.86em;font-weight:700;backgrou
 .wallet-item b{font-family:"Jua","Pretendard",sans-serif;font-weight:400;font-size:18px;color:var(--ink)}
 
 .hero{position:relative;text-align:center;padding:26px 0 8px}
-.hero-rainbow{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:min(430px,104vw);height:auto;opacity:.9;pointer-events:none}
+.hero-rainbow{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:min(420px,100vw);height:auto;opacity:.9;pointer-events:none;z-index:0}
 .logo{position:relative;margin:0;font-family:"Jua","Pretendard",sans-serif;font-weight:400;font-size:clamp(44px,12.4vw,70px);line-height:1;letter-spacing:.01em;filter:drop-shadow(0 3px 0 rgba(255,255,255,.9))}
 .logo span{display:inline-block;color:var(--c);-webkit-text-stroke:6px #fff;paint-order:stroke fill;text-shadow:0 5px 0 rgba(75,59,99,.16);animation:logoSway 2.8s ease-in-out infinite}
 .logo span:nth-child(2){animation-delay:.18s}
@@ -73,7 +73,7 @@ kbd{font-family:"Pretendard",sans-serif;font-size:.86em;font-weight:700;backgrou
 .logo-en{position:relative;margin-top:8px;font-family:"Press Start 2P","Pretendard",monospace;font-size:clamp(8px,2.2vw,11px);letter-spacing:.12em;color:#8a6bc0;text-shadow:0 1px 0 #fff}
 .tagline{position:relative;margin:10px 0 0;font-size:clamp(13px,3.3vw,15px);font-weight:700;color:var(--ink2)}
 
-.rank-card{display:flex;align-items:center;gap:12px;margin:16px 2px 0;background:rgba(255,255,255,.85);border:2px solid #fff;border-radius:22px;padding:12px 16px;box-shadow:var(--shadow)}
+.rank-card{display:flex;align-items:center;gap:12px;margin:16px 2px 0;position:relative;z-index:2;background:rgba(255,255,255,.85);border:2px solid #fff;border-radius:22px;padding:12px 16px;box-shadow:var(--shadow)}
 .rank-ico{font-size:34px;line-height:1;width:46px;text-align:center;flex:0 0 46px}
 .rank-main{flex:1;min-width:0}
 .rank-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -1660,10 +1660,10 @@ GAMES.spin = {
         const n = nextDisc();
         if(n && s.phase === 'ride'){
           const nx = n.x - s.camX;
-          c.save(); c.globalAlpha = 0.85; c.strokeStyle = '#ffffff'; c.lineWidth = 8; c.setLineDash([6, 9]); c.lineCap = 'round';
-          c.beginPath(); c.arc(nx, s.cy, RAD, PI - 0.26, PI + 0.26); c.stroke(); c.restore();
-          c.save(); c.globalAlpha = 0.9 + 0.1 * Math.sin(R.t * 8); c.fillStyle = '#ffffff';
-          c.beginPath(); c.moveTo(nx - RAD - 28, s.cy - 9); c.lineTo(nx - RAD - 13, s.cy); c.lineTo(nx - RAD - 28, s.cy + 9); c.closePath(); c.fill(); c.restore();
+          c.save(); c.globalAlpha = 0.7 + 0.3 * Math.sin(R.t * 6); c.strokeStyle = '#ffffff'; c.lineWidth = 9; c.setLineDash([7, 9]); c.lineCap = 'round';
+          c.beginPath(); c.arc(nx, s.cy, RAD, PI - 0.3, PI + 0.3); c.stroke(); c.restore();
+          c.save(); c.globalAlpha = 0.9; c.fillStyle = '#ffffff';
+          c.beginPath(); c.arc(nx - RAD, s.cy, 5 + Math.sin(R.t * 6) * 1.5, 0, TAU); c.fill(); c.restore();
         }
         // character
         let px = VW / 2, py = VH / 2, tilt = 0, mouth = 'smile';
@@ -1850,7 +1850,7 @@ GAMES.stars = {
 
 /* ===================== 5) 달려달려 ===================== */
 function drawRunChips(c){
-  const y = VH - 46;
+  const y = VH - 60;
   c.save();
   c.fillStyle = 'rgba(255,255,255,.94)'; c.strokeStyle = '#b9d8ff'; c.lineWidth = 3;
   circle(c, 58, y, 34); c.fill(); c.stroke();
@@ -2029,7 +2029,7 @@ GAMES.run = {
         drawRunChips(c);
       },
       debugState(){ return { cx:s.cx, jy:s.jy, onGround:s.onGround, slide:s.slide, obs:s.obs.length, gy:s.gy, dist:s.dist }; },
-      down(x, y){ if(x < VW * 0.38 && y > VH - 130) doSlide(); else doJump(); },
+      down(x, y){ if(x < VW * 0.38 && y > VH - 140) doSlide(); else doJump(); },
       up(){}, move(){},
       key(k, dn){
         if(!dn) return;
@@ -2343,6 +2343,8 @@ GAMES.press = {
           c.font = '56px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillStyle = '#fff'; c.fillText(p.shape, r.w / 2, r.h / 2 - 8);
           c.font = '400 15px "Jua", "Pretendard", sans-serif'; c.globalAlpha = 0.92; c.fillText(p.color.name, r.w / 2, r.h - 20);
+          c.save(); c.globalAlpha = 0.55; c.fillStyle = '#fff'; c.font = '700 13px "Pretendard", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
+          c.fillText(String(i + 1), 16, 13); c.restore();
           if(p.state === 'good'){
             c.save(); c.globalAlpha = Math.max(0, 1 - p.t * 0.6); c.strokeStyle = '#ffffff'; c.lineWidth = 8; rr(c, -4, -4, r.w + 8, r.h + 8, 30); c.stroke();
             c.fillStyle = '#fff'; circle(c, r.w - 26, 26, 16); c.fill(); c.fillStyle = '#2e9e48'; c.font = '700 20px sans-serif'; c.fillText('✓', r.w - 26, 29); c.restore();
@@ -2358,9 +2360,6 @@ GAMES.press = {
           c.lineWidth = 7; c.strokeStyle = '#fff'; c.strokeText(s.lastGrade, VW / 2, by + 44); c.fillStyle = good ? '#ff8a00' : '#e04a82'; c.fillText(s.lastGrade, VW / 2, by + 44);
           c.restore();
         }
-        c.save(); c.fillStyle = 'rgba(75,59,99,.5)'; c.font = '600 11.5px "Pretendard", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText('같은 색이어도 모양이 다르면 땡!  (PC: 1~4키)', VW / 2, by + 74);
-        c.restore();
       },
       debugState(){ return { round:s.round, phase:s.phase, target:{ color:s.target.color.name, shape:s.target.shape }, pads:s.pads.map(p => ({ color:p.color.name, shape:p.shape, correct:p.correct })), limit:s.limit, remain:s.remain, geo:padRect(0), rects:[0,1,2,3].map(padRect) }; },
       down(x, y){
