@@ -853,7 +853,7 @@ function updateTitle(){ updateStarsLabels(); }
 function openIntro(id){
   const g=GAMES_DEF[id]; if(!g) return;
   if(!isGameOpen(id)){ askUnlockGame(id); return; }
-  App.gameId=id; App.game=g;
+  App.gameId=id; App.game=g; g.id=id;
   App.run=makeRun(g);
   try{ g.init(App.run); }catch(e){ console.error(e); }
   App.phase='intro'; App.paused=false; App.actQueued=false;
@@ -884,16 +884,17 @@ function retryGame(){
 function finishRun(){
   const g=App.game, r=App.run; if(!g||!r) return;
   App.phase='over';
-  const prevBest=save.best[g.id]||0;
+  const GID=g.id||App.gameId;
+  const prevBest=save.best[GID]||0;
   const isNew=r.score>prevBest;
-  if(isNew) save.best[g.id]=r.score;
+  if(isNew) save.best[GID]=r.score;
   const gained=calcReward(r,g);
   save.stars+=gained; save.earned+=gained; save.plays+=1;
   persist();
   $('rsEn').textContent=g.en;
   $('rsTitle').textContent=r.finished ? 'GOOD NIGHT!' : (r.hard?'HARD OVER':'GAME OVER');
   $('rsScore').textContent=r.score;
-  $('rsBest').textContent=save.best[g.id]||0;
+  $('rsBest').textContent=save.best[GID]||0;
   $('rsCombo').textContent=r.maxCombo||0;
   $('rsStars').textContent='+'+gained+' ★';
   const parts=[];
