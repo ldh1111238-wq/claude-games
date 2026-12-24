@@ -13,9 +13,12 @@
 <meta name="format-detection" content="telephone=no">
 <style>
 /* ==========================================================================
-   🌿 숲속 동물 윷놀이 v3 — 밝고 선명한 개편
+   🌿 숲속 동물 윷놀이 v4 — 밝고 선명한 개편
    - 햇살 가득한 크림/아이보리 우드 프레임 + 산뜻한 연두 잔디 필드 + 화이트/골드 라인
-   - 내 말(쨍한 코랄레드 + P1·나) vs 상대 말(로열블루 + P2·상대) 한눈에 구분
+   - 말은 두꺼운 원형 칩/테두리 없이 동물 캐릭터만 큼직하게 · 발밑 코랄레드/로열블루 소프트 패드로 구분
+   - 출발 대기 칸: 대기 중인 말 캐릭터만큼만 보이고 출발하면 그만큼 줄어듦(완주는 🏁 카운터)
+   - 윷 결과 → 움직일 말 선택 → 그 말의 도착 칸만 표시(선택 전 도착 칸 숨김)
+   - 윷판 칸 글자 라벨 제거 · 별/꽃/점 지름길 포인트만
    - 윷판 한가운데 원형 매트에서 윷가락 4개가 화면 밖에서 포물선으로 날아와 툭!
    - 가로 파워 슬라이더(약 20% ~ 중 55% ~ 강 100%) + 꾹 눌러 충전(탭=설정 세기)
    ========================================================================== */
@@ -160,13 +163,39 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 .pTag{font-style:normal;font-family:var(--font-body);font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:8px;background:var(--pc,#8A5A2C);color:#fff;letter-spacing:.1px;flex:0 0 auto;border:1.5px solid #fff}
 .pTag.me{background:var(--pc,#FF2E43)}
 .pTag.ai{background:var(--pc,#007BFF)}
-.pDots{display:flex;gap:3px;margin-top:3px}
-.pDots span{width:12px;height:12px;border-radius:50%;background:#F6E8C8;border:2px solid #DDB25E}
-.pDots span.done{background:var(--pc);border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
+.pMeta{margin-top:2px;font-size:11px;font-weight:800;color:#7A521E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pMeta b{color:#3D2006;font-weight:900}
 .pArrow{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--pc);text-shadow:0 1px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff;animation:arrowBob .7s ease-in-out infinite;line-height:1}
 @keyframes arrowBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
 
-.boardWrap{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;margin:0 -2px}
+.boardWrap{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;margin:0 -2px;gap:3px}
+.boardStage{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+/* 출발 대기 칸 — 실제 대기 중인 말만큼만 캐릭터가 보이고, 출발하면 그만큼 줄어든다 */
+.waitTray{flex:0 0 auto;display:flex;gap:6px;width:100%;max-width:560px;margin:0 auto;padding:0 2px;z-index:3}
+.waitSide{flex:1 1 0;min-width:0;position:relative;display:flex;align-items:center;gap:5px;height:42px;padding:3px 7px 3px 9px;border-radius:14px;background:linear-gradient(180deg,#FFFFFF,#FFF6DC);border:2.5px solid var(--pc,#F0B23E);box-shadow:0 3px 0 rgba(150,100,30,.32);color:#40200A;text-align:left}
+.waitSide:disabled{opacity:1;cursor:default}
+.wtName{flex:0 0 auto;font-family:var(--font-title);font-size:13px;color:#40200A;line-height:1;white-space:nowrap}
+.wtTokRow{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;height:34px}
+.wtTok{flex:0 0 auto;width:22px;height:30px;display:grid;place-items:center}
+.wtTok svg{width:22px;height:22px;display:block}
+.wtZero{font-size:12px;font-weight:900;color:#C4A468;padding-left:3px}
+.wtDone{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:22px;padding:0 6px;border-radius:9px;background:#FFF1C4;border:2px solid #F2C25A;font-size:11.5px;font-weight:900;color:#5A3A12;white-space:nowrap;line-height:1}
+.waitSide.canStart{cursor:pointer;animation:waitStart .9s ease-in-out infinite}
+@keyframes waitStart{0%,100%{box-shadow:0 3px 0 rgba(150,100,30,.32),0 0 0 0 rgba(255,214,40,.9)}50%{box-shadow:0 3px 0 rgba(150,100,30,.32),0 0 0 6px rgba(255,214,40,0)}}
+.waitSide.canStart .wtTok{animation:wtTokBob .7s ease-in-out infinite}
+.waitSide.canStart .wtTok:nth-child(2){animation-delay:.12s}
+.waitSide.canStart .wtTok:nth-child(3){animation-delay:.24s}
+.waitSide.canStart .wtTok:nth-child(4){animation-delay:.36s}
+@keyframes wtTokBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.08)}}
+.waitSide.sel{border-color:#FFB400;background:linear-gradient(180deg,#FFFDE0,#FFE98A);box-shadow:0 3px 0 #D98E1A,0 0 0 3px rgba(255,220,60,.75)}
+.wtGo{position:absolute;top:-10px;right:8px;padding:1px 7px 2px;border-radius:9px;background:#FF3A1E;border:2px solid #FFFFFF;font-family:var(--font-title);font-size:11px;color:#FFFFFF;line-height:1.25;box-shadow:0 2px 4px rgba(120,40,0,.25);pointer-events:none}
+@media (max-width:384px){
+  .waitSide{gap:4px;padding:3px 5px 3px 7px}
+  .wtName{font-size:12px}
+  .wtTok{width:19px;height:28px}
+  .wtTok svg{width:19px;height:19px}
+  .wtDone{padding:0 4px;font-size:10.5px;height:20px}
+}
 #boardSvg{position:relative;z-index:1;width:100%;height:100%;max-width:100%;display:block;overflow:visible;filter:drop-shadow(0 10px 14px rgba(30,90,10,.22))}
 #throwCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
 
@@ -185,15 +214,12 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 
 /* 게임 조작 패널 (말 옮기기 칩 · 파워 게이지 · 던지기 버튼) */
 .ctlPanel{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding:8px 11px 10px;border-radius:22px;background:linear-gradient(180deg,#FFFFFF,#FFF4D4);border:3px solid #F0B43C;box-shadow:0 5px 0 #E39A1E, 0 10px 18px rgba(90,70,0,.16)}
-.moveBar{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 3px;min-height:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.moveBar::-webkit-scrollbar{display:none}
-.moveBar:empty{display:none}
-.moveChip{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 11px 4px 6px;border-radius:14px;background:linear-gradient(180deg,#FFFFFF,#FFF4D2);border:2.5px solid var(--pc,#FF2E43);box-shadow:0 3px 0 rgba(160,110,30,.4);color:#3D1E06;font-weight:800;font-size:13.5px;white-space:nowrap}
-.moveChip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(160,110,30,.4)}
-.mcAv{width:30px;height:30px;border-radius:50%;background:#fff;border:2.5px solid var(--pc,#FF2E43);display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
-.mcAv svg{width:27px;height:27px}
-.moveChip em{font-style:normal;font-size:11px;font-weight:900;padding:2px 6px;border-radius:8px;background:#FF2E43;color:#fff}
-.moveChip em.soft{background:#0E9A3E}
+.hintBar{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 1px}
+.hintBar:empty{display:none}
+.rollChip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:11px;background:linear-gradient(180deg,#FFF7BC,#FFD84E);border:2.5px solid #F0A21E;box-shadow:0 2.5px 0 #D9861A;font-family:var(--font-title);font-size:14px;color:#5A2A06;white-space:nowrap}
+.rollChip b{font-size:17px;color:#D0281A;font-weight:400}
+.hintTxt{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:900;color:#3D2A08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hintTxt.sel{color:#0B7A37}
 
 .powerBox{display:flex;flex-direction:column;gap:1px}
 .pwHead{display:flex;align-items:center;justify-content:space-between;gap:8px;height:20px;padding:0 2px}
@@ -239,13 +265,20 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 /* SVG 애니메이션 */
 .twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.2s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.stack{cursor:default}
+.stack.mine{cursor:pointer}
 .stack .bob{transform-box:fill-box;transform-origin:50% 62%}
+.stack .char{filter:drop-shadow(0 1.6px 1.2px rgba(80,45,0,.42))}
 .stack.cur .bob{animation:pieceIdle 1.3s ease-in-out infinite}
-@keyframes pieceIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes pieceIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .stack.mine .bob{animation:pieceMine .6s ease-in-out infinite}
-@keyframes pieceMine{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.06)}}
-.pickRing{transform-box:fill-box;transform-origin:center;animation:pickRing 0.9s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 0 5px rgba(255,232,0,.95))}
-@keyframes pickRing{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.13)}}
+@keyframes pieceMine{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.05)}}
+.stack.sel .bob{animation:pieceSel .52s ease-in-out infinite}
+@keyframes pieceSel{0%,100%{transform:translateY(-2px) scale(1.05)}50%{transform:translateY(-9px) scale(1.12)}}
+.pickGlow{transform-box:fill-box;transform-origin:center;animation:pickGlow .7s ease-in-out infinite;pointer-events:none}
+@keyframes pickGlow{0%,100%{opacity:.72;transform:scale(.94)}50%{opacity:1;transform:scale(1.1)}}
+.pickSpark{transform-box:fill-box;transform-origin:center;animation:pickSpark 0.9s ease-in-out infinite;pointer-events:none}
+@keyframes pickSpark{0%,100%{opacity:.55;transform:scale(.78) rotate(-8deg)}50%{opacity:1;transform:scale(1.12) rotate(8deg)}}
 .destMark{cursor:pointer}
 .dmRing{transform-box:fill-box;transform-origin:center;animation:dmPulse .8s ease-in-out infinite;pointer-events:none}
 @keyframes dmPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.78}}
@@ -399,21 +432,24 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
       </header>
       <div id="players" class="players"></div>
       <div class="boardWrap" id="boardWrap">
-        <svg id="boardSvg" viewBox="0 0 560 584" preserveAspectRatio="xMidYMid meet" role="img" aria-label="숲속 동물 윷판">
-          <defs id="svgDefs"></defs>
-          <g id="lyBack"></g>
-          <g id="lyBoard"></g>
-          <g id="lyMat"></g>
-          <g id="lyNodes"></g>
-          <g id="lyPieces"></g>
-          <g id="lyMarkers"></g>
-          <g id="lyFx"></g>
-        </svg>
-        <canvas id="throwCanvas" aria-hidden="true"></canvas>
-        <div id="stamp" class="stamp" aria-live="polite"><b></b><small></small></div>
+        <div id="waitTray" class="waitTray" aria-label="출발 대기 칸"></div>
+        <div id="boardStage" class="boardStage">
+          <svg id="boardSvg" viewBox="0 0 560 584" preserveAspectRatio="xMidYMid meet" role="img" aria-label="숲속 동물 윷판">
+            <defs id="svgDefs"></defs>
+            <g id="lyBack"></g>
+            <g id="lyBoard"></g>
+            <g id="lyMat"></g>
+            <g id="lyNodes"></g>
+            <g id="lyPieces"></g>
+            <g id="lyMarkers"></g>
+            <g id="lyFx"></g>
+          </svg>
+          <canvas id="throwCanvas" aria-hidden="true"></canvas>
+          <div id="stamp" class="stamp" aria-live="polite"><b></b><small></small></div>
+        </div>
       </div>
       <div id="ctlPanel" class="ctlPanel">
-        <div id="moveBar" class="moveBar"></div>
+        <div id="hintBar" class="hintBar" aria-live="polite"></div>
         <div id="powerBox" class="powerBox">
           <div class="pwHead">
             <span class="pwLabel">🎋 던지는 세기</span>
@@ -499,7 +535,7 @@ const ACORN = ['o3', 'o9', 'o17'];
 const WIND = ['o7', 'o13'];
 const SHELTER = ['o2', 'o16'];
 
-/* 말판 29칸 — 바깥 20칸(o0..o19), 대각선 8칸, 방(c). o0 = 출발·도착(오른쪽 아래) */
+/* 말판 29칸 — 바깥 20칸(o0..o19), 대각선 8칸, 가운데(c). o0 = 출발·도착(오른쪽 아래) */
 const OUTER_GRID = [[5,5],[5,4],[5,3],[5,2],[5,1],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5],[4,5]];
 const NODES = {};
 OUTER_GRID.forEach(([gx, gy], i) => {
@@ -514,7 +550,7 @@ Object.assign(NODES, {
 });
 const ALL_NODES = ['o0','o1','o2','o3','o4','o5','o6','o7','o8','o9','o10','o11','o12','o13','o14','o15','o16','o17','o18','o19','a1','a2','a4','a5','b1','b2','b4','b5','c'];
 const NODE_R = { corner: 33, center: 34, outer: 22, diag: 19 };
-const CORNER_LABEL = { o0: '출발', o5: '모', o10: '뒷모', o15: '찌모', c: '방' };
+/* v4: 윷판 칸 한글 라벨 제거 — 별·꽃·점 기하학 엠블렘만 사용 */
 
 /* ══════════════════════════ 2. 규칙 엔진 (app.py와 같은 규칙) ══════════════════════════ */
 function stepForward(pos, lane) {
@@ -1113,6 +1149,12 @@ function boardDefsSVG() {
   <radialGradient id="g-nodeCorner" cx=".38" cy=".3" r=".85">
     <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFF0B8"/><stop offset="1" stop-color="#FFD25C"/>
   </radialGradient>
+  <radialGradient id="g-nodeStart" cx=".38" cy=".3" r=".85">
+    <stop offset="0" stop-color="#FFF4E2"/><stop offset=".55" stop-color="#FFC27A"/><stop offset="1" stop-color="#FF7A2E"/>
+  </radialGradient>
+  <radialGradient id="g-pick" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#FFFB9E" stop-opacity=".98"/><stop offset=".52" stop-color="#FFE83C" stop-opacity=".62"/><stop offset="1" stop-color="#FFE83C" stop-opacity="0"/>
+  </radialGradient>
   <linearGradient id="g-plaque" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#FF7A4A"/><stop offset="1" stop-color="#F03A1E"/>
   </linearGradient>
@@ -1156,6 +1198,9 @@ function boardFrameSVG() {
   s += `<rect x="80" y="114" width="400" height="400" rx="20" ${white}/>`;
   s += `<line x1="80" y1="114" x2="480" y2="514" ${white}/>`;
   s += `<line x1="480" y1="114" x2="80" y2="514" ${white}/>`;
+  // 지름길 방향 표시 — 별(지름길 입구) 모서리에서 대각선 안쪽으로 향하는 작은 화살표 첨
+  const chev = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-7 -5 L0 4 L7 -5" stroke="#FFFFFF" stroke-width="8"/><path d="M-7 -5 L0 4 L7 -5" stroke="#FF8A1F" stroke-width="3.8"/></g>`;
+  s += chev(446.7, 147.3, 45) + chev(113.3, 147.3, -45) + chev(113.3, 480.7, -135);
   // 상단 명패
   s += '<rect x="198" y="28" width="164" height="32" rx="16" fill="url(#g-plaque)" stroke="#FFFFFF" stroke-width="3.5"/>';
   s += '<text x="280" y="44" dy=".36em" text-anchor="middle" font-family="Jua, Pretendard, sans-serif" font-size="17" fill="#FFFFFF" letter-spacing="1.2">숲속 윷놀이</text>';
@@ -1172,19 +1217,33 @@ function boardMatSVG() {
     <text x="280" y="432" text-anchor="middle" font-family="Jua, Pretendard, sans-serif" font-size="14.5" fill="#B4780E" letter-spacing=".6">🎋 윷을 여기서 던져요</text>
   </g>`;
 }
+function star4Path(R) {
+  const k = R * 0.24;
+  return `M0 ${-R} Q${k} ${-k} ${R} 0 Q${k} ${k} 0 ${R} Q${-k} ${k} ${-R} 0 Q${-k} ${-k} 0 ${-R} Z`;
+}
 function nodeSVG(id) {
   const n = NODES[id];
   const r = NODE_R[n.kind];
   const isCorner = n.kind === 'corner' || n.kind === 'center';
+  const isStart = id === 'o0';
   let s = '';
   s += `<ellipse cx="${n.x}" cy="${(n.y + r * 0.5).toFixed(1)}" rx="${(r * 1.02).toFixed(1)}" ry="${(r * 0.38).toFixed(1)}" fill="rgba(40,90,10,.22)"/>`;
   s += `<circle cx="${n.x}" cy="${n.y}" r="${(r + 4).toFixed(1)}" fill="#FFFFFF"/>`;
-  s += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="url(#${isCorner ? 'g-nodeCorner' : 'g-node'})" stroke="${isCorner ? '#F28A1E' : '#E8B34A'}" stroke-width="${isCorner ? 5 : 3.6}"/>`;
-  s += `<circle cx="${n.x}" cy="${n.y}" r="${(r - 5.5).toFixed(1)}" fill="none" stroke="${isCorner ? '#FF4A2E' : '#F2C25A'}" stroke-width="${isCorner ? 2.6 : 1.8}" opacity=".9"/>`;
+  s += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="url(#${isStart ? 'g-nodeStart' : isCorner ? 'g-nodeCorner' : 'g-node'})" stroke="${isStart ? '#E23A1A' : isCorner ? '#F28A1E' : '#E8B34A'}" stroke-width="${isCorner ? 5 : 3.6}"/>`;
+  s += `<circle cx="${n.x}" cy="${n.y}" r="${(r - 5.5).toFixed(1)}" fill="none" stroke="${isStart ? '#FFE066' : isCorner ? '#FF4A2E' : '#F2C25A'}" stroke-width="${isCorner ? 2.6 : 1.8}" opacity=".9"/>`;
   s += `<path d="M${(n.x - r * 0.62).toFixed(1)} ${(n.y - r * 0.3).toFixed(1)} Q${(n.x - r * 0.34).toFixed(1)} ${(n.y - r * 0.7).toFixed(1)} ${(n.x + r * 0.02).toFixed(1)} ${(n.y - r * 0.72).toFixed(1)}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="${isCorner ? 3 : 2}" stroke-linecap="round"/>`;
-  const label = CORNER_LABEL[id];
-  if (label) {
-    s += `<text x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle" font-family="Jua, Pretendard, sans-serif" font-size="${n.kind === 'center' ? 20 : 17}" font-weight="700" fill="#4A2A08">${label}</text>`;
+  if (isStart) {
+    // 출발점(오른쪽 아래) — 글자 없이 위쪽(진행 방향)을 가리키는 미니멀 화살표
+    s += `<g transform="translate(${n.x} ${n.y})"><path d="M0 -12 L11 7 Q12.5 10.5 8.5 10.5 L-8.5 10.5 Q-12.5 10.5 -11 7 Z" fill="#D9281A" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/></g>`;
+  } else if (id === 'c') {
+    // 한가운데 — 꽃별 포인트 (지름길 교차점)
+    s += `<g transform="translate(${n.x} ${n.y})"><path d="${star4Path(19)}" fill="#FF4A1F" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/><circle r="5" fill="#FFE066" stroke="#FFFFFF" stroke-width="1.8"/></g>`;
+  } else if (id === 'o5' || id === 'o10' || id === 'o15') {
+    // 지름길 입구 모서리 — 별 포인트
+    s += `<g transform="translate(${n.x} ${n.y})"><path d="${star4Path(15)}" fill="#FF7A1F" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/><circle r="3.6" fill="#FFE066"/></g>`;
+  } else if (n.kind === 'diag') {
+    // 대각선 지름길 칸 — 점 포인트
+    s += `<circle cx="${n.x}" cy="${n.y}" r="5.5" fill="#FFB52E" stroke="#FFFFFF" stroke-width="2"/>`;
   }
   return s;
 }
@@ -1512,7 +1571,7 @@ function shakeTick(now) {
   shakeRaf = requestAnimationFrame(shakeTick);
 }
 function pieceScaleFor(kind) {
-  return kind === 'corner' ? 1.0 : kind === 'center' ? 1.04 : kind === 'diag' ? 0.8 : 0.9;
+  return kind === 'corner' ? 1.0 : kind === 'center' ? 1.05 : kind === 'diag' ? 0.86 : 0.94;
 }
 function pieceBadge(st, owner) {
   const withMe = (S.mode === 'ai') || (S.mode === 'online' && S.remote);
@@ -1520,30 +1579,32 @@ function pieceBadge(st, owner) {
   const isMe = (S.mode === 'online' && S.remote) ? st.players[owner].id === S.remote.playerId : owner === 0;
   return 'P' + (owner + 1) + '·' + (isMe ? '나' : '상대');
 }
+/* v4 말 — 두꺼운 원형 칩/테두리 없이 동물 캐릭터만 큼직하게.
+   내 말/상대 말은 발밑 소프트 패드(코랄레드/로열블루) + 작은 색상 뱃지로만 구분. 업기는 ×N 알약 배지. */
 function stackHTML(st, s, x, y, sc, hideMine) {
   const color = PLAYER_COLORS[s.owner] || PLAYER_COLORS[0];
-  const light = PLAYER_LIGHT[s.owner] || PLAYER_LIGHT[0];
   const p = st.players[s.owner] || { animal: 'danggu' };
   const n = s.pids.length;
-  const mine = !hideMine && S.highlightIds && S.highlightIds.has(s.id);
+  const movable = !hideMine && S.highlightIds && S.highlightIds.has(s.id);
+  const selected = !hideMine && !!S.selected && S.selected.type === 'stack' && S.selected.stackId === s.id;
   const cur = st.status === 'playing' && s.owner === st.turn;
   const badge = pieceBadge(st, s.owner);
-  const bw = badge.length > 2 ? 48 : 34;
-  return `<g class="stack${mine ? ' mine' : ''}${cur ? ' cur' : ''}" data-stack="${esc(s.id)}" data-owner="${s.owner}" data-sc="${sc}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sc})">
-    <ellipse class="pShadow" cx="0" cy="30" rx="29" ry="9" fill="rgba(20,60,5,.28)"/>
+  const bw = badge.length > 2 ? 44 : 30;
+  const padRx = selected ? 29 : 26;
+  const cw = n > 1 ? (n < 10 ? 30 : 38) : 0;
+  return `<g class="stack${movable ? ' mine' : ''}${selected ? ' sel' : ''}${cur ? ' cur' : ''}" data-stack="${esc(s.id)}" data-owner="${s.owner}" data-sc="${sc}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sc})">
+    <ellipse class="pShadow" cx="0" cy="39" rx="27" ry="8" fill="rgba(20,60,5,.26)"/>
+    ${movable ? `<circle class="pickGlow" cx="0" cy="-6" r="${selected ? 56 : 50}" fill="url(#g-pick)"/>` : ''}
     <g class="bob">
-      ${mine ? '<circle r="46" fill="rgba(255,232,0,.38)"/><circle class="pickRing" r="43" fill="none" stroke="#FFE600" stroke-width="9"/><circle r="43" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>' : ''}
-      <circle r="39" fill="#FFFFFF"/>
-      <circle r="35.5" fill="${color}"/>
-      <path d="M-28 -12 A31 31 0 0 1 8 -30" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="4.5" stroke-linecap="round"/>
-      <circle r="27" fill="${light}"/>
-      <circle r="27" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2.5"/>
-      <g transform="translate(0 1.4) scale(.86)">${animalArt(p.animal)}</g>
-      <g transform="translate(0 30)">
-        <rect x="${(-bw / 2).toFixed(1)}" y="-10.5" width="${bw}" height="21" rx="10.5" fill="${color}" stroke="#FFFFFF" stroke-width="3.2"/>
-        <text x="0" y="0" dy=".38em" text-anchor="middle" font-family="Pretendard, Jua, sans-serif" font-size="12.5" font-weight="900" fill="#FFFFFF" letter-spacing="-.2">${badge}</text>
+      <ellipse class="pPad" cx="0" cy="36.5" rx="${padRx}" ry="7.4" fill="${color}" stroke="#FFFFFF" stroke-width="${selected ? 3.6 : 2.6}"/>
+      <g class="char" transform="translate(0 4) scale(1.7)">${animalArt(p.animal)}</g>
+      <ellipse class="pHit" cx="0" cy="-4" rx="30" ry="42" fill="#FFFFFF" fill-opacity="0.001"/>
+      ${movable ? `<g transform="translate(${selected ? 27 : 24} -39)"><path class="pickSpark" d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z" fill="#FFE600" stroke="#FFFFFF" stroke-width="1.8"/></g>` : ''}
+      ${n > 1 ? `<g transform="translate(${cw / 2 + 10} -36)"><rect x="${-cw / 2}" y="-10" width="${cw}" height="20" rx="10" fill="${color}" stroke="#FFFFFF" stroke-width="2.6"/><text x="0" y="0" dy=".37em" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF" font-family="Pretendard, sans-serif">×${n}</text></g>` : ''}
+      <g transform="translate(0 49)">
+        <rect x="${(-bw / 2).toFixed(1)}" y="-9.5" width="${bw}" height="19" rx="9.5" fill="${color}" stroke="#FFFFFF" stroke-width="2.4"/>
+        <text x="0" y="0" dy=".37em" text-anchor="middle" font-family="Pretendard, Jua, sans-serif" font-size="11.5" font-weight="900" fill="#FFFFFF" letter-spacing="-.2">${badge}</text>
       </g>
-      ${n > 1 ? `<g transform="translate(25 -25)"><circle r="12" fill="${color}" stroke="#fff" stroke-width="3.5"/><text y="0" dy=".37em" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="Pretendard, sans-serif">${n}</text></g>` : ''}
     </g>
   </g>`;
 }
@@ -1562,7 +1623,7 @@ function renderPieces(st) {
       let ox = 0, oy = 0, s2 = sc;
       if (list.length > 1) {
         const ang = (i / list.length) * Math.PI * 2 - Math.PI / 2;
-        ox = Math.cos(ang) * 20; oy = Math.sin(ang) * 16; s2 = sc * 0.92;
+        ox = Math.cos(ang) * 16; oy = Math.sin(ang) * 12; s2 = sc * 0.86;
       }
       html += stackHTML(st, s, n.x + ox, n.y + oy, s2);
     });
@@ -1571,9 +1632,12 @@ function renderPieces(st) {
 }
 function renderMarkers(st) {
   const layer = $('#lyMarkers');
-  if (!S.moves.length) { layer.innerHTML = ''; return; }
+  const selKey = S.selected ? srcKeyOf(S.selected) : '';
+  if (!selKey || !S.moves.length) { layer.innerHTML = ''; return; }
   let html = '';
   S.moves.forEach((mv, idx) => {
+    const key = mv.type === 'new' ? 'new' : ('s:' + mv.stackId);
+    if (key !== selKey) return;
     const nodeId = (mv.to === 'FINISHED' || mv.to === 'OFF') ? 'o0' : mv.to;
     const n = NODES[nodeId];
     if (!n) return;
@@ -1771,6 +1835,9 @@ const S = {
   game: null,
   moves: [],
   highlightIds: new Set(),
+  highlightNew: false,
+  selected: null,      // v4: 선택한 말 { type:'stack', stackId } 또는 대기 출발 { type:'new' } — 선택 전에는 도착 칸을 띄우지 않음
+  movesKey: '',
   bus: false,
   pending: null,
   seenRoll: 0, seenMove: 0, roundSeen: 1,
@@ -1889,7 +1956,7 @@ function enterGame(st) {
   S.seenMove = st.lastMove ? st.lastMove.seq : 0;
   S.roundSeen = st.round || 1;
   S.winShown = false;
-  S.moves = []; S.highlightIds = new Set(); S.turnKey = '';
+  S.moves = []; S.highlightIds = new Set(); S.highlightNew = false; S.selected = null; S.movesKey = ''; S.turnKey = '';
   buildBoard();
   showScreen('game');
   hideWin();
@@ -1952,9 +2019,10 @@ async function applyStateToUI(st) {
     hideWin();
     try { Mat.reset(); } catch (e) {}
   }
-  S.moves = []; S.highlightIds = new Set();
+  S.moves = []; S.highlightIds = new Set(); S.highlightNew = false; S.selected = null; S.movesKey = '';
   const mk = $('#lyMarkers'); if (mk) mk.innerHTML = '';
-  const mb = $('#moveBar'); if (mb) mb.innerHTML = '';
+  const mb = $('#hintBar'); if (mb) mb.innerHTML = '';
+  renderWaitTray(st);
   updateControls(st);
   if (st.lastRoll && st.lastRoll.seq > S.seenRoll) {
     S.seenRoll = st.lastRoll.seq;
@@ -2034,70 +2102,64 @@ function renderPlayers(st) {
     else if (S.mode === 'local') tag = `<i class="pTag" style="background:${color}">${pcode}</i>`;
     else if (S.mode === 'online' && meId) tag = p.id === meId ? `<i class="pTag me">${pcode}·나</i>` : `<i class="pTag" style="background:${color}">${pcode}·상대</i>`;
     const nm = dup ? p.name + (i === 0 ? ' 1' : ' 2') : p.name;
-    let dots = '';
-    for (let k = 0; k < total; k++) dots += `<span class="${k < done ? 'done' : ''}"></span>`;
     return `<div class="pCard${active ? ' active' : ''}" style="--pc:${color};--pcl:${light}">
       ${active ? '<span class="pArrow">▼</span>' : ''}
       <div class="pAv">${animalBust(p.animal)}</div>
       <div class="pInfo">
         <div class="pName">${esc(nm)} ${tag}</div>
-        <div class="pDots" aria-label="완주 ${done}/${total}">${dots}</div>
+        <div class="pMeta" aria-label="완주 ${done}/${total}">🏁 완주 <b>${done}/${total}</b></div>
       </div>
     </div>`;
   }).join('');
 }
 
-function laneName(st, mv) {
-  if (mv.type === 'new') return '새 말';
-  const stack = st.stacks.find((s) => s.id === mv.stackId);
-  if (!stack) return '';
-  const pos = stack.pos, ch = mv.laneChoice;
-  if (pos === 'o5' && ch === 'A') return '지름길 ↙';
-  if (pos === 'o10' && ch === 'B') return '지름길 ↘';
-  if (pos === 'o15' && ch === 'Ar') return '지름길 ↗';
-  if (pos === 'c' && ch === 'A') return '찌모 쪽 출구';
-  if (pos === 'c' && ch === 'B') return '출발점 쪽 출구';
-  if ((pos === 'o5' || pos === 'o10' || pos === 'o15') && ch === 'O') return '바깥 길';
-  return '';
+function srcKeyOf(sel) {
+  if (!sel) return '';
+  return sel.type === 'new' ? 'new' : ('s:' + sel.stackId);
 }
-function destName(node) {
-  if (node === 'FINISHED') return '완주 🏁';
-  if (node === 'OFF') return '출발 대기';
-  if (node === 'o0') return '출발점';
-  if (node === 'o5') return '모 모서리';
-  if (node === 'o10') return '뒷모';
-  if (node === 'o15') return '찌모';
-  if (node === 'c') return '방(중앙)';
-  if (node.charAt(0) === 'o') return node.slice(1) + '번 칸';
-  return '지름길';
+/* v4: 말 선택 → 그 말의 도착 칸만 표시. 같은 말을 다시 탭하면 선택 해제, 다른 말을 탭하면 교체. */
+function selectSource(sel) {
+  if (S.bus || !S.game) return;
+  const cur = srcKeyOf(S.selected), next = srcKeyOf(sel);
+  S.selected = (cur && cur === next) ? null : sel;
+  Sound.tap();
+  const st = S.game;
+  renderPieces(st); renderMarkers(st); renderWaitTray(st); renderHint(st);
 }
-function moveBadgeHTML(st, mv) {
-  const out = [];
-  if (mv.to !== 'FINISHED' && mv.to !== 'OFF') {
-    const enemies = st.stacks.filter((s) => s.id !== mv.stackId && s.pos === mv.to && !sameSide(st, s.owner, st.turn));
-    if (enemies.length) out.push('<em>잡기!</em>');
-    if (mv.type === 'stack') {
-      const friends = st.stacks.filter((s) => s.id !== mv.stackId && s.pos === mv.to && s.owner === st.turn);
-      if (friends.length && !enemies.length) out.push('<em class="soft">업기</em>');
-    }
-  }
-  if (mv.to === 'FINISHED') out.push('<em class="soft">완주</em>');
-  if (mv.to === 'OFF') out.push('<em>대기로</em>');
-  return out.join('');
-}
-function renderMoveBar(st) {
-  const bar = $('#moveBar');
-  if (!S.moves.length) { bar.innerHTML = ''; return; }
-  const owner = st.turn;
-  const color = PLAYER_COLORS[owner];
-  bar.innerHTML = S.moves.map((mv, idx) => {
-    const stack = mv.type === 'new' ? null : st.stacks.find((s) => s.id === mv.stackId);
-    const animal = stack ? st.players[stack.owner].animal : st.players[owner].animal;
-    const ln = laneName(st, mv);
-    const dn = destName(mv.to);
-    const label = mv.type === 'new' ? `새 말 → ${dn}` : (ln ? `${ln} → ${dn}` : `→ ${dn}`);
-    return `<button type="button" class="moveChip" data-idx="${idx}" style="--pc:${color}"><span class="mcAv">${animalBust(animal)}</span><span class="mcTxt">${esc(label)}</span>${moveBadgeHTML(st, mv)}</button>`;
+/* 출발 대기 칸 — 실제 대기 중인 말(status==='wait')만큼만 캐릭터를 보여 주고, 완주한 말은 🏁 카운터로 구분 */
+function renderWaitTray(st) {
+  const el = $('#waitTray');
+  if (!el || !st) return;
+  const canNew = S.moves.some((m) => m.type === 'new');
+  const selNew = !!(S.selected && S.selected.type === 'new');
+  el.innerHTML = st.players.map((p, i) => {
+    const color = PLAYER_COLORS[i] || PLAYER_COLORS[0];
+    const wait = p.pieces.filter((pc) => pc.status === 'wait').length;
+    const done = p.pieces.filter((pc) => pc.status === 'done').length;
+    let toks = '';
+    for (let k = 0; k < wait; k++) toks += `<span class="wtTok">${animalBust(p.animal)}</span>`;
+    if (!wait) toks = '<span class="wtZero">0</span>';
+    const act = canNew && i === st.turn && st.status === 'playing' && canAct(st);
+    return `<button type="button" class="waitSide${act ? ' canStart' : ''}${act && selNew ? ' sel' : ''}" data-wait="${i}" style="--pc:${color}" aria-label="${esc(p.name)} 대기 말 ${wait}개${act ? ' · 탭해서 출발' : ''}"${act ? '' : ' disabled'}>
+      <span class="wtName">${esc(p.name)}</span>
+      <span class="wtTokRow">${toks}</span>
+      <span class="wtDone">🏁 ${done}</span>
+      ${act ? '<span class="wtGo">출발!</span>' : ''}
+    </button>`;
   }).join('');
+}
+function renderHint(st) {
+  const bar = $('#hintBar');
+  if (!bar) return;
+  if (!st || st.status !== 'playing' || st.phase !== 'move' || !canAct(st) || !S.moves.length) { bar.innerHTML = ''; return; }
+  const r = st.roll && st.roll.result ? st.roll.result : null;
+  let chip = '';
+  if (r) {
+    const stepsTxt = ROLL_STEPS[r] > 0 ? ROLL_STEPS[r] + '칸' : (r === 'back' ? '뒤로 1칸' : '');
+    chip = `<span class="rollChip">🎋 <b>${ROLL_LABEL[r]}</b>${stepsTxt ? ' ' + stepsTxt : ''}</span>`;
+  }
+  const txt = S.selected ? '✨ 도착할 칸을 눌러요!' : ('👆 움직일 말을 골라요!' + (S.highlightNew ? ' (대기 칸도!)' : ''));
+  bar.innerHTML = chip + `<span class="hintTxt${S.selected ? ' sel' : ''}">${txt}</span>`;
 }
 const PWR_MIN = 0.15;
 function powerName(p) {
@@ -2147,7 +2209,7 @@ function updateControls(st) {
   } else if (st.phase === 'move') {
     btn.disabled = true; btn.classList.remove('ready');
     if (busy) { main.textContent = '던지는 중…'; sub.textContent = '윷가락이 날아갑니다!'; }
-    else if (canAct(st)) { main.textContent = '말 옮기기'; sub.textContent = '반짝이는 곳을 누르세요!'; }
+    else if (canAct(st)) { main.textContent = '말 옮기기'; sub.textContent = '움직일 말을 누르세요!'; }
     else { main.textContent = '기다리는 중…'; sub.textContent = curP.name + ' 말 옮기는 중'; }
   } else if (busy) {
     btn.disabled = true; btn.classList.remove('ready');
@@ -2166,14 +2228,35 @@ function updateControls(st) {
   else rc.classList.add('hidden');
 }
 
+function moveKeyOf(mv) {
+  return (mv.type === 'new' ? 'new' : 's:' + mv.stackId) + '>' + (mv.laneChoice || '') + '>' + (mv.to || '');
+}
 function renderAll(st, allowInput) {
   const interactive = allowInput !== undefined ? allowInput : !S.bus;
   S.moves = (st.status === 'playing' && st.phase === 'move' && canAct(st) && interactive) ? legalMoves(st) : [];
   S.highlightIds = new Set(S.moves.filter((m) => m.type === 'stack').map((m) => m.stackId));
+  S.highlightNew = S.moves.some((m) => m.type === 'new');
+  /* 새 이동 기회(던지기·이동·차례 변경)가 생길 때만 선택을 초기화.
+     도착 가능한 결과가 딱 1개(말 1개·경로 1개)면 탭하기 편하게 바로 선택 상태로 둔다. */
+  const mk = (st.seq || 0) + '|' + st.turn + '|' + (st.round || 1) + '|' + S.moves.map(moveKeyOf).join(',');
+  if (mk !== S.movesKey) {
+    S.movesKey = mk;
+    S.selected = null;
+    if (S.moves.length === 1) {
+      const mv = S.moves[0];
+      S.selected = mv.type === 'new' ? { type: 'new' } : { type: 'stack', stackId: mv.stackId };
+    }
+  }
+  if (S.selected) {
+    const k = srcKeyOf(S.selected);
+    const ok = k === 'new' ? S.highlightNew : S.moves.some((m) => m.type === 'stack' && ('s:' + m.stackId) === k);
+    if (!ok) S.selected = null;
+  }
   renderPlayers(st);
   renderPieces(st);
   renderMarkers(st);
-  renderMoveBar(st);
+  renderWaitTray(st);
+  renderHint(st);
   updateControls(st);
 }
 
@@ -2374,7 +2457,7 @@ function stopPolling() {
 function clearGame() {
   clearTimeout(S.aiTimer);
   cancelCharge();
-  S.game = null; S.bus = false; S.pending = null; S.moves = []; S.highlightIds = new Set(); S.winShown = false; S.throwPower = null;
+  S.game = null; S.bus = false; S.pending = null; S.moves = []; S.highlightIds = new Set(); S.highlightNew = false; S.selected = null; S.movesKey = ''; S.winShown = false; S.throwPower = null;
   hideWin();
 }
 function goHome() {
@@ -2555,7 +2638,7 @@ async function onCopyCode() {
 function rulesHelpHTML() {
   return '<b>기본기</b><br>· 윷가락 4개: 도(1칸), 개(2칸), 걸(3칸), 윷(4칸 · 한 번 더), 모(5칸 · 한 번 더), 빽도(뒤로 1칸 — 빨간 표시가 있는 윷가락만 배로 나오면)<br>' +
     '· 출발점에서 시계 반대 방향으로 돌아 출발점을 지나면 완주!<br><br>' +
-    '<b>지름길</b><br>· 모·뒷모·찌모 모서리나 방(중앙)에 <b>정확히 멈추면</b> 대각선 길로 꺾을 수 있어요.<br><br>' +
+    '<b>지름길</b><br>· 별·꽃 표시가 있는 모서리(오른쪽 위·왼쪽 위·왼쪽 아래)와 한가운데에 <b>정확히 멈추면</b> 대각선 지름길로 꺾을 수 있어요.<br><br>' +
     '<b>잡기 · 업기</b><br>· 상대 말이 있는 칸에 멈추면 잡고(상대 말은 출발 대기로) <b>한 번 더</b> 던져요.<br>' +
     '· 내 말이 있는 칸에 멈추면 업고 함께 이동해요.<br><br>' +
     '<b>승리</b><br>· 말 4개를 모두 완주시키면 승리!';
@@ -2619,13 +2702,15 @@ function bindEvents() {
   }));
   $('#btnWinAgain').onclick = onRematch;
   $('#btnWinHome').onclick = goHome;
-  $('#moveBar').addEventListener('click', (e) => {
-    const c = e.target.closest('.moveChip');
-    if (!c) return;
-    const i = +c.dataset.idx;
-    if (S.moves[i]) executeMove(S.moves[i]);
+  /* 출발 대기 칸을 탭 → 대기 말 출발 선택 (도착 칸은 그때만 표시) */
+  $('#waitTray').addEventListener('click', (e) => {
+    const b = e.target.closest('.waitSide.canStart');
+    if (!b) return;
+    selectSource({ type: 'new' });
   });
+  /* v4: 말 탭 = 그 말 선택(도착 칸 표시) / 도착 칸 탭 = 이동. 선택 전에는 도착 칸이 뜨지 않는다. */
   $('#boardSvg').addEventListener('click', (e) => {
+    if (S.bus) return;
     const g = e.target.closest('.destMark');
     if (g) {
       const i = +g.dataset.idx;
@@ -2633,17 +2718,14 @@ function bindEvents() {
       return;
     }
     const sk = e.target.closest('.stack');
-    if (sk) {
-      const sid = sk.getAttribute('data-stack');
-      const opts = S.moves.filter((m) => m.type === 'stack' && m.stackId === sid);
-      if (opts.length === 1) executeMove(opts[0]);
-      else if (opts.length > 1) toast('✋ 어느 길로 갈까요? 반짝이는 곳을 눌러요!', 1500);
-    }
+    if (!sk) return;
+    const sid = sk.getAttribute('data-stack');
+    if (S.highlightIds.has(sid)) selectSource({ type: 'stack', stackId: sid });
   });
   bindThrow();
   bindPowerSlider();
   if (window.ResizeObserver) {
-    try { new ResizeObserver(() => { if (S.screen === 'game') Mat.resize(); }).observe($('#boardWrap')); } catch (e) {}
+    try { new ResizeObserver(() => { if (S.screen === 'game') Mat.resize(); }).observe($('#boardStage')); } catch (e) {}
   }
   window.addEventListener('resize', () => {
     if (S.screen === 'game') Mat.resize();
