@@ -454,13 +454,13 @@ function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch
 
 /* ══════════════════════════ 1. 상수 (동물·말판) ══════════════════════════ */
 const ANIMALS = [
-  { id: 'danggu', name: '댕구', isNew: true },
-  { id: 'dog', name: '율무' },
-  { id: 'rabbit', name: '토수' },
-  { id: 'bear', name: '곰돌이' },
-  { id: 'fox', name: '여우' },
-  { id: 'cat', name: '고양이' },
-  { id: 'squirrel', name: '다람쥐' },
+  { id: 'danggu', name: '댕구', kind: '강아지', isNew: true },
+  { id: 'dog', name: '율무', kind: '강아지' },
+  { id: 'rabbit', name: '토수', kind: '토끼' },
+  { id: 'bear', name: '곰돌이', kind: '곰' },
+  { id: 'fox', name: '여우', kind: '여우' },
+  { id: 'cat', name: '고양이', kind: '고양이' },
+  { id: 'squirrel', name: '다람쥐', kind: '다람쥐' },
 ];
 const ANIMAL_BY_ID = {}; ANIMALS.forEach((a) => { ANIMAL_BY_ID[a.id] = a; });
 const PLAYER_COLORS = ['#ff3b30', '#1e78ff', '#f5a000', '#8b3cff'];
@@ -2371,7 +2371,7 @@ function renderLobby() {
     const meta = ANIMAL_BY_ID[p.animal] || ANIMALS[0];
     html += `<div class="lpRow" style="--pc:${PLAYER_COLORS[i] || PLAYER_COLORS[0]}">
       <div class="pAv">${animalBust(p.animal)}</div>
-      <div class="lpMeta"><b>${esc(p.name)}</b><small>${esc(meta.name)} 말</small></div>
+      <div class="lpMeta"><b>${esc(p.name)}</b><small>${esc(meta.kind)} 말</small></div>
       ${isMe ? '<span class="lpTag me">나</span>' : ''}
       ${p.isHost ? '<span class="lpTag">방장</span>' : ''}
     </div>`;
