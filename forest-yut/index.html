@@ -3,673 +3,439 @@
 <head>
 <meta charset="utf-8">
 <title>🌿 숲속 동물 윷놀이</title>
-<meta name="description" content="자연 친화 숲속 감성의 온라인 윷놀이 — 동물 말(율무·토수·곰돌이·여우·고양이·다람쥐), 방 코드 실시간 대전, 같은 기기 패스플레이, AI 대전, 빽도·낙·업기·지름길·숲속 이벤트까지 규칙 풀 커스텀.">
+<meta name="description" content="한게임 윷놀이 감성의 숲속 동물 윷놀이 — 댕구·율무·토수 등 동물 말 7종, 꾹 눌러 힘 조절해 멍석으로 윷 던지기, 온라인 1:1 대전·AI 대전·같은 기기 2인 플레이.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#cfe9a6">
+<meta name="theme-color" content="#5ac4ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="숲속 윷놀이">
 <meta name="format-detection" content="telephone=no">
 <style>
 /* ==========================================================================
-   숲속 동물 윷놀이 (FOREST YUT)
-   own-look 메모 — 이 페이지가 될 수 있는 것 셋:
-     1) 할머니 다락에서 꺼낸 낡은 원목 윷판 (갈색 나무 한 가지)
-     2) 이끼 낀 숲속 개울가에 펼친 돗자리 (초록·물빛)
-     3) 새벽 숲의 반딧불 등불 (짙은 청록)
-   고른 것: "햇살 드는 숲속 초원의 나무 윷판" — 초록 이끼 바탕 위에 따뜻한 원목 판을
-   올리고, 나뭇잎 금빛(--gold)이 움직일 곳을 알려 준다. 글자는 숲 그늘 초록(--ink).
-   화면 전체가 초원이고, 판·카드·버튼은 모두 그 위에 놓인 나무 조각처럼 굴곡과 그림자를 가진다.
+   🌿 숲속 동물 윷놀이 — 한게임 윷놀이풍 전면 개편
+   - 밝고 화사한 자연 잔디 배경 + 진한 나무 프레임/전통 멍석 윷판 (고대비 고정)
+   - 큼직하고 색 진한 동물 말(원색 링 + 흰 테두리 + 검 외곽선 + 그림자)
+   - 꾹 눌러 게이지 채워 멍석에 직접 던지는 손맛 (포물선·바운스·먼지·딸그락·화면 흔들림)
+   - 옵션 없음: 모드 선택 + 동물 말 선택 → 게임 시작!
    ========================================================================== */
 :root{
   --font-title:"Jua","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --font-head:"Black Han Sans","Jua","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --font-body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
   --safe-t:env(safe-area-inset-top, 0px);
   --safe-b:env(safe-area-inset-bottom, 0px);
   --safe-l:env(safe-area-inset-left, 0px);
   --safe-r:env(safe-area-inset-right, 0px);
-}
-body[data-theme="spring"]{
-  --sky1:#fff6d0; --sky2:#dff3c2; --grass1:#cfe9a6; --grass2:#b2dc88; --grass3:#8cc463;
-  --canopy1:#7cc45e; --canopy2:#4f9c48; --canopy3:#a6dc7a; --sun:#fff0a6;
-  --board1:#d4a66a; --board2:#b7854d; --board3:#8a5a2c;
-  --water:#7cc7e6; --water2:#d4f0fa;
-  --paper:#fffaf0; --paper2:#f5ecd8; --card-line:#e0cfa8;
-  --ink:#223d28; --ink2:#4c6a4f;
-  --accent:#3f8a3c; --accent2:#63ad4b; --accentDark:#27591f; --on-accent:#fffdf2;
-  --gold:#f4c23f; --gold2:#ffe88f; --pieceBg:#f7e9c8; --boardLabel:rgba(72,42,12,.88);
-  --body-bg1:#e9f5d0; --body-bg2:#c9e6a2;
-}
-body[data-theme="autumn"]{
-  --sky1:#ffeccb; --sky2:#f8d5a4; --grass1:#f1d49b; --grass2:#e3b06a; --grass3:#c8833d;
-  --canopy1:#f0a03e; --canopy2:#c9571e; --canopy3:#f7c257; --sun:#ffe2a8;
-  --board1:#cf9557; --board2:#a96a30; --board3:#7a471c;
-  --water:#8bb4cf; --water2:#d8ecf5;
-  --paper:#fff8ec; --paper2:#f6e7cb; --card-line:#e3c99b;
-  --ink:#3d2a12; --ink2:#6c4c23;
-  --accent:#b8501f; --accent2:#dd7a31; --accentDark:#6e2c0f; --on-accent:#fffaf0;
-  --gold:#eda22c; --gold2:#ffd87a; --pieceBg:#f7e4c0; --boardLabel:rgba(62,34,8,.9);
-  --body-bg1:#f9ecd2; --body-bg2:#e6c58c;
-}
-body[data-theme="night"]{
-  --sky1:#33496a; --sky2:#1d3141; --grass1:#24443f; --grass2:#1c3836; --grass3:#132a2d;
-  --canopy1:#2c5a51; --canopy2:#173731; --canopy3:#3a7064; --sun:#eef2c8;
-  --board1:#86653f; --board2:#63462e; --board3:#3c291a;
-  --water:#34627f; --water2:#5e8ba6;
-  --paper:#1d2c2c; --paper2:#263937; --card-line:#3c5853;
-  --ink:#e8f3df; --ink2:#b3c8b0;
-  --accent:#8fce68; --accent2:#6cb154; --accentDark:#234621; --on-accent:#10201b;
-  --gold:#ffd66b; --gold2:#fff1ad; --pieceBg:#3a4c44; --boardLabel:rgba(255,240,205,.92);
-  --body-bg1:#132322; --body-bg2:#1c3532;
+  --ink:#3a2008; --ink2:#6a3d16;
+  --red:#e62e1f; --gold:#ffc81f; --blue:#1668ff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
   font-family:var(--font-body);
   color:var(--ink);
-  background:
-    radial-gradient(120% 60% at 18% 0%, var(--sky1) 0%, transparent 62%),
-    radial-gradient(90% 52% at 100% 8%, var(--sky2) 0%, transparent 58%),
-    linear-gradient(180deg, var(--body-bg1) 0%, var(--body-bg2) 100%);
-  background-attachment:fixed;
+  background:#63c93a;
   min-height:100vh; min-height:100dvh;
-  line-height:1.45; word-break:keep-all;
+  line-height:1.4; word-break:keep-all;
   -webkit-font-smoothing:antialiased;
-  overscroll-behavior-y:none;
+  overscroll-behavior:none;
+  -webkit-user-select:none; user-select:none;
 }
-button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
-input{font:inherit;color:inherit}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 .hidden{display:none !important}
+
+/* ── 배경 장면 (하늘·해·구름·초원·나무) ─────────────────────────── */
+#pageBg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#pageBg svg{width:100%;height:100%;display:block}
+.sunRays{transform-box:fill-box;transform-origin:center;animation:sunSpin 46s linear infinite}
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+.cloud.c1{animation:cloudDrift 26s ease-in-out infinite alternate}
+.cloud.c2{animation:cloudDrift 34s ease-in-out -8s infinite alternate-reverse}
+.cloud.c3{animation:cloudDrift 30s ease-in-out -15s infinite alternate}
+@keyframes cloudDrift{0%{transform:translateX(-26px)}100%{transform:translateX(30px)}}
+
+#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
 .screen{display:none;min-height:100vh;min-height:100dvh}
 .screen.active{display:block}
-a{color:var(--accent)}
 
-/* ── 공통 조각 ─────────────────────────────────────────────── */
-.home-shell{
-  max-width:560px;margin:0 auto;
-  padding:calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(34px + var(--safe-b)) calc(14px + var(--safe-l));
-  position:relative;
-}
-.panel{
-  position:relative;
-  background:var(--paper);
-  border:2px solid var(--card-line);
-  border-radius:22px;
-  box-shadow:0 4px 0 var(--card-line), 0 14px 26px rgba(40,60,30,.16);
-  padding:14px 14px 16px;
-  margin-top:14px;
-}
-body[data-theme="night"] .panel{box-shadow:0 4px 0 var(--card-line), 0 14px 26px rgba(0,0,0,.5)}
-.panel > h2{
-  margin:0 0 10px;font-family:var(--font-title);font-weight:400;
-  font-size:20px;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-}
-.panel > h2 > .num{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:26px;height:26px;border-radius:50%;flex:0 0 26px;
-  background:var(--accent);color:var(--on-accent);font-family:var(--font-title);font-size:15px;
-}
-.panel > h2 small{font-family:var(--font-body);font-size:12.5px;color:var(--ink2);font-weight:600}
-.linkBtn{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent);padding:6px 4px;min-height:36px}
-.note{
-  margin:10px 0 0;padding:10px 12px;border-radius:14px;font-size:13px;
-  background:var(--paper2);border:1.5px dashed var(--card-line);color:var(--ink2);line-height:1.5;
-}
-.ghostBtn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:46px;padding:0 16px;border-radius:14px;
-  background:var(--paper2);border:2px solid var(--card-line);color:var(--ink);
-  font-weight:700;font-size:14.5px;
-}
-.ghostBtn:active{transform:translateY(1px);filter:brightness(.96)}
-.primaryBtn{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-height:46px;padding:0 18px;border-radius:14px;
-  background:linear-gradient(180deg,var(--accent2),var(--accent));
-  color:var(--on-accent);font-weight:800;font-size:15px;
-  box-shadow:0 3px 0 var(--accentDark);
-}
-.primaryBtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accentDark)}
-.bigBtn{
-  display:block;width:100%;min-height:60px;border-radius:20px;
-  font-family:var(--font-title);font-size:23px;letter-spacing:.5px;
-  background:linear-gradient(180deg,var(--accent2),var(--accent));
-  color:var(--on-accent);
-  box-shadow:0 5px 0 var(--accentDark), 0 14px 24px rgba(30,60,20,.28);
-  transition:transform .08s ease, box-shadow .08s ease, filter .2s;
-}
-.bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accentDark), 0 6px 14px rgba(30,60,20,.24)}
-.bigBtn:disabled{filter:grayscale(.55) opacity(.65);box-shadow:0 3px 0 var(--accentDark)}
-.startWrap{margin-top:16px}
-.startNote{margin:8px 2px 0;text-align:center;font-size:12.5px;color:var(--ink2);min-height:18px}
-.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink2)}
-.field small{font-weight:500;color:var(--ink2);opacity:.85}
-.field input, .codeInput{
-  min-height:46px;border-radius:13px;border:2px solid var(--card-line);
-  background:var(--paper2);color:var(--ink);padding:0 12px;font-size:15px;font-weight:600;outline:none;
-  -webkit-appearance:none;appearance:none;
-}
-.field input:focus, .codeInput:focus{border-color:var(--accent);background:var(--paper)}
+/* ── 홈 화면 ─────────────────────────────────────────────── */
+.homeShell{max-width:540px;margin:0 auto;padding:calc(16px + var(--safe-t)) calc(14px + var(--safe-r)) calc(26px + var(--safe-b)) calc(14px + var(--safe-l));display:flex;flex-direction:column;gap:12px}
+.homeHero{padding-top:2px;text-align:center}
+.titleSign{position:relative;display:inline-block;padding:13px 30px 12px;border-radius:24px;background:linear-gradient(180deg,#ab632c,#6e3612 55%,#4d2308);border:3px solid #2e1202;box-shadow:0 7px 0 #2a1001, 0 16px 26px rgba(20,40,0,.35), inset 0 2px 0 rgba(255,220,170,.5);transform:rotate(-1.2deg)}
+.titleSign h1{margin:0;font-family:var(--font-title);font-size:clamp(27px,7.8vw,37px);letter-spacing:.5px;color:#fff3c0;text-shadow:0 3px 0 #3a1704, 0 0 12px rgba(255,200,80,.35)}
+.tsSub{margin:5px 0 0;font-size:12.5px;font-weight:700;color:#ffe3a0;letter-spacing:.2px}
+.tsLeaf{position:absolute;top:-16px;font-size:24px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.tsLeaf.l{left:-13px;transform:rotate(-24deg)}
+.tsLeaf.r{right:-13px;transform:rotate(22deg) scaleX(-1)}
 
-/* ── 홈 히어로 ─────────────────────────────────────────────── */
-.hero{position:relative;text-align:center;padding:14px 6px 6px}
-.hero-badge{
-  display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.14em;
-  color:var(--accent);background:var(--paper);border:2px solid var(--card-line);
-  padding:5px 12px;border-radius:999px;
-}
-.hero h1{
-  margin:10px 0 4px;font-family:var(--font-title);font-weight:400;
-  font-size:clamp(32px, 9vw, 44px);line-height:1.1;letter-spacing:-.5px;
-  color:var(--ink);text-shadow:0 2px 0 rgba(255,255,255,.4);
-}
-body[data-theme="night"] .hero h1{text-shadow:0 2px 0 rgba(0,0,0,.4)}
-.hero h1 span{color:var(--accent)}
-.hero-sub{margin:0;font-size:13.5px;color:var(--ink2);font-weight:600}
+.panel{position:relative;background:linear-gradient(180deg,#fffdf3,#fff0cc);border:3px solid #83481a;border-radius:22px;box-shadow:0 5px 0 #b0732f, 0 12px 20px rgba(40,30,0,.2);padding:13px 13px 14px}
+.secLabel{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:var(--font-title);font-size:18px;color:#4a2608;letter-spacing:.2px}
+.secLabel i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e62e1f;color:#fff;font-style:normal;font-size:14px;font-family:var(--font-title);border:2px solid #fff;box-shadow:0 2px 0 #8e1a0c;flex:0 0 auto}
 
-/* ── 모드 선택 ─────────────────────────────────────────────── */
-.modeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.modeBtn{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-height:96px;padding:8px 4px;border-radius:18px;
-  background:var(--paper2);border:2.5px solid transparent;color:var(--ink);
-  transition:transform .1s ease, border-color .15s, background .15s;
-}
-.modeBtn:active{transform:scale(.97)}
-.modeBtn .modeIco{font-size:28px;line-height:1.15}
-.modeBtn b{font-size:15px;letter-spacing:-.2px}
-.modeBtn small{font-size:11px;color:var(--ink2);font-weight:600;text-align:center;line-height:1.25}
-.modeBtn.sel{border-color:var(--accent);background:var(--paper);box-shadow:0 0 0 3px rgba(127,180,90,.28), inset 0 0 0 2px rgba(255,255,255,.35)}
-.modeBtn.sel::after{content:"✓";position:absolute;top:6px;right:9px;font-size:12px;font-weight:900;color:var(--accent)}
-.modeBtn{position:relative}
-.modeBtn.off{opacity:.55}
-.joinBox{display:flex;gap:8px;margin-top:10px}
-.codeInput{flex:1;min-width:0;text-align:center;letter-spacing:.35em;font-family:var(--font-title);font-size:20px;text-transform:uppercase}
-#btnJoinToggle{width:100%;margin-top:10px}
+.modeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.modeBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:92px;padding:8px 4px;border-radius:18px;background:linear-gradient(180deg,#fffdf2,#ffe9b8);border:3px solid #7a4216;box-shadow:0 5px 0 #b0722f, 0 8px 14px rgba(60,30,0,.16);font-family:var(--font-title);transition:transform .08s, box-shadow .08s}
+.modeBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b0722f}
+.modeBtn .mEmoji{font-size:29px;line-height:1.15}
+.modeBtn b{font-size:17px;color:#4a2608;letter-spacing:.2px}
+.modeBtn small{font-size:11px;color:#7a5226;font-weight:700;letter-spacing:-.2px}
+.modeBtn.sel{background:linear-gradient(180deg,#fff3a8,#ffc83d);border-color:#d9341b;box-shadow:0 5px 0 #c24a12, 0 0 0 4px rgba(255,225,74,.55);transform:translateY(-2px)}
+.modeBtn.sel::after{content:"✓";position:absolute;top:-10px;right:-7px;width:30px;height:30px;border-radius:50%;background:#e62e1f;color:#fff;font-size:18px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.modeBtn.off{filter:grayscale(.65);opacity:.72}
 
-/* ── 동물 고르기 ─────────────────────────────────────────────── */
-.animalGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.animalBtn{
-  position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;
-  padding:8px 4px 7px;border-radius:16px;min-height:88px;
-  background:var(--paper2);border:2.5px solid transparent;color:var(--ink);
-}
-.animalBtn svg{width:48px;height:48px;display:block}
-.animalBtn b{font-size:12.5px;font-weight:800}
-.animalBtn small{font-size:10.5px;color:var(--ink2);font-weight:600}
-.animalBtn.sel{border-color:var(--accent);background:var(--paper);box-shadow:0 0 0 3px rgba(127,180,90,.28)}
-.row2{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
-.othersWrap{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-.otherRow{
-  display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;
-  background:var(--paper2);border:1.5px solid var(--card-line);
-}
-.otherRow .oAv{
-  width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  border:3px solid var(--pc);background:var(--paper);
-}
-.otherRow .oAv svg{width:34px;height:34px}
-.otherRow input{flex:1;min-width:0;min-height:42px;border-radius:11px;border:2px solid var(--card-line);background:var(--paper);padding:0 10px;font-size:14.5px;font-weight:700;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
-.otherRow input:focus{border-color:var(--accent)}
-.otherRow .oTag{font-size:11px;font-weight:800;color:var(--ink2);white-space:nowrap}
-.otherRow .oCycle{font-size:11px;font-weight:700;color:var(--accent);padding:6px 6px;min-height:36px}
+.onlineWrap{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.onlineNote{margin:0;font-size:12.5px;font-weight:700;color:#7a4a1c;text-align:center;line-height:1.45}
+.joinToggle{min-height:44px;padding:0 16px;border-radius:14px;background:#fff6da;border:2.5px solid #b07a3a;font-weight:800;color:#6a3a10;font-size:14px;box-shadow:0 3px 0 #c9955a}
+.joinToggle:active{transform:translateY(2px);box-shadow:0 1px 0 #c9955a}
+.joinBox{display:flex;gap:8px;width:100%;justify-content:center}
+.codeInput{width:136px;height:48px;border-radius:14px;border:3px solid #b07a3a;background:#fffdf4;text-align:center;font-family:var(--font-title);font-size:24px;letter-spacing:6px;color:#4a2608;text-transform:uppercase;outline:none}
+.codeInput:focus{border-color:#e62e1f;box-shadow:0 0 0 3px rgba(255,214,74,.6)}
+.joinGo{min-height:48px;padding:0 18px;border-radius:14px;background:linear-gradient(180deg,#ff8a3d,#ef4a1f);border:2.5px solid #6d1f05;color:#fff;font-family:var(--font-title);font-size:18px;box-shadow:0 4px 0 #8f2b0d}
+.joinGo:active{transform:translateY(2px);box-shadow:0 2px 0 #8f2b0d}
 
-/* ── 규칙 편집기 ─────────────────────────────────────────────── */
-.quickGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-.qItem{display:flex;flex-direction:column;gap:5px;min-width:0}
-.qItem > label, .qLabel{font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.02em}
-.seg{display:inline-flex;background:var(--paper2);border:1.5px solid var(--card-line);border-radius:13px;padding:3px;gap:2px;width:fit-content;max-width:100%}
-.seg button{
-  min-height:38px;min-width:44px;padding:0 10px;border-radius:10px;
-  font-size:14px;font-weight:800;color:var(--ink2);white-space:nowrap;
-}
-.seg button.on{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 0 var(--accentDark)}
-.qItem .switch{align-self:flex-start;margin-top:2px}
-.themes{margin-top:10px}
-.themeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.themeBtn{
-  display:flex;flex-direction:column;align-items:center;gap:1px;min-height:68px;padding:7px 4px;
-  border-radius:15px;background:var(--paper2);border:2.5px solid transparent;color:var(--ink);
-  position:relative;overflow:hidden;
-}
-.themeBtn .swatch{display:flex;gap:3px;margin-bottom:2px}
-.themeBtn .swatch i{width:16px;height:16px;border-radius:50%;display:block;border:1.5px solid rgba(0,0,0,.15)}
-.themeBtn b{font-size:12.5px;font-weight:800}
-.themeBtn small{font-size:10.5px;color:var(--ink2);font-weight:600}
-.themeBtn.sel{border-color:var(--accent);background:var(--paper);box-shadow:0 0 0 3px rgba(127,180,90,.28)}
-.ruleDetail{margin-top:12px;border-top:2px dashed var(--card-line);padding-top:10px}
-.ruleList{display:flex;flex-direction:column}
-.ruleRow{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  min-height:50px;padding:6px 2px;border-bottom:1px solid var(--card-line);
-}
-.ruleRow:last-of-type{border-bottom:none}
-.ruleRow b{font-size:14px;font-weight:800;display:block}
-.ruleRow small{font-size:11.5px;color:var(--ink2);font-weight:600;line-height:1.35;display:block}
-.ruleRow.sub{padding-left:10px}
-.ruleRow.sub input[type=range]{width:120px;accent-color:var(--accent)}
-.memoField{margin:10px 0 4px}
-.switch{
-  position:relative;flex:0 0 54px;width:54px;height:32px;border-radius:999px;
-  background:#c3bca7;transition:background .18s;box-shadow:inset 0 1px 3px rgba(0,0,0,.18);
-}
-body[data-theme="night"] .switch{background:#44534f}
-.switch::after{content:"";position:absolute;inset:-6px}
-.switch i{
-  position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
-  background:#fffdf5;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .18s ease;
-}
-.switch[aria-checked="true"]{background:var(--accent)}
-.switch[aria-checked="true"] i{transform:translateX(22px)}
+.animalGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (min-width:600px){ .animalGrid{grid-template-columns:repeat(7,1fr)} }
+.animalBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 2px 6px;border-radius:16px;background:linear-gradient(180deg,#fffdf4,#ffedc4);border:3px solid #b9814a;box-shadow:0 4px 0 #c9924f;min-height:86px}
+.animalBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #c9924f}
+.animalBtn .av{width:50px;height:50px;border-radius:50%;background:#fffdf4;border:4px solid #d8ab6d;display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+.animalBtn .av svg{width:44px;height:44px}
+.animalBtn b{font-family:var(--font-title);font-size:15px;color:#48260a;line-height:1.1}
+.animalBtn.sel{border-color:#e62e1f;background:linear-gradient(180deg,#fff5b5,#ffd453);box-shadow:0 4px 0 #c24a12, 0 0 0 3px rgba(255,214,74,.55);transform:translateY(-1px)}
+.animalBtn.sel .av{border-color:#ff3b30;box-shadow:0 0 0 2.5px #fff}
+.animalBtn .newTag{position:absolute;top:-8px;left:-4px;background:#e62e1f;color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:8px;border:2px solid #fff;transform:rotate(-8deg);letter-spacing:.4px}
 
-/* ── 게임 화면 ─────────────────────────────────────────────── */
-#scr-game{padding-bottom:calc(10px + var(--safe-b))}
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:calc(6px + var(--safe-t)) calc(10px + var(--safe-r)) 4px calc(10px + var(--safe-l));
-}
-.tb-left{display:flex;gap:6px;align-items:center;min-width:0;flex-wrap:wrap}
-.tbChip{
-  display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;
-  padding:5px 10px;border-radius:999px;background:var(--paper);border:1.5px solid var(--card-line);color:var(--ink);
-  white-space:nowrap;
-}
-.tbChip.room{background:var(--accent);color:var(--on-accent);border-color:transparent;letter-spacing:.08em}
-.tb-right{display:flex;gap:4px}
-.iconBtn{
-  width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;
-  font-size:19px;background:var(--paper);border:1.5px solid var(--card-line);
-}
-.iconBtn:active{transform:scale(.95)}
-.gameGrid{padding:0 calc(8px + var(--safe-r)) 0 calc(8px + var(--safe-l))}
-.boardCol{min-width:0}
-.boardWrap{
-  width:min(100%, 560px, max(258px, calc((100dvh - 340px) * .875)));
-  margin:0 auto;
-}
-.boardWrap svg{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
-.sideCol{max-width:560px;margin:0 auto;min-width:0}
-.players{display:flex;gap:6px;margin-top:4px}
-.pCard{
-  position:relative;flex:1 1 0;min-width:0;
-  display:flex;align-items:center;gap:5px;
-  padding:5px 6px;border-radius:14px;background:var(--paper);
-  border:2px solid var(--card-line);transition:border-color .2s, box-shadow .2s;
-}
-.pCard.active{border-color:var(--pc);box-shadow:0 4px 12px rgba(30,50,20,.18), inset 0 0 0 1.5px var(--pc)}
-.pCard.active .pAv{animation:bob 1.6s ease-in-out infinite}
-.pAv{
-  width:30px;height:30px;flex:0 0 30px;border-radius:50%;
-  border:3px solid var(--pc);background:var(--pieceBg);display:flex;align-items:center;justify-content:center;overflow:hidden;
-}
-.pAv svg{width:26px;height:26px;display:block}
-.pMeta{min-width:0;flex:1}
-.pName{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.pName i{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 4px;border-radius:5px;background:var(--paper2);border:1px solid var(--card-line);color:var(--ink2);vertical-align:1px}
-.pSub{font-size:10px;color:var(--ink2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
-.teamTag{font-size:9px;padding:0 4px;border-radius:4px;color:#fff;font-weight:800}
-.teamTag.t0{background:#d2553f}.teamTag.t1{background:#3f74c9}
-.pTurn{
-  position:absolute;top:-8px;right:6px;font-size:9.5px;font-weight:900;
-  background:var(--pc);color:#fff;padding:1px 6px;border-radius:999px;box-shadow:0 2px 4px rgba(0,0,0,.2);
+.startArea{display:flex;flex-direction:column;gap:7px;align-items:center;margin-top:2px}
+.bigBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:62px;padding:0 18px;border-radius:20px;font-family:var(--font-title);font-size:24px;letter-spacing:.4px;color:#fff;background:linear-gradient(180deg,#ff963f 0%,#f7521f 55%,#e23a12 100%);border:3px solid #6d1f05;box-shadow:0 6px 0 #8f2b0d, 0 12px 20px rgba(80,30,0,.28), inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 2px 0 rgba(90,20,0,.45);transition:transform .07s, box-shadow .07s, filter .15s}
+.bigBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #8f2b0d, inset 0 2px 0 rgba(255,255,255,.4)}
+.bigBtn:disabled{filter:grayscale(.75) brightness(.92);opacity:.82}
+.bigBtn.pulse{animation:btnPulse 1.5s ease-in-out infinite}
+@keyframes btnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.startNote{margin:0;font-size:12.5px;font-weight:800;color:#fffbe8;text-shadow:0 1px 3px rgba(30,50,0,.65);text-align:center}
+.homeFoot{margin:2px 0 0;text-align:center;font-size:11.5px;font-weight:800;color:#fffbe8;text-shadow:0 1px 3px rgba(30,50,0,.65);line-height:1.55}
+
+/* ── 온라인 로비 ─────────────────────────────────────────── */
+.lobbyShell{max-width:480px;margin:0 auto;padding:calc(20px + var(--safe-t)) 14px calc(26px + var(--safe-b));min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center}
+.lobbyCard{width:100%;text-align:center;padding:17px 15px 15px;display:flex;flex-direction:column;gap:9px;align-items:center}
+.lobbyTitle{margin:0;font-family:var(--font-title);font-size:24px;color:#4a2608}
+.lobbySub{margin:0;font-size:13px;font-weight:700;color:#7a4a1c}
+.codeTiles{display:flex;gap:7px;justify-content:center;margin:3px 0 0;-webkit-user-select:text;user-select:text}
+.codeTiles span{display:grid;place-items:center;width:56px;height:64px;border-radius:16px;background:linear-gradient(180deg,#fffef5,#ffe9b0);border:3px solid #6d3a12;box-shadow:0 5px 0 #a86a2a, inset 0 2px 0 #fff;font-family:var(--font-title);font-size:36px;color:#3d1e06;line-height:1}
+.copyBtn{min-height:44px;padding:0 16px;border-radius:14px;background:#fff6da;border:2.5px solid #b07a3a;font-weight:800;color:#6a3a10;font-size:14px;box-shadow:0 3px 0 #c9955a}
+.copyBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #c9955a}
+.lobbyPlayers{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:3px}
+.lpRow{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:16px;background:#fffdf3;border:2.5px solid var(--pc,#b07a3a);box-shadow:0 3px 0 rgba(120,70,20,.35);text-align:left;min-height:62px}
+.lpRow .pAv{width:46px;height:46px}
+.lpRow.empty{justify-content:center;border-style:dashed;border-color:#b98a52;background:rgba(255,253,240,.55);color:#9a6a36;font-weight:800;font-size:13.5px;box-shadow:none}
+.lpMeta{flex:1;min-width:0;display:flex;flex-direction:column}
+.lpMeta b{font-family:var(--font-title);font-size:17px;color:#3d1e06;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpMeta small{font-size:11.5px;color:#8a5a2c;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpTag{font-size:11px;font-weight:900;padding:3px 8px;border-radius:9px;background:#7a4a1c;color:#fff;flex:0 0 auto}
+.lpTag.me{background:#e62e1f}
+.lobbyNote{margin:1px 0 0;font-size:13px;font-weight:700;color:#7a4a1c;line-height:1.45;min-height:18px}
+.ghostBtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 14px;border-radius:16px;background:#fff9e6;border:2.5px solid #9a6232;color:#5a3210;font-family:var(--font-title);font-size:18px;box-shadow:0 4px 0 #c9955a}
+.ghostBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #c9955a}
+.lobbyRules{margin:1px 0 0;font-size:11px;font-weight:700;color:#9a6a36;line-height:1.5}
+
+/* ── 게임 화면 ───────────────────────────────────────────── */
+#scr-game{height:100vh;height:100dvh;overflow:hidden}
+.gameWrap{height:100vh;height:100dvh;max-width:560px;margin:0 auto;padding:calc(6px + var(--safe-t)) calc(8px + var(--safe-r)) calc(8px + var(--safe-b)) calc(8px + var(--safe-l));display:flex;flex-direction:column;gap:6px;will-change:transform}
+.topbar{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-height:40px}
+.iconBtn{width:42px;height:42px;border-radius:14px;background:linear-gradient(180deg,#fffdf3,#ffe9b8);border:2.5px solid #7a4216;box-shadow:0 3px 0 #b0722f;font-size:20px;display:grid;place-items:center;flex:0 0 auto}
+.iconBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #b0722f}
+.roomChip{padding:5px 9px;border-radius:11px;background:#fff7dd;border:2px solid #7a4216;font-weight:900;font-size:13px;color:#5a2c08;letter-spacing:1px;flex:0 0 auto}
+.turnChip{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 10px;border-radius:14px;background:linear-gradient(180deg,#fffef6,#fff1cf);border:2.5px solid #7a4216;box-shadow:0 3px 0 #b0722f;font-size:15px;font-weight:800;color:#4a2608;white-space:nowrap;overflow:hidden}
+.turnChip i{width:13px;height:13px;border-radius:50%;background:var(--pc,#e62e1f);border:2.5px solid #fff;box-shadow:0 0 0 2px var(--pc,#e62e1f);flex:0 0 auto;animation:chipDot 1.1s ease-in-out infinite}
+@keyframes chipDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.turnChip b{font-family:var(--font-title);font-size:16px;font-weight:700}
+
+.players{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:0 0 auto}
+.pCard{position:relative;display:flex;align-items:center;gap:7px;padding:5px 8px 5px 6px;border-radius:16px;background:linear-gradient(180deg,#fffdf3,#ffefc8);border:2.5px solid #9a5a24;box-shadow:0 3px 0 #b0722f;transition:transform .15s, box-shadow .15s;min-width:0}
+.pCard.active{border-color:var(--pc);box-shadow:0 3px 0 var(--pc), 0 0 0 3px rgba(255,225,74,.75);transform:translateY(-1px) scale(1.02);background:linear-gradient(180deg,#fffef4,#fff5cf)}
+.pAv{width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:#fff;border:3.5px solid var(--pc,#e62e1f);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
+.pAv svg{width:40px;height:40px}
+.pInfo{flex:1;min-width:0}
+.pName{display:flex;align-items:center;gap:4px;font-family:var(--font-title);font-size:16px;color:#40200a;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pTag{font-style:normal;font-family:var(--font-body);font-size:10px;font-weight:900;padding:1px 5px;border-radius:7px;background:#8a5a2c;color:#fff;letter-spacing:.2px;flex:0 0 auto}
+.pTag.me{background:#e62e1f}
+.pTag.ai{background:#4b5563}
+.pDots{display:flex;gap:3px;margin-top:3px}
+.pDots span{width:12px;height:12px;border-radius:50%;background:#f1e3c1;border:2px solid #b98a52}
+.pDots span.done{background:var(--pc);border-color:#3a1a08;box-shadow:inset 0 0 0 1.5px #fff}
+.pArrow{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--pc);text-shadow:0 1px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff;animation:arrowBob .7s ease-in-out infinite;line-height:1}
+@keyframes arrowBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
+
+.boardWrap{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;margin:0 -2px}
+#boardSvg{width:100%;height:100%;max-width:100%;display:block;overflow:visible;filter:drop-shadow(0 10px 14px rgba(20,50,0,.3))}
+
+/* 결과 도장 */
+.stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(2.2) rotate(-12deg);opacity:0;pointer-events:none;text-align:center;z-index:5;transition:opacity .12s;width:max-content;max-width:92%}
+.stamp b{display:block;font-family:var(--font-head);font-weight:400;font-size:clamp(62px,17vw,110px);line-height:.95;color:#ffe14a;-webkit-text-stroke:12px #7a1a08;paint-order:stroke fill;text-shadow:0 8px 0 rgba(60,20,0,.35);letter-spacing:2px}
+.stamp small{display:inline-block;margin-top:5px;padding:5px 14px 4px;border-radius:12px;background:#7a1a08;border:2px solid #ffe9ac;color:#fff6d0;font-family:var(--font-title);font-size:clamp(15px,4.4vw,20px);letter-spacing:.5px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.stamp.show{animation:stampIn .42s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(-20deg)}70%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-5deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.04) rotate(-6deg)}}
+.stamp.yut b, .stamp.mo b{color:#fff7b0;-webkit-text-stroke-color:#c0230b;filter:drop-shadow(0 0 18px rgba(255,220,80,.9))}
+.stamp.back b{color:#dfe3ff;-webkit-text-stroke-color:#2b2f9a}
+.stamp.cap b{font-size:clamp(44px,12vw,78px);color:#fff;-webkit-text-stroke-color:#c01e0c}
+.stamp.fin b{font-size:clamp(44px,12vw,78px);-webkit-text-stroke-color:#1f6b1a;color:#c8ff9e}
+
+/* 멍석 · 던지기 패널 */
+.matPanel{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:7px 9px 9px;border-radius:20px;background:linear-gradient(180deg,#7a4318,#4a2108);border:3px solid #2a1102;box-shadow:0 5px 0 #240d01, 0 10px 20px rgba(20,20,0,.35)}
+.matStage{position:relative;height:clamp(84px,14.5vh,126px);flex:0 0 auto}
+#matCanvas{width:100%;height:100%;display:block;border-radius:14px}
+.moveBar{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 3px;min-height:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.moveBar::-webkit-scrollbar{display:none}
+.moveBar:empty{display:none}
+.moveChip{flex:0 0 auto;display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 11px 4px 6px;border-radius:14px;background:linear-gradient(180deg,#fffef5,#ffefc4);border:2.5px solid var(--pc,#e62e1f);box-shadow:0 3px 0 rgba(0,0,0,.28);color:#3d1e06;font-weight:800;font-size:13.5px;white-space:nowrap}
+.moveChip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.mcAv{width:30px;height:30px;border-radius:50%;background:#fff;border:2.5px solid var(--pc,#e62e1f);display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+.mcAv svg{width:27px;height:27px}
+.moveChip em{font-style:normal;font-size:11px;font-weight:900;padding:2px 6px;border-radius:8px;background:#e62e1f;color:#fff}
+.moveChip em.soft{background:#2f9c45}
+.powerRow{display:flex;align-items:center;gap:8px;height:24px;flex:0 0 auto}
+.powerTrack{position:relative;flex:1;height:16px;border-radius:9px;background:#2a1303;border:2px solid #1a0a01;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.powerTrack::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2fd158 0%,#a8e020 35%,#ffd400 58%,#ff8a00 78%,#ff2a1e 100%);opacity:.22}
+.powerFill{position:absolute;inset:0;background:linear-gradient(90deg,#2fd158 0%,#a8e020 35%,#ffd400 58%,#ff8a00 78%,#ff2a1e 100%);clip-path:inset(0 calc(100% - var(--pw,0%)) 0 0)}
+.powerTxt{flex:0 0 auto;font-size:12px;font-weight:800;color:#ffe6a8;text-shadow:0 1px 0 rgba(0,0,0,.4);min-width:92px;text-align:right;white-space:nowrap}
+.throwBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;border-radius:18px;background:linear-gradient(180deg,#ffe14a 0%,#ffb41f 45%,#f08a0a 100%);border:3px solid #5c2508;box-shadow:0 5px 0 #8a3c08, 0 8px 14px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.6);color:#5a2404;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:filter .15s;flex:0 0 auto;overflow:hidden}
+.throwBtn .tbMain{font-family:var(--font-title);font-size:24px;line-height:1.05;letter-spacing:1px;text-shadow:0 2px 0 rgba(255,255,255,.4)}
+.throwBtn .tbSub{font-size:11px;font-weight:800;color:#7a3a08;letter-spacing:.1px}
+.throwBtn:disabled{filter:grayscale(.55) brightness(.9);opacity:.82}
+.throwBtn.ready{animation:throwPulse 1.15s ease-in-out infinite}
+@keyframes throwPulse{0%,100%{box-shadow:0 5px 0 #8a3c08, 0 0 0 0 rgba(255,225,74,.8), inset 0 2px 0 rgba(255,255,255,.6)}50%{box-shadow:0 5px 0 #8a3c08, 0 0 0 9px rgba(255,225,74,0), inset 0 2px 0 rgba(255,255,255,.6)}}
+.throwBtn.charging{animation:none;transform:scale(calc(1 + var(--cp,0)*0.045));filter:brightness(calc(1 + var(--cp,0)*0.22)) saturate(calc(1 + var(--cp,0)*0.35));box-shadow:0 3px 0 #8a3c08, 0 0 0 calc(3px + var(--cp,0)*7px) rgba(255,120,40,.5), inset 0 2px 0 rgba(255,255,255,.6)}
+.throwBtn.max{background:linear-gradient(180deg,#ff7a4a 0%,#ff3a1a 50%,#d61f08 100%);color:#fff;text-shadow:0 2px 0 rgba(90,10,0,.5)}
+.throwBtn.max .tbSub{color:#ffe9c0}
+
+@media (min-width: 900px){
+  .gameWrap{max-width:1180px;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top mat" "players mat" "board mat";column-gap:20px;row-gap:8px;padding:calc(14px + var(--safe-t)) 22px calc(14px + var(--safe-b))}
+  .topbar{grid-area:top}
+  .players{grid-area:players}
+  .boardWrap{grid-area:board}
+  .matPanel{grid-area:mat;align-self:center}
+  .matStage{height:176px}
+  .matPanel{gap:8px;padding:12px 14px 14px}
+  .throwBtn{min-height:72px}
+  .throwBtn .tbMain{font-size:30px}
+  .stamp{top:46%}
 }
 
-.throwArea{
-  position:relative;margin-top:8px;border-radius:20px;
-  background:var(--paper);border:2px solid var(--card-line);
-  box-shadow:0 4px 0 var(--card-line);
-  padding:4px 10px 10px;overflow:hidden;
-}
-#stickCanvas{display:block;width:100%;height:98px}
-.resultBanner{
-  position:absolute;left:0;right:0;top:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .18s, transform .22s cubic-bezier(.2,1.6,.4,1);text-align:center;
-}
-.resultBanner.show{opacity:1;transform:scale(1)}
-.resultBanner b{
-  font-family:var(--font-title);font-weight:400;font-size:38px;line-height:1.05;
-  color:var(--gold);-webkit-text-stroke:0;letter-spacing:1px;
-  text-shadow:0 2px 0 var(--board3), 0 0 18px rgba(255,212,90,.55);
-}
-.resultBanner small{font-size:12.5px;font-weight:800;color:var(--ink);background:rgba(255,251,238,.86);padding:1px 10px;border-radius:999px;margin-top:1px}
-body[data-theme="night"] .resultBanner small{background:rgba(16,28,26,.85)}
-.resultBanner.nak b{color:#ff9c7a;text-shadow:0 2px 0 #5b2a1a}
-.gameHint{text-align:center;font-size:13px;font-weight:700;color:var(--ink2);min-height:20px;margin-top:0;padding:0 4px}
-.gameHint b{color:var(--ink)}
-.moveBar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}
-.moveChip{
-  display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 11px 4px 5px;border-radius:999px;
-  background:var(--paper2);border:2px solid var(--gold);font-size:12.5px;font-weight:800;color:var(--ink);
-  box-shadow:0 2px 0 rgba(150,110,30,.35);max-width:100%;
-}
-.moveChip:active{transform:translateY(1px)}
-.moveChip .mcAv{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--pc);background:var(--pieceBg);display:flex;align-items:center;justify-content:center;flex:0 0 30px}
-.moveChip .mcAv svg{width:24px;height:24px}
-.moveChip .mcTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.moveChip em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--gold);color:#4a3008;font-weight:900}
-.moveChip em.cap{background:#e2574c;color:#fff}
-.throwBtn{
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  width:100%;min-height:56px;border-radius:18px;
-  font-family:var(--font-title);font-size:22px;letter-spacing:.4px;
-  background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--on-accent);
-  box-shadow:0 4px 0 var(--accentDark), 0 10px 18px rgba(30,60,20,.25);
-  transition:transform .08s, box-shadow .08s, filter .2s;
-}
-.throwBtn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accentDark)}
-.throwBtn:disabled{filter:grayscale(.5) opacity(.72);box-shadow:0 3px 0 var(--accentDark)}
-.throwBtn.pulse{animation:btnPulse 1.4s ease-in-out infinite}
-.logStrip{
-  margin-top:6px;min-height:20px;font-size:12.5px;font-weight:700;color:var(--ink2);
-  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;
-}
-
-/* ── 시트/오버레이 ─────────────────────────────────────────────── */
-.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(18,30,14,.48)}
-.sheetCard{
-  width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  background:var(--paper);border-radius:26px 26px 0 0;padding:16px 16px calc(18px + var(--safe-b));
-  box-shadow:0 -8px 30px rgba(0,0,0,.3);
-}
-.sheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.sheetHead h3{margin:0;font-family:var(--font-title);font-weight:400;font-size:22px}
-.sheetClose{width:44px;height:44px;border-radius:50%;background:var(--paper2);font-size:18px;font-weight:800}
-.menuList{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.menuList button{min-height:50px;border-radius:14px;font-weight:800;font-size:15px;background:var(--paper2);border:2px solid var(--card-line);text-align:center}
-.menuList button.danger{color:#c2452f;border-color:#e6b3a7}
-.ruleSummary{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
-.chip{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--paper2);border:1.5px solid var(--card-line);color:var(--ink);white-space:nowrap}
-.chip.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
-.chip.off{opacity:.45;text-decoration:line-through}
-.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(16,26,12,.6)}
-.winCard{
-  position:relative;width:100%;max-width:400px;background:var(--paper);border-radius:28px;padding:22px 18px 18px;
-  border:3px solid var(--gold);box-shadow:0 18px 44px rgba(0,0,0,.4);text-align:center;overflow:hidden;
-}
-.winCard .trophy{font-size:54px;line-height:1;animation:trophyPop .7s cubic-bezier(.2,1.7,.4,1)}
-.winCard h2{margin:4px 0 2px;font-family:var(--font-title);font-weight:400;font-size:27px;color:var(--ink)}
-.winCard .wNames{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 4px}
-.winCard .wAv{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:800}
-.winCard .wAv .bub{width:52px;height:52px;border-radius:50%;border:3.5px solid var(--pc);background:var(--pieceBg);display:flex;align-items:center;justify-content:center}
-.winCard .wAv svg{width:42px;height:42px}
-.winCard .memoBox{margin:10px 0 12px;padding:10px 12px;border-radius:14px;background:var(--paper2);border:1.5px dashed var(--gold);font-size:14px;font-weight:800;color:var(--ink)}
-.winCard .wBtns{display:flex;gap:8px}
-.winCard .wBtns > *{flex:1}
-.toast{
-  position:fixed;left:50%;top:calc(10px + var(--safe-t));transform:translate(-50%,-140%);
-  background:rgba(26,44,22,.94);color:#fffbe9;padding:10px 16px;border-radius:999px;
-  font-size:13.5px;font-weight:800;z-index:80;transition:transform .28s cubic-bezier(.2,1.3,.4,1);
-  max-width:88vw;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.3);pointer-events:none;
-}
-.toast.show{transform:translate(-50%,0)}
-
-/* ── 로비 ─────────────────────────────────────────────── */
-.lobbyHead{text-align:center;padding:8px 4px 2px}
-.lobbyHead .badge{display:inline-block;font-size:12px;font-weight:800;color:var(--accent);background:var(--paper);border:2px solid var(--card-line);padding:4px 12px;border-radius:999px}
-.lobbyHead h1{margin:8px 0 8px;font-family:var(--font-title);font-weight:400;font-size:25px}
-.codeTiles{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}
-.codeTiles span{
-  width:58px;height:70px;border-radius:16px;display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-title);font-size:38px;color:var(--badge-ink, #fffdf2);
-  background:linear-gradient(180deg,var(--board1),var(--board2));border:2.5px solid var(--board3);
-  box-shadow:0 5px 0 var(--board3), inset 0 2px 0 rgba(255,255,255,.35);
-  text-shadow:0 2px 0 rgba(60,35,10,.5);
-  user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;
-}
-.codeLine{margin:8px 0 0;font-size:13px;font-weight:800;color:var(--ink);user-select:text;-webkit-user-select:text}
-.codeLine b{font-family:var(--font-title);font-weight:400;letter-spacing:.2em;font-size:18px;color:var(--accent)}
-.lobbyTip{margin:4px 8px 0;font-size:12.5px;color:var(--ink2);line-height:1.5}
-.lobbyPlayers{display:flex;flex-direction:column;gap:8px}
-.lpRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:var(--paper2);border:2px solid var(--card-line)}
-.lpRow.empty{border-style:dashed;opacity:.7;justify-content:center;min-height:56px;font-size:13px;font-weight:700;color:var(--ink2)}
-.lpRow .pAv{width:40px;height:40px;flex:0 0 40px}
-.lpRow .pAv svg{width:34px;height:34px}
-.lpRow b{font-size:15px}
-.lpRow .lpTag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent);margin-left:auto}
-.lpRow .lpTag.me{background:var(--gold);color:#4a3008}
-.chipWrap{display:flex;flex-wrap:wrap;gap:6px}
-
-/* ── SVG 테마 클래스 ─────────────────────────────────────────── */
-.sk1{stop-color:var(--sky1)} .sk2{stop-color:var(--sky2)}
-.g1{fill:var(--grass1)} .g2{fill:var(--grass2)} .g3{fill:var(--grass3)}
-.c1{fill:var(--canopy1)} .c2{fill:var(--canopy2)} .c3{fill:var(--canopy3)}
-.w1{fill:var(--water)} .w2{fill:var(--water2)}
-.bd1{fill:var(--board1)} .bd2{fill:var(--board2)} .bd3{fill:var(--board3)}
-.sunfill{fill:var(--sun)}
-.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5.2s ease-in-out infinite}
-.sway.s2{animation-duration:6.4s;animation-delay:-2s}
-.sway.s3{animation-duration:7.1s;animation-delay:-3.4s}
-.flow{stroke-dasharray:16 20;animation:dashFlow 4s linear infinite}
-.dmGlow{animation:glowPulse 1.15s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
-.dmLeafW{animation:leafPulse 1.15s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+/* SVG 애니메이션 */
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.stack .bob{transform-box:fill-box;transform-origin:50% 62%}
+.stack.cur .bob{animation:pieceIdle 1.3s ease-in-out infinite}
+@keyframes pieceIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+.stack.mine .bob{animation:pieceMine .6s ease-in-out infinite}
+@keyframes pieceMine{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.06)}}
+.pickRing{transform-box:fill-box;transform-origin:center;animation:pickRing 1s ease-in-out infinite;pointer-events:none}
+@keyframes pickRing{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.4;transform:scale(1.14)}}
 .destMark{cursor:pointer}
-.destMark .dmHit{fill:transparent}
-.stack .bob{animation:bob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.stack.mine .ring{animation:ringPulse 1.3s ease-in-out infinite}
-.stack .bob.captured{animation:capturedShake .38s ease-in forwards}
-.stack.newborn,.stack.finishedFly{}
-.firefly{opacity:0;transition:opacity .4s}
-body[data-theme="night"] .firefly{opacity:1;animation:firefly 4.6s ease-in-out infinite}
-.leafFloat{animation:leafFloat 9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+.dmRing{transform-box:fill-box;transform-origin:center;animation:dmPulse .8s ease-in-out infinite;pointer-events:none}
+@keyframes dmPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.72}}
+.dmRing2{transform-box:fill-box;transform-origin:center;animation:dmWave 1.1s ease-out infinite;pointer-events:none}
+@keyframes dmWave{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.dmArrow{animation:dmArrow .55s ease-in-out infinite}
+@keyframes dmArrow{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.burstStar{animation:burstFade .62s ease-out forwards}
+.burstRing{transform-box:fill-box;transform-origin:center;animation:burstRingAnim .55s ease-out forwards}
+@keyframes burstFade{0%{opacity:1}100%{opacity:0}}
+@keyframes burstRingAnim{0%{transform:scale(.4);opacity:.95}100%{transform:scale(2.1);opacity:0}}
 
-@keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.6deg)}}
-@keyframes dashFlow{to{stroke-dashoffset:-72}}
-@keyframes glowPulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes leafPulse{0%,100%{transform:scale(.92) rotate(-8deg)}50%{transform:scale(1.08) rotate(4deg)}}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2px)}}
-@keyframes ringPulse{0%,100%{stroke-width:4.5;opacity:1}50%{stroke-width:7;opacity:.75}}
-@keyframes capturedShake{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(-3px,-4px) rotate(-10deg);opacity:1}45%{transform:translate(3px,-6px) rotate(9deg)}70%{transform:translate(-2px,-2px) rotate(-5deg);opacity:.7}100%{transform:translate(0,14px) rotate(0);opacity:0}}
-@keyframes firefly{0%,100%{opacity:.15}30%{opacity:1}55%{opacity:.35}80%{opacity:.95}}
-@keyframes leafFloat{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(8px,-12px) rotate(14deg)}}
-@keyframes btnPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
-@keyframes trophyPop{0%{transform:scale(.3) rotate(-18deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
-@keyframes confetti{0%{transform:translateY(-30px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(560px) rotate(540deg);opacity:0}}
-.conf{position:absolute;top:0;width:12px;height:12px;border-radius:60% 0 60% 0;pointer-events:none;animation:confetti linear forwards}
-
-/* ── 넓은 화면 (PC·태블릿 가로) ───────────────────────────────── */
-@media (min-width: 880px){
-  .gameGrid{
-    display:grid;grid-template-columns:minmax(0,600px) minmax(300px,390px);
-    gap:20px;justify-content:center;align-items:start;max-width:1050px;margin:0 auto;padding:6px 18px 20px;
-  }
-  .boardWrap{width:min(100%, 600px);margin:0}
-  .sideCol{max-width:none;margin:0;display:flex;flex-direction:column;gap:10px}
-  .players{flex-wrap:wrap}
-  .pCard{flex:1 1 44%}
-  .throwArea{margin-top:0}
-  .topbar{max-width:1050px;margin:0 auto;padding-left:22px;padding-right:22px}
-  #stickCanvas{height:110px}
-  .sheet{align-items:center}
-  .sheetCard{border-radius:26px}
-}
-@media (max-width: 360px){
-  .modeBtn b{font-size:13.5px}
-  .modeBtn small{font-size:10px}
-  .pSub{font-size:9px}
-}
-@media (prefers-reduced-motion: reduce){
-  .sway,.flow,.dmGlow,.dmLeafW,.stack .bob,.stack.mine .ring,.firefly,.leafFloat,.throwBtn.pulse{animation:none}
-}
+/* 시트 · 승리 · 토스트 */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(20,14,4,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheetCard{width:100%;max-width:480px;max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#fffdf3,#fff0cc);border:3px solid #83481a;border-bottom:none;border-radius:24px 24px 0 0;padding:14px 14px calc(16px + var(--safe-b));display:flex;flex-direction:column;gap:9px;box-shadow:0 -8px 26px rgba(0,0,0,.3)}
+.sheetHead{display:flex;align-items:center;justify-content:space-between}
+.sheetHead h2{margin:0;font-family:var(--font-title);font-size:22px;color:#4a2608}
+.sheetClose{width:44px;height:44px;border-radius:14px;background:#fff6da;border:2.5px solid #b07a3a;font-size:18px;font-weight:900;color:#6a3a10}
+.menuRulesLine{font-size:12px;font-weight:700;color:#8a5a2c;line-height:1.5}
+.menuBtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;background:linear-gradient(180deg,#fffef5,#ffeec0);border:2.5px solid #9a5a24;color:#4a2608;font-family:var(--font-title);font-size:19px;box-shadow:0 4px 0 #b0722f}
+.menuBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b0722f}
+.menuBtn.danger{background:linear-gradient(180deg,#ffe4d6,#ffc2a8);border-color:#9a2a12;color:#7a1a08;box-shadow:0 4px 0 #b04a2a}
+.menuRulesText{font-size:13.5px;line-height:1.7;color:#4a2c10;background:#fff9e6;border:2px dashed #c99a5a;border-radius:14px;padding:10px 12px}
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(15,25,5,.62);display:flex;align-items:center;justify-content:center;padding:18px}
+.winCard{position:relative;width:100%;max-width:350px;text-align:center;background:linear-gradient(180deg,#fffef0,#ffe9a8);border:4px solid #7a3c12;border-radius:26px;padding:18px 16px 16px;box-shadow:0 10px 0 #4a2208, 0 20px 40px rgba(0,0,0,.4);overflow:hidden}
+.winCard::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,200,60,.22) 0deg 12deg, transparent 12deg 24deg);pointer-events:none;animation:winRays 12s linear infinite}
+@keyframes winRays{to{transform:rotate(360deg)}}
+.winBurst{font-size:40px;position:relative;animation:winBounce 1s ease-in-out infinite}
+@keyframes winBounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(6deg)}}
+#winTitle{position:relative;margin:0 0 8px;font-family:var(--font-head);font-weight:400;font-size:34px;color:#e0301a;-webkit-text-stroke:4px #fff;paint-order:stroke fill;text-shadow:0 3px 0 rgba(120,40,0,.25)}
+.wNames{position:relative;display:flex;justify-content:center;gap:12px;margin-bottom:14px}
+.wAv{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--font-title);font-size:17px;color:#4a2608}
+.wAv .bub{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid var(--pc,#e62e1f);display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 0 rgba(120,60,0,.3), inset 0 0 0 2px rgba(0,0,0,.1);animation:winAvIn .5s cubic-bezier(.2,1.6,.4,1) both}
+.wAv .bub svg{width:64px;height:64px}
+@keyframes winAvIn{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+.winBtns{position:relative;display:flex;flex-direction:column;gap:8px}
+.conf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:confFall linear infinite;z-index:2;pointer-events:none}
+@keyframes confFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(420px) rotate(540deg);opacity:.7}}
+.toast{position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translate(-50%,20px);z-index:80;max-width:88vw;padding:10px 16px;border-radius:16px;background:rgba(45,24,6,.94);border:2px solid #ffd67a;color:#fff6d8;font-weight:800;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.in-game{bottom:calc(255px + var(--safe-b))}
+@media (min-width: 900px){ .toast.in-game{bottom:calc(120px + var(--safe-b))} }
 </style>
 </head>
-<body data-theme="spring">
+<body>
+<div id="pageBg" aria-hidden="true">
+<svg viewBox="0 0 560 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="pb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#49bcff"/><stop offset=".55" stop-color="#a9e9ff"/><stop offset="1" stop-color="#e9fcff"/></linearGradient>
+    <linearGradient id="pb-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ceb58"/><stop offset=".55" stop-color="#5fca30"/><stop offset="1" stop-color="#39a21d"/></linearGradient>
+    <radialGradient id="pb-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff9c0"/><stop offset=".55" stop-color="#ffe886" stop-opacity=".85"/><stop offset="1" stop-color="#ffe886" stop-opacity="0"/></radialGradient>
+    <g id="pbTree">
+      <rect x="-8" y="-10" width="16" height="48" rx="6" fill="#7a4e22"/><rect x="-3" y="-10" width="6" height="48" rx="3" fill="#a06c38" opacity=".65"/>
+      <circle cx="-27" cy="-28" r="29" fill="#3f9e2c"/><circle cx="27" cy="-26" r="28" fill="#3f9e2c"/>
+      <circle cx="0" cy="-50" r="34" fill="#57bb37"/>
+      <circle cx="-15" cy="-58" r="15" fill="#93e25e" opacity=".85"/><circle cx="17" cy="-44" r="14" fill="#93e25e" opacity=".55"/>
+    </g>
+  </defs>
+  <rect width="560" height="900" fill="url(#pb-sky)"/>
+  <circle cx="452" cy="96" r="118" fill="url(#pb-sun)"/>
+  <g class="sunRays"><g stroke="#fff3a0" stroke-width="7" stroke-linecap="round" opacity=".75">
+    <line x1="452" y1="12" x2="452" y2="30"/><line x1="452" y1="162" x2="452" y2="180"/>
+    <line x1="368" y1="96" x2="386" y2="96"/><line x1="518" y1="96" x2="536" y2="96"/>
+    <line x1="393" y1="37" x2="406" y2="50"/><line x1="498" y1="142" x2="511" y2="155"/>
+    <line x1="511" y1="37" x2="498" y2="50"/><line x1="406" y1="142" x2="393" y2="155"/>
+  </g></g>
+  <circle cx="452" cy="96" r="44" fill="#fff6b0" stroke="#ffe066" stroke-width="5"/>
+  <g class="cloud c1" fill="#fff" opacity=".92"><ellipse cx="120" cy="122" rx="56" ry="22"/><ellipse cx="158" cy="106" rx="34" ry="20"/><ellipse cx="82" cy="110" rx="28" ry="16"/></g>
+  <g class="cloud c2" fill="#fff" opacity=".85"><ellipse cx="330" cy="192" rx="46" ry="17"/><ellipse cx="360" cy="179" rx="26" ry="15"/></g>
+  <g class="cloud c3" fill="#fff" opacity=".8"><ellipse cx="84" cy="272" rx="40" ry="15"/><ellipse cx="112" cy="260" rx="24" ry="13"/></g>
+  <path d="M0 520 Q140 430 280 500 T560 470 L560 900 L0 900 Z" fill="#8fe35a"/>
+  <path d="M0 600 Q170 505 360 575 T560 560 L560 900 L0 900 Z" fill="#6fd23f"/>
+  <rect x="0" y="640" width="560" height="260" fill="url(#pb-grass)"/>
+  <g transform="translate(52 600) scale(1.15)"><use href="#pbTree"/></g>
+  <g transform="translate(512 620) scale(1.05)"><use href="#pbTree"/></g>
+  <g fill="#3f9e2c"><ellipse cx="20" cy="660" rx="34" ry="20"/><ellipse cx="545" cy="680" rx="36" ry="22"/><ellipse cx="120" cy="700" rx="26" ry="15"/><ellipse cx="430" cy="715" rx="30" ry="17"/></g>
+  <g fill="#ff9db5"><circle cx="60" cy="760" r="6"/><circle cx="66" cy="752" r="6"/><circle cx="54" cy="752" r="6"/><circle cx="60" cy="746" r="6"/></g><circle cx="60" cy="754" r="4" fill="#ffd94a"/>
+  <g fill="#fff6c0"><circle cx="160" cy="820" r="6"/><circle cx="166" cy="812" r="6"/><circle cx="154" cy="812" r="6"/><circle cx="160" cy="806" r="6"/></g><circle cx="160" cy="814" r="4" fill="#ffb52e"/>
+  <g fill="#c7a6ff"><circle cx="300" cy="780" r="6"/><circle cx="306" cy="772" r="6"/><circle cx="294" cy="772" r="6"/><circle cx="300" cy="766" r="6"/></g><circle cx="300" cy="774" r="4" fill="#ffd94a"/>
+  <g fill="#ff9db5"><circle cx="420" cy="830" r="6"/><circle cx="426" cy="822" r="6"/><circle cx="414" cy="822" r="6"/><circle cx="420" cy="816" r="6"/></g><circle cx="420" cy="824" r="4" fill="#ffd94a"/>
+  <g fill="#fff6c0"><circle cx="510" cy="780" r="6"/><circle cx="516" cy="772" r="6"/><circle cx="504" cy="772" r="6"/><circle cx="510" cy="766" r="6"/></g><circle cx="510" cy="774" r="4" fill="#ffb52e"/>
+</svg>
+</div>
+
 <div id="app">
-
-  <!-- ═════════════ 홈 ═════════════ -->
+  <!-- ── 홈 ── -->
   <section id="scr-home" class="screen active">
-    <div class="home-shell">
-      <header class="hero">
-        <div class="hero-badge">FOREST YUT · 숲속 동물 윷놀이</div>
-        <h1>숲속 동물 <span>윷놀이</span></h1>
-        <p class="hero-sub">햇살 드는 초원에서 동물 친구들과 한 판! 🌰🍃</p>
+    <div class="homeShell">
+      <header class="homeHero">
+        <div class="titleSign">
+          <span class="tsLeaf l">🌿</span>
+          <h1>숲속 동물 윷놀이</h1>
+          <span class="tsLeaf r">🌿</span>
+          <p class="tsSub">한게임 윷놀이처럼 신나게 한 판!</p>
+        </div>
       </header>
-
       <div class="panel">
-        <h2><span class="num">1</span> 어떻게 놀까요?</h2>
+        <h2 class="secLabel"><i>1</i> 어떻게 놀까요?</h2>
         <div class="modeGrid" id="modeGrid">
-          <button type="button" class="modeBtn" data-mode="online">
-            <span class="modeIco">🌐</span><b>온라인 방</b><small>방 코드로 실시간 대전</small>
-          </button>
-          <button type="button" class="modeBtn" data-mode="local">
-            <span class="modeIco">🏠</span><b>같은 기기</b><small>돌려가며 2~4명</small>
-          </button>
-          <button type="button" class="modeBtn" data-mode="ai">
-            <span class="modeIco">🤖</span><b>AI 대전</b><small>숲속 친구와 혼자</small>
-          </button>
+          <button type="button" class="modeBtn" data-mode="online"><span class="mEmoji">🌐</span><b>온라인 방</b><small>친구와 1:1</small></button>
+          <button type="button" class="modeBtn" data-mode="ai"><span class="mEmoji">🤖</span><b>AI 대전</b><small>혼자서 한 판</small></button>
+          <button type="button" class="modeBtn" data-mode="local"><span class="mEmoji">📱</span><b>같은 기기</b><small>둘이서 번갈아</small></button>
         </div>
-        <div id="onlineNote" class="note hidden"></div>
-        <button type="button" id="btnJoinToggle" class="ghostBtn hidden">🔑 방 코드로 입장</button>
-        <div id="joinBox" class="joinBox hidden">
-          <input id="joinCodeInput" class="codeInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="코드">
-          <button type="button" id="btnJoinGo" class="primaryBtn">입장</button>
+        <div id="onlineWrap" class="onlineWrap hidden">
+          <p class="onlineNote" id="onlineNote"></p>
+          <button type="button" id="btnJoinToggle" class="joinToggle">🔑 초대 코드로 입장</button>
+          <div id="joinBox" class="joinBox hidden">
+            <input id="joinCodeInput" class="codeInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="코드">
+            <button type="button" id="btnJoinGo" class="joinGo">입장!</button>
+          </div>
         </div>
       </div>
-
       <div class="panel">
-        <h2><span class="num">2</span> 나의 동물 친구</h2>
+        <h2 class="secLabel"><i>2</i> 내 동물 말 고르기</h2>
         <div class="animalGrid" id="animalGrid"></div>
-        <div class="row2">
-          <label class="field">내 이름
-            <input id="myName" type="text" maxlength="10" placeholder="이름" autocomplete="off">
-          </label>
-        </div>
-        <div id="othersWrap" class="othersWrap"></div>
       </div>
-
-      <div class="panel">
-        <h2><span class="num">3</span> 규칙과 숲 테마</h2>
-        <div id="homeRules"></div>
-      </div>
-
-      <div class="startWrap">
-        <button type="button" id="btnStart" class="bigBtn">🌿 숲으로 출발!</button>
+      <div class="startArea">
+        <button type="button" id="btnStart" class="bigBtn"><span id="startLabel">🌿 게임 시작!</span></button>
         <p class="startNote" id="startNote"></p>
       </div>
-      <footer style="text-align:center;font-size:11.5px;color:var(--ink2);margin-top:16px;opacity:.85">🌿 FOREST YUT · 자연 친화 숲속 동물 윷놀이</footer>
+      <p class="homeFoot">말 4개 · 빽도 · 업기 · 잡기 · 윷·모 한 번 더 · 지름길<br>한게임 표준 규칙 그대로!</p>
     </div>
   </section>
 
-  <!-- ═════════════ 로비 (온라인) ═════════════ -->
+  <!-- ── 온라인 로비 ── -->
   <section id="scr-lobby" class="screen">
-    <div class="home-shell">
-      <header class="lobbyHead">
-        <div class="badge">🌐 온라인 방</div>
-        <h1>초대 코드</h1>
+    <div class="lobbyShell">
+      <div class="panel lobbyCard">
+        <h2 class="lobbyTitle">🌐 온라인 대전</h2>
+        <p class="lobbySub">친구에게 초대 코드를 알려 주세요!<br><span style="font-size:11.5px;color:#9a6a36">코드를 길게 누르면 복사할 수 있어요</span></p>
         <div class="codeTiles" id="codeTiles"></div>
-        <p class="codeLine">초대 코드: <b id="codeText">····</b></p>
-        <button type="button" id="btnCopyCode" class="ghostBtn">📋 코드 선택해서 복사하기</button>
-        <p class="lobbyTip">친구는 이 윷놀이를 열고 <b>온라인 방 → 🔑 방 코드로 입장</b>에 코드를 넣으면 돼요. 코드를 <b>길게 눌러서</b> 복사해도 돼요.</p>
-      </header>
-
-      <div class="panel">
-        <h2><span class="num">👥</span> 함께하는 친구들 <small id="lobbyCount"></small></h2>
-        <div id="lobbyPlayers" class="lobbyPlayers"></div>
-      </div>
-
-      <div class="panel">
-        <h2><span class="num">📜</span> 이 방의 규칙</h2>
-        <div id="lobbyRules" class="chipWrap"></div>
-        <button type="button" id="btnLobbyRules" class="ghostBtn hidden" style="width:100%;margin-top:10px">✏️ 규칙 바꾸기</button>
-      </div>
-
-      <div class="startWrap">
+        <button type="button" id="btnCopyCode" class="copyBtn">📋 코드 선택하기</button>
+        <div class="lobbyPlayers" id="lobbyPlayers"></div>
+        <p class="lobbyNote" id="lobbyNote"></p>
         <button type="button" id="btnLobbyStart" class="bigBtn hidden">🌿 게임 시작!</button>
-        <p class="startNote" id="lobbyNote"></p>
-        <div style="text-align:center;margin-top:10px">
-          <button type="button" id="btnLobbyLeave" class="ghostBtn">← 나가기</button>
-        </div>
+        <button type="button" id="btnLobbyLeave" class="ghostBtn">← 나가기</button>
+        <p class="lobbyRules">말 4개 · 빽도 · 업기 · 잡기 · 윷·모 한 번 더 · 지름길</p>
       </div>
     </div>
   </section>
 
-  <!-- ═════════════ 게임 ═════════════ -->
+  <!-- ── 게임 ── -->
   <section id="scr-game" class="screen">
-    <header class="topbar">
-      <div class="tb-left">
-        <span id="tbRoom" class="tbChip room hidden"></span>
-        <span id="tbTheme" class="tbChip">🌞 봄햇살 초원</span>
-        <span id="tbRound" class="tbChip hidden"></span>
-      </div>
-      <div class="tb-right">
-        <button type="button" id="btnSound2" class="iconBtn" aria-label="소리 켜기/끄기">🔊</button>
+    <div id="shakeWrap" class="gameWrap">
+      <header class="topbar">
         <button type="button" id="btnMenu" class="iconBtn" aria-label="메뉴">☰</button>
+        <span id="roomChip" class="roomChip hidden"></span>
+        <div id="turnChip" class="turnChip"><i></i><b>댕구</b> 차례</div>
+        <button type="button" id="btnSound" class="iconBtn" aria-label="소리 켜기/끄기">🔊</button>
+      </header>
+      <div id="players" class="players"></div>
+      <div class="boardWrap">
+        <svg id="boardSvg" viewBox="0 0 560 584" preserveAspectRatio="xMidYMid meet" role="img" aria-label="숲속 동물 윷판">
+          <defs id="svgDefs"></defs>
+          <g id="lyBack"></g>
+          <g id="lyBoard"></g>
+          <g id="lyNodes"></g>
+          <g id="lyPieces"></g>
+          <g id="lyMarkers"></g>
+          <g id="lyFx"></g>
+        </svg>
+        <div id="stamp" class="stamp" aria-live="polite"><b></b><small></small></div>
       </div>
-    </header>
-    <div class="gameGrid">
-      <div class="boardCol">
-        <div class="boardWrap">
-          <svg id="boardSvg" viewBox="0 0 560 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="숲속 동물 윷판">
-            <defs id="svgDefs"></defs>
-            <g id="lyBack"></g>
-            <g id="lyBoard"></g>
-            <g id="lyNodes"></g>
-            <g id="lyMarkers"></g>
-            <g id="lyPieces"></g>
-            <g id="lyFx"></g>
-          </svg>
+      <div id="matPanel" class="matPanel">
+        <div id="moveBar" class="moveBar"></div>
+        <div class="matStage"><canvas id="matCanvas"></canvas></div>
+        <div class="powerRow">
+          <div class="powerTrack"><div class="powerFill"></div></div>
+          <span id="powerTxt" class="powerTxt">꾹 눌러 던지기!</span>
         </div>
-      </div>
-      <div class="sideCol">
-        <div id="players" class="players"></div>
-        <div class="throwArea">
-          <canvas id="stickCanvas"></canvas>
-          <div class="resultBanner" id="resultBanner"><b></b><small></small></div>
-          <div class="gameHint" id="gameHint"></div>
-          <div class="moveBar" id="moveBar"></div>
-          <button type="button" id="throwBtn" class="throwBtn"><span>🌿 윷을 던져요!</span></button>
-        </div>
-        <div class="logStrip" id="logStrip"></div>
+        <button id="throwBtn" class="throwBtn" type="button" disabled>
+          <span class="tbMain">던지기!</span>
+          <span class="tbSub">꾹 누르면 힘 조절</span>
+        </button>
       </div>
     </div>
   </section>
 
-  <!-- ═════════════ 시트: 규칙(로비 방장) ═════════════ -->
-  <div id="sheet-lobby-rules" class="sheet hidden">
-    <div class="sheetCard">
-      <div class="sheetHead">
-        <h3>✏️ 방 규칙 바꾸기</h3>
-        <button type="button" class="sheetClose" data-close="sheet-lobby-rules">✕</button>
-      </div>
-      <div id="lobbyRulesEditor"></div>
-      <button type="button" id="btnLobbyRulesApply" class="bigBtn" style="margin-top:14px;min-height:54px;font-size:20px">이 규칙으로 바꾸기</button>
-    </div>
-  </div>
-
-  <!-- ═════════════ 시트: 게임 메뉴 ═════════════ -->
+  <!-- ── 메뉴 시트 ── -->
   <div id="sheet-menu" class="sheet hidden">
     <div class="sheetCard">
-      <div class="sheetHead">
-        <h3>☰ 게임 메뉴</h3>
-        <button type="button" class="sheetClose" data-close="sheet-menu">✕</button>
-      </div>
-      <div id="menuChips" class="ruleSummary"></div>
-      <div id="menuMemo" class="note hidden"></div>
-      <div class="menuList">
-        <button type="button" id="btnMenuRematch">🔁 같은 규칙으로 한 판 더</button>
-        <button type="button" id="btnMenuRulesText">📜 규칙 자세히 보기</button>
-        <button type="button" id="btnMenuLeave" class="danger">🚪 그만하고 나가기</button>
-      </div>
-      <div id="menuRulesText" class="note hidden" style="line-height:1.7"></div>
+      <div class="sheetHead"><h2>☰ 메뉴</h2><button type="button" class="sheetClose" data-close aria-label="닫기">✕</button></div>
+      <div class="menuRulesLine">말 4개 · 빽도 · 업기 · 잡으면 한 번 더 · 윷·모 한 번 더 · 지름길</div>
+      <button type="button" id="btnMenuSound" class="menuBtn">🔊 소리 끄기</button>
+      <button type="button" id="btnMenuRules" class="menuBtn">📜 규칙 보기</button>
+      <div id="menuRulesText" class="menuRulesText hidden"></div>
+      <button type="button" id="btnMenuLeave" class="menuBtn danger">🚪 그만하고 나가기</button>
     </div>
   </div>
 
-  <!-- ═════════════ 승리 오버레이 ═════════════ -->
+  <!-- ── 승리 ── -->
   <div id="overlay-win" class="overlay hidden">
     <div class="winCard" id="winCard">
-      <div class="trophy">🏆</div>
+      <div class="winBurst">🏆</div>
       <h2 id="winTitle">승리!</h2>
       <div class="wNames" id="winNames"></div>
-      <div class="memoBox hidden" id="winMemo"></div>
-      <div class="wBtns">
-        <button type="button" id="btnWinAgain" class="primaryBtn" style="min-height:52px">🔁 한 판 더!</button>
-        <button type="button" id="btnWinHome" class="ghostBtn" style="min-height:52px">🏠 설정으로</button>
+      <div class="winBtns">
+        <button type="button" id="btnWinAgain" class="bigBtn">🔁 한 판 더!</button>
+        <button type="button" id="btnWinHome" class="ghostBtn">🏠 처음으로</button>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 </div>
+
 <script>
 'use strict';
 /* ══════════════════════════ 0. 유틸 ══════════════════════════ */
@@ -684,33 +450,28 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
+function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
-/* ══════════════════════════ 1. 상수 (말판·결과·테마) ══════════════════════════ */
+/* ══════════════════════════ 1. 상수 (동물·말판) ══════════════════════════ */
 const ANIMALS = [
-  { id: 'dog', name: '율무', desc: '흰 강아지' },
-  { id: 'rabbit', name: '토수', desc: '폭신 토끼' },
-  { id: 'bear', name: '곰돌이', desc: '포근한 곰' },
-  { id: 'fox', name: '여우', desc: '영리한 여우' },
-  { id: 'cat', name: '고양이', desc: '새침 고양이' },
-  { id: 'squirrel', name: '다람쥐', desc: '도토리 다람쥐' },
+  { id: 'danggu', name: '댕구', isNew: true },
+  { id: 'dog', name: '율무' },
+  { id: 'rabbit', name: '토수' },
+  { id: 'bear', name: '곰돌이' },
+  { id: 'fox', name: '여우' },
+  { id: 'cat', name: '고양이' },
+  { id: 'squirrel', name: '다람쥐' },
 ];
 const ANIMAL_BY_ID = {}; ANIMALS.forEach((a) => { ANIMAL_BY_ID[a.id] = a; });
-const PLAYER_COLORS = ['#e2574c', '#3f78d8', '#e9a21f', '#9a5fd0'];
-const THEMES = [
-  { id: 'spring', name: '봄햇살 초원', emoji: '🌞', sw: ['#cfe9a6', '#d4a66a', '#f4c23f'] },
-  { id: 'autumn', name: '가을 단풍숲', emoji: '🍂', sw: ['#f1d49b', '#cf9557', '#eda22c'] },
-  { id: 'night', name: '반딧불 밤숲', emoji: '🌙', sw: ['#24443f', '#86653f', '#ffd66b'] },
-];
-const THEME_BY_ID = {}; THEMES.forEach((t) => { THEME_BY_ID[t.id] = t; });
+const PLAYER_COLORS = ['#ff3b30', '#1e78ff', '#f5a000', '#8b3cff'];
 const ROLL_LABEL = { do: '도', gae: '개', geol: '걸', yut: '윷', mo: '모', back: '빽도', nak: '낙' };
-const ROLL_DESC = { do: '1칸 · 돼지', gae: '2칸 · 강아지', geol: '3칸 · 양', yut: '4칸 · 소 · 한 번 더', mo: '5칸 · 말 · 한 번 더', back: '뒤로 1칸!', nak: '판 밖으로! 차례 넘어감' };
+const ROLL_SUB = { do: '1칸!', gae: '2칸!', geol: '3칸!', yut: '4칸! 한 번 더!', mo: '5칸! 한 번 더!', back: '뒤로 1칸!', nak: '판 밖!' };
 const ROLL_STEPS = { do: 1, gae: 2, geol: 3, yut: 4, mo: 5, back: -1, nak: 0 };
-const ACORN = ['o3', 'o9', 'o17'];   // 🌰 황금 도토리 — 한 번 더
-const WIND = ['o7', 'o13'];          // 🍃 바람길 — +1칸
-const SHELTER = ['o2', 'o16'];       // ⛺ 쉼터 — 안전지대
+const ACORN = ['o3', 'o9', 'o17'];
+const WIND = ['o7', 'o13'];
+const SHELTER = ['o2', 'o16'];
 
-/* 말판 29칸 — 바깥 20칸(o0..o19), 대각선 8칸(a1 a2 a4 a5 b1 b2 b4 b5), 방(c)
-   o0 = 출발·도착(참먹이, 오른쪽 아래). 시계 반대 방향: o0 → o1..o4 → o5(모) → .. → o10(뒷모) → .. → o15(찌모) → .. → o19 → o0 */
+/* 말판 29칸 — 바깥 20칸(o0..o19), 대각선 8칸, 방(c). o0 = 출발·도착(오른쪽 아래) */
 const OUTER_GRID = [[5,5],[5,4],[5,3],[5,2],[5,1],[5,0],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5],[4,5]];
 const NODES = {};
 OUTER_GRID.forEach(([gx, gy], i) => {
@@ -724,6 +485,8 @@ Object.assign(NODES, {
   b4: { x: 346.67, y: 380.67, kind: 'diag' }, b5: { x: 413.33, y: 447.33, kind: 'diag' },
 });
 const ALL_NODES = ['o0','o1','o2','o3','o4','o5','o6','o7','o8','o9','o10','o11','o12','o13','o14','o15','o16','o17','o18','o19','a1','a2','a4','a5','b1','b2','b4','b5','c'];
+const NODE_R = { corner: 33, center: 34, outer: 22, diag: 19 };
+const CORNER_LABEL = { o0: '출발', o5: '모', o10: '뒷모', o15: '찌모', c: '방' };
 
 /* ══════════════════════════ 2. 규칙 엔진 (app.py와 같은 규칙) ══════════════════════════ */
 function stepForward(pos, lane) {
@@ -827,7 +590,7 @@ function newGame(config, players) {
     players: players.map((p, i) => ({
       id: p.id || ('p' + i),
       name: String(p.name || ('플레이어' + (i + 1))).slice(0, 12),
-      animal: ANIMAL_BY_ID[p.animal] ? p.animal : 'dog',
+      animal: ANIMAL_BY_ID[p.animal] ? p.animal : 'danggu',
       isAI: !!p.isAI,
       team: teamsActive ? (i % 2) : null,
       pieces: Array.from({ length: config.pieces }, (_, k) => ({ pid: k, status: 'wait' })),
@@ -844,7 +607,7 @@ function newGame(config, players) {
 }
 function rollSticks(cfg, rnd) {
   rnd = rnd || Math.random;
-  const sticks = [0, 0, 0, 0].map(() => (rnd() < 0.5 ? 1 : 0)); // 1 = 배(평평한 면) 위
+  const sticks = [0, 0, 0, 0].map(() => (rnd() < 0.5 ? 1 : 0));
   const flat = sticks[0] + sticks[1] + sticks[2] + sticks[3];
   let result;
   if (cfg.rules.backdo && sticks[0] === 1 && flat === 1) result = 'back';
@@ -936,7 +699,6 @@ function applyMove(state, move) {
     }
   }
   if (st) {
-    // 🍃 바람길: 한 칸 더
     if (cfg.rules.events && WIND.indexOf(st.pos) >= 0) {
       const nx = stepForward(st.pos, st.lane);
       st.pos = nx.pos; st.lane = nx.lane;
@@ -971,7 +733,6 @@ function applyMove(state, move) {
       if (cfg.rules.events && SHELTER.indexOf(dest) >= 0) info.events.push('shelter');
     }
   }
-  // 한 번 더 / 승리 / 차례 넘기기
   const res = info.result;
   let extra = false;
   if (info.captured.length && cfg.rules.captureExtra) extra = true;
@@ -1094,33 +855,11 @@ const Sound = (() => {
     } catch (e) { return null; }
   }
   function unlock() { getCtx(); }
-  function knock(when, freq, gain, dur) {
-    const c = getCtx(); if (!c) return;
-    try {
-      when = when || 0; freq = freq || 1000; gain = gain || 0.2; dur = dur || 0.045;
-      const t = c.currentTime + when;
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(freq, t);
-      o.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 0.35), t + dur * 1.7);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(gain, t + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 2.4);
-      o.connect(g); g.connect(c.destination);
-      o.start(t); o.stop(t + dur * 2.6 + 0.03);
-      if (!noiseBuf) {
-        noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.08), c.sampleRate);
-        const d = noiseBuf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
-      }
-      const src = c.createBufferSource(); src.buffer = noiseBuf;
-      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * 1.9; bp.Q.value = 1.1;
-      const ng = c.createGain();
-      ng.gain.setValueAtTime(gain * 0.9, t);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
-      src.connect(bp); bp.connect(ng); ng.connect(c.destination);
-      src.start(t); src.stop(t + 0.1);
-    } catch (e) {}
+  function ensureNoise(c) {
+    if (noiseBuf) return;
+    noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.09), c.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
   }
   function tone(freq, when, dur, type, gain) {
     const c = getCtx(); if (!c) return;
@@ -1135,25 +874,79 @@ const Sound = (() => {
       o.start(t); o.stop(t + (dur || 0.2) + 0.04);
     } catch (e) {}
   }
-  function clatter() { knock(0.02, 1300, 0.2, 0.045); knock(0.3, 1000, 0.17, 0.04); knock(0.6, 1250, 0.2, 0.045); knock(0.74, 820, 0.13, 0.04); knock(0.84, 1100, 0.09, 0.035); }
+  function clack(strength) {
+    const c = getCtx(); if (!c) return;
+    strength = strength || 1;
+    try {
+      const t = c.currentTime;
+      const f = 820 + Math.random() * 820;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(140, t + 0.055);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.3 * strength, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.15);
+      ensureNoise(c);
+      const src = c.createBufferSource(); src.buffer = noiseBuf;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1300 + Math.random() * 900; bp.Q.value = 1.2;
+      const ng = c.createGain(); ng.gain.setValueAtTime(0.26 * strength, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+      src.connect(bp); bp.connect(ng); ng.connect(c.destination); src.start(t); src.stop(t + 0.1);
+    } catch (e) {}
+  }
   function jingle(result) {
-    const seqs = { do: [523, 659], gae: [550, 698], geol: [587, 740], yut: [523, 659, 784, 1047], mo: [659, 784, 988, 1319], back: [440, 330], nak: [330, 220] };
+    const seqs = {
+      do: [523, 659], gae: [550, 698], geol: [587, 740],
+      yut: [523, 659, 784, 1047], mo: [659, 784, 988, 1319],
+      back: [440, 330], nak: [330, 220],
+    };
     const notes = seqs[result] || [523];
-    notes.forEach((f, i) => tone(f, 0.03 + i * 0.085, 0.2, result === 'nak' || result === 'back' ? 'sawtooth' : 'triangle', result === 'nak' ? 0.07 : 0.09));
+    notes.forEach((f, i) => tone(f, 0.02 + i * 0.085, 0.22, result === 'nak' || result === 'back' ? 'sawtooth' : 'triangle', result === 'nak' ? 0.07 : 0.1));
+    if (result === 'yut' || result === 'mo') tone(1568, 0.02 + notes.length * 0.085, 0.34, 'sine', 0.07);
   }
   return {
-    unlock: unlock, clatter: clatter, jingle: jingle,
-    hop: () => knock(0, 720, 0.07, 0.03),
-    tap: () => knock(0, 1500, 0.05, 0.02),
-    capture: () => { knock(0, 620, 0.22, 0.05); tone(660, 0.02, 0.12, 'triangle', 0.12); tone(880, 0.1, 0.16, 'triangle', 0.12); },
-    finish: () => { knock(0, 900, 0.14, 0.05); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.02 + i * 0.08, 0.22, 'triangle', 0.12)); },
-    win: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.32, 'triangle', 0.13)); },
-    fail: () => tone(240, 0, 0.2, 'sawtooth', 0.07),
+    unlock: unlock, clack: clack, jingle: jingle,
+    hop: () => clack(0.45),
+    tap: () => tone(880, 0, 0.07, 'triangle', 0.08),
+    capture: () => {
+      clack(1.2); tone(330, 0.01, 0.16, 'sawtooth', 0.1);
+      tone(660, 0.05, 0.14, 'triangle', 0.12); tone(880, 0.13, 0.18, 'triangle', 0.12);
+      [1047, 1319].forEach((f, i) => tone(f, 0.24 + i * 0.08, 0.22, 'triangle', 0.1));
+    },
+    finish: () => { clack(0.8); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.03 + i * 0.08, 0.22, 'triangle', 0.12)); },
+    win: () => {
+      [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * 0.11, 0.34, 'triangle', 0.13));
+      [262, 330, 392].forEach((f) => tone(f, 0, 0.6, 'sine', 0.06));
+    },
+    fail: () => tone(240, 0, 0.2, 'sawtooth', 0.08),
   };
 })();
 
 /* ══════════════════════════ 4. 동물 친구 그림 (인라인 SVG) ══════════════════════════ */
 const ANIMAL_ART = {
+  danggu: `<g>
+    <path d="M-12 12 Q-12 3 0 3 Q12 3 12 12 Q12 17 0 17 Q-12 17 -12 12Z" fill="#fbf6ea"/>
+    <path d="M-12 9.5 Q0 14.5 12 9.5 L10.5 14.6 Q0 19 -10.5 14.6 Z" fill="#2b7bff"/>
+    <path d="M0 14.8 L-4.6 21 L0 19.4 L4.6 21 Z" fill="#1a5fe0"/>
+    <ellipse cx="-13.5" cy="-7" rx="6" ry="10.5" transform="rotate(-24 -13.5 -7)" fill="#8a5a2c"/>
+    <ellipse cx="13.5" cy="-7" rx="6" ry="10.5" transform="rotate(24 13.5 -7)" fill="#8a5a2c"/>
+    <ellipse cx="-13" cy="-8" rx="3" ry="6.5" transform="rotate(-24 -13 -8)" fill="#b17c4a" opacity=".75"/>
+    <ellipse cx="13" cy="-8" rx="3" ry="6.5" transform="rotate(24 13 -8)" fill="#b17c4a" opacity=".75"/>
+    <g transform="translate(-15 -15) rotate(-28)"><path d="M0 0 L-7 -4.5 L-7 4.5 Z" fill="#2b7bff" stroke="#1a4fc0" stroke-width="1"/><path d="M0 0 L7 -4.5 L7 4.5 Z" fill="#2b7bff" stroke="#1a4fc0" stroke-width="1"/><circle r="2.4" fill="#5aa0ff" stroke="#1a4fc0" stroke-width="1"/></g>
+    <ellipse cx="0" cy="-5" rx="14.5" ry="13" fill="#fffdf6"/>
+    <ellipse cx="6.8" cy="-8.5" rx="5.4" ry="5" fill="#b9814f" opacity=".92"/>
+    <ellipse cx="0" cy="2.8" rx="8" ry="6.2" fill="#ffffff"/>
+    <ellipse cx="-5.8" cy="-6.2" rx="2.2" ry="2.7" fill="#2c1c12"/>
+    <ellipse cx="5.8" cy="-6.2" rx="2.2" ry="2.7" fill="#2c1c12"/>
+    <circle cx="-6.5" cy="-7.2" r=".9" fill="#fff"/><circle cx="5.1" cy="-7.2" r=".9" fill="#fff"/>
+    <ellipse cx="0" cy="-0.2" rx="3.2" ry="2.4" fill="#33231a"/>
+    <ellipse cx="-0.9" cy="-0.9" rx="1" ry=".6" fill="#9c8878"/>
+    <path d="M-3.6 2.2 Q0 5.4 3.6 2.2 Q2.8 7.8 0 7.8 Q-2.8 7.8 -3.6 2.2 Z" fill="#7a3b2e"/>
+    <path d="M-1.9 4.8 Q0 9.2 1.9 4.8 Z" fill="#ff7f96"/>
+    <ellipse cx="-10.2" cy="1" rx="2.5" ry="1.7" fill="#ffb3b3" opacity=".75"/>
+    <ellipse cx="10.2" cy="1" rx="2.5" ry="1.7" fill="#ffb3b3" opacity=".75"/>
+  </g>`,
   dog: `<g>
     <path d="M-12 12 Q-12 3 0 3 Q12 3 12 12 Q12 17 0 17 Q-12 17 -12 12Z" fill="#f7efdc"/>
     <ellipse cx="-13.5" cy="-7" rx="6" ry="10.5" transform="rotate(-24 -13.5 -7)" fill="#a5703e"/>
@@ -1268,195 +1061,124 @@ const ANIMAL_ART = {
     <ellipse cx="9.8" cy="1.8" rx="2.5" ry="1.7" fill="#ffb08a" opacity=".6"/>
   </g>`,
 };
-function animalArt(id) { return ANIMAL_ART[id] || ANIMAL_ART.dog; }
+function animalArt(id) { return ANIMAL_ART[id] || ANIMAL_ART.danggu; }
 function animalBust(id) { return '<svg viewBox="-26 -30 54 54" aria-hidden="true">' + animalArt(id) + '</svg>'; }
 
-/* ══════════════════════════ 5. 숲속 윷판 그리기 (인라인 SVG) ══════════════════════════ */
-const NODE_R = { corner: 30, center: 33, outer: 21, diag: 19 };
-const CORNER_LABEL = { o0: '출발·도착', o5: '모', o10: '뒷모', o15: '찌모' };
-function srand(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return ((s & 0xffff) / 0xffff); }; }
-
-function acornIcon(x, y) {
-  return `<g transform="translate(${x} ${y + 0.5})"><ellipse cx="0" cy="2.2" rx="5.2" ry="6.4" fill="#b06a2f"/><ellipse cx="-1.6" cy="3.4" rx="1.8" ry="3" fill="#d99a5c" opacity=".7"/><path d="M-6.4 -1.2 Q0 -6.6 6.4 -1.2 L6.4 0.8 Q0 -2.4 -6.4 0.8 Z" fill="#6f4220"/><path d="M0 -5.6 v-2.6" stroke="#6f4220" stroke-width="1.8" stroke-linecap="round"/></g>`;
-}
-function windIcon(x, y) {
-  return `<g transform="translate(${x} ${y})" fill="none" stroke="#3d8a6e" stroke-width="1.9" stroke-linecap="round"><path d="M-7 2.2 q3 -5.4 6.4 -2 q2.6 2.8 -1.4 3.8 q-2.2 .5 -3 -1.4"/><path d="M-2.4 5.4 q5.6 1.4 8.6 -2.2"/><path d="M3 -4.6 q3 -2 4.2 .6"/></g>`;
-}
-function tentIcon(x, y) {
-  return `<g transform="translate(${x} ${y})"><path d="M-7 5 L0 -5.5 L7 5 Z" fill="#cf7436"/><path d="M0 -5.5 L0 5 L4 5 L1.6 -2.4 Z" fill="#ffe9c8" opacity=".85"/><path d="M0 -5.5 L0 -8.5" stroke="#7a4a20" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -8.5 L4 -7.2 L0 -5.9 Z" fill="#f4c23f"/></g>`;
-}
-function flagIcon(x, y) {
-  return `<g transform="translate(${x} ${y})"><path d="M-5 8 L-5 -8" stroke="#7a4a20" stroke-width="2.2" stroke-linecap="round"/><path d="M-5 -8 L7 -4.4 L-5 -0.8 Z" fill="#e2574c"/><path d="M-8.5 8 L-1.5 8" stroke="#7a4a20" stroke-width="2.2" stroke-linecap="round"/></g>`;
-}
-
-function boardDefs() {
+/* ══════════════════════════ 5. 한게임풍 윷판 그리기 (인라인 SVG) ══════════════════════════ */
+function boardDefsSVG() {
   return `
-  <linearGradient id="g-meadow" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" style="stop-color:var(--sky1)"/><stop offset=".13" style="stop-color:var(--sky2)"/><stop offset=".2" style="stop-color:var(--grass2)"/><stop offset=".62" style="stop-color:var(--grass1)"/><stop offset="1" style="stop-color:var(--grass3)"/>
-  </linearGradient>
   <linearGradient id="g-wood" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" style="stop-color:var(--board1)"/><stop offset=".55" style="stop-color:var(--board2)"/><stop offset="1" style="stop-color:var(--board3)"/>
+    <stop offset="0" stop-color="#a05e2c"/><stop offset=".45" stop-color="#743d16"/><stop offset="1" stop-color="#4a2109"/>
   </linearGradient>
   <linearGradient id="g-woodEdge" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" style="stop-color:var(--board2)"/><stop offset="1" style="stop-color:var(--board3)"/>
+    <stop offset="0" stop-color="#6b3411"/><stop offset="1" stop-color="#341403"/>
   </linearGradient>
-  <radialGradient id="g-btn" cx=".36" cy=".28" r=".9">
-    <stop offset="0" stop-color="#fbf0d2"/><stop offset=".55" stop-color="#e6c893"/><stop offset="1" stop-color="#bd8f57"/>
-  </radialGradient>
-  <radialGradient id="g-gold" cx=".5" cy=".5" r=".5">
-    <stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".55" stop-color="#f4c23f" stop-opacity=".5"/><stop offset="1" stop-color="#f4c23f" stop-opacity="0"/>
-  </radialGradient>
-  <linearGradient id="g-leaf" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#f6c843"/><stop offset="1" stop-color="#d99a1f"/>
+  <linearGradient id="g-mat" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffea98"/><stop offset=".5" stop-color="#f4c352"/><stop offset="1" stop-color="#d99a26"/>
   </linearGradient>
-  <radialGradient id="g-sun" cx=".5" cy=".5" r=".5">
-    <stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffeaa0" stop-opacity=".5"/><stop offset="1" stop-color="#ffeaa0" stop-opacity="0"/>
+  <radialGradient id="g-node" cx=".38" cy=".3" r=".85">
+    <stop offset="0" stop-color="#fffef4"/><stop offset=".6" stop-color="#ffefc2"/><stop offset="1" stop-color="#e8bb62"/>
   </radialGradient>
-  <linearGradient id="g-water" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" style="stop-color:var(--water2)"/><stop offset="1" style="stop-color:var(--water)"/>
+  <radialGradient id="g-nodeCorner" cx=".38" cy=".3" r=".85">
+    <stop offset="0" stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe6a6"/><stop offset="1" stop-color="#e0a63e"/>
+  </radialGradient>
+  <linearGradient id="g-plaque" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c73a1e"/><stop offset="1" stop-color="#8e220d"/>
   </linearGradient>
-  <filter id="f-blur" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="7"/></filter>
-  <clipPath id="clipFace"><rect x="48" y="82" width="464" height="464" rx="24"/></clipPath>`;
+  <pattern id="p-weave" width="18" height="18" patternUnits="userSpaceOnUse">
+    <path d="M0 4.5 H18 M0 13.5 H18 M4.5 0 V18 M13.5 0 V18" stroke="#b57a14" stroke-opacity=".32" stroke-width="1.6"/>
+    <path d="M0 9 H18 M9 0 V18" stroke="#fff3b8" stroke-opacity=".5" stroke-width="1.4"/>
+  </pattern>
+  <pattern id="p-weave2" width="54" height="54" patternUnits="userSpaceOnUse">
+    <path d="M0 0 L54 54 M54 0 L0 54" stroke="#b57a14" stroke-opacity=".2" stroke-width="2"/>
+  </pattern>
+  <clipPath id="clipMat"><rect x="38" y="62" width="484" height="488" rx="22"/></clipPath>
+  <filter id="f-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>`;
 }
-
-function treeSVG(x, by, sc, cls) {
-  return `<g transform="translate(${x} ${by}) scale(${sc})"><g class="${cls}">
-    <rect x="-7" y="-6" width="14" height="36" rx="5" fill="#7a5230"/><rect x="-3" y="-6" width="5" height="36" rx="2.5" fill="#95683e" opacity=".6"/>
-    <circle cx="-24" cy="-22" r="26" class="c2"/><circle cx="24" cy="-20" r="25" class="c2"/>
-    <circle cx="0" cy="-42" r="30" class="c1"/><circle cx="-14" cy="-50" r="14" class="c3" opacity=".8"/><circle cx="16" cy="-36" r="15" class="c3" opacity=".55"/>
-  </g></g>`;
+function boardBackSVG() {
+  return '<ellipse cx="280" cy="572" rx="252" ry="13" fill="rgba(20,55,8,.4)" filter="url(#f-blur)"/>';
 }
-function flowerSVG(x, y, color, sc) {
-  let p = '';
-  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; p += `<circle cx="${(Math.cos(a) * 4).toFixed(1)}" cy="${(Math.sin(a) * 4).toFixed(1)}" r="2.9"/>`; }
-  return `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M0 2 Q-1 9 1 14" fill="none" stroke="#4f8a3c" stroke-width="1.6" stroke-linecap="round"/><g fill="${color}">${p}</g><circle r="2.2" fill="#f6c843"/></g>`;
-}
-function mushroomSVG(x, y, sc) {
-  return `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-3.5" y="-2" width="7" height="10" rx="3" fill="#f6ead0"/><path d="M-11 -1 Q-11 -13 0 -13 Q11 -13 11 -1 Z" fill="#d9534a"/><circle cx="-4.5" cy="-6.5" r="2" fill="#fff4e0"/><circle cx="3.5" cy="-8" r="1.5" fill="#fff4e0"/><circle cx="5" cy="-4" r="1.2" fill="#fff4e0"/></g>`;
-}
-function bushSVG(x, y, sc) {
-  return `<g transform="translate(${x} ${y}) scale(${sc})"><circle cx="-14" cy="0" r="13" class="c2"/><circle cx="13" cy="1" r="12" class="c2"/><circle cx="0" cy="-8" r="15" class="c1"/><circle cx="-5" cy="-12" r="7" class="c3" opacity=".7"/></g>`;
-}
-
-function sceneBackSVG() {
+function boardFrameSVG() {
   let s = '';
-  s += '<rect x="0" y="0" width="560" height="640" fill="url(#g-meadow)"/>';
-  s += '<circle cx="36" cy="6" r="170" fill="url(#g-sun)" opacity=".9"/>';
-  s += '<g opacity=".13" fill="#fff9dc"><polygon points="0,0 120,0 300,640 170,640"/><polygon points="160,0 235,0 460,640 380,640"/><polygon points="300,0 336,0 560,560 520,640"/></g>';
-  // 먼 초원 물결
-  s += '<ellipse cx="86" cy="600" rx="200" ry="70" class="g2" opacity=".65"/>';
-  s += '<ellipse cx="490" cy="618" rx="200" ry="64" class="g2" opacity=".6"/>';
-  // 시냇물
-  s += '<path d="M-10 592 C 90 568, 170 622, 280 602 S 470 614, 570 588 L 570 652 L -10 652 Z" fill="url(#g-water)"/>';
-  s += '<path d="M-10 601 C 90 578, 170 630, 280 611 S 470 623, 570 597" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="2.4" class="flow" stroke-linecap="round"/>';
-  s += '<path d="M40 622 C 110 610, 160 636, 230 624 S 380 630, 440 620" fill="none" stroke="#ffffff" stroke-opacity=".32" stroke-width="1.7" class="flow"/>';
-  // 냇가 조약돌
-  [[120, 592, 7, 3.4], [335, 610, 8, 3.6], [505, 592, 6, 3], [215, 626, 5, 2.4], [410, 634, 6, 2.8]].forEach(([x, y, rx, ry]) => {
-    s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#cdbfa6"/><ellipse cx="${x - 1.5}" cy="${y - 1}" rx="${rx * 0.5}" ry="${ry * 0.4}" fill="#efe6d2" opacity=".7"/>`;
+  s += '<rect x="22" y="46" width="516" height="520" rx="32" fill="url(#g-woodEdge)" stroke="#2b1002" stroke-width="5"/>';
+  s += '<rect x="27" y="51" width="506" height="510" rx="28" fill="url(#g-wood)" stroke="rgba(255,220,160,.35)" stroke-width="2"/>';
+  // 프레임 나뭇결
+  s += '<g clip-path="url(#clipMat)" fill="none" stroke="#3a1c07" stroke-opacity=".35" stroke-width="2">';
+  s += '<rect x="30" y="50" width="500" height="12" fill="none"/>';
+  s += '</g>';
+  // 모서리 장식 못
+  [[40,64],[520,64],[40,548],[520,548]].forEach(([x, y]) => {
+    s += `<circle cx="${x}" cy="${y}" r="6.5" fill="#ffd24a" stroke="#6b3a08" stroke-width="2"/><circle cx="${x - 1.5}" cy="${y - 1.5}" r="2" fill="#fff3b0"/>`;
   });
-  // 돌마당 징검다리 (판 앞쪽 두 귀퉁이)
-  [[30, 560, 11, 5], [19, 574, 10, 4.5], [33, 587, 9, 4], [526, 558, 11, 5], [541, 572, 10, 4.5], [528, 585, 9, 4]].forEach(([x, y, rx, ry]) => {
-    s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#b7a88c"/><ellipse cx="${x}" cy="${y - 1.6}" rx="${rx * 0.95}" ry="${ry * 0.9}" fill="#e4d7bd"/><ellipse cx="${x - rx * 0.3}" cy="${y - 2.4}" rx="${rx * 0.42}" ry="${ry * 0.36}" fill="#f7efdd" opacity=".8"/>`;
-  });
-  // 나무들 (위쪽)
-  s += treeSVG(46, 66, 0.92, 'sway');
-  s += treeSVG(514, 62, 1.02, 'sway s2');
-  s += treeSVG(255, 40, 0.62, 'sway s3');
-  s += treeSVG(392, 34, 0.5, 'sway s2');
-  // 덤불
-  s += bushSVG(20, 568, 0.9) + bushSVG(540, 574, 0.85);
-  // 야생화들
-  const rnd = srand(11);
-  const cols = ['#ff9db5', '#fff2f5', '#ffd25e', '#c7a6ff', '#ff8f7a'];
-  const spots = [[18, 120], [20, 190], [16, 262], [22, 338], [17, 412], [21, 480], [538, 110], [542, 188], [538, 262], [543, 352], [539, 428], [543, 500], [60, 578], [150, 574], [250, 584], [370, 578], [470, 582], [520, 556], [30, 548], [300, 572], [430, 588]];
-  spots.forEach(([x, y], i) => {
-    s += flowerSVG(x, y, cols[Math.floor(rnd() * cols.length)], 0.7 + rnd() * 0.5);
-  });
-  // 버섯
-  s += mushroomSVG(528, 616, 1) + mushroomSVG(46, 622, 0.85) + mushroomSVG(112, 566, 0.7);
-  // 풀잎 몇 포기
-  [[70, 588], [300, 626], [480, 626], [12, 610], [548, 606]].forEach(([x, y]) => {
-    s += `<path d="M${x} ${y} q-2 -10 -7 -13 M${x} ${y} q1 -11 5 -15 M${x} ${y} q4 -7 9 -8" fill="none" stroke="#4f8f3e" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
-  });
+  // 전통 멍석 판면
+  s += '<rect x="38" y="62" width="484" height="488" rx="22" fill="url(#g-mat)" stroke="#6b3410" stroke-width="4"/>';
+  s += '<rect x="38" y="62" width="484" height="488" rx="22" fill="url(#p-weave)"/>';
+  s += '<rect x="38" y="62" width="484" height="488" rx="22" fill="url(#p-weave2)"/>';
+  s += '<rect x="46" y="70" width="468" height="472" rx="17" fill="none" stroke="#a8651a" stroke-width="3" stroke-dasharray="10 7" opacity=".8"/>';
+  // 길 — 진한 먹빛 갈색 굵은 선 + 금빛 꿰맴
+  const pathMain = 'fill="none" stroke="#6d240a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"';
+  const pathCore = 'fill="none" stroke="#ffd67a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 14"';
+  s += `<rect x="80" y="114" width="400" height="400" rx="20" ${pathMain}/>`;
+  s += `<line x1="80" y1="114" x2="480" y2="514" ${pathMain}/>`;
+  s += `<line x1="480" y1="114" x2="80" y2="514" ${pathMain}/>`;
+  s += `<rect x="80" y="114" width="400" height="400" rx="20" ${pathCore}/>`;
+  s += `<line x1="80" y1="114" x2="480" y2="514" ${pathCore}/>`;
+  s += `<line x1="480" y1="114" x2="80" y2="514" ${pathCore}/>`;
+  // 상단 명패
+  s += '<rect x="204" y="30" width="152" height="30" rx="15" fill="url(#g-plaque)" stroke="#4a1405" stroke-width="3"/>';
+  s += '<text x="280" y="45" dy=".36em" text-anchor="middle" font-family="Jua, Pretendard, sans-serif" font-size="16" fill="#ffe9ac" letter-spacing="1">숲속 윷놀이</text>';
   return s;
 }
-
-function boardSVG() {
-  let s = '';
-  s += '<rect x="42" y="86" width="484" height="484" rx="36" fill="rgba(24,34,12,.5)" filter="url(#f-blur)"/>';
-  s += '<rect x="36" y="70" width="488" height="488" rx="32" fill="url(#g-woodEdge)"/>';
-  s += '<rect x="36" y="70" width="488" height="488" rx="32" fill="none" stroke="rgba(58,34,10,.55)" stroke-width="3"/>';
-  s += '<rect x="48" y="82" width="464" height="464" rx="24" fill="url(#g-wood)"/>';
-  // 나무 결
-  let g = '';
-  for (let i = 0; i < 15; i++) {
-    const y = 98 + i * 30 + ((i * 7) % 6);
-    g += `<path d="M50 ${y} C 130 ${y - 5}, 200 ${y + 6}, 280 ${y} S 430 ${y - 5}, 512 ${y + 2}"/>`;
-  }
-  g += '<ellipse cx="150" cy="300" rx="9" ry="5" fill="none"/><ellipse cx="150" cy="300" rx="4" ry="2"/><ellipse cx="420" cy="188" rx="8" ry="4.5" fill="none"/><ellipse cx="300" cy="432" rx="10" ry="5" fill="none"/>';
-  s += `<g clip-path="url(#clipFace)" fill="none" stroke="var(--board3)" stroke-opacity=".22" stroke-width="2" stroke-linecap="round">${g}</g>`;
-  // 길 (연결선)
-  s += '<rect x="80" y="114" width="400" height="400" rx="16" fill="none" stroke="rgba(255,238,192,.5)" stroke-width="7" stroke-linejoin="round"/>';
-  s += '<line x1="480" y1="114" x2="80" y2="514" stroke="rgba(255,238,192,.42)" stroke-width="6" stroke-linecap="round"/>';
-  s += '<line x1="80" y1="114" x2="480" y2="514" stroke="rgba(255,238,192,.42)" stroke-width="6" stroke-linecap="round"/>';
-  // 앞면 테두리 하이라이트
-  s += '<rect x="48" y="82" width="464" height="464" rx="24" fill="none" stroke="rgba(255,246,216,.55)" stroke-width="2.5"/>';
-  s += '<rect x="52" y="86" width="456" height="456" rx="21" fill="none" stroke="rgba(70,40,12,.25)" stroke-width="2"/>';
-  return s;
-}
-
 function nodeSVG(id) {
   const n = NODES[id];
   const r = NODE_R[n.kind];
+  const isCorner = n.kind === 'corner' || n.kind === 'center';
   let s = '';
-  s += `<ellipse cx="${n.x}" cy="${(n.y + r * 0.6).toFixed(1)}" rx="${(r * 1.02).toFixed(1)}" ry="${(r * 0.48).toFixed(1)}" fill="rgba(45,30,8,.3)"/>`;
-  s += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="url(#g-btn)" stroke="var(--board3)" stroke-width="${n.kind === 'diag' ? 1.6 : 2.4}"/>`;
-  s += `<circle cx="${n.x}" cy="${n.y}" r="${(r - (r > 25 ? 5.5 : 4.5)).toFixed(1)}" fill="none" stroke="rgba(255,247,222,.6)" stroke-width="${r > 25 ? 2 : 1.3}"/>`;
-  const hr = r * 0.7, ax = n.x - hr * 0.72, ay = n.y - hr * 0.34, bx = n.x - hr * 0.3, by = n.y - hr * 0.7;
-  s += `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)} Q${(n.x - hr).toFixed(1)} ${(n.y - hr * 0.1).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="${r > 25 ? 2.6 : 1.8}" stroke-linecap="round"/>`;
-  if (ACORN.indexOf(id) >= 0) s += acornIcon(n.x, n.y);
-  else if (WIND.indexOf(id) >= 0) s += windIcon(n.x, n.y);
-  else if (SHELTER.indexOf(id) >= 0) s += tentIcon(n.x, n.y);
-  else if (id === 'o0') s += flagIcon(n.x, n.y);
-  else if (id === 'c') s += `<text x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle" font-size="17" font-weight="800" fill="#7a4d1f" font-family="Jua, Pretendard, sans-serif">방</text>`;
-  else if (CORNER_LABEL[id]) s += `<text x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle" font-size="17" font-weight="800" fill="#7a4d1f" font-family="Jua, Pretendard, sans-serif">${CORNER_LABEL[id]}</text>`;
-  if (id === 'o0') s += `<text x="${n.x}" y="${n.y - r - 8}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--boardLabel)" font-family="Pretendard, sans-serif">출발 · 도착</text>`;
+  s += `<ellipse cx="${n.x}" cy="${(n.y + r * 0.55).toFixed(1)}" rx="${(r * 1.05).toFixed(1)}" ry="${(r * 0.42).toFixed(1)}" fill="rgba(60,30,5,.35)"/>`;
+  s += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="url(#${isCorner ? 'g-nodeCorner' : 'g-node'})" stroke="#5a2609" stroke-width="${isCorner ? 5 : 3.5}"/>`;
+  s += `<circle cx="${n.x}" cy="${n.y}" r="${(r - 5).toFixed(1)}" fill="none" stroke="${isCorner ? '#d63b1f' : '#b47a2a'}" stroke-width="${isCorner ? 2.4 : 1.6}" opacity=".8"/>`;
+  s += `<path d="M${(n.x - r * 0.62).toFixed(1)} ${(n.y - r * 0.3).toFixed(1)} Q${(n.x - r * 0.34).toFixed(1)} ${(n.y - r * 0.7).toFixed(1)} ${(n.x + r * 0.02).toFixed(1)} ${(n.y - r * 0.72).toFixed(1)}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="${isCorner ? 3 : 2}" stroke-linecap="round"/>`;
+  const label = CORNER_LABEL[id];
+  if (label) {
+    s += `<text x="${n.x}" y="${n.y}" dy=".36em" text-anchor="middle" font-family="Jua, Pretendard, sans-serif" font-size="${n.kind === 'center' ? 19 : 17}" font-weight="700" fill="#5a2609">${label}</text>`;
+  }
   return s;
 }
 function nodesSVG() { return ALL_NODES.map(nodeSVG).join(''); }
-
-function fxSVG() {
-  let s = '';
-  // 반딧불 (밤숲 테마에서만 보임)
-  [[70, 160, 0], [140, 560, 1.2], [470, 130, 2.1], [500, 560, 0.6], [30, 360, 1.7], [420, 600, 2.6]].forEach(([x, y, d]) => {
-    s += `<g class="firefly" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="9" fill="url(#g-gold)" opacity=".7"/><circle cx="${x}" cy="${y}" r="2.6" fill="#fff3a8"/></g>`;
-  });
-  // 떠다니는 나뭇잎
-  [[36, 250, 0], [524, 320, 2.4], [80, 600, 1.3], [500, 618, 3.4]].forEach(([x, y, d]) => {
-    s += `<g transform="translate(${x} ${y})"><g class="leafFloat" style="animation-delay:${d}s"><path d="M0 -8 C 7 -5 8 1 0 9 C -8 1 -7 -5 0 -8 Z" fill="#8cc463" opacity=".85"/><path d="M0 -7 L0 8" stroke="#4f8a3c" stroke-width="1" opacity=".5"/></g></g>`;
-  });
-  return s;
+function ambientFXSVG() {
+  return [[48, 170], [512, 286], [64, 462], [496, 74], [300, 580], [110, 72]].map(([x, y], i) =>
+    `<g transform="translate(${x} ${y})"><g class="twinkle" style="animation-delay:${(i * 0.37).toFixed(2)}s"><path d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4 Z" fill="#fff3a0" stroke="#e0a020" stroke-width="1"/></g></g>`
+  ).join('');
 }
-
 let boardBuilt = false;
 function buildBoard() {
   if (boardBuilt) return;
-  $('#svgDefs').innerHTML = boardDefs();
-  $('#lyBack').innerHTML = sceneBackSVG();
-  $('#lyBoard').innerHTML = boardSVG();
+  $('#svgDefs').innerHTML = boardDefsSVG();
+  $('#lyBack').innerHTML = boardBackSVG();
+  $('#lyBoard').innerHTML = boardFrameSVG();
   $('#lyNodes').innerHTML = nodesSVG();
-  $('#lyFx').innerHTML = fxSVG();
+  $('#lyFx').innerHTML = ambientFXSVG();
   boardBuilt = true;
 }
 
-/* ══════════════════════════ 6. 윷가락 캔버스 애니메이션 ══════════════════════════ */
-const Sticks = (() => {
-  const canvas = document.getElementById('stickCanvas');
+/* ══════════════════════════ 6. 멍석 위 윷 던지기 (Canvas · 게이지 파워) ══════════════════════════ */
+const Mat = (() => {
+  const canvas = document.getElementById('matCanvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
-  let W = 300, H = 98, dpr = 1;
+  let W = 320, H = 120, dpr = 1;
   let rest = null;
-  let anim = null;
-  const L = 56, T = 16;
+  let parts = [];
+  let particles = [];
+  let raf = 0;
+  let t0 = 0, dur = 0, maxTL = 0, lastPower = 0.7;
+  let landedFired = true, doneFired = true, resLanded = null, resDone = null;
+  let stickL = 70, stickT = 18;
+  let lastNow = 0;
+
+  function metrics() {
+    stickL = Math.max(46, Math.min(78, W * 0.2));
+    stickT = Math.max(13, stickL * 0.27);
+  }
   function rr(x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -1464,17 +1186,48 @@ const Sticks = (() => {
     ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
     ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
   }
-  function layout() {
-    const gap = Math.min(72, W / 4.7);
-    const faces = rest ? rest.map((r) => r.face) : [0, 0, 0, 0];
+  function layoutRest(faces) {
+    metrics();
+    const gap = Math.min(72, W / 4.4);
+    const f = faces || (rest ? rest.map((r) => r.face) : [1, 0, 1, 0]);
     rest = [0, 1, 2, 3].map((i) => ({
       x: W / 2 + (i - 1.5) * gap,
       y: H * 0.66 + (i % 2 ? 4 : -3),
-      rot: (-9 + i * 5 + (i % 2 ? 5 : -4)) * Math.PI / 180,
-      face: faces[i],
+      rot: (-7 + i * 4.5 + (i % 2 ? 4 : -3)) * Math.PI / 180,
+      face: f[i],
     }));
   }
-  function drawStick(s) {
+  function drawMat() {
+    if (!ctx) return;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#ffe993'); g.addColorStop(0.5, '#f3c250'); g.addColorStop(1, '#d59522');
+    rr(1, 1, W - 2, H - 2, 14); ctx.fillStyle = g; ctx.fill();
+    ctx.save(); rr(1, 1, W - 2, H - 2, 14); ctx.clip();
+    ctx.strokeStyle = 'rgba(140,86,10,.16)'; ctx.lineWidth = 1.2;
+    for (let i = -H; i < W + H; i += 9) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + H, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i + H, 0); ctx.lineTo(i, H); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(120,70,8,.1)'; ctx.lineWidth = 2;
+    for (let i = -H; i < W + H; i += 45) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + H, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i + H, 0); ctx.lineTo(i, H); ctx.stroke();
+    }
+    const rg = ctx.createRadialGradient(W / 2, H * 0.2, 10, W / 2, H * 0.2, W * 0.6);
+    rg.addColorStop(0, 'rgba(255,250,210,.35)'); rg.addColorStop(1, 'rgba(255,250,210,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    rr(3, 3, W - 6, H - 6, 12); ctx.strokeStyle = '#8a4a16'; ctx.lineWidth = 5; ctx.stroke();
+    rr(7.5, 7.5, W - 15, H - 15, 9); ctx.setLineDash([9, 6]); ctx.strokeStyle = 'rgba(255,238,170,.85)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+    [[10, 10], [W - 10, 10], [10, H - 10], [W - 10, H - 10]].forEach(([x, y], i) => {
+      ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 ? '#e62e1f' : '#1668ff'; ctx.fill();
+      ctx.strokeStyle = '#fff5d0'; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(W / 2, H * 0.55, Math.min(H * 0.3, 34), 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(120,66,8,.22)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  function drawStick(s, L, T) {
     ctx.save();
     ctx.globalAlpha = s.alpha == null ? 1 : s.alpha;
     ctx.translate(s.x, s.y);
@@ -1483,165 +1236,299 @@ const Sticks = (() => {
     rr(-L / 2, -T / 2, L, T, T / 2);
     if (s.face >= 0.5) {
       const g = ctx.createLinearGradient(0, -T / 2, 0, T / 2);
-      g.addColorStop(0, '#f8e8c0'); g.addColorStop(0.5, '#e8cc94'); g.addColorStop(1, '#c59b60');
+      g.addColorStop(0, '#fff4c8'); g.addColorStop(0.5, '#f2d18b'); g.addColorStop(1, '#cfa15a');
       ctx.fillStyle = g; ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(105,68,30,.6)'; ctx.stroke();
-      ctx.strokeStyle = 'rgba(150,105,55,.4)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(-L / 2 + 9, -2.6); ctx.lineTo(L / 2 - 10, -2.6); ctx.moveTo(-L / 2 + 12, 3.2); ctx.lineTo(L / 2 - 14, 3.2); ctx.stroke();
-      if (s.marked) { ctx.fillStyle = '#d1493f'; rr(L / 2 - 17, -T / 2 + 1.6, 7, T - 3.2, 3); ctx.fill(); }
+      ctx.lineWidth = 2; ctx.strokeStyle = '#7a4a18'; ctx.stroke();
+      ctx.strokeStyle = 'rgba(150,100,45,.45)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-L / 2 + 8, -T * 0.16); ctx.lineTo(L / 2 - 9, -T * 0.16);
+      ctx.moveTo(-L / 2 + 10, T * 0.14); ctx.lineTo(L / 2 - 12, T * 0.14); ctx.stroke();
+      if (s.marked) {
+        ctx.fillStyle = '#e3261a'; rr(L / 2 - T * 0.95, -T / 2 + 2.2, T * 0.52, T - 4.4, T * 0.2); ctx.fill();
+        ctx.strokeStyle = 'rgba(120,10,0,.5)'; ctx.lineWidth = 1; ctx.stroke();
+      }
     } else {
       const g = ctx.createLinearGradient(0, -T / 2, 0, T / 2);
-      g.addColorStop(0, '#9d6f40'); g.addColorStop(0.5, '#7c5128'); g.addColorStop(1, '#5a3819');
+      g.addColorStop(0, '#a06b33'); g.addColorStop(0.5, '#7a4a1e'); g.addColorStop(1, '#50300f');
       ctx.fillStyle = g; ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(48,26,9,.7)'; ctx.stroke();
-      ctx.fillStyle = 'rgba(255,236,192,.22)'; rr(-L / 2 + 7, -T / 2 + 3, L - 14, 4, 2); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#3a2008'; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,230,170,.22)'; rr(-L / 2 + 8, -T / 2 + 3, L - 16, T * 0.22, T * 0.12); ctx.fill();
     }
     ctx.restore();
   }
-  function drawShadow(x, y, a) {
+  function shadow(x, y, a, L) {
     ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, a)) * 0.26;
-    ctx.fillStyle = '#221c06';
-    ctx.beginPath(); ctx.ellipse(x, Math.min(H - 6, y + 8), 25, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = Math.max(0, Math.min(1, a)) * 0.3;
+    ctx.fillStyle = '#2a1703';
+    ctx.beginPath(); ctx.ellipse(x, y + 9, L * 0.52, 4.2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-  function drawMat() {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(150,112,56,.3)';
-    ctx.setLineDash([7, 7]); ctx.lineWidth = 1.5;
-    rr(5, 5, W - 10, H - 10, 16); ctx.stroke();
-    ctx.restore();
-  }
-  function renderRest() {
+  function drawRest() {
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
     drawMat();
-    rest.forEach((r) => {
-      drawShadow(r.x, r.y, 1);
-      drawStick({ x: r.x, y: r.y, rot: r.rot, face: r.face, marked: r === rest[0] });
-    });
+    metrics();
+    if (!rest) layoutRest();
+    rest.forEach((s) => { shadow(s.x, s.y, 1, stickL); drawStick(s, stickL, stickT); });
   }
-  function drawFrame(t) {
-    ctx.clearRect(0, 0, W, H);
-    drawMat();
-    anim.parts.forEach((p) => {
-      let x, y, rot, face, sy = 1, alpha = 1;
-      if (p.nak) {
-        const tt = Math.min(1, t / 0.8);
-        const e = 1 - Math.pow(1 - tt, 2);
-        x = p.x0 + (W + 70 - p.x0) * e;
-        y = p.y0 - Math.sin(Math.PI * Math.min(1, tt * 1.15)) * p.height * 1.25 + 42 * Math.pow(tt, 3);
-        rot = p.rot0 + p.spins * Math.PI * 2 * e * 1.4;
-        face = Math.floor(e * 8) % 2 ? 1 - p.face : p.face;
-        sy = 0.4 + 0.6 * Math.abs(Math.cos(e * 8));
-        alpha = tt > 0.76 ? Math.max(0, 1 - (tt - 0.76) / 0.16) : 1;
-        drawShadow(p.x0 + (x - p.x0) * 0.5, p.y0 + 12, Math.max(0, 1 - tt * 1.3));
-      } else if (t < p.tL) {
-        const u = t / p.tL;
-        const eu = 1 - Math.pow(1 - u, 2);
-        x = p.x0 + (p.x1 - p.x0) * eu;
-        y = p.y0 + (p.y1 - p.y0) * u - Math.sin(Math.PI * u) * p.height;
-        rot = p.rot0 + (p.rot1 - p.rot0 + p.spins * Math.PI * 2) * (1 - Math.pow(1 - u, 1.6));
-        const flip = u * (p.spins * 2 + 3) * Math.PI;
-        face = Math.cos(flip) >= 0 ? p.face : 1 - p.face;
-        sy = 0.38 + 0.62 * Math.abs(Math.cos(flip));
-        drawShadow(p.x1, p.y1 + 10, 0.25 + 0.55 * u);
-      } else {
-        const v = (t - p.tL) / Math.max(0.001, 1 - p.tL);
-        const bounce = v < 0.45 ? Math.sin(Math.PI * (v / 0.45)) * 11 : (v < 0.72 ? Math.sin(Math.PI * ((v - 0.45) / 0.27)) * 4 : 0);
-        x = p.x1; y = p.y1 - bounce;
-        rot = p.rot1 + (1 - Math.min(1, v * 2.4)) * 0.1 * p.spins;
-        face = p.face;
-        drawShadow(p.x1, p.y1 + 10, 0.85 - bounce * 0.02);
-      }
-      drawStick({ x: x, y: y, rot: rot, face: face, sy: sy, marked: p.marked, alpha: alpha });
-    });
-  }
-  function tick(now) {
-    if (!anim) return;
-    const t = Math.min(1, (now - anim.t0) / anim.dur);
-    drawFrame(t);
-    if (t < 1) requestAnimationFrame(tick);
-    else {
-      const a = anim; anim = null;
-      a.parts.forEach((p) => { if (!p.nak) rest[p.i] = { x: p.x1, y: p.y1, rot: p.rot1, face: p.face }; });
-      renderRest();
-      a.resolve();
+
+  /* 파티클 */
+  function spawnDust(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      particles.push({
+        kind: 'dust', x: x + (Math.random() * 16 - 8), y: y + (Math.random() * 6 - 3),
+        vx: (Math.random() * 2 - 1) * (35 + lastPower * 55), vy: -(18 + Math.random() * 46) * (0.6 + lastPower * 0.6),
+        r: 2 + Math.random() * 4, life: 0, max: 0.34 + Math.random() * 0.22,
+        col: Math.random() < 0.5 ? '#fff1c0' : '#f7d57a',
+      });
     }
   }
-  function animateThrow(result, sticks) {
-    return new Promise((resolve) => {
-      if (!ctx) { resolve(); return; }
-      if (anim) { const a = anim; anim = null; a.resolve(); }
-      if (!rest) layout();
-      const gap = Math.min(72, W / 4.7);
-      const nakIdx = result === 'nak' ? (Math.random() < 0.5 ? 3 : 2) : -1;
-      const parts = [0, 1, 2, 3].map((i) => {
-        const r0 = rest[i];
-        const landX = W / 2 + (i - 1.5) * gap + (Math.random() * 10 - 5);
-        const landY = H * 0.62 + (i % 2 ? 5 : -4) + (Math.random() * 4 - 2);
-        const endRot = (Math.random() * 30 - 15 + (i % 2 ? 5 : -5)) * Math.PI / 180;
-        const spins = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.floor(Math.random() * 2));
-        return {
-          i, x0: r0.x, y0: r0.y, x1: clamp(landX, 40, W - 40), y1: landY,
-          rot0: r0.rot, rot1: endRot, spins: spins, tL: 0.5 + i * 0.05,
-          face: sticks && sticks[i] ? 1 : 0, marked: i === 0, height: 38 + Math.random() * 14, nak: i === nakIdx,
-        };
+  function spawnSpark(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() * 2 - 1) * 1.9;
+      const sp = 50 + Math.random() * 130;
+      particles.push({
+        kind: 'star', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        r: 3 + Math.random() * 3.5, life: 0, max: 0.55 + Math.random() * 0.35,
+        col: i % 2 ? '#fff06a' : '#ffb52e', rot: Math.random() * Math.PI,
       });
-      anim = { t0: performance.now(), dur: 1250, parts: parts, resolve: resolve };
-      requestAnimationFrame(tick);
+    }
+  }
+  function updateParticles(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+    lastNow = now;
+    particles.forEach((p) => {
+      p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 280 * dt;
+      if (p.kind === 'dust') p.r += 14 * dt;
     });
+    particles = particles.filter((p) => p.life < p.max);
+  }
+  function drawParticles() {
+    particles.forEach((p) => {
+      const k = 1 - p.life / p.max;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, k);
+      if (p.kind === 'dust') {
+        ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.translate(p.x, p.y); ctx.rotate((p.rot || 0) + p.life * 6);
+        ctx.fillStyle = p.col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const r = i % 2 === 0 ? p.r * 1.9 : p.r * 0.62;
+          const px = Math.cos(a) * r, py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  /* 궤적: 포물선 비행 → 착지 스쿼시 → 두 번 바운스 → 슬라이드 정지 */
+  function poseAt(p, t) {
+    if (t < p.tL) {
+      const u = Math.max(0, t / p.tL);
+      const eu = 1 - Math.pow(1 - u, 1.6);
+      const x = p.x0 + (p.x1 - p.x0) * eu;
+      const y = p.y0 + (p.y1 - p.y0) * u - 4 * p.h * u * (1 - u);
+      const rot = p.rot0 + (p.rot1 - p.rot0 + p.spins * Math.PI * 2) * (1 - Math.pow(1 - u, 1.35));
+      const flip = u * (Math.abs(p.spins) * 2 + 3) * Math.PI;
+      const face = Math.cos(flip) >= 0 ? p.face : 1 - p.face;
+      const sy = 0.34 + 0.66 * Math.abs(Math.cos(flip));
+      return { x, y, rot, face, sy, sh: 0.15 + 0.55 * u };
+    }
+    const v = t - p.tL;
+    let y = p.y1, sy = 1, sh = 0.95;
+    if (v < 0.05) {
+      const k = v / 0.05;
+      sy = 1 - 0.34 * (1 - k);
+      y = p.y1;
+    } else if (v < 0.05 + p.b1) {
+      const u = (v - 0.05) / p.b1;
+      y = p.y1 - Math.sin(Math.PI * u) * p.h1;
+      sh = 0.95 - Math.sin(Math.PI * u) * 0.5;
+      sy = 1 + Math.sin(Math.PI * u) * 0.06;
+    } else if (v < 0.05 + p.b1 + p.b2) {
+      const u = (v - 0.05 - p.b1) / p.b2;
+      y = p.y1 - Math.sin(Math.PI * u) * p.h2;
+      sh = 0.95 - Math.sin(Math.PI * u) * 0.3;
+    }
+    const k2 = Math.min(1, v / (0.05 + p.b1 + p.b2));
+    return { x: p.x1 + p.slide * k2, y, rot: p.rot1 + (1 - k2) * 0.22 * p.spins, face: p.face, sy, sh };
+  }
+  function onLand(p) {
+    Sound.clack(0.7 + 0.45 * lastPower);
+    spawnDust(p.x1, p.y1 + stickT * 0.3, 5 + Math.round(lastPower * 4));
+    shake(p.i === 0 ? 5 : 3.2, 100);
+    vibrate(6);
+  }
+  function tick(now) {
+    raf = 0;
+    let alive = false;
+    if (ctx) {
+      if (!lastNow) lastNow = now;
+      ctx.clearRect(0, 0, W, H);
+      drawMat();
+      metrics();
+      const t = (now - t0) / 1000;
+      if (t < dur) {
+        alive = true;
+        parts.forEach((p) => {
+          if (!p.landed && t >= p.tL) { p.landed = true; onLand(p); }
+          const pose = poseAt(p, t);
+          shadow(pose.x, pose.y + stickT * 0.45, pose.sh, stickL);
+          drawStick({ x: pose.x, y: pose.y, rot: pose.rot, face: pose.face, sy: pose.sy, marked: p.marked }, stickL, stickT);
+        });
+        if (!landedFired && t >= maxTL) { landedFired = true; if (resLanded) { resLanded(); resLanded = null; } }
+      } else {
+        if (!doneFired) {
+          doneFired = true;
+          parts.forEach((p) => { const pose = poseAt(p, dur); rest[p.i] = { x: pose.x, y: pose.y, rot: pose.rot, face: pose.face }; });
+          if (resDone) { resDone(); resDone = null; }
+        }
+        rest.forEach((s) => { shadow(s.x, s.y, 1, stickL); drawStick(s, stickL, stickT); });
+      }
+      updateParticles(now);
+      drawParticles();
+      if (particles.length) alive = true;
+    }
+    if (alive) raf = requestAnimationFrame(tick);
+  }
+  function startLoop() { if (!raf) { lastNow = 0; raf = requestAnimationFrame(tick); } }
+  function cancelCurrent() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (resLanded) { resLanded(); resLanded = null; }
+    if (resDone) { resDone(); resDone = null; }
+    landedFired = true; doneFired = true;
+  }
+  function toss(result, sticks, power) {
+    cancelCurrent();
+    rest = null; layoutRest();
+    lastPower = clamp(power == null ? 0.7 : power, 0.32, 1);
+    metrics();
+    const L = stickL;
+    const spread = Math.min(W * 0.3, 150);
+    parts = [0, 1, 2, 3].map((i) => {
+      const jx = Math.random() * 12 - 6, jy = Math.random() * 12 - 6;
+      const x1 = clamp(W / 2 + (i - 1.5) * spread * 0.58 * (0.75 + lastPower * 0.25) + jx, L / 2 + 10, W - L / 2 - 10);
+      const y1 = clamp(H * 0.56 + (i % 2 ? 9 : -8) + jy, 24, H - 12);
+      return {
+        i, x0: W / 2 + (i - 1.5) * 9, y0: H + 14, x1, y1,
+        rot0: -Math.PI / 2 + (Math.random() * 0.5 - 0.25), rot1: Math.random() * 0.6 - 0.3,
+        spins: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.floor(Math.random() * 2)),
+        tL: 0.4 + lastPower * 0.15 + i * 0.025 + Math.random() * 0.03,
+        h: 30 + lastPower * 66 + Math.random() * 10,
+        b1: 0.25, b2: 0.16, h1: 9 + lastPower * 14, h2: 4 + lastPower * 5,
+        slide: (Math.random() * 8 - 4) * lastPower,
+        face: sticks && sticks[i] ? 1 : 0, marked: i === 0, landed: false,
+      };
+    });
+    maxTL = Math.max.apply(null, parts.map((x) => x.tL));
+    dur = maxTL + 0.05 + 0.25 + 0.16 + 0.05;
+    t0 = performance.now();
+    landedFired = false; doneFired = false;
+    const landed = new Promise((r) => { resLanded = r; });
+    const done = new Promise((r) => { resDone = r; });
+    startLoop();
+    return { landed: landed, done: done };
+  }
+  function celebrate() {
+    for (let k = 0; k < 3; k++) spawnSpark(W * (0.28 + 0.22 * k), H * 0.5, 9);
+    startLoop();
   }
   function resize() {
     try {
       if (!canvas || !ctx) return;
       const r = canvas.getBoundingClientRect();
-      if (!r.width) return;
+      if (!r.width || !r.height) return;
+      const ow = W, oh = H;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(220, Math.round(r.width));
-      H = Math.max(72, Math.round(r.height));
+      W = Math.max(200, Math.round(r.width));
+      H = Math.max(70, Math.round(r.height));
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      layout();
-      renderRest();
+      metrics();
+      if (!rest || !ow || !oh) layoutRest();
+      else {
+        const sx = W / ow, sy = H / oh;
+        rest.forEach((s) => {
+          s.x = clamp(s.x * sx, stickL / 2 + 8, W - stickL / 2 - 8);
+          s.y = clamp(s.y * sy, 14, H - 12);
+        });
+      }
+      if (!raf) drawRest();
     } catch (e) {}
   }
-  return { resize: resize, animateThrow: animateThrow, render: renderRest, reset: () => { rest = null; layout(); renderRest(); } };
+  function reset() {
+    cancelCurrent();
+    particles = [];
+    rest = null;
+    layoutRest();
+    if (!raf) drawRest();
+  }
+  return { resize: resize, toss: toss, reset: reset, celebrate: celebrate, render: drawRest };
 })();
 
-/* ══════════════════════════ 7. 말·표시 그리기 + 이동 애니메이션 ══════════════════════════ */
+/* ══════════════════════════ 7. 화면 흔들림 · 말 그리기 · 이동/잡기 애니메이션 ══════════════════════════ */
+let shakeUntil = 0, shakeAmp = 0, shakeRaf = 0;
+function shake(amp, dur) {
+  const now = performance.now();
+  shakeAmp = Math.max(shakeAmp, amp);
+  shakeUntil = Math.max(shakeUntil, now + (dur || 240));
+  if (!shakeRaf) shakeRaf = requestAnimationFrame(shakeTick);
+}
+function shakeTick(now) {
+  const el = $('#shakeWrap');
+  if (!el) { shakeRaf = 0; return; }
+  if (now >= shakeUntil) { el.style.transform = ''; shakeAmp = 0; shakeRaf = 0; return; }
+  const left = Math.max(0, Math.min(1, (shakeUntil - now) / 300));
+  const k = shakeAmp * left;
+  const dx = (Math.random() * 2 - 1) * k, dy = (Math.random() * 2 - 1) * k, rot = (Math.random() * 2 - 1) * k * 0.12;
+  el.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)';
+  shakeRaf = requestAnimationFrame(shakeTick);
+}
+function pieceScaleFor(kind) {
+  return kind === 'corner' ? 1.04 : kind === 'center' ? 1.08 : kind === 'diag' ? 0.82 : 0.96;
+}
 function stackHTML(st, s, x, y, sc, hideMine) {
   const color = PLAYER_COLORS[s.owner] || PLAYER_COLORS[0];
-  const animal = st.players[s.owner] ? st.players[s.owner].animal : 'dog';
+  const p = st.players[s.owner] || { animal: 'danggu' };
   const n = s.pids.length;
   const mine = !hideMine && S.highlightIds && S.highlightIds.has(s.id);
-  return `<g class="stack${mine ? ' mine' : ''}" data-stack="${esc(s.id)}" data-owner="${s.owner}" data-sc="${sc}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sc})">
-    <ellipse cx="0" cy="17" rx="17" ry="5.5" fill="rgba(30,30,10,.34)"/>
+  const cur = st.status === 'playing' && s.owner === st.turn;
+  return `<g class="stack${mine ? ' mine' : ''}${cur ? ' cur' : ''}" data-stack="${esc(s.id)}" data-owner="${s.owner}" data-sc="${sc}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${sc})">
+    <ellipse class="pShadow" cx="0" cy="28" rx="27" ry="9" fill="rgba(20,10,0,.42)"/>
     <g class="bob">
-      <circle class="ring" r="21" fill="var(--pieceBg)" stroke="${color}" stroke-width="4.5"/>
-      <circle r="17" fill="rgba(255,252,240,.95)"/>
-      <g transform="translate(0 1.5) scale(.86)">${animalArt(animal)}</g>
-      ${n > 1 ? `<g><circle cx="15" cy="-15" r="8.6" fill="${color}" stroke="#fffaf0" stroke-width="2"/><text x="15" y="-15" dy=".36em" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" font-family="Pretendard, sans-serif">${n}</text></g>` : ''}
+      ${mine ? '<circle class="pickRing" r="40" fill="none" stroke="#ffe14a" stroke-width="6"/>' : ''}
+      <circle r="34" fill="#ffffff" stroke="#241203" stroke-width="3.2"/>
+      <circle r="30.5" fill="${color}" stroke="#241203" stroke-width="2"/>
+      <path d="M-24 -12 A27 27 0 0 1 6 -26" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-linecap="round"/>
+      <circle r="21" fill="#fffbf0" stroke="rgba(60,30,0,.25)" stroke-width="1.6"/>
+      <g transform="translate(0 1.6) scale(.8)">${animalArt(p.animal)}</g>
+      ${n > 1 ? `<g><circle cx="22" cy="-22" r="12" fill="${color}" stroke="#fff" stroke-width="3.5"/><text x="22" y="-22" dy=".37em" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="Pretendard, sans-serif">${n}</text></g>` : ''}
     </g>
   </g>`;
 }
 function renderPieces(st) {
   const layer = $('#lyPieces');
   const byPos = {};
-  st.stacks.forEach((s) => { (byPos[s.pos] = byPos[s.pos] || []).push(s); });
+  st.stacks.slice().sort((a, b) => (a.owner === st.turn ? 1 : 0) - (b.owner === st.turn ? 1 : 0)).forEach((s) => {
+    (byPos[s.pos] = byPos[s.pos] || []).push(s);
+  });
   let html = '';
   Object.keys(byPos).forEach((pos) => {
     const list = byPos[pos];
     const n = NODES[pos] || NODES.o0;
-    const sc = n.kind === 'corner' ? 1.05 : n.kind === 'center' ? 1.08 : n.kind === 'diag' ? 0.82 : 0.92;
+    const sc = pieceScaleFor(n.kind);
     list.forEach((s, i) => {
-      let ox = 0, oy = 0;
+      let ox = 0, oy = 0, s2 = sc;
       if (list.length > 1) {
         const ang = (i / list.length) * Math.PI * 2 - Math.PI / 2;
-        ox = Math.cos(ang) * 13; oy = Math.sin(ang) * 10;
+        ox = Math.cos(ang) * 20; oy = Math.sin(ang) * 16; s2 = sc * 0.92;
       }
-      html += stackHTML(st, s, n.x + ox, n.y + oy, sc);
+      html += stackHTML(st, s, n.x + ox, n.y + oy, s2);
     });
   });
   layer.innerHTML = html;
@@ -1651,20 +1538,26 @@ function renderMarkers(st) {
   if (!S.moves.length) { layer.innerHTML = ''; return; }
   let html = '';
   S.moves.forEach((mv, idx) => {
-    const nodeId = mv.to === 'FINISHED' ? 'o0' : (mv.to === 'OFF' ? null : mv.to);
-    if (!nodeId) return;
+    const nodeId = (mv.to === 'FINISHED' || mv.to === 'OFF') ? 'o0' : mv.to;
     const n = NODES[nodeId];
-    const isNew = mv.type === 'new';
+    if (!n) return;
+    let badge = '';
+    if (mv.to === 'FINISHED') badge = '<g transform="translate(0 46)"><rect x="-27" y="-12" width="54" height="23" rx="11.5" fill="#1f7a24" stroke="#fff" stroke-width="2.5"/><text x="0" y="0" dy=".36em" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff" font-family="Pretendard, sans-serif">완주!</text></g>';
+    else if (mv.to === 'OFF') badge = '<g transform="translate(0 46)"><rect x="-27" y="-12" width="54" height="23" rx="11.5" fill="#7a4a1c" stroke="#fff" stroke-width="2.5"/><text x="0" y="0" dy=".36em" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff" font-family="Pretendard, sans-serif">출발로</text></g>';
+    else if (mv.type === 'new') badge = '<g transform="translate(0 46)"><rect x="-25" y="-12" width="50" height="23" rx="11.5" fill="#fff9e0" stroke="#7a3c12" stroke-width="2.5"/><text x="0" y="0" dy=".36em" text-anchor="middle" font-size="12.5" font-weight="900" fill="#5a2a08" font-family="Pretendard, sans-serif">새 말</text></g>';
+    if (mv.to !== 'FINISHED' && mv.to !== 'OFF') {
+      const caps = st.stacks.filter((s) => s.id !== mv.stackId && s.pos === mv.to && !sameSide(st, s.owner, st.turn));
+      const friends = st.stacks.filter((s) => s.id !== mv.stackId && s.pos === mv.to && s.owner === st.turn);
+      if (caps.length) badge = '<g transform="translate(0 46)"><rect x="-27" y="-12" width="54" height="23" rx="11.5" fill="#e62e1f" stroke="#fff" stroke-width="2.5"/><text x="0" y="0" dy=".36em" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff" font-family="Pretendard, sans-serif">잡기!</text></g>';
+      else if (friends.length) badge = '<g transform="translate(0 46)"><rect x="-25" y="-12" width="50" height="23" rx="11.5" fill="#2f9c45" stroke="#fff" stroke-width="2.5"/><text x="0" y="0" dy=".36em" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff" font-family="Pretendard, sans-serif">업기</text></g>';
+    }
     html += `<g class="destMark" data-idx="${idx}" transform="translate(${n.x} ${n.y})">
-      <circle class="dmGlow" r="36" fill="url(#g-gold)"/>
-      <g class="dmLeafW">
-        <path d="M0 -25 C 13 -17 15 0 0 23 C -15 0 -13 -17 0 -25 Z" fill="url(#g-leaf)" stroke="#a9761a" stroke-width="1.6"/>
-        <path d="M0 -23 L0 22" stroke="#a9761a" stroke-width="1.5" opacity=".6"/>
-        <path d="M0 -8 L7 -13 M0 0 L8 -5 M0 8 L6 3 M0 -8 L-7 -13 M0 0 L-8 -5 M0 8 L-6 3" stroke="#a9761a" stroke-width="1.1" opacity=".5" fill="none"/>
-      </g>
-      ${isNew ? `<g><rect x="-19" y="20" width="38" height="17" rx="8.5" fill="#fffaf0" stroke="#f4c23f" stroke-width="1.6"/><text x="0" y="28.6" dy=".36em" text-anchor="middle" font-size="11" font-weight="800" fill="#5a3d0e" font-family="Pretendard, sans-serif">새 말</text></g>` : ''}
-      ${mv.to === 'FINISHED' ? `<g><rect x="-20" y="20" width="40" height="17" rx="8.5" fill="#fffaf0" stroke="#f4c23f" stroke-width="1.6"/><text x="0" y="28.6" dy=".36em" text-anchor="middle" font-size="11" font-weight="800" fill="#5a3d0e" font-family="Pretendard, sans-serif">완주!</text></g>` : ''}
-      <circle class="dmHit" r="35"/>
+      <circle class="dmHit" r="49" fill="#ffffff" fill-opacity="0.001"/>
+      <circle class="dmRing2" r="40" fill="none" stroke="#ff8a00" stroke-width="10" opacity=".5"/>
+      <circle class="dmRing" r="40" fill="none" stroke="#ffe14a" stroke-width="7"/>
+      <circle r="40" fill="none" stroke="#7a1a08" stroke-width="2" opacity=".7"/>
+      <g transform="translate(0 -58)"><g class="dmArrow"><path d="M0 13 L-13 -8 L13 -8 Z" fill="#ffe14a" stroke="#7a1a08" stroke-width="3" stroke-linejoin="round"/></g></g>
+      ${badge}
     </g>`;
   });
   layer.innerHTML = html;
@@ -1675,35 +1568,109 @@ function parseXY(el) {
 }
 function hopTo(el, from, to, dur, lift, sc) {
   return new Promise((resolve) => {
-    const t0 = performance.now();
+    const t0p = performance.now();
     function frame(now) {
-      const t = Math.min(1, (now - t0) / dur);
+      const t = Math.min(1, (now - t0p) / dur);
       const x = from.x + (to.x - from.x) * t;
-      const y = from.y + (to.y - from.y) * t - Math.sin(Math.PI * t) * (lift == null ? 14 : lift);
-      const s = (sc || 1) * (1 + Math.sin(Math.PI * t) * 0.1);
-      el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(3)})`);
+      const y = from.y + (to.y - from.y) * t - Math.sin(Math.PI * t) * (lift == null ? 22 : lift);
+      let s = (sc || 1) * (1 + Math.sin(Math.PI * t) * 0.14);
+      if (t > 0.86) { const u = (t - 0.86) / 0.14; s = (sc || 1) * (1 + Math.sin(Math.PI * u) * 0.16); }
+      el.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + s.toFixed(3) + ')');
       if (t < 1) requestAnimationFrame(frame);
-      else { el.setAttribute('transform', `translate(${to.x.toFixed(2)} ${to.y.toFixed(2)}) scale(${sc || 1})`); resolve(); }
+      else { el.setAttribute('transform', 'translate(' + to.x.toFixed(2) + ' ' + to.y.toFixed(2) + ') scale(' + (sc || 1) + ')'); resolve(); }
     }
     requestAnimationFrame(frame);
   });
 }
+function flyAway(el, from, to, dur) {
+  return new Promise((resolve) => {
+    const t0p = performance.now();
+    el.style.pointerEvents = 'none';
+    function frame(now) {
+      const t = Math.min(1, (now - t0p) / dur);
+      const x = from.x + (to.x - from.x) * t;
+      const y = from.y + (to.y - from.y) * t - Math.sin(Math.PI * t) * 74;
+      const rot = t * 520 * (to.x < from.x ? -1 : 1);
+      const s = Math.max(0.05, 1 - t * 0.82);
+      el.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') rotate(' + rot.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
+      el.style.opacity = String(Math.max(0, 1 - Math.pow(t, 2.4) * 1.05));
+      if (t < 1) requestAnimationFrame(frame);
+      else { el.remove(); resolve(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function shrinkOut(el) {
+  return new Promise((resolve) => {
+    const t0p = performance.now();
+    const from = parseXY(el);
+    const sc0 = +el.dataset.sc || 1;
+    function frame(now) {
+      const t = Math.min(1, (now - t0p) / 240);
+      const s = sc0 * (1 - t * 0.85);
+      el.setAttribute('transform', 'translate(' + from.x.toFixed(2) + ' ' + from.y.toFixed(2) + ') scale(' + s.toFixed(3) + ')');
+      el.style.opacity = String(1 - t);
+      if (t < 1) requestAnimationFrame(frame);
+      else { el.remove(); resolve(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function burstSVG(x, y, color, n) {
+  const layer = $('#lyFx'); if (!layer) return;
+  let html = '';
+  for (let i = 0; i < (n || 10); i++) {
+    const a = (i / (n || 10)) * Math.PI * 2 + Math.random() * 0.4;
+    const dist = 34 + Math.random() * 38;
+    const ex = (x + Math.cos(a) * dist).toFixed(1), ey = (y + Math.sin(a) * dist).toFixed(1);
+    html += `<g class="burstStar" style="animation-delay:${(Math.random() * 0.06).toFixed(2)}s"><g transform="translate(${x} ${y})"><path d="M0 -7 L2.2 -2.2 L7 0 L2.2 2.2 L0 7 L-2.2 2.2 L-7 0 L-2.2 -2.2 Z" fill="${color}" stroke="#fff" stroke-width="1.5"/><animateTransform attributeName="transform" type="translate" from="${x} ${y}" to="${ex} ${ey}" dur="0.55s" fill="freeze"/></g></g>`;
+  }
+  html += `<circle class="burstRing" cx="${x}" cy="${y}" r="30" fill="none" stroke="${color}" stroke-width="6"/>`;
+  layer.insertAdjacentHTML('beforeend', html);
+  const added = Array.from(layer.querySelectorAll('.burstStar, .burstRing')).slice(-(n + 1));
+  setTimeout(() => { added.forEach((g) => g.remove()); }, 760);
+}
+function showStamp(result) {
+  const el = $('#stamp');
+  el.className = 'stamp ' + result;
+  el.querySelector('b').textContent = ROLL_LABEL[result] + '!';
+  el.querySelector('small').textContent = ROLL_SUB[result];
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+function showTextStamp(big, small, kind) {
+  const el = $('#stamp');
+  el.className = 'stamp ' + (kind || 'cap');
+  el.querySelector('b').textContent = big;
+  el.querySelector('small').textContent = small || '';
+  el.querySelector('small').style.display = small ? '' : 'none';
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+function hideStamp() {
+  const el = $('#stamp');
+  el.classList.remove('show');
+  const sm = el.querySelector('small');
+  if (sm) sm.style.display = '';
+}
+
 async function animateMove(st, lm) {
   const layer = $('#lyPieces');
-  let el = layer.querySelector('[data-stack="' + String(lm.stackId).replace(/"/g, '') + '"]');
+  const safeId = String(lm.stackId).replace(/"/g, '');
+  let el = layer.querySelector('[data-stack="' + safeId + '"]');
   if (lm.type === 'new' && !el) {
-    layer.insertAdjacentHTML('beforeend', stackHTML(st, { id: lm.stackId, owner: lm.player, pids: [1] }, NODES.o0.x, NODES.o0.y, 0.95, true));
-    el = layer.querySelector('[data-stack="' + String(lm.stackId).replace(/"/g, '') + '"]');
-    await sleep(90);
+    layer.insertAdjacentHTML('beforeend', stackHTML(st, { id: lm.stackId, owner: lm.player, pids: [1] }, NODES.o0.x, NODES.o0.y, pieceScaleFor('corner'), true));
+    el = layer.querySelector('[data-stack="' + safeId + '"]');
+    await sleep(80);
   }
   if (lm.type === 'back-off') {
     if (el) {
       const from = parseXY(el);
-      await hopTo(el, from, { x: NODES.o0.x + 38, y: NODES.o0.y + 16 }, 260, 20, +el.dataset.sc || 1);
-      el.style.transition = 'opacity .25s';
-      el.style.opacity = '0';
-      await sleep(240);
+      Sound.fail();
+      await hopTo(el, from, { x: NODES.o0.x + 34, y: NODES.o0.y + 22 }, 300, 30, +el.dataset.sc || 1);
+      await shrinkOut(el);
     }
+    toast('💨 빽도! 뒤로 1칸 → 출발 대기로 돌아갔어요', 1400);
     return;
   }
   if (!el) return;
@@ -1711,54 +1678,56 @@ async function animateMove(st, lm) {
   let from = parseXY(el);
   for (const nodeId of (lm.path || [])) {
     if (nodeId === 'FINISHED') {
-      const fin = { x: NODES.o0.x + 44, y: NODES.o0.y + 18 };
+      const fin = { x: NODES.o0.x, y: NODES.o0.y };
       Sound.hop();
-      await hopTo(el, from, fin, 300, 26, sc);
-      el.style.transition = 'opacity .25s';
-      el.style.opacity = '0';
-      await sleep(230);
+      await hopTo(el, from, fin, 240, 26, sc);
+      Sound.finish(); shake(7, 200);
+      burstSVG(NODES.o0.x, NODES.o0.y, '#ffd94a', 10);
+      await shrinkOut(el);
       from = fin;
     } else if (NODES[nodeId]) {
       const dst = NODES[nodeId];
       const d = Math.hypot(dst.x - from.x, dst.y - from.y);
       Sound.hop();
-      await hopTo(el, from, dst, clamp(d * 2.2, 105, 220), 14, sc);
+      await hopTo(el, from, dst, clamp(d * 2.4, 120, 260), 22, sc);
       from = dst;
     }
   }
-  // 잡힌 상대 말들
   const caps = lm.captured || [];
   if (caps.length) {
-    $$('#lyPieces .stack').forEach((c) => {
-      if (c === el) return;
-      const owner = +c.dataset.owner;
-      if (!caps.some((k) => k.owner === owner)) return;
-      const id = c.getAttribute('data-stack');
-      if (!st.stacks.some((s) => s.id === id)) {
-        const bob = c.querySelector('.bob');
-        if (bob) bob.classList.add('captured'); else c.classList.add('captured');
-      }
+    const capOwners = {};
+    caps.forEach((c) => { capOwners[c.owner] = true; });
+    const victims = $$('#lyPieces .stack').filter((c) => c !== el && capOwners[+c.dataset.owner] && !st.stacks.some((s) => s.id === c.getAttribute('data-stack')));
+    victims.forEach((c) => {
+      const f = parseXY(c);
+      const dir = f.x < 280 ? -1 : 1;
+      flyAway(c, f, { x: f.x + dir * 130, y: f.y + 64 }, 520);
     });
-    Sound.capture();
-    await sleep(300);
+    const lastNode = lm.path && lm.path.length ? lm.path[lm.path.length - 1] : null;
+    const pos = (lastNode && NODES[lastNode]) ? NODES[lastNode] : from;
+    burstSVG(pos.x, pos.y, '#ffd94a', 14);
+    Sound.capture(); shake(12, 360); vibrate([25, 40, 70]);
+    showTextStamp('잡았다!', lm.extra ? '한 번 더!' : '', 'cap');
+    await sleep(640);
+    hideStamp();
+    await sleep(90);
   }
-  if (lm.finished) { Sound.finish(); await sleep(140); }
-  if ((lm.events || []).indexOf('acorn') >= 0) Sound.tap();
+  if (lm.merged) { toast('🎒 내 말을 업었어요!', 1100); Sound.tap(); }
+  if (lm.finished && !caps.length) { showTextStamp('완주!', '', 'fin'); await sleep(440); hideStamp(); }
+  if (lm.win) Sound.win();
 }
 
 /* ══════════════════════════ 8. 앱 상태 · 설정 ══════════════════════════ */
-function defaultCfg() {
+function fixedCfg() {
   return {
     maxPlayers: 2, teams: false, pieces: 4, win: 'all', theme: 'spring', memo: '',
-    rules: { backdo: true, nak: true, nakPct: 8, stack: true, captureExtra: true, yutExtra: true, shortcut: true, events: true },
+    rules: { backdo: true, nak: false, nakPct: 0, stack: true, captureExtra: true, yutExtra: true, shortcut: true, events: false },
   };
 }
 const S = {
   screen: 'home',
   mode: 'ai',
-  cfg: defaultCfg(),
-  me: { animal: 'dog', name: '' },
-  others: [],
+  me: { animal: 'danggu', name: '' },
   online: false,
   sound: true,
   game: null,
@@ -1768,57 +1737,27 @@ const S = {
   pending: null,
   seenRoll: 0, seenMove: 0, roundSeen: 1,
   winShown: false,
-  log: [],
-  remote: null,
-  room: null,
-  polling: false,
-  pollTimer: null,
-  lobbyDraft: null,
+  remote: null, room: null,
+  polling: false, pollTimer: null,
   turnKey: '',
   aiTimer: null,
+  throwPower: null,
+  charging: false, chargeT0: 0, chargeRaf: 0, chargeP: 0,
 };
-function fixCfg(cfg) {
-  cfg.maxPlayers = clamp(parseInt(cfg.maxPlayers, 10) || 2, 2, 4);
-  cfg.pieces = clamp(parseInt(cfg.pieces, 10) || 4, 2, 4);
-  if (['all', 'two', 'one'].indexOf(cfg.win) < 0) cfg.win = 'all';
-  if (!THEME_BY_ID[cfg.theme]) cfg.theme = 'spring';
-  cfg.teams = !!cfg.teams && cfg.maxPlayers === 4;
-  cfg.memo = String(cfg.memo || '').slice(0, 60);
-  if (!cfg.rules || typeof cfg.rules !== 'object') cfg.rules = {};
-  const r = cfg.rules;
-  ['backdo', 'nak', 'stack', 'captureExtra', 'yutExtra', 'shortcut', 'events'].forEach((k) => { r[k] = r[k] !== false; });
-  r.nakPct = clamp(parseInt(r.nakPct, 10) || 0, 0, 30);
-  return cfg;
-}
 function loadPrefs() {
-  const c = store.get('fy-cfg', null);
-  if (c && typeof c === 'object') {
-    const d = defaultCfg();
-    S.cfg = Object.assign({}, d, c, { rules: Object.assign({}, d.rules, c.rules || {}) });
-  }
-  fixCfg(S.cfg);
   const me = store.get('fy-me', null);
-  if (me && typeof me === 'object') {
-    S.me.animal = ANIMAL_BY_ID[me.animal] ? me.animal : 'dog';
-    S.me.name = typeof me.name === 'string' ? me.name.slice(0, 10) : '';
-  }
-  const others = store.get('fy-others', null);
-  if (Array.isArray(others)) {
-    S.others = others.filter((o) => o && ANIMAL_BY_ID[o.animal]).map((o) => ({ animal: o.animal, name: typeof o.name === 'string' ? o.name.slice(0, 10) : '' }));
-  }
+  if (me && typeof me === 'object' && ANIMAL_BY_ID[me.animal]) S.me.animal = me.animal;
+  else S.me.animal = 'danggu';
   S.sound = store.get('fy-sound', true) !== false;
 }
 function savePrefs() {
-  store.set('fy-cfg', S.cfg);
-  store.set('fy-me', S.me);
-  store.set('fy-others', S.others);
+  store.set('fy-me', { animal: S.me.animal });
   store.set('fy-sound', S.sound);
 }
-function applyTheme(id) {
-  const t = THEME_BY_ID[id] || THEMES[0];
-  document.body.dataset.theme = t.id;
-  const chip = $('#tbTheme');
-  if (chip) chip.textContent = t.emoji + ' ' + t.name;
+function pickOpponentAnimal() {
+  const prefer = ['rabbit', 'dog', 'bear', 'fox', 'cat', 'squirrel', 'danggu'];
+  for (const id of prefer) if (id !== S.me.animal) return id;
+  return 'dog';
 }
 function showScreen(name) {
   S.screen = name;
@@ -1830,263 +1769,75 @@ function toast(msg, ms) {
   const t = $('#toast');
   if (!t) return;
   t.textContent = msg;
+  t.classList.toggle('in-game', S.screen === 'game');
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2200);
 }
 
-/* ══════════════════════════ 9. 규칙 편집기 ══════════════════════════ */
-function renderRulesEditor(container, cfg, opts) {
-  opts = opts || {};
-  const onChange = opts.onChange || (() => {});
-  const rules = cfg.rules;
-  const seg = (key, vals) => vals.map(([v, l]) => `<button type="button" data-set="${key}" data-v="${v}" class="${String(cfg[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('');
-  const themeBtns = THEMES.map((t) => `<button type="button" data-theme-pick="${t.id}" class="themeBtn ${cfg.theme === t.id ? 'sel' : ''}"><span class="swatch">${t.sw.map((c) => `<i style="background:${c}"></i>`).join('')}</span><b>${t.emoji} ${t.name}</b></button>`).join('');
-  const sw = (key, on) => `<button type="button" class="switch" role="switch" aria-checked="${on ? 'true' : 'false'}" data-rule="${key}"><i></i></button>`;
-  container.innerHTML = `
-    <div class="quickGrid">
-      <div class="qItem"><label>인원</label><div class="seg">${seg('maxPlayers', [[2, '2명'], [3, '3명'], [4, '4명']])}</div></div>
-      ${cfg.maxPlayers === 4 ? `<div class="qItem"><label>2:2 팀전</label>${sw('__teams', cfg.teams)}</div>` : ''}
-      <div class="qItem"><label>말 개수</label><div class="seg">${seg('pieces', [[2, '2개'], [3, '3개'], [4, '4개']])}</div></div>
-      <div class="qItem"><label>승리 조건</label><div class="seg">${seg('win', [['all', '모든 말'], ['two', '2마리'], ['one', '1마리']])}</div></div>
-    </div>
-    <div class="qItem themes"><label class="qLabel">숲 테마</label><div class="themeRow">${themeBtns}</div></div>
-    <div class="ruleDetail">
-      <div class="ruleList">
-        <div class="ruleRow"><div><b>빽도</b><small>빨간 표시가 있는 윷가락만 배로 나오면 뒤로 1칸 (1/16)</small></div>${sw('backdo', rules.backdo)}</div>
-        <div class="ruleRow"><div><b>낙 · 판 밖 실패</b><small>윷가락이 판을 벗어나면 아무것도 못 가고 차례가 넘어가요</small></div>${sw('nak', rules.nak)}</div>
-        <div class="ruleRow sub"><div><b>낙 확률</b><small><span data-nakval>${rules.nakPct}</span>%</small></div><input type="range" min="0" max="30" step="1" value="${rules.nakPct}" data-rang="nakPct" aria-label="낙 확률"></div>
-        <div class="ruleRow"><div><b>말 업기</b><small>내 말이 있는 칸에 정확히 멈추면 업고 함께 이동해요</small></div>${sw('stack', rules.stack)}</div>
-        <div class="ruleRow"><div><b>잡으면 한 번 더</b><small>상대 말을 잡으면 한 번 더 던져요</small></div>${sw('captureExtra', rules.captureExtra)}</div>
-        <div class="ruleRow"><div><b>윷·모 한 번 더</b><small>윷(4칸)·모(5칸)가 나오면 한 번 더 던져요</small></div>${sw('yutExtra', rules.yutExtra)}</div>
-        <div class="ruleRow"><div><b>지름길</b><small>모서리·방(중앙)에 정확히 멈추면 대각선으로 꺾을 수 있어요</small></div>${sw('shortcut', rules.shortcut)}</div>
-        <div class="ruleRow"><div><b>숲속 이벤트 칸</b><small>🌰황금 도토리(한 번 더) · 🍃바람길(+1칸) · ⛺쉼터(안전지대)</small></div>${sw('events', rules.events)}</div>
-      </div>
-      <label class="field memoField">벌칙·보상 한 줄 메모 <small>(예: 진 팀 설거지! · 이긴 팀 아이스크림)</small>
-        <input type="text" maxlength="60" data-input="memo" value="${esc(cfg.memo)}" placeholder="약속을 한 줄 적어 보세요" autocomplete="off">
-      </label>
-      ${opts.withSound ? `<div class="ruleRow"><div><b>소리</b><small>나무 윷 '달그락' 소리</small></div><button type="button" class="switch" role="switch" aria-checked="${S.sound ? 'true' : 'false'}" data-sound="1"><i></i></button></div>` : ''}
-    </div>`;
-  container.onclick = (e) => {
-    const t = e.target.closest('button');
-    if (!t || !container.contains(t)) return;
-    if (t.dataset.set) {
-      const k = t.dataset.set;
-      let v = t.dataset.v;
-      if (k === 'maxPlayers' || k === 'pieces') v = +v;
-      cfg[k] = v;
-      if (k === 'maxPlayers' && cfg.maxPlayers < 4) cfg.teams = false;
-      fixCfg(cfg);
-      onChange('shape');
-      return;
-    }
-    if (t.dataset.themePick) { cfg.theme = t.dataset.themePick; onChange('theme'); return; }
-    if (t.dataset.rule) {
-      const k = t.dataset.rule;
-      if (k === '__teams') cfg.teams = !cfg.teams;
-      else cfg.rules[k] = !cfg.rules[k];
-      fixCfg(cfg);
-      onChange('rule');
-      return;
-    }
-    if (t.dataset.sound) {
-      S.sound = !S.sound;
-      t.setAttribute('aria-checked', S.sound ? 'true' : 'false');
-      savePrefs(); updateSoundButtons();
-      if (S.sound) { Sound.unlock(); Sound.tap(); }
-      onChange('sound');
-    }
-  };
-  container.oninput = (e) => {
-    const t = e.target;
-    if (t.dataset.rang === 'nakPct') {
-      cfg.rules.nakPct = clamp(+t.value || 0, 0, 30);
-      const v = container.querySelector('[data-nakval]');
-      if (v) v.textContent = cfg.rules.nakPct;
-      onChange('slider');
-    } else if (t.dataset.input === 'memo') {
-      cfg.memo = String(t.value || '').slice(0, 60);
-      onChange('memo');
-    }
-  };
-}
-function configChips(cfg) {
-  const out = [];
-  out.push([`👥 ${cfg.maxPlayers}명`, '']);
-  if (cfg.maxPlayers === 4) out.push([cfg.teams ? '🤝 2:2 팀전' : '👤 개인전', cfg.teams ? 'on' : '']);
-  out.push([`🐾 말 ${cfg.pieces}개`, '']);
-  out.push([`🏆 ${cfg.win === 'all' ? '모든 말' : cfg.win === 'two' ? '2마리' : '1마리'} 완주`, '']);
-  const t = THEME_BY_ID[cfg.theme] || THEMES[0];
-  out.push([`${t.emoji} ${t.name}`, '']);
-  const r = cfg.rules;
-  out.push([`빽도 ${r.backdo ? 'ON' : 'OFF'}`, r.backdo ? '' : 'off']);
-  out.push([`낙 ${r.nak ? r.nakPct + '%' : 'OFF'}`, r.nak ? '' : 'off']);
-  out.push([`업기 ${r.stack ? 'ON' : 'OFF'}`, r.stack ? '' : 'off']);
-  out.push([`잡기+1 ${r.captureExtra ? 'ON' : 'OFF'}`, r.captureExtra ? '' : 'off']);
-  out.push([`윷·모+1 ${r.yutExtra ? 'ON' : 'OFF'}`, r.yutExtra ? '' : 'off']);
-  out.push([`지름길 ${r.shortcut ? 'ON' : 'OFF'}`, r.shortcut ? '' : 'off']);
-  out.push([`숲속 이벤트 ${r.events ? 'ON' : 'OFF'}`, r.events ? '' : 'off']);
-  if (cfg.memo && cfg.memo.trim()) out.push([`📜 ${cfg.memo.trim()}`, 'on']);
-  return out;
-}
-function rulesHelpHTML() {
-  return '<b>기본기</b><br>· 윷가락 4개: 평평한 면이 위로 1개=도(1칸), 2개=개(2칸), 3개=걸(3칸), 4개=윷(4칸), 0개=모(5칸), 빨간 표시 1개만=빽도(뒤로 1칸)<br>' +
-    '· 출발(참먹이)에서 시계 반대 방향으로 돌아 출발점을 지나면 완주예요.<br><br>' +
-    '<b>지름길</b><br>· 모(o5)·뒷모(o10)·찌모(o15) 모서리나 방(중앙)에 <b>정확히 멈추면</b> 다음 차례에 대각선 길로 꺾을 수 있어요.<br>' +
-    '· 방에서 멈추면 “찌모 쪽 출구” 또는 “출발점 쪽 출구”를 고를 수 있어요.<br><br>' +
-    '<b>잡기 · 업기</b><br>· 상대 말이 있는 칸에 멈추면 잡고(상대 말은 대기로), 내 말이 있으면 업어 함께 이동해요.<br>' +
-    '· ⛺쉼터 칸에서는 잡히지 않아요.<br><br>' +
-    '<b>숲속 이벤트 칸</b><br>· 🌰 황금 도토리(o3·o9·o17): 한 번 더!<br>· 🍃 바람길(o7·o13): 한 칸 더!<br>· ⛺ 쉼터(o2·o16): 안전지대<br><br>' +
-    '<b>빽도</b><br>· 첫 칸(o1)에 있는 말은 뒤로 1칸 → 대기로 돌아가고, 말이 하나도 없으면 도처럼 새 말을 올마요.';
-}
-
-/* ══════════════════════════ 10. 홈 화면 UI ══════════════════════════ */
-function renderHomeRules() {
-  renderRulesEditor($('#homeRules'), S.cfg, { withSound: true, onChange: onHomeCfgChange });
-}
-function onHomeCfgChange(kind) {
-  fixCfg(S.cfg);
-  savePrefs();
-  if (kind === 'theme') applyTheme(S.cfg.theme);
-  ensureOthers();
-  renderOthers();
-  if (kind !== 'slider' && kind !== 'memo' && kind !== 'sound') renderHomeRules();
-  renderModeUI();
-}
+/* ══════════════════════════ 9. 홈 화면 UI ══════════════════════════ */
 function renderAnimalGrid() {
-  $('#animalGrid').innerHTML = ANIMALS.map((a) => `<button type="button" class="animalBtn ${S.me.animal === a.id ? 'sel' : ''}" data-animal="${a.id}">${animalBust(a.id)}<b>${a.name}</b><small>${a.desc}</small></button>`).join('');
-}
-function onAnimalClick(e) {
-  const b = e.target.closest('[data-animal]');
-  if (!b) return;
-  const prevId = S.me.animal;
-  const prevDef = ANIMAL_BY_ID[prevId] ? ANIMAL_BY_ID[prevId].name : '';
-  const next = ANIMAL_BY_ID[b.dataset.animal];
-  if (!next) return;
-  if (prevId !== next.id) {
-    const other = S.others.find((o) => o.animal === next.id);
-    if (other) {
-      other.animal = prevId;
-      if (other.name === next.name) other.name = prevDef;
-    }
-  }
-  if (!S.me.name.trim() || S.me.name === prevDef) S.me.name = next.name;
-  S.me.animal = next.id;
-  $('#myName').value = S.me.name;
-  savePrefs(); Sound.unlock(); Sound.tap();
-  renderAnimalGrid(); renderOthers();
-}
-function ensureOthers() {
-  const n = S.cfg.maxPlayers - 1;
-  const used = new Set([S.me.animal]);
-  S.others = S.others.filter((o) => o && ANIMAL_BY_ID[o.animal]);
-  while (S.others.length > n) S.others.pop();
-  S.others.forEach((o) => { used.add(o.animal); });
-  while (S.others.length < n) {
-    const pick = ANIMALS.find((a) => !used.has(a.id)) || ANIMALS[0];
-    used.add(pick.id);
-    S.others.push({ animal: pick.id, name: pick.name });
-  }
-  // 중복 동물 정리
-  const seen = new Set([S.me.animal]);
-  S.others.forEach((o) => {
-    if (seen.has(o.animal)) {
-      const pick = ANIMALS.find((a) => !seen.has(a.id)) || ANIMALS[0];
-      o.animal = pick.id; o.name = pick.name;
-    }
-    seen.add(o.animal);
-  });
-  savePrefs();
-}
-function renderOthers() {
-  const wrap = $('#othersWrap');
-  if (S.mode === 'online') { wrap.innerHTML = ''; return; }
-  const ai = S.mode === 'ai';
-  wrap.innerHTML = S.others.map((o, i) => {
-    const color = PLAYER_COLORS[i + 1] || PLAYER_COLORS[3];
-    const meta = ANIMAL_BY_ID[o.animal] || ANIMALS[0];
-    return `<div class="otherRow" style="--pc:${color}">
-      <button type="button" class="oAv" data-cycle="${i}" aria-label="${esc(meta.name)} 동물 바꾸기">${animalBust(o.animal)}</button>
-      ${ai
-        ? `<div style="flex:1;min-width:0"><b style="font-size:14.5px">${esc(meta.name)}</b> <span class="oTag">🤖 AI</span></div>`
-        : `<input type="text" maxlength="10" value="${esc(o.name)}" data-othername="${i}" aria-label="${i + 2}번 친구 이름">`}
-      <button type="button" class="oCycle" data-cycle="${i}">🔄 동물</button>
-    </div>`;
-  }).join('');
-}
-function cycleOther(i) {
-  const o = S.others[i];
-  if (!o) return;
-  const used = new Set([S.me.animal].concat(S.others.filter((_, k) => k !== i).map((x) => x.animal)));
-  const idx = ANIMALS.findIndex((a) => a.id === o.animal);
-  for (let d = 1; d <= ANIMALS.length; d++) {
-    const cand = ANIMALS[(idx + d) % ANIMALS.length];
-    if (!used.has(cand.id)) { o.animal = cand.id; o.name = cand.name; break; }
-  }
-  savePrefs(); Sound.tap(); renderOthers();
+  $('#animalGrid').innerHTML = ANIMALS.map((a) => `<button type="button" class="animalBtn${S.me.animal === a.id ? ' sel' : ''}" data-animal="${a.id}" aria-pressed="${S.me.animal === a.id ? 'true' : 'false'}">
+    ${a.isNew ? '<span class="newTag">NEW</span>' : ''}
+    <span class="av">${animalBust(a.id)}</span>
+    <b>${a.name}</b>
+  </button>`).join('');
 }
 function renderModeUI() {
   $$('#modeGrid .modeBtn').forEach((b) => {
     const m = b.dataset.mode;
     b.classList.toggle('sel', S.mode === m);
-    if (m === 'online') b.classList.toggle('off', !S.online);
+    b.classList.toggle('off', m === 'online' && !S.online);
+    b.setAttribute('aria-pressed', S.mode === m ? 'true' : 'false');
   });
-  const note = $('#onlineNote');
+  $('#onlineWrap').classList.toggle('hidden', S.mode !== 'online');
   if (S.mode === 'online') {
-    note.textContent = S.online
-      ? '🌐 방을 만들면 4자리 초대 코드가 나와요. 친구는 같은 윷놀이를 열고 그 코드로 들어오면 실시간으로 함께 놀 수 있어요!'
-      : '🌐 온라인 방은 피클 미니앱에서 열려요. 이 페이지에서는 같은 기기·AI 대전을 즐겨 주세요!';
-    note.classList.remove('hidden');
-  } else { note.classList.add('hidden'); }
-  const joinT = $('#btnJoinToggle');
-  joinT.classList.toggle('hidden', !(S.mode === 'online' && S.online));
-  if (S.mode !== 'online' || !S.online) $('#joinBox').classList.add('hidden');
-  renderStartNote();
-}
-function renderStartNote() {
-  const btn = $('#btnStart');
-  const note = $('#startNote');
+    $('#onlineNote').textContent = S.online
+      ? '방을 만들면 4자리 초대 코드가 나와요. 친구는 같은 윷놀이에서 그 코드로 입장!'
+      : '온라인 대전은 피클 미니앱에서 열려요. AI 대전이나 같은 기기로 즐겨 주세요!';
+    if (!S.online) $('#joinBox').classList.add('hidden');
+  }
+  const btn = $('#btnStart'), label = $('#startLabel'), note = $('#startNote');
   if (S.mode === 'online') {
-    btn.textContent = '🌐 방 만들기 (초대 코드 받기)';
-    note.textContent = S.online ? '방을 만든 뒤 친구가 들어오면 방장이 시작할 수 있어요.' : '온라인 방은 피클 미니앱에서 열려요. 같은 기기·AI 대전으로 즐겨 주세요!';
+    label.textContent = '🌐 방 만들기!';
+    note.textContent = S.online ? '친구가 코드로 들어오면 방장이 시작해요' : '온라인 대전은 피클 미니앱에서 열려요';
     btn.disabled = !S.online;
-  } else if (S.mode === 'local') {
-    btn.textContent = '🌿 숲으로 출발!';
-    note.textContent = `${S.cfg.maxPlayers}명 · 말 ${S.cfg.pieces}개씩 · 폰을 돌려가며 놀아요`;
-    btn.disabled = false;
   } else {
-    btn.textContent = '🌿 숲으로 출발!';
-    note.textContent = `나 + AI 친구 ${S.cfg.maxPlayers - 1}명 · 말 ${S.cfg.pieces}개씩`;
+    const meName = ANIMAL_BY_ID[S.me.animal].name;
+    const opName = ANIMAL_BY_ID[pickOpponentAnimal()].name;
+    label.textContent = '🌿 게임 시작!';
+    note.textContent = S.mode === 'ai' ? `${meName} vs AI ${opName} · 말 4개씩` : `${meName} · ${opName} 둘이서 폰을 번갈아 던져요`;
     btn.disabled = false;
   }
+  btn.classList.toggle('pulse', !btn.disabled);
+  updateSoundButtons();
 }
 function updateSoundButtons() {
-  const b = $('#btnSound2');
+  const b = $('#btnSound');
   if (b) b.textContent = S.sound ? '🔊' : '🔇';
-  $$('[data-sound]').forEach((x) => x.setAttribute('aria-checked', S.sound ? 'true' : 'false'));
+  const mb = $('#btnMenuSound');
+  if (mb) mb.textContent = S.sound ? '🔊 소리 끄기' : '🔇 소리 켜기';
 }
 function toggleSound() {
   S.sound = !S.sound;
   savePrefs(); updateSoundButtons();
   if (S.sound) { Sound.unlock(); Sound.tap(); }
-}
-function renderAllHome() {
-  applyTheme(S.cfg.theme);
-  $('#myName').value = S.me.name || '';
-  renderAnimalGrid();
-  ensureOthers();
-  renderOthers();
-  renderHomeRules();
-  renderModeUI();
-  updateSoundButtons();
+  const mb = $('#btnMenuSound');
+  if (mb) { void mb.offsetWidth; }
 }
 
-/* ══════════════════════════ 11. 게임 진행 · 화면 ══════════════════════════ */
+/* ══════════════════════════ 10. 게임 진행 ══════════════════════════ */
 function canAct(st) {
   if (!st || st.status !== 'playing') return false;
   const cur = st.players[st.turn];
   if (S.mode === 'online') return !!(S.remote && cur.id === S.remote.playerId);
   return !cur.isAI;
+}
+function isLocalRoll(st, lr) {
+  const p = st.players[lr.player];
+  if (!p) return false;
+  if (S.mode === 'online') return !!(S.remote && p.id === S.remote.playerId);
+  return !p.isAI;
 }
 function enterGame(st) {
   S.game = st;
@@ -2094,88 +1845,74 @@ function enterGame(st) {
   S.seenMove = st.lastMove ? st.lastMove.seq : 0;
   S.roundSeen = st.round || 1;
   S.winShown = false;
-  S.moves = []; S.highlightIds = new Set(); S.log = []; S.turnKey = '';
-  applyTheme(st.config.theme);
+  S.moves = []; S.highlightIds = new Set(); S.turnKey = '';
   buildBoard();
   showScreen('game');
   hideWin();
-  try { Sticks.reset(); } catch (e) {}
-  setTimeout(() => { Sticks.resize(); }, 40);
+  try { Mat.reset(); } catch (e) {}
+  setTimeout(() => { Mat.resize(); }, 40);
+  setTimeout(() => { Mat.resize(); }, 220);
   processState(st);
-}
-function addLog(text) {
-  S.log.push(text);
-  if (S.log.length > 30) S.log.shift();
-}
-function renderLog() {
-  const el = $('#logStrip');
-  if (el) el.textContent = S.log.length ? S.log[S.log.length - 1] : '';
 }
 function rollLogText(st, lr) {
   const p = st.players[lr.player];
-  if (lr.result === 'nak') return `💨 ${p.name} — 낙! 윷가락이 판 밖으로! 차례가 넘어가요`;
-  const extra = (lr.result === 'yut' || lr.result === 'mo') && st.config.rules.yutExtra ? ' · 한 번 더!' : '';
-  return `🎋 ${p.name} — ${ROLL_LABEL[lr.result]} (${lr.steps > 0 ? lr.steps + '칸' : '뒤로 1칸'})${extra}`;
+  if (lr.result === 'nak') return `💨 ${p.name} — 낙! 윷가락이 판 밖으로!`;
+  return `🎋 ${p.name} — ${ROLL_LABEL[lr.result]} (${lr.steps > 0 ? lr.steps + '칸' : '뒤로 1칸'})`;
 }
 function moveLogText(st, lm) {
   const p = st.players[lm.player];
   const parts = [];
-  if (lm.backoff) parts.push('말이 출발점으로 돌아갔어요');
+  if (lm.backoff) parts.push('빽도로 출발 대기');
   if (lm.captured && lm.captured.length) {
     const who = Array.from(new Set(lm.captured.map((c) => st.players[c.owner].name))).join(', ');
     const n = lm.captured.reduce((a, c) => a + c.pids.length, 0);
     parts.push(`🎯 ${who} 말 ${n}개를 잡았다!`);
   }
-  if (lm.merged) parts.push('업었다!');
+  if (lm.merged) parts.push('업기!');
   if (lm.finished) parts.push('🏁 완주!');
-  if ((lm.events || []).indexOf('wind') >= 0) parts.push('🍃 바람길 +1칸');
-  if ((lm.events || []).indexOf('acorn') >= 0) parts.push('🌰 황금 도토리! 한 번 더');
-  if ((lm.events || []).indexOf('shelter') >= 0) parts.push('⛺ 쉼터에서 한숨 돌려요');
-  if (lm.extra) parts.push('🍀 한 번 더!');
+  if (lm.extra) parts.push('한 번 더!');
   if (lm.win) parts.push('🏆 승리!');
   if (!parts.length) parts.push('말을 옮겼어요');
   return `${p.name} — ${parts.join(' · ')}`;
 }
-async function animateThrowUI(lr) {
-  Sound.clatter();
-  const p = Sticks.animateThrow(lr.result, lr.sticks);
-  await sleep(540);
+async function animateThrowUI(st, lr) {
+  let power = 0.72;
+  if (isLocalRoll(st, lr)) {
+    power = S.throwPower != null ? S.throwPower : 0.68;
+    S.throwPower = null;
+  }
+  const anim = Mat.toss(lr.result, lr.sticks, power);
+  await anim.landed;
   Sound.jingle(lr.result);
-  const b = $('#resultBanner');
-  b.querySelector('b').textContent = ROLL_LABEL[lr.result];
-  b.querySelector('small').textContent = ROLL_DESC[lr.result];
-  b.classList.toggle('nak', lr.result === 'nak');
-  b.classList.add('show');
-  await p;
-  await sleep(760);
-  b.classList.remove('show');
-  await sleep(150);
+  shake((lr.result === 'yut' || lr.result === 'mo') ? 12 : 7, 240);
+  showStamp(lr.result);
+  if (lr.result === 'yut' || lr.result === 'mo') Mat.celebrate();
+  await anim.done;
+  await sleep(500);
+  hideStamp();
+  await sleep(110);
 }
 async function applyStateToUI(st) {
   S.game = st;
   const round = st.round || 1;
   if (round !== S.roundSeen) {
     S.roundSeen = round;
-    S.seenRoll = 0; S.seenMove = 0; S.winShown = false; S.log = []; S.turnKey = '';
+    S.seenRoll = 0; S.seenMove = 0; S.winShown = false; S.turnKey = '';
     hideWin();
-    try { Sticks.reset(); } catch (e) {}
+    try { Mat.reset(); } catch (e) {}
   }
-  applyTheme(st.config.theme);
   S.moves = []; S.highlightIds = new Set();
   const mk = $('#lyMarkers'); if (mk) mk.innerHTML = '';
   const mb = $('#moveBar'); if (mb) mb.innerHTML = '';
   updateControls(st);
   if (st.lastRoll && st.lastRoll.seq > S.seenRoll) {
     S.seenRoll = st.lastRoll.seq;
-    addLog(rollLogText(st, st.lastRoll));
     renderPieces(st);
-    renderLog();
-    await animateThrowUI(st.lastRoll);
+    await animateThrowUI(st, st.lastRoll);
   }
   if (st.lastMove && st.lastMove.seq > S.seenMove) {
     S.seenMove = st.lastMove.seq;
     await animateMove(st, st.lastMove);
-    addLog(moveLogText(st, st.lastMove));
   }
   renderAll(st, true);
   maybeTurnToast(st);
@@ -2203,8 +1940,8 @@ function maybeTurnToast(st) {
   if (key === S.turnKey) return;
   S.turnKey = key;
   const cur = st.players[st.turn];
-  if (S.mode === 'local') toast(`🌿 ${cur.name} 차례!`, 1500);
-  else if (S.mode === 'online' && S.remote && cur.id === S.remote.playerId) toast('🌿 내 차례예요!', 1500);
+  if (S.mode === 'local') toast(`🌿 ${cur.name} 차례!`, 1400);
+  else if (S.mode === 'online' && S.remote && cur.id === S.remote.playerId) toast('🌿 내 차례예요!', 1400);
 }
 function afterState(st) {
   if (!st || S.bus) return;
@@ -2232,20 +1969,27 @@ async function aiStep() {
 /* ── 그리기 ── */
 function renderPlayers(st) {
   const el = $('#players');
+  const meId = S.remote ? S.remote.playerId : null;
+  const dup = st.players.length === 2 && st.players[0].animal === st.players[1].animal;
   el.innerHTML = st.players.map((p, i) => {
     const color = PLAYER_COLORS[i] || PLAYER_COLORS[0];
     const done = p.pieces.filter((pc) => pc.status === 'done').length;
     const total = p.pieces.length;
-    const wait = p.pieces.filter((pc) => pc.status === 'wait').length;
     const active = st.status === 'playing' && i === st.turn;
-    const teamTxt = st.teamsActive ? ` <span class="teamTag t${p.team}">${p.team === 0 ? 'A' : 'B'}팀</span>` : '';
+    let tag = '';
+    if (S.mode === 'ai') tag = p.isAI ? '<i class="pTag ai">AI</i>' : '<i class="pTag me">나</i>';
+    else if (S.mode === 'local') tag = `<i class="pTag">${i === 0 ? '1P' : '2P'}</i>`;
+    else if (S.mode === 'online' && meId) tag = p.id === meId ? '<i class="pTag me">나</i>' : '';
+    const nm = dup ? p.name + (i === 0 ? ' 1' : ' 2') : p.name;
+    let dots = '';
+    for (let k = 0; k < total; k++) dots += `<span class="${k < done ? 'done' : ''}"></span>`;
     return `<div class="pCard${active ? ' active' : ''}" style="--pc:${color}">
+      ${active ? '<span class="pArrow">▼</span>' : ''}
       <div class="pAv">${animalBust(p.animal)}</div>
-      <div class="pMeta">
-        <div class="pName">${esc(p.name)}${p.isAI ? ' <i>AI</i>' : ''}</div>
-        <div class="pSub">🏁 ${done}/${total}${teamTxt}</div>
+      <div class="pInfo">
+        <div class="pName">${esc(nm)} ${tag}</div>
+        <div class="pDots" aria-label="완주 ${done}/${total}">${dots}</div>
       </div>
-      ${active ? '<span class="pTurn">차례</span>' : ''}
     </div>`;
   }).join('');
 }
@@ -2264,95 +2008,92 @@ function laneName(st, mv) {
 }
 function destName(node) {
   if (node === 'FINISHED') return '완주 🏁';
-  if (node === 'OFF') return '출발점으로';
-  if (node === 'o0') return '참먹이';
+  if (node === 'OFF') return '출발 대기';
+  if (node === 'o0') return '출발점';
   if (node === 'o5') return '모 모서리';
   if (node === 'o10') return '뒷모';
   if (node === 'o15') return '찌모';
   if (node === 'c') return '방(중앙)';
-  if (ACORN.indexOf(node) >= 0) return '🌰 도토리';
-  if (WIND.indexOf(node) >= 0) return '🍃 바람길';
-  if (SHELTER.indexOf(node) >= 0) return '⛺ 쉼터';
   if (node.charAt(0) === 'o') return node.slice(1) + '번 칸';
   return '지름길';
 }
 function moveBadgeHTML(st, mv) {
   const out = [];
-  const cfg = st.config;
   if (mv.to !== 'FINISHED' && mv.to !== 'OFF') {
-    const shelter = cfg.rules.events && SHELTER.indexOf(mv.to) >= 0;
     const enemies = st.stacks.filter((s) => s.id !== mv.stackId && s.pos === mv.to && !sameSide(st, s.owner, st.turn));
-    if (enemies.length && !shelter) out.push('<em class="cap">잡기!</em>');
-    else if (enemies.length && shelter) out.push('<em>⛺ 안전</em>');
-    if (cfg.rules.events && ACORN.indexOf(mv.to) >= 0) out.push('<em>한 번 더</em>');
-    if (cfg.rules.events && WIND.indexOf(mv.to) >= 0) out.push('<em>+1칸</em>');
-    if (mv.type === 'stack' && cfg.rules.stack) {
+    if (enemies.length) out.push('<em>잡기!</em>');
+    if (mv.type === 'stack') {
       const friends = st.stacks.filter((s) => s.id !== mv.stackId && s.pos === mv.to && s.owner === st.turn);
-      if (friends.length) out.push('<em>업기</em>');
+      if (friends.length && !enemies.length) out.push('<em class="soft">업기</em>');
     }
   }
-  if (mv.to === 'FINISHED') out.push('<em>완주</em>');
+  if (mv.to === 'FINISHED') out.push('<em class="soft">완주</em>');
+  if (mv.to === 'OFF') out.push('<em>대기로</em>');
   return out.join('');
 }
 function renderMoveBar(st) {
   const bar = $('#moveBar');
   if (!S.moves.length) { bar.innerHTML = ''; return; }
   const owner = st.turn;
+  const color = PLAYER_COLORS[owner];
   bar.innerHTML = S.moves.map((mv, idx) => {
     const stack = mv.type === 'new' ? null : st.stacks.find((s) => s.id === mv.stackId);
     const animal = stack ? st.players[stack.owner].animal : st.players[owner].animal;
-    const color = PLAYER_COLORS[owner];
     const ln = laneName(st, mv);
     const dn = destName(mv.to);
     const label = mv.type === 'new' ? `새 말 → ${dn}` : (ln ? `${ln} → ${dn}` : `→ ${dn}`);
     return `<button type="button" class="moveChip" data-idx="${idx}" style="--pc:${color}"><span class="mcAv">${animalBust(animal)}</span><span class="mcTxt">${esc(label)}</span>${moveBadgeHTML(st, mv)}</button>`;
   }).join('');
 }
-function updateControls(st, allowInput) {
-  const btn = $('#throwBtn');
-  const hint = $('#gameHint');
-  if (!st || !btn) return;
-  const usable = allowInput !== false && !S.bus;
-  let text = '🌿 윷을 던져요!';
-  let enabled = false, pulse = false, hintHtml = '';
-  if (st.status === 'finished') {
-    text = '🏁 한 판 끝!'; hintHtml = '승부가 났어요! 🏆';
-  } else if (st.phase === 'move') {
-    if (canAct(st)) {
-      text = '👆 옮길 곳을 고르세요';
-      hintHtml = `<b>${esc(ROLL_LABEL[st.roll ? st.roll.result : ''])}</b>! 반짝이는 황금 잎을 누르거나 아래 버튼을 골라요`;
-      enabled = false;
-    } else {
-      const cur = st.players[st.turn];
-      text = `⏳ ${cur.name} 말 옮기는 중…`;
-      hintHtml = `${esc(cur.name)}님이 말을 옮기고 있어요`;
-    }
+function setGauge(p) {
+  const row = $('.powerRow');
+  if (row) row.style.setProperty('--pw', (clamp(p, 0, 1) * 100).toFixed(1) + '%');
+  const txt = $('#powerTxt');
+  if (!txt) return;
+  if (!S.charging) {
+    const st = S.game;
+    if (st && st.status === 'finished') txt.textContent = '한 판 끝!';
+    else if (st && st.phase === 'move') txt.textContent = canAct(st) ? '말을 옮겨 주세요!' : '상대가 옮기는 중…';
+    else txt.textContent = '꾹 눌러 던지기!';
   } else {
-    if (canAct(st)) {
-      text = S.mode === 'local' ? `🌿 ${st.players[st.turn].name} — 윷 던지기!` : '🌿 윷을 던져요!';
-      enabled = true; pulse = true;
-      hintHtml = S.mode === 'local'
-        ? `<b>${esc(st.players[st.turn].name)}</b> 차례예요. 윷을 던져 보세요!`
-        : '내 차례예요! 윷을 던져 보세요 🌿';
-    } else {
-      const cur = st.players[st.turn];
-      text = cur.isAI ? `⏳ ${cur.name} 생각 중…` : `⏳ ${cur.name}님 차례…`;
-      hintHtml = cur.isAI ? `${esc(cur.name)}가 윷을 잡고 있어요` : `${esc(cur.name)}님이 윷을 던지고 있어요`;
-    }
+    txt.textContent = p < 0.45 ? '힘 모으는 중… 🌱' : p < 0.78 ? '적당히! 🟡' : '최고 파워! 🔥';
   }
-  btn.disabled = !(enabled && usable) || S.bus;
-  btn.classList.toggle('pulse', enabled && usable && !S.bus);
-  const sp = btn.querySelector('span');
-  if (sp) sp.textContent = text;
-  hint.innerHTML = hintHtml;
+  const btn = $('#throwBtn');
+  if (btn) btn.classList.toggle('max', S.charging && p >= 0.96);
 }
-function updateTopbar(st) {
-  const room = $('#tbRoom');
-  if (S.mode === 'online' && S.remote) { room.textContent = '🌐 방 ' + S.remote.code; room.classList.remove('hidden'); }
-  else room.classList.add('hidden');
-  const round = $('#tbRound');
-  if ((st.round || 1) > 1) { round.textContent = st.round + '번째 판'; round.classList.remove('hidden'); }
-  else round.classList.add('hidden');
+function updateControls(st) {
+  const btn = $('#throwBtn');
+  if (!st || !btn) return;
+  const active = !S.bus && canAct(st) && st.status === 'playing' && st.phase === 'roll';
+  const curP = st.players[st.turn];
+  const chipEl = $('#turnChip');
+  const color = PLAYER_COLORS[st.turn] || PLAYER_COLORS[0];
+  chipEl.style.setProperty('--pc', color);
+  if (st.status === 'finished') chipEl.innerHTML = '<i></i><b>한 판 끝!</b>';
+  else chipEl.innerHTML = `<i></i><b>${esc(curP.name)}</b> ${st.phase === 'move' ? '말 옮기는 중' : '차례'}`;
+  const main = btn.querySelector('.tbMain'), sub = btn.querySelector('.tbSub');
+  if (st.status === 'finished') {
+    btn.disabled = true; btn.classList.remove('ready');
+    main.textContent = '게임 끝!'; sub.textContent = '한 판 더 해요';
+    if (!S.charging) setGauge(0);
+  } else if (st.phase === 'move') {
+    btn.disabled = true; btn.classList.remove('ready');
+    if (canAct(st)) { main.textContent = '말 옮기기'; sub.textContent = '반짝이는 곳을 누르세요!'; }
+    else { main.textContent = '기다리는 중…'; sub.textContent = curP.name + ' 말 옮기는 중'; }
+    if (!S.charging) setGauge(0);
+  } else if (active) {
+    btn.disabled = false; btn.classList.add('ready');
+    main.textContent = '던지기!'; sub.textContent = '꾹 누르면 힘 조절';
+    if (!S.charging) setGauge(0);
+  } else {
+    btn.disabled = true; btn.classList.remove('ready');
+    main.textContent = curP.isAI ? '생각 중…' : '기다리는 중…';
+    sub.textContent = curP.name + ' 윷을 던져요';
+    if (!S.charging) setGauge(0);
+  }
+  const rc = $('#roomChip');
+  if (S.mode === 'online' && S.remote) { rc.textContent = '🌐 ' + S.remote.code; rc.classList.remove('hidden'); }
+  else rc.classList.add('hidden');
 }
 function renderAll(st, allowInput) {
   const interactive = allowInput !== undefined ? allowInput : !S.bus;
@@ -2363,8 +2104,6 @@ function renderAll(st, allowInput) {
   renderMarkers(st);
   renderMoveBar(st);
   updateControls(st);
-  renderLog();
-  updateTopbar(st);
 }
 
 /* ── 승리 ── */
@@ -2381,41 +2120,103 @@ function showWin(st) {
   const w = st.winner;
   if (!w) return;
   Sound.win();
-  const names = $('#winNames');
-  names.innerHTML = w.players.map((i) => {
+  $('#winNames').innerHTML = w.players.map((i) => {
     const p = st.players[i];
     return `<div class="wAv" style="--pc:${PLAYER_COLORS[i] || PLAYER_COLORS[0]}"><div class="bub">${animalBust(p.animal)}</div>${esc(p.name)}</div>`;
   }).join('');
   const title = $('#winTitle');
-  if (st.teamsActive) title.textContent = (w.team === 0 ? 'A팀' : 'B팀') + ' 승리! 🎉';
+  if (st.teamsActive) title.textContent = (w.team === 0 ? 'A팀' : 'B팀') + ' 승리!';
   else title.textContent = st.players[w.players[0]].name + ' 승리!';
-  const memo = $('#winMemo');
-  if (st.config.memo && st.config.memo.trim()) { memo.textContent = '📜 ' + st.config.memo.trim(); memo.classList.remove('hidden'); }
-  else memo.classList.add('hidden');
   const card = $('#winCard');
   card.querySelectorAll('.conf').forEach((c) => c.remove());
-  const cols = ['#8cc463', '#f4c23f', '#ff9db5', '#7cc7e6', '#e2574c'];
-  for (let i = 0; i < 16; i++) {
+  const cols = ['#ffd94a', '#ff6a3d', '#8ce04f', '#5ec8ff', '#ff9db5'];
+  for (let i = 0; i < 18; i++) {
     const c = document.createElement('span');
     c.className = 'conf';
-    c.style.left = (Math.random() * 96) + '%';
+    c.style.left = (Math.random() * 94) + '%';
     c.style.background = cols[i % cols.length];
-    c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
-    c.style.animationDelay = (Math.random() * 0.8) + 's';
+    c.style.animationDuration = (1.5 + Math.random() * 1.6) + 's';
+    c.style.animationDelay = (Math.random() * 0.9) + 's';
     card.appendChild(c);
   }
   $('#overlay-win').classList.remove('hidden');
 }
 
-/* ── 동작 ── */
-async function onThrow() {
-  Sound.unlock();
+/* ── 던지기 게이지 (꾹 눌러 힘 모으고 놓으면 던짐) ── */
+function chargeLoop() {
+  if (!S.charging) return;
+  const t = performance.now() - S.chargeT0;
+  const p = Math.min(1, t / 1100);
+  S.chargeP = p;
+  setGauge(p);
+  const btn = $('#throwBtn');
+  btn.style.setProperty('--cp', p.toFixed(3));
+  S.chargeRaf = requestAnimationFrame(chargeLoop);
+}
+function startCharge(e) {
+  if (S.charging) return;
+  const st = S.game;
+  if (!st || S.bus || st.status !== 'playing' || st.phase !== 'roll' || !canAct(st)) {
+    toast('지금은 내 차례가 아니에요', 1100);
+    return;
+  }
+  Sound.unlock(); Sound.tap();
+  S.charging = true; S.chargeT0 = performance.now(); S.chargeP = 0;
+  const btn = $('#throwBtn');
+  try { if (e && e.pointerId != null) btn.setPointerCapture(e.pointerId); } catch (err) {}
+  btn.classList.add('charging');
+  btn.querySelector('.tbSub').textContent = '놓으면 던져요!';
+  vibrate(8);
+  chargeLoop();
+}
+function endCharge() {
+  if (!S.charging) return;
+  S.charging = false;
+  cancelAnimationFrame(S.chargeRaf);
+  const held = performance.now() - S.chargeT0;
+  const btn = $('#throwBtn');
+  btn.classList.remove('charging', 'max');
+  btn.style.removeProperty('--cp');
+  const p = held < 160 ? 0.62 : Math.max(0.36, S.chargeP);
+  S.chargeP = 0;
+  setGauge(0);
+  doThrow(p);
+}
+function cancelCharge() {
+  if (!S.charging) return;
+  S.charging = false;
+  cancelAnimationFrame(S.chargeRaf);
+  const btn = $('#throwBtn');
+  btn.classList.remove('charging', 'max');
+  btn.style.removeProperty('--cp');
+  S.chargeP = 0;
+  setGauge(0);
+}
+function bindThrow() {
+  const btn = $('#throwBtn');
+  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); startCharge(e); });
+  btn.addEventListener('pointerup', (e) => { e.preventDefault(); endCharge(); });
+  btn.addEventListener('pointercancel', () => cancelCharge());
+  btn.addEventListener('lostpointercapture', () => { if (S.charging) cancelCharge(); });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startCharge(null); } });
+  btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); endCharge(); } });
+  window.addEventListener('blur', () => { if (S.charging) cancelCharge(); });
+}
+async function doThrow(power) {
   const st = S.game;
   if (!st || S.bus) return;
   if (!canAct(st) || st.phase !== 'roll') return;
-  Sound.tap();
-  if (S.mode === 'online') { await netAction('throw', {}); }
-  else { throwYut(st); await processState(st); }
+  Sound.unlock();
+  S.throwPower = power;
+  if (S.mode === 'online') {
+    await netAction('throw', {});
+    S.throwPower = null;
+  } else {
+    throwYut(st);
+    await processState(st);
+    S.throwPower = null;
+  }
 }
 async function executeMove(mv) {
   if (!mv || S.bus) return;
@@ -2438,7 +2239,7 @@ async function onRematch() {
   if (!st) return;
   const round = (st.round || 1) + 1;
   const players = st.players.map((p) => ({ name: p.name, animal: p.animal, isAI: p.isAI }));
-  const ns = newGame(st.config, players);
+  const ns = newGame(fixedCfg(), players);
   ns.round = round;
   enterGame(ns);
 }
@@ -2448,7 +2249,8 @@ function stopPolling() {
 }
 function clearGame() {
   clearTimeout(S.aiTimer);
-  S.game = null; S.bus = false; S.pending = null; S.moves = []; S.highlightIds = new Set(); S.winShown = false;
+  cancelCharge();
+  S.game = null; S.bus = false; S.pending = null; S.moves = []; S.highlightIds = new Set(); S.winShown = false; S.throwPower = null;
   hideWin();
 }
 function goHome() {
@@ -2461,7 +2263,8 @@ function goHome() {
   closeSheets();
   S.turnKey = '';
   showScreen('home');
-  renderAllHome();
+  renderModeUI();
+  renderAnimalGrid();
 }
 function leaveToHome() {
   stopPolling();
@@ -2469,19 +2272,22 @@ function leaveToHome() {
   clearGame();
   closeSheets();
   showScreen('home');
-  renderAllHome();
+  renderModeUI();
+  renderAnimalGrid();
 }
 function startLocalGame() {
-  const players = [{ name: (S.me.name || ANIMAL_BY_ID[S.me.animal].name).trim().slice(0, 10), animal: S.me.animal, isAI: false }];
-  S.others.forEach((o) => {
-    const meta = ANIMAL_BY_ID[o.animal] || ANIMALS[0];
-    players.push({ name: (S.mode === 'ai' ? meta.name : (o.name || meta.name)).trim().slice(0, 10), animal: o.animal, isAI: S.mode === 'ai' });
-  });
-  const st = newGame(S.cfg, players);
+  const opp = pickOpponentAnimal();
+  const meMeta = ANIMAL_BY_ID[S.me.animal];
+  const opMeta = ANIMAL_BY_ID[opp];
+  const players = [
+    { name: meMeta.name, animal: S.me.animal, isAI: false },
+    { name: opMeta.name, animal: opp, isAI: S.mode === 'ai' },
+  ];
+  const st = newGame(fixedCfg(), players);
   enterGame(st);
 }
 
-/* ══════════════════════════ 12. 온라인 방 (백엔드 연동) ══════════════════════════ */
+/* ══════════════════════════ 11. 온라인 방 (백엔드 연동) ══════════════════════════ */
 async function api(method, path, body) {
   const opt = { method: method, headers: {}, cache: 'no-store' };
   if (body != null) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
@@ -2519,13 +2325,11 @@ async function netAction(action, body, silent) {
 }
 async function onStartClick() {
   Sound.unlock(); Sound.tap();
-  const name = (S.me.name || ANIMAL_BY_ID[S.me.animal].name).trim().slice(0, 10);
-  S.me.name = name;
-  savePrefs();
   if (S.mode === 'online') {
-    if (!S.online) { toast('온라인 방은 피클 미니앱에서 열려요'); return; }
+    if (!S.online) { toast('온라인 대전은 피클 미니앱에서 열려요'); return; }
+    const name = ANIMAL_BY_ID[S.me.animal].name;
     try {
-      const data = await api('POST', 'rooms', { name: name, animal: S.me.animal, config: S.cfg });
+      const data = await api('POST', 'rooms', { name: name, animal: S.me.animal, config: fixedCfg() });
       if (!data.ok) { toast(data.message || '방을 만들지 못했어요'); return; }
       S.remote = { code: data.code, playerId: data.playerId, token: data.token };
       S.room = data.room;
@@ -2537,12 +2341,10 @@ async function onStartClick() {
 }
 async function onJoinGo() {
   const code = ($('#joinCodeInput').value || '').trim().toUpperCase();
-  if (code.length !== 4) { toast('방 코드 4자리를 입력해 주세요'); return; }
-  if (!S.online) { toast('온라인 방은 피클 미니앱에서 열려요'); return; }
-  const name = (S.me.name || ANIMAL_BY_ID[S.me.animal].name).trim().slice(0, 10);
-  S.me.name = name;
-  savePrefs();
+  if (code.length !== 4) { toast('초대 코드 4자리를 입력해 주세요'); return; }
+  if (!S.online) { toast('온라인 대전은 피클 미니앱에서 열려요'); return; }
   Sound.unlock(); Sound.tap();
+  const name = ANIMAL_BY_ID[S.me.animal].name;
   try {
     const data = await api('POST', 'rooms/' + code + '/join', { name: name, animal: S.me.animal });
     if (!data.ok) { toast(data.message || '입장하지 못했어요'); return; }
@@ -2561,31 +2363,28 @@ function renderLobby() {
   if (!room) return;
   showScreen('lobby');
   $('#codeTiles').innerHTML = room.code.split('').map((ch) => `<span>${esc(ch)}</span>`).join('');
-  const ct = $('#codeText');
-  if (ct) ct.textContent = room.code;
   const isHost = !!(S.remote && room.hostId === S.remote.playerId);
-  const max = room.config.maxPlayers;
+  const max = room.config.maxPlayers || 2;
   let html = '';
   room.players.forEach((p, i) => {
     const isMe = !!(S.remote && p.id === S.remote.playerId);
+    const meta = ANIMAL_BY_ID[p.animal] || ANIMALS[0];
     html += `<div class="lpRow" style="--pc:${PLAYER_COLORS[i] || PLAYER_COLORS[0]}">
       <div class="pAv">${animalBust(p.animal)}</div>
-      <div><b>${esc(p.name)}</b></div>
+      <div class="lpMeta"><b>${esc(p.name)}</b><small>${esc(meta.name)} 말</small></div>
       ${isMe ? '<span class="lpTag me">나</span>' : ''}
       ${p.isHost ? '<span class="lpTag">방장</span>' : ''}
     </div>`;
   });
-  for (let i = room.players.length; i < max; i++) html += '<div class="lpRow empty">🌿 친구가 들어올 자리…</div>';
+  for (let i = room.players.length; i < max; i++) html += '<div class="lpRow empty">⏳ 친구가 들어올 자리…</div>';
   $('#lobbyPlayers').innerHTML = html;
-  $('#lobbyCount').textContent = `${room.players.length}/${max}명`;
-  $('#lobbyRules').innerHTML = configChips(room.config).map((c) => `<span class="chip ${c[1] || ''}">${esc(c[0])}</span>`).join('');
-  $('#btnLobbyRules').classList.toggle('hidden', !isHost);
   const startBtn = $('#btnLobbyStart');
   startBtn.classList.toggle('hidden', !isHost);
   startBtn.disabled = room.players.length < 2;
+  startBtn.classList.toggle('pulse', isHost && room.players.length >= 2);
   $('#lobbyNote').textContent = isHost
-    ? (room.players.length < 2 ? '친구가 1명 이상 들어와야 시작할 수 있어요. 코드를 알려 주세요!' : '준비됐어요! 🌿 게임 시작을 눌러 주세요.')
-    : '방장이 시작하기를 기다리는 중…';
+    ? (room.players.length < 2 ? '친구가 초대 코드를 입력하면 시작할 수 있어요!' : '둘 다 준비됐어요! 게임 시작을 눌러요 🌿')
+    : '방장이 시작하면 바로 게임이 열려요. 잠시만 기다려 주세요…';
 }
 function startPolling() {
   stopPolling();
@@ -2619,45 +2418,31 @@ async function onCopyCode() {
   const code = S.remote ? S.remote.code : '';
   try {
     const r = document.createRange();
-    r.selectNodeContents($('#codeText'));
+    r.selectNodeContents($('#codeTiles'));
     const sel = window.getSelection();
     if (sel) { sel.removeAllRanges(); sel.addRange(r); }
-    toast(`초대 코드 ${code} — 선택했어요! 길게 누르거나 복사 버튼을 눌러 주세요`, 2600);
+    toast(`초대 코드 ${code} — 선택했어요! 길게 눌러 복사해 주세요`, 2600);
   } catch (e) {
-    toast(`초대 코드는 ${code} 예요 — 화면의 코드를 길게 눌러 복사해 주세요`, 2800);
+    toast(`초대 코드는 ${code} 예요 — 화면의 코드를 길게 눌러 복사해 주세요`, 2600);
   }
 }
-function openLobbyRules() {
-  if (!S.room) return;
-  S.lobbyDraft = JSON.parse(JSON.stringify(S.room.config));
-  const opts = {
-    onChange: (kind) => {
-      fixCfg(S.lobbyDraft);
-      if (kind !== 'slider' && kind !== 'memo') renderRulesEditor($('#lobbyRulesEditor'), S.lobbyDraft, opts);
-    },
-  };
-  renderRulesEditor($('#lobbyRulesEditor'), S.lobbyDraft, opts);
-  openSheet('sheet-lobby-rules');
-}
-async function applyLobbyRules() {
-  if (!S.remote || !S.lobbyDraft) return;
-  fixCfg(S.lobbyDraft);
-  const data = await netAction('config', { config: S.lobbyDraft });
-  if (data && data.ok) { closeSheets(); toast('✅ 규칙을 바꿨어요'); if (S.room) renderLobby(); }
-}
 
-/* ══════════════════════════ 13. 시트 · 메뉴 · 이벤트 ══════════════════════════ */
+/* ══════════════════════════ 12. 시트 · 이벤트 · 시작 ══════════════════════════ */
+function rulesHelpHTML() {
+  return '<b>기본기</b><br>· 윷가락 4개: 도(1칸), 개(2칸), 걸(3칸), 윷(4칸 · 한 번 더), 모(5칸 · 한 번 더), 빽도(뒤로 1칸 — 빨간 표시가 있는 윷가락만 배로 나오면)<br>' +
+    '· 출발점에서 시계 반대 방향으로 돌아 출발점을 지나면 완주!<br><br>' +
+    '<b>지름길</b><br>· 모·뒷모·찌모 모서리나 방(중앙)에 <b>정확히 멈추면</b> 대각선 길로 꺾을 수 있어요.<br><br>' +
+    '<b>잡기 · 업기</b><br>· 상대 말이 있는 칸에 멈추면 잡고(상대 말은 출발 대기로) <b>한 번 더</b> 던져요.<br>' +
+    '· 내 말이 있는 칸에 멈추면 업고 함께 이동해요.<br><br>' +
+    '<b>승리</b><br>· 말 4개를 모두 완주시키면 승리!';
+}
 function openSheet(id) { const el = $('#' + id); if (el) el.classList.remove('hidden'); }
 function closeSheets() { $$('.sheet').forEach((s) => s.classList.add('hidden')); }
 function openMenu() {
-  const st = S.game;
-  if (!st) return;
-  $('#menuChips').innerHTML = configChips(st.config).map((c) => `<span class="chip ${c[1] || ''}">${esc(c[0])}</span>`).join('');
-  const memo = $('#menuMemo');
-  if (st.config.memo && st.config.memo.trim()) { memo.textContent = '📜 ' + st.config.memo.trim(); memo.classList.remove('hidden'); }
-  else memo.classList.add('hidden');
+  Sound.unlock(); Sound.tap();
+  updateSoundButtons();
   $('#menuRulesText').classList.add('hidden');
-  $('#btnMenuRulesText').textContent = '📜 규칙 자세히 보기';
+  $('#btnMenuRules').textContent = '📜 규칙 보기';
   openSheet('sheet-menu');
 }
 function bindEvents() {
@@ -2666,7 +2451,7 @@ function bindEvents() {
     if (!b) return;
     S.mode = b.dataset.mode;
     Sound.unlock(); Sound.tap();
-    renderModeUI(); renderOthers();
+    renderModeUI();
   });
   $('#btnJoinToggle').onclick = () => {
     const box = $('#joinBox');
@@ -2675,25 +2460,47 @@ function bindEvents() {
   };
   $('#btnJoinGo').onclick = onJoinGo;
   $('#joinCodeInput').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });
-  $('#myName').addEventListener('input', (e) => { S.me.name = e.target.value.slice(0, 10); savePrefs(); });
-  $('#animalGrid').addEventListener('click', onAnimalClick);
-  $('#othersWrap').addEventListener('click', (e) => {
-    const c = e.target.closest('[data-cycle]');
-    if (c) cycleOther(+c.dataset.cycle);
-  });
-  $('#othersWrap').addEventListener('input', (e) => {
-    const t = e.target.closest('[data-othername]');
-    if (!t) return;
-    const o = S.others[+t.dataset.othername];
-    if (o) { o.name = t.value.slice(0, 10); savePrefs(); }
+  $('#joinCodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') onJoinGo(); });
+  $('#animalGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-animal]');
+    if (!b) return;
+    const id = b.dataset.animal;
+    if (!ANIMAL_BY_ID[id]) return;
+    S.me.animal = id;
+    savePrefs();
+    Sound.unlock(); Sound.tap();
+    renderAnimalGrid(); renderModeUI();
   });
   $('#btnStart').onclick = onStartClick;
   $('#btnLobbyStart').onclick = async () => { Sound.unlock(); Sound.tap(); await netAction('start', {}); };
   $('#btnLobbyLeave').onclick = goHome;
-  $('#btnLobbyRules').onclick = openLobbyRules;
-  $('#btnLobbyRulesApply').onclick = applyLobbyRules;
   $('#btnCopyCode').onclick = onCopyCode;
-  $('#throwBtn').onclick = onThrow;
+  $('#btnMenu').onclick = openMenu;
+  $('#btnSound').onclick = toggleSound;
+  $('#btnMenuSound').onclick = () => { toggleSound(); };
+  $('#btnMenuRules').onclick = () => {
+    const el = $('#menuRulesText');
+    if (el.classList.contains('hidden')) {
+      el.innerHTML = rulesHelpHTML();
+      el.classList.remove('hidden');
+      $('#btnMenuRules').textContent = '📜 규칙 접기';
+    } else {
+      el.classList.add('hidden');
+      $('#btnMenuRules').textContent = '📜 규칙 보기';
+    }
+  };
+  $('#btnMenuLeave').onclick = () => { closeSheets(); goHome(); };
+  $$('.sheet').forEach((s) => s.addEventListener('click', (e) => {
+    if (e.target === s || e.target.closest('[data-close]')) closeSheets();
+  }));
+  $('#btnWinAgain').onclick = onRematch;
+  $('#btnWinHome').onclick = goHome;
+  $('#moveBar').addEventListener('click', (e) => {
+    const c = e.target.closest('.moveChip');
+    if (!c) return;
+    const i = +c.dataset.idx;
+    if (S.moves[i]) executeMove(S.moves[i]);
+  });
   $('#boardSvg').addEventListener('click', (e) => {
     const g = e.target.closest('.destMark');
     if (g) {
@@ -2706,58 +2513,32 @@ function bindEvents() {
       const sid = sk.getAttribute('data-stack');
       const opts = S.moves.filter((m) => m.type === 'stack' && m.stackId === sid);
       if (opts.length === 1) executeMove(opts[0]);
-      else if (opts.length > 1) toast('🍃 어느 길로 갈까요? 반짝이는 황금 잎을 골라요', 1600);
+      else if (opts.length > 1) toast('✋ 어느 길로 갈까요? 반짝이는 곳을 눌러요!', 1500);
     }
   });
-  $('#moveBar').addEventListener('click', (e) => {
-    const c = e.target.closest('.moveChip');
-    if (!c) return;
-    const i = +c.dataset.idx;
-    if (S.moves[i]) executeMove(S.moves[i]);
+  bindThrow();
+  window.addEventListener('resize', () => {
+    if (S.screen === 'game') Mat.resize();
   });
-  $('#btnMenu').onclick = openMenu;
-  $('#btnSound2').onclick = toggleSound;
-  $$('.sheet').forEach((s) => s.addEventListener('click', (e) => {
-    if (e.target === s || e.target.closest('[data-close]')) closeSheets();
-  }));
-  $('#btnWinAgain').onclick = onRematch;
-  $('#btnWinHome').onclick = goHome;
-  $('#btnMenuRematch').onclick = () => { closeSheets(); onRematch(); };
-  $('#btnMenuLeave').onclick = () => { closeSheets(); goHome(); };
-  $('#btnMenuRulesText').onclick = () => {
-    const el = $('#menuRulesText');
-    if (el.classList.contains('hidden')) {
-      el.innerHTML = rulesHelpHTML();
-      el.classList.remove('hidden');
-      $('#btnMenuRulesText').textContent = '📜 규칙 접기';
-    } else {
-      el.classList.add('hidden');
-      $('#btnMenuRulesText').textContent = '📜 규칙 자세히 보기';
-    }
-  };
-  window.addEventListener('resize', () => { if (S.screen === 'game') Sticks.resize(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.remote) pollRoom(); });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => { if (S.screen === 'game') Mat.resize(); }, 250);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && S.remote) pollRoom();
+  });
 }
-
-/* ══════════════════════════ 14. 시작 ══════════════════════════ */
 async function boot() {
   loadPrefs();
-  fixCfg(S.cfg);
-  applyTheme(S.cfg.theme);
-  $('#myName').value = S.me.name || '';
-  S.mode = 'ai';
   bindEvents();
   renderAnimalGrid();
-  ensureOthers();
-  renderOthers();
-  renderHomeRules();
+  S.mode = 'ai';
   renderModeUI();
   updateSoundButtons();
+  buildBoard();
   await detectBackend();
   renderModeUI();
 }
 boot();
-
 </script>
 </body>
 </html>
