@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>율무 키우기</title>
+<meta name="claude:search" content="실제 강아지 사진으로 즐기는 웹 강아지 키우기 게임입니다. 사진을 문질러 쓰다듬고, 밥을 주고, 장난감 놀이·산책·목욕·재우기·손 훈련을 하며 포만감, 행복, 청결, 기운을 돌보고 친밀도 레벨을 올립니다. 따뜻한 크림색 방 배경에 강아지 사진 액자가 중심인 다마고치 같은 가상 펫 게임이며, 자기 강아지 사진으로 바꿔 놀 수도 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 포근한, 아기 강아지 돌보기
+   IDEA: 거실 바닥에 놓인 폴라로이드 액자 — 사진 속 강아지가 기분 따라 바뀐다
+   PICTURE: 율무 사진 액자 + 말풍선, 문지르면 하트가 피어남
+   COLOUR and TYPE: 크림 바닥, 율무 귀 색 캐러멜, 목줄 분홍 포인트 / Jua + Gowun Dodum
+   LAYOUT: 상단 이름·레벨, 가운데 액자(그림), 옆/아래 상태 게이지, 하단 행동 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe4,#1d1713);--floor:light-dark(#ecdfcb,#2a211b);--card:light-dark(#fffaf3,#2f2620);--ink:light-dark(#3b2a1e,#f3e6d6);--soft:light-dark(#8a6f5a,#bba792);--car:#c98a4b;--pink:#ef9fb3;--line:light-dark(#e2d3bd,#45382e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:18px max(4vw,16px) 8px;max-width:1100px;margin:auto}
+.top h1{margin:0;font-size:clamp(32px,6vw,44px);line-height:1.05}
+.lv{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px}
+.lv b{font-family:Jua;font-weight:400;font-size:18px}
+.xp{width:120px;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.xp i{display:block;height:100%;background:var(--pink);width:0;transition:width .4s}
+.lv span{font-size:13px;color:var(--soft);white-space:nowrap}
+</style>
+<header class="top">
+  <h1 id="title">율무 키우기</h1>
+  <div class="lv" aria-label="친밀도"><b id="lvName">Lv.1 낯가림</b><div class="xp"><i id="xpBar"></i></div><span id="xpTxt">0%</span></div>
+</header>
+
+<style>
+main{max-width:1100px;margin:auto;padding:8px max(4vw,16px) 28px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.room{position:relative;background:linear-gradient(var(--bg) 0 58%,var(--floor) 58%);border-radius:28px;padding:clamp(18px,3vw,30px);transition:filter .8s}
+.room.night{filter:brightness(.55) saturate(.8)}
+.frame{position:relative;margin:0 auto;width:min(100%,440px);background:#fffdf8;padding:14px 14px 54px;border-radius:6px;box-shadow:0 1px 0 #fff inset,0 18px 30px -12px rgba(60,35,15,.45),0 3px 8px rgba(60,35,15,.18);transform:rotate(-1.5deg);touch-action:none;user-select:none;-webkit-user-select:none}
+.ph{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:3px;background:#eadccb}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.ph img.on{opacity:1}
+.ph img.wig{animation:wig .5s}
+@keyframes wig{30%{transform:scale(1.04) rotate(1deg)}60%{transform:scale(1.02) rotate(-1deg)}}
+.cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:Jua;font-size:22px;color:#5b3d26}
+.bub{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);background:var(--card);color:var(--ink);border:2px solid var(--car);border-radius:18px;padding:8px 14px;font-size:16px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 14px -8px rgba(0,0,0,.4);z-index:3}
+.bub::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:inherit;border:inherit;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
+.room{margin-top:48px}
+.fx{position:absolute;pointer-events:none;font-size:26px;animation:up 1.2s ease-out forwards;z-index:4}
+@keyframes up{from{opacity:1;transform:translate(-50%,0) scale(.6)}to{opacity:0;transform:translate(-50%,-90px) scale(1.2)}}
+.zz{position:absolute;right:10%;top:12%;font-family:Jua;font-size:30px;color:#fff;text-shadow:0 2px 6px #0008;display:none;animation:z 2s infinite}
+.night .zz{display:block}@keyframes z{50%{transform:translateY(-10px)}}
+.hint{text-align:center;color:var(--soft);font-size:14px;margin:14px 0 0}
+</style>
+<section class="room" id="room">
+  <div class="frame" id="frame">
+    <div class="bub" id="bub" aria-live="polite">안녕! 나 율무야</div>
+    <div class="ph" id="ph"></div>
+    <div class="zz">Zz</div>
+    <div class="cap" id="cap">율무</div>
+  </div>
+  <p class="hint">사진을 손가락이나 마우스로 문질러서 쓰다듬어 주세요</p>
+</section>
+
+<style>
+.side{display:grid;gap:18px}
+.stats{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px;display:grid;gap:12px}
+.st{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.6em;align-items:center;gap:10px;font-size:15px}
+.st em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;transition:width .5s,background .5s}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:420px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acts button{min-height:76px;border:1px solid var(--line);background:var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;transition:transform .15s,background .2s}
+.acts button:hover{background:color-mix(in srgb,var(--car) 14%,var(--card))}
+.acts button:active{transform:scale(.95)}
+.acts button:disabled{opacity:.4;cursor:default}
+.acts svg{width:30px;height:30px}
+.acts span{font-family:Jua;font-size:16px}
+.log{font-size:14px;color:var(--soft);margin:0;min-height:1.5em;text-align:center}
+</style>
+<section class="side">
+  <div class="stats" id="stats"></div>
+  <div class="acts" id="acts"></div>
+  <p class="log" id="log"></p>
+</section>
+</main>
+
+<style>
+.opt{max-width:1100px;margin:0 auto 40px;padding:0 max(4vw,16px)}
+.opt details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 18px}
+.opt summary{cursor:pointer;font-family:Jua;font-size:18px;min-height:32px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.row input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:12em}
+.btn{border:0;background:var(--car);color:#fff;border-radius:12px;padding:10px 16px;min-height:44px}
+.btn.g{background:var(--line);color:var(--ink)}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.opt small{color:var(--soft)}
+</style>
+<footer class="opt">
+  <details>
+    <summary>내 강아지로 바꿔서 놀기</summary>
+    <div class="row"><input type="text" id="nameIn" maxlength="8" placeholder="강아지 이름"><button class="btn" id="nameBtn">이름 바꾸기</button></div>
+    <div class="row"><label class="btn file">사진 고르기 (여러 장 가능)<input type="file" id="fileIn" accept="image/*" multiple></label><button class="btn g" id="resetBtn">처음부터 다시</button></div>
+    <small>고른 사진은 이 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요. 새로고침하면 율무 사진으로 돌아와요.</small>
+  </details>
+</footer>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const PH={stand:'img/stand.jpg',sit:'img/sit.jpg',toys:'img/toys.jpg',flower:'img/flower.jpg',hug:'img/hug.jpg',light:'img/light.jpg',sleepy:'img/sleepy.jpg'};
+const STATS=[['hunger','포만감'],['joy','행복'],['clean','청결'],['energy','기운']];
+const DECAY={hunger:1.3,joy:.9,clean:.5,energy:.6}; // 분당 감소
+const LV=['낯가림','친구','단짝','베프','가족','영혼의 짝'];
+const KEY='yulmu-pet-v1';
+let S={name:'율무',hunger:70,joy:70,clean:80,energy:80,xp:0,sleep:false,t:Date.now()};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')S=Object.assign(S,o)}catch(e){}
+let custom=null,busy=0,cur='';
+
+// 지난 시간만큼 상태 반영 (최대 6시간)
+const away=Math.min((Date.now()-(S.t||Date.now()))/60000,360);
+if(away>0)step(away);
+
+const ph=$('ph');
+for(const k in PH){const im=new Image();im.src=PH[k];im.alt='';im.dataset.k=k;ph.appendChild(im)}
+
+const ic={
+ feed:'<svg viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="12" ry="6" fill="#c98a4b"/><path d="M4 19h24l-2 7H6z" fill="#a86c35"/><circle cx="11" cy="16" r="3" fill="#7a4a24"/><circle cx="17" cy="15" r="3" fill="#8b5a2e"/><circle cx="22" cy="17" r="2.6" fill="#7a4a24"/></svg>',
+ play:'<svg viewBox="0 0 32 32"><path d="M5 16c3-7 13-9 19-5l4-3v14l-4-3c-6 4-16 2-19-3z" fill="#e8c28f"/><circle cx="21" cy="14" r="1.6" fill="#5b3d26"/><path d="M10 14q2 2 0 4M14 13q2 3 0 6" stroke="#c9995a" stroke-width="1.5" fill="none"/></svg>',
+ walk:'<svg viewBox="0 0 32 32"><g fill="#ef9fb3"><circle cx="16" cy="9" r="5"/><circle cx="9" cy="15" r="5"/><circle cx="23" cy="15" r="5"/><circle cx="12" cy="22" r="5"/><circle cx="20" cy="22" r="5"/></g><circle cx="16" cy="16" r="4" fill="#f4c94d"/></svg>',
+ bath:'<svg viewBox="0 0 32 32"><path d="M4 16h24v3a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" fill="#8cc5e8"/><g fill="#d8eefa" stroke="#8cc5e8"><circle cx="10" cy="11" r="3"/><circle cx="17" cy="8" r="4"/><circle cx="23" cy="12" r="2.5"/></g></svg>',
+ trick:'<svg viewBox="0 0 32 32"><ellipse cx="16" cy="20" rx="7" ry="6" fill="#c98a4b"/><g fill="#c98a4b"><ellipse cx="8" cy="12" rx="3" ry="3.6"/><ellipse cx="13" cy="8" rx="3" ry="3.6"/><ellipse cx="19" cy="8" rx="3" ry="3.6"/><ellipse cx="24" cy="12" rx="3" ry="3.6"/></g></svg>',
+ sleep:'<svg viewBox="0 0 32 32"><path d="M21 4a12 12 0 1 0 7 19A10 10 0 0 1 21 4z" fill="#f4c94d"/><text x="5" y="11" font-size="8" font-family="Jua" fill="#8a6f5a">z</text></svg>',
+ snack:'<svg viewBox="0 0 32 32"><rect x="9" y="12" width="14" height="8" rx="3" fill="#e8c28f"/><g fill="#e8c28f"><circle cx="8" cy="12" r="3.5"/><circle cx="8" cy="20" r="3.5"/><circle cx="24" cy="12" r="3.5"/><circle cx="24" cy="20" r="3.5"/></g></svg>',
+ pet:'<svg viewBox="0 0 32 32"><path d="M16 27S4 19.5 4 11.5A6 6 0 0 1 16 8a6 6 0 0 1 12 3.5C28 19.5 16 27 16 27z" fill="#ef9fb3"/></svg>'
+};
+const ACTS=[['feed','밥주기'],['snack','간식'],['play','공놀이'],['walk','산책'],['bath','목욕'],['trick','손!'],['pet','안아주기'],['sleep','재우기']];
+$('acts').innerHTML=ACTS.map(([k,n])=>`<button id="a-${k}" data-a="${k}">${ic[k]}<span>${n}</span></button>`).join('');
+$('stats').innerHTML=STATS.map(([k,n])=>`<div class="st"><span>${n}</span><div class="bar"><i id="b-${k}"></i></div><em id="v-${k}"></em></div>`).join('');
+
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function step(min){
+  for(const k in DECAY){
+    if(S.sleep&&k==='energy')S.energy=clamp(S.energy+3.5*min);
+    else S[k]=clamp(S[k]-DECAY[k]*min*(S.sleep?.4:1));
+  }
+  if(S.sleep&&S.energy>=100)S.sleep=false;
+}
+function level(){let l=0;while(l<LV.length-1&&S.xp>=need(l+1))l++;return l}
+function need(l){return 20*l*l+30*l}
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function mood(){
+  if(S.sleep)return'sleepy';
+  if(S.hunger<25)return'sit';
+  if(S.clean<25||S.joy<25)return'hug';
+  if(S.energy<20)return'sleepy';
+  return S.joy>75?'stand':'sit';
+}
+function show(k,wig){
+  if(custom){const imgs=ph.querySelectorAll('img');const i=Object.keys(PH).indexOf(k)%custom.length;imgs.forEach((im,j)=>im.classList.toggle('on',j===i));return}
+  cur=k;
+  ph.querySelectorAll('img').forEach(im=>{im.classList.toggle('on',im.dataset.k===k);im.classList.toggle('wig',!!wig&&im.dataset.k===k)});
+}
+function say(t){$('bub').textContent=t}
+function nm(){return S.name}
+
+function render(){
+  for(const[k]of STATS){
+    const v=Math.round(S[k]);const b=$('b-'+k);
+    b.style.width=v+'%';b.style.background=v<25?'#e0664f':v<50?'#e8b04a':k==='joy'?'#ef9fb3':'#c98a4b';
+    $('v-'+k).textContent=v;
+  }
+  const l=level(),a=need(l),b=need(l+1);
+  $('lvName').textContent=`Lv.${l+1} ${LV[l]}`;
+  const p=l>=LV.length-1?100:Math.round((S.xp-a)/(b-a)*100);
+  $('xpBar').style.width=p+'%';$('xpTxt').textContent=l>=LV.length-1?'MAX':p+'%';
+  $('room').classList.toggle('night',S.sleep);
+  $('a-sleep').querySelector('span').textContent=S.sleep?'깨우기':'재우기';
+  document.querySelectorAll('#acts button').forEach(b=>b.disabled=S.sleep&&b.dataset.a!=='sleep');
+  $('title').textContent=nm()+' 키우기';$('cap').textContent=nm();document.title=nm()+' 키우기';
+  if(!busy)show(mood());
+}
+function idleLine(){
+  if(S.sleep)return'쿨쿨… (꿈에서 붕어빵 먹는 중)';
+  if(S.hunger<25)return'배고파요… 밥 주세요 🥺'.replace(' 🥺','');
+  if(S.clean<25)return'꼬질꼬질해졌어요. 씻겨줄래요?';
+  if(S.energy<20)return'졸려요… 하암';
+  if(S.joy<25)return'심심해요. 놀아줘요!';
+  const L=['꼬리 살랑살랑~','오늘도 같이 있어서 좋아요','산책 갈까요?','붕어빵 장난감 어디 갔지?','헤헤, 쓰다듬어 주세요'];
+  return L[Math.floor(Math.random()*L.length)];
+}
+
+let audio;
+function beep(f=660,d=.08){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.06;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+
+function fx(ch,x,y){
+  const f=$('frame').getBoundingClientRect();const e=document.createElement('div');
+  e.className='fx';e.textContent=ch;
+  e.style.left=(x??f.width/2+(Math.random()-.5)*f.width*.5)+'px';e.style.top=(y??f.height*.45)+'px';
+  $('frame').appendChild(e);setTimeout(()=>e.remove(),1200);
+}
+function burst(ch,n=5){for(let i=0;i<n;i++)setTimeout(()=>fx(ch),i*120)}
+function gain(o,xp,msg){
+  const before=level();
+  for(const k in o)S[k]=clamp(S[k]+o[k]);
+  S.xp+=xp;const after=level();
+  if(after>before){$('log').textContent=`친밀도 업! 이제 ${nm()}와(과) ${LV[after]} 사이예요`;burst('✨',6);beep(880,.2)}
+  else if(msg)$('log').textContent=msg;
+  save();render();
+}
+function hold(k,ms){busy++;show(k,true);setTimeout(()=>{busy--;render()},ms)}
+
+const DO={
+ feed(){if(S.hunger>92){say('배불러요, 이제 그만!');return}hold('toys',2200);say('냠냠냠! 맛있다');burst('🍚',3);beep(520);gain({hunger:35,joy:4},3,'밥을 맛있게 먹었어요')},
+ snack(){if(S.hunger>95){say('간식은… 배불러도 먹을 수 있는데…');}hold('light',2000);say('간식이다! 최고예요');burst('🦴',3);beep(740);gain({hunger:10,joy:12},2,'간식은 하루에 조금만!')},
+ play(){if(S.energy<15){say('너무 졸려서 못 놀아요…');return}hold('toys',2600);say('붕어빵 공 던져줘요! 왕!');burst('🎾',4);beep(600);setTimeout(()=>beep(800),150);gain({joy:22,energy:-14,hunger:-6},6,'신나게 놀았어요')},
+ walk(){if(S.energy<20){say('다리가 무거워요… 나중에 가요');return}hold('flower',3200);say('코스모스 냄새 킁킁~');burst('🌸',5);beep(660);gain({joy:28,energy:-20,clean:-18,hunger:-10},8,'산책 다녀왔어요. 발 닦아줘야겠어요')},
+ bath(){hold('hug',2800);say(S.clean<40?'뽀득뽀득~ 개운해요':'또 씻어요? 히잉');burst('🫧',6);beep(900,.05);gain({clean:60,joy:S.clean<40?6:-6},3,'보송보송해졌어요')},
+ trick(){if(S.energy<10){say('지금은 졸려요…');return}const ok=Math.random()<.35+S.joy/200+level()*.06;hold(ok?'light':'sit',2000);
+   if(ok){say('손! 짠~ 잘했죠?');burst('⭐',4);beep(880);gain({joy:8,energy:-4},7,'훈련 성공!')}else{say('…? (갸우뚱)');gain({energy:-2},1,'아직 헷갈리나 봐요. 다시 해볼까요?')}},
+ pet(){hold('hug',2200);say('품이 따뜻해요…');burst('💗',5);beep(500,.12);gain({joy:12,energy:3},4,'꼭 안아줬어요')},
+ sleep(){S.sleep=!S.sleep;if(S.sleep){say('잘 자요… 쿨쿨');$('log').textContent='기운이 다 차면 스스로 일어나요'}else{say(S.energy<60?'우으… 더 자고 싶은데':'잘 잤다! 좋은 아침');}beep(S.sleep?330:700,.15);save();render()}
+};
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)DO[b.dataset.a]()});
+
+// 문질러서 쓰다듬기
+let down=false,last=null,dist=0,petMsg=0;
+const fr=$('frame');
+fr.addEventListener('pointerdown',e=>{down=true;last=[e.clientX,e.clientY];dist=0;try{fr.setPointerCapture(e.pointerId)}catch(_){}});
+fr.addEventListener('pointermove',e=>{
+  if(!down||S.sleep)return;
+  dist+=Math.hypot(e.clientX-last[0],e.clientY-last[1]);last=[e.clientX,e.clientY];
+  if(dist>70){dist=0;const r=fr.getBoundingClientRect();fx('💗',e.clientX-r.left,e.clientY-r.top);beep(560+Math.random()*200,.05);
+    S.joy=clamp(S.joy+1.5);S.xp+=.6;
+    if(Date.now()-petMsg>2500){petMsg=Date.now();say(['헤헤 좋아요','거기! 거기 시원해요','더 해줘요~','눈이 스르르…'][Math.floor(Math.random()*4)])}
+    render();}
+});
+const up=()=>{if(down){down=false;save()}};
+fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
+fr.addEventListener('click',()=>{if(S.sleep){say('쿨쿨… (깨우려면 깨우기 버튼)');return}fx('💗')});
+
+// 옵션
+$('nameBtn').addEventListener('click',()=>{const v=$('nameIn').value.trim();if(v){S.name=v;save();render();say(`내 이름은 ${v}!`)}});
+$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameBtn').click()});
+$('fileIn').addEventListener('change',e=>{
+  const fs=[...e.target.files].filter(f=>f.type.startsWith('image/')).slice(0,7);if(!fs.length)return;
+  custom=fs.map(f=>URL.createObjectURL(f));
+  ph.innerHTML='';custom.forEach(u=>{const im=new Image();im.src=u;im.alt='';ph.appendChild(im)});
+  show(mood());say('새 친구 등장! 반가워요');
+});
+let armed=false;
+$('resetBtn').addEventListener('click',()=>{
+  if(!armed){armed=true;$('resetBtn').textContent='한 번 더 누르면 초기화';setTimeout(()=>{armed=false;$('resetBtn').textContent='처음부터 다시'},3000);return}
+  S={name:S.name,hunger:70,joy:70,clean:80,energy:80,xp:0,sleep:false,t:Date.now()};armed=false;$('resetBtn').textContent='처음부터 다시';save();render();say('처음 만난 날처럼!');
+});
+
+// 시간 흐름
+setInterval(()=>{step(1/60);render()},1000);
+setInterval(()=>{if(!busy&&!down)say(idleLine())},9000);
+setInterval(save,15000);
+render();
+say(away>60?`보고 싶었어요! (${Math.round(away/60)}시간 만이에요)`:`안녕! 나 ${nm()}야`);
+}
+</script>
+</body>
+</html>

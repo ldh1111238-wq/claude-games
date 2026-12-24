@@ -1,0 +1,13 @@
+{
+  "name": "Claude Games · 율무 게임 모음",
+  "short_name": "Claude Games",
+  "description": "Claude에서 만든 게임들을 한곳에 모은 런처",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f2e8",
+  "theme_color": "#e2622b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

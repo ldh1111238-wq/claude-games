@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎮 Claude Games · 율무 게임 모음</title>
+<meta name="description" content="Claude에서 만든 게임들을 한곳에 모은 런처입니다. 아이폰·갤럭시·PC 어디서나 바로 실행하세요.">
+<meta name="theme-color" content="#f6f2e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Claude Games">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f6f2e8;
+    --bg-glow:#ffe9c7;
+    --card:#ffffff;
+    --card-hover:#fffdf8;
+    --ink:#1c2430;
+    --ink-2:#4d5a6b;
+    --muted:#7b8797;
+    --line:rgba(28,36,48,.10);
+    --shadow:0 6px 20px rgba(30,40,60,.08);
+    --shadow-hover:0 14px 34px rgba(30,40,60,.14);
+    --accent:#e2622b;
+    --accent-soft:#ffe3d2;
+    --chip:#f0ebdd;
+    --chip-ink:#5c5343;
+    --hero-1:#ffb26b;
+    --hero-2:#ff7a59;
+    --radius:22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1419;
+      --bg-glow:#1a2b3a;
+      --card:#18212b;
+      --card-hover:#1e2935;
+      --ink:#eef3f8;
+      --ink-2:#b6c3d1;
+      --muted:#8a98a8;
+      --line:rgba(255,255,255,.10);
+      --shadow:0 6px 20px rgba(0,0,0,.28);
+      --shadow-hover:0 14px 34px rgba(0,0,0,.42);
+      --accent:#ff8a5c;
+      --accent-soft:#3a2418;
+      --chip:#24303d;
+      --chip-ink:#c2cedb;
+      --hero-1:#ff9f6b;
+      --hero-2:#ff5f7a;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 420px at 8% -8%, var(--bg-glow), transparent 60%),
+      radial-gradient(700px 360px at 100% 0%, var(--accent-soft), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    min-height:100dvh;
+    line-height:1.5;
+    word-break:keep-all;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:
+      calc(20px + env(safe-area-inset-top))
+      calc(16px + env(safe-area-inset-right))
+      calc(34px + env(safe-area-inset-bottom))
+      calc(16px + env(safe-area-inset-left));
+  }
+  header.hero{padding:14px 4px 18px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:700;letter-spacing:.02em;
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:6px 12px;border-radius:999px;
+    margin-bottom:12px;
+  }
+  h1{
+    margin:0 0 8px;
+    font-size:clamp(26px, 5.6vw, 40px);
+    line-height:1.18;
+    letter-spacing:-.02em;
+    font-weight:800;
+  }
+  h1 .grad{
+    background:linear-gradient(100deg, var(--hero-1), var(--hero-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin:0;color:var(--ink-2);font-size:clamp(14px,2.6vw,16px)}
+  .tip{
+    display:flex;gap:10px;align-items:flex-start;
+    margin:16px 0 22px;
+    padding:12px 14px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    font-size:13.5px;color:var(--ink-2);
+  }
+  .tip .ico{font-size:18px;line-height:1.3}
+  .tip b{color:var(--ink)}
+  .sec-head{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    margin:26px 4px 12px;
+  }
+  .sec-head h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .sec-head .cnt{font-size:12.5px;color:var(--muted)}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));
+    gap:14px;
+  }
+  a.card{
+    display:flex;flex-direction:column;gap:8px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 18px 16px;
+    text-decoration:none;
+    color:inherit;
+    box-shadow:var(--shadow);
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+    position:relative;
+    overflow:hidden;
+    min-height:150px;
+  }
+  a.card::after{
+    content:"";
+    position:absolute;inset:0;
+    background:linear-gradient(120deg, transparent 55%, var(--accent-soft) 130%);
+    opacity:.55;pointer-events:none;
+  }
+  a.card:hover, a.card:focus-visible{
+    transform:translateY(-2px);
+    box-shadow:var(--shadow-hover);
+    border-color:color-mix(in srgb, var(--accent) 40%, var(--line));
+    background:var(--card-hover);
+    outline:none;
+  }
+  a.card:active{transform:scale(.985)}
+  .card .top{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+  .card .emoji{
+    font-size:30px;line-height:1;
+    width:48px;height:48px;flex:0 0 48px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);
+    border-radius:14px;
+  }
+  .card h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .card .desc{margin:0;font-size:13.5px;color:var(--ink-2);position:relative;z-index:1;flex:1}
+  .card .tags{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1;margin-top:2px}
+  .tag{
+    font-size:11.5px;font-weight:700;
+    padding:3px 9px;border-radius:999px;
+    background:var(--chip);color:var(--chip-ink);
+    white-space:nowrap;
+  }
+  .card .go{
+    position:absolute;right:16px;bottom:14px;
+    font-size:12px;font-weight:800;color:var(--accent);
+    display:inline-flex;align-items:center;gap:3px;
+  }
+  .archive .grid{grid-template-columns:repeat(auto-fill, minmax(230px, 1fr))}
+  .archive a.card{min-height:0;padding:14px 16px;opacity:.92}
+  .archive .emoji{width:38px;height:38px;flex:0 0 38px;font-size:22px;border-radius:12px}
+  .archive h3{font-size:14.5px}
+  .archive .desc{font-size:12.5px}
+  footer{
+    margin-top:34px;padding:14px 4px 0;
+    border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;
+  }
+  footer a{color:var(--ink-2);text-decoration:none;font-weight:600}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:520px){
+    .grid{gap:12px;grid-template-columns:1fr 1fr}
+    a.card{padding:15px 14px 14px;min-height:136px;border-radius:18px}
+    .card .emoji{width:42px;height:42px;flex-basis:42px;font-size:26px;border-radius:12px}
+    .card h3{font-size:14.5px}
+    .card .desc{font-size:12.5px}
+    .card .go{display:none}
+    .archive .grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    a.card{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">🎮 CLAUDE GAMES</div>
+    <h1>내가 만든 게임 <span class="grad">한곳에</span></h1>
+    <p class="sub">아이폰·갤럭시·PC 어디서나 바로 열리는 웹 게임입니다. 카드를 누르면 바로 시작!</p>
+  </header>
+
+  <div class="tip">
+    <span class="ico" aria-hidden="true">📲</span>
+    <span><b>홈 화면에 추가</b>하면 앱처럼 한 번에 열려요. 아이폰은 <b>공유 ⎋ → 홈 화면에 추가</b>, 갤럭시·크롬은 <b>⋮ → 홈 화면에 추가</b>를 누르면 됩니다.</span>
+  </div>
+
+  <section aria-labelledby="games-title">
+    <div class="sec-head">
+      <h2 id="games-title">🎯 게임 12종</h2>
+      <span class="cnt">앱처럼 누르면 바로 실행</span>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="./yulmu-ultra/">
+        <div class="top"><span class="emoji" aria-hidden="true">🐕</span><h3>YULMU CITY ULTRA</h3></div>
+        <p class="desc">강아지 율무와 함께 당진 대호만로·남산공원·삽교호·왜목마을을 달리는 3D 오픈월드. 임무 6개, 탈것 5종.</p>
+        <div class="tags"><span class="tag">3D WebGL</span><span class="tag">오픈월드</span><span class="tag">당진</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./yulmu-walk/">
+        <div class="top"><span class="emoji" aria-hidden="true">🐶</span><h3>율무의 산책</h3></div>
+        <p class="desc">냄새를 따라 늦가을 바닷가 마을을 걷는 3D 탐험 힐링 게임. 냄새가 색색의 물결로 보여요.</p>
+        <div class="tags"><span class="tag">3D WebGL</span><span class="tag">탐험</span><span class="tag">힐링</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./room-tidy/">
+        <div class="top"><span class="emoji" aria-hidden="true">🧹</span><h3>토닥토닥 방 정리</h3></div>
+        <p class="desc">어질러진 방에서 목록의 물건을 찾아 톡톡 치우는 아늑한 정리 게임. 3D 열두 장소, 이삿짐 풀기.</p>
+        <div class="tags"><span class="tag">3D</span><span class="tag">숨은물건</span><span class="tag">힐링</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./prank-arcade/">
+        <div class="top"><span class="emoji" aria-hidden="true">🤣</span><h3>장난질 아케이드</h3></div>
+        <p class="desc">초인종 벨튀부터 교수님 몰래 딴짓까지! 2000년대 플래시 감성 미니게임 8종 모음.</p>
+        <div class="tags"><span class="tag">2D</span><span class="tag">미니게임 8종</span><span class="tag">아케이드</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./brain-break/">
+        <div class="top"><span class="emoji" aria-hidden="true">🧠</span><h3>BRAIN BREAK</h3></div>
+        <p class="desc">스도쿠 4난이도, 스피드 암산·숫자 기억·스트루프·반응속도로 5분 두뇌 운동. 개근 도장도 찍혀요.</p>
+        <div class="tags"><span class="tag">퍼즐</span><span class="tag">스도쿠</span><span class="tag">두뇌</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./grid-command/">
+        <div class="top"><span class="emoji" aria-hidden="true">⚡</span><h3>GRID COMMAND</h3></div>
+        <p class="desc">1·2호기와 소내전원을 직접 운전하며 주파수를 지키고 정전된 발전소를 되살리는 전력망 시뮬레이터.</p>
+        <div class="tags"><span class="tag">시뮬레이션</span><span class="tag">2D</span><span class="tag">전력망</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./sky-park-zoo/">
+        <div class="top"><span class="emoji" aria-hidden="true">🦁</span><h3>하늘공원 동물원</h3></div>
+        <p class="desc">우리와 수족관, 사파리 미니 열차를 지어 동물과 관람객을 늘리는 아이소메트릭 동물원 경영 게임.</p>
+        <div class="tags"><span class="tag">2D</span><span class="tag">타이쿤</span><span class="tag">경영</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./yulmu-run/">
+        <div class="top"><span class="emoji" aria-hidden="true">💨</span><h3>율무런</h3></div>
+        <p class="desc">벚꽃길·여름 숲·코스모스 들판·눈숲·해변을 끝없이 달리는 러너. 점프와 슬라이드로 장애물을 피해요.</p>
+        <div class="tags"><span class="tag">2D</span><span class="tag">러너</span><span class="tag">아케이드</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./yulmu-spot-diff/">
+        <div class="top"><span class="emoji" aria-hidden="true">🔍</span><h3>율무 틀린그림 찾기</h3></div>
+        <p class="desc">거실·공원·바다·겨울·가을 소풍 다섯 장면에서 다른 곳을 찾아내는 틀린그림 찾기 퍼즐.</p>
+        <div class="tags"><span class="tag">퍼즐</span><span class="tag">틀린그림</span><span class="tag">2D</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./yulmu-raise/">
+        <div class="top"><span class="emoji" aria-hidden="true">🐾</span><h3>율무 키우기</h3></div>
+        <p class="desc">실제 강아지 사진을 쓰다듬고 밥·산책·목욕·재우기로 돌보며 친밀도를 올리는 키우기 게임.</p>
+        <div class="tags"><span class="tag">육성</span><span class="tag">힐링</span><span class="tag">2D</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./daengdaeng-adventure/">
+        <div class="top"><span class="emoji" aria-hidden="true">🦴</span><h3>댕댕이 모험</h3></div>
+        <p class="desc">간식을 먹으며 집까지 달려가는 강아지 플랫포머. 로봇청소기는 위에서 밟으면 멈춰요!</p>
+        <div class="tags"><span class="tag">2D</span><span class="tag">플랫포머</span><span class="tag">아케이드</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+      <a class="card" href="./dog-dance-stage/">
+        <div class="top"><span class="emoji" aria-hidden="true">💃</span><h3>우리집 강아지 댄스 스테이지</h3></div>
+        <p class="desc">좋아하는 노래에 맞춰 강아지 사진이 춤추는 스테이지. BPM과 춤 스타일을 바꿔 보세요.</p>
+        <div class="tags"><span class="tag">장난감</span><span class="tag">댄스</span><span class="tag">음악</span></div>
+        <span class="go">플레이 →</span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="archive" aria-labelledby="archive-title">
+    <div class="sec-head">
+      <h2 id="archive-title">🗂️ 이전 버전 (YULMU CITY)</h2>
+      <span class="cnt">최신은 위의 YULMU CITY ULTRA</span>
+    </div>
+    <div class="grid">
+      <a class="card" href="./archive/yulmu-city-3d/">
+        <div class="top"><span class="emoji" aria-hidden="true">🏙️</span><h3>YULMU CITY 3D</h3></div>
+        <p class="desc">착한 율무의 당진 라이프 — ULTRA의 이전 3D 버전</p>
+        <div class="tags"><span class="tag">3D WebGL</span><span class="tag">구버전</span></div>
+      </a>
+      <a class="card" href="./archive/yulmu-city/">
+        <div class="top"><span class="emoji" aria-hidden="true">🗺️</span><h3>YULMU CITY</h3></div>
+        <p class="desc">착한 율무의 당진 라이프 — 2D 첫 버전</p>
+        <div class="tags"><span class="tag">2D</span><span class="tag">구버전</span></div>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span>Claude에서 만든 게임 모음 · GitHub Pages</span>
+    <a href="https://github.com/ldh1111238-wq/claude-games" rel="noopener">저장소 보기 →</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>발전소·전력망 운영 시뮬레이터</title>
+<style>
+:root{
+  --room:#0a171d; --tile:#11252d; --seam:#0c1c23; --panel:#152d36; --raise:#1d3b46; --edge:#2c5361;
+  --ink:#dcebea; --mute:#8fabae; --dead:#48626a;
+  --cyan:#35d3e8; --amber:#ffb52e; --red:#ff4b3e; --green:#33d17e;
+  --kv345:#35d3e8; --kv154:#c39bff; --kv22:#ff9a62; --kv69:#e4e25c; --kv480:#9ccbe6;
+  --num:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
+  --txt:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--room);color:var(--ink);font:15px/1.55 var(--txt);-webkit-text-size-adjust:100%;overflow:hidden}
+body{word-break:keep-all;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--raise);border:1px solid var(--edge);border-radius:3px;padding:8px 14px;min-height:38px;touch-action:manipulation}
+button:hover:not(:disabled){background:#27505e}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.go{background:#b3261c;border-color:#ff7367;color:#fff;font-weight:700}
+.go:hover:not(:disabled){background:#cf3227}
+.off{background:#12643b;border-color:#4fd891;color:#fff;font-weight:700}
+.off:hover:not(:disabled){background:#187a49}
+.pri{background:var(--cyan);border-color:var(--cyan);color:#04191e;font-weight:700}
+.pri:hover:not(:disabled){background:#6fe2f1}
+.warn{border-color:var(--amber);color:var(--amber)}
+
+/* ---- 전체 화면 ---- */
+.scr{position:fixed;inset:0;display:none;overflow:auto}
+.scr.on{display:block}
+/* 타이틀: 배전반 위에 놓인 동기검정기 */
+#s-title{background:linear-gradient(var(--seam) 2px,transparent 2px) 0 0/100% 46px,linear-gradient(90deg,var(--seam) 2px,transparent 2px) 0 0/46px 100%,var(--tile)}
+.hero{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,440px);gap:clamp(24px,6vw,96px);align-items:center;max-width:1180px;margin:0 auto;padding:32px clamp(20px,5vw,56px)}
+.hero h1{font-size:clamp(34px,5.4vw,66px);line-height:1.12;font-weight:800;letter-spacing:-.03em}
+.hero p{margin:20px 0 28px;max-width:34em;color:#b9cfd0;font-size:17px}
+.hero .row{display:flex;flex-wrap:wrap;gap:10px}
+.hero .row button{padding:12px 22px;min-height:48px}
+.dial{background:var(--room);border:10px solid #223f49;border-radius:10px;padding:18px;text-align:center}
+.dial canvas{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:0 auto}
+.dial .say{min-height:3.2em;color:#b9cfd0;font-size:14px;margin-top:8px}
+/* 스테이지 선택 */
+.wrap{max-width:1080px;margin:0 auto;padding:36px clamp(16px,4vw,40px) 64px}
+.wrap h2{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.wrap>p{color:var(--mute);margin:6px 0 26px}
+.stages{border-top:1px solid var(--edge)}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 92px 120px;gap:20px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:20px 8px}
+.st:hover:not(:disabled){background:var(--tile)}
+.st b{display:block;font-size:19px}.st span{color:var(--mute);font-size:14px;display:block;margin-top:3px}
+.st .gr{font:700 34px/1 var(--num);text-align:right;color:var(--cyan)}.st .gr small{display:block;font:400 13px var(--txt);color:var(--mute);margin-top:5px}
+.st .tm{color:#b9cfd0;font-size:14px;margin:0}
+
+/* ---- 플레이 ---- */
+#s-play.on{display:grid;grid-template:auto minmax(0,1fr) 190px / minmax(0,1fr) 356px;overflow:hidden}
+#top{grid-column:1/-1;display:flex;align-items:stretch;background:var(--panel);border-bottom:2px solid #07110f;min-height:58px}
+#top .cell{padding:6px 16px;border-right:1px solid #0b1a20;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}
+#top .cell small{font-size:12px;color:var(--mute);line-height:1.3}
+#top .cell b{font:600 19px/1.15 var(--num);font-variant-numeric:tabular-nums}
+#top #c-f b{font-size:28px;min-width:4.1em}
+#top .cell.bad b{color:var(--amber)}#top .cell.ko b{color:var(--red)}
+#top .name{flex:1;min-width:0;overflow:hidden}#top .name b{font:700 16px var(--txt);overflow:hidden;text-overflow:ellipsis}
+#top .btns{display:flex;align-items:center;gap:6px;padding:0 10px}
+#top .btns button{padding:6px 11px;min-height:38px;font-size:14px;white-space:nowrap}
+#sldbox{position:relative;overflow:hidden;background:var(--tile);touch-action:none}
+#sld{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#zoom{position:absolute;right:10px;top:10px;display:flex;gap:5px}#zoom button{min-width:40px;padding:4px 10px;background:#152d36e0}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(92%,540px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.ts{background:#0a171df2;border:1px solid var(--edge);border-left:5px solid var(--cyan);padding:7px 12px;font-size:14px;line-height:1.4}
+.ts.bad{border-left-color:var(--amber)}.ts.trip{border-left-color:var(--red)}.ts.good{border-left-color:var(--green)}
+.ts b{font-family:var(--num);font-size:17px;margin-right:6px}
+#side{grid-row:2/4;grid-column:2;background:var(--panel);border-left:2px solid #07110f;display:flex;flex-direction:column;min-height:0}
+#goal{padding:12px 14px;border-bottom:2px solid #0b1a20;flex:none}
+#goal ol{list-style:none;padding:0;font-size:14px;max-height:172px;overflow:auto}
+#goal li{padding:3px 0 3px 24px;position:relative;color:var(--mute);line-height:1.4}
+#goal li::before{content:"";position:absolute;left:4px;top:8px;width:9px;height:9px;border:2px solid var(--dead);border-radius:50%}
+#goal li.ok{color:#7f9da0}#goal li.ok::before{background:var(--green);border-color:var(--green)}
+#goal li.now{color:var(--ink);font-weight:700;font-size:15px}#goal li.now::before{border-color:var(--amber);background:var(--amber)}
+#goal li .bar{display:block;height:4px;background:#0b1a20;margin-top:4px}#goal li .bar i{display:block;height:100%;background:var(--green)}
+#hintrow{display:flex;gap:8px;margin-top:8px;align-items:flex-start}#hintrow button{flex:none;padding:5px 12px;min-height:34px;font-size:14px}
+#hinttx{font-size:14px;line-height:1.45;color:#ffd890}
+#tabs{display:flex;flex:none;background:#0f222a;overflow-x:auto}
+#tabs button{flex:1 0 auto;border:0;border-radius:0;background:none;padding:9px 10px;color:var(--mute);font-size:14px;border-bottom:3px solid transparent;min-height:42px}
+#tabs button[aria-selected=true]{color:var(--ink);background:var(--panel);border-bottom-color:var(--cyan)}
+#tabs button.al{color:var(--amber)}
+#tabs .mo{display:none}
+#body{flex:1;overflow:auto;padding:14px;min-height:0}
+#body h3{font-size:17px;line-height:1.35}#body h3 .num{color:var(--cyan);margin-right:6px}
+.sub{color:var(--mute);font-size:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:10px 0 14px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{text-align:right;font-family:var(--num);font-size:16px;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pair button{min-height:48px}
+.ctl{margin:12px 0;padding-top:12px;border-top:1px solid #0b1a20}
+.ctl label,.ctl .lb{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#b9cfd0}.ctl .lb b{font:600 21px var(--num);color:var(--ink)}
+.ctl input[type=range]{width:100%;accent-color:var(--cyan);height:30px}
+.step{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.step button{padding:6px 2px;font-family:var(--num);font-size:16px;min-height:42px}
+.note{font-size:13.5px;color:var(--mute);line-height:1.5;margin-top:8px}.note.am{color:#ffd890}
+.lk{border:1px solid var(--red);padding:12px;margin-bottom:12px;border-radius:3px}.lk.ok{border-color:var(--edge)}
+.lk h4{font-size:16px}.lk h4 .num{color:var(--red);font-size:19px;margin-right:6px}
+.lk .ev{background:#0b1a20;padding:8px 10px;margin:8px 0;font-size:14px}
+.ck{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:5px 0;cursor:pointer}.ck input{width:19px;height:19px;flex:none;margin-top:1px;accent-color:var(--cyan)}
+.fl{display:grid;gap:6px}.fl button{text-align:left;display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 11px}.fl button span{color:var(--amber);font-family:var(--num)}
+/* 하단 경보반 */
+#bot{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1.05fr);background:#0b1a20;gap:2px;border-top:2px solid #07110f;min-height:0}
+#bot>div{background:var(--panel);min-height:0;min-width:0;padding:7px 8px;display:flex;flex-direction:column}
+#ann .hd{display:flex;gap:8px;align-items:center;margin-bottom:5px}#ann .hd button{padding:2px 12px;min-height:28px;font-size:13px}#ann .hd span{font-size:13px;color:var(--mute);flex:1}
+#wins{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;flex:1;min-height:0}
+.w{background:#22373d;color:#64838a;border:1px solid #0b1a20;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.18;padding:0 2px;border-radius:1px;overflow:hidden;white-space:nowrap;letter-spacing:-.02em}
+.w{flex-direction:column}.w small{font-size:11px;line-height:1.15}
+.w.on{background:var(--c,#ffb52e);color:#1a0b00;font-weight:700}
+.w.new{animation:fl .5s steps(2,jump-none) infinite}.w.ret{animation:fl 1.6s steps(2,jump-none) infinite}
+@keyframes fl{from{background:var(--c,#ffb52e);color:#1a0b00;font-weight:700}to{background:#22373d;color:#9fb8bb}}
+#trend canvas{width:100%;flex:1;min-height:0;display:block}
+#soe{overflow:auto;flex:1;font-size:13px;line-height:1.45}
+#soe div{display:grid;grid-template-columns:58px 1fr;gap:6px;padding:1px 0}#soe time{color:var(--mute);font-family:var(--num);font-variant-numeric:tabular-nums}
+.k-trip{color:#ff8d84}.k-alarm{color:#ffcf75}.k-bad{color:#ffb52e}.k-op{color:#9ae4ef}.k-info{color:#b9cfd0}
+/* ---- SVG ---- */
+#sld .ln{fill:none;stroke:var(--dead);stroke-width:2.6}
+#sld .bus{stroke-width:7;stroke-linecap:square}
+#sld .live.kv345{stroke:var(--kv345)}#sld .live.kv154{stroke:var(--kv154)}#sld .live.kv22{stroke:var(--kv22)}#sld .live.kv6{stroke:var(--kv69)}#sld .live.kv0{stroke:var(--kv480)}
+#sld .low{stroke-dasharray:7 5}
+#sld .flw{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:4 16;opacity:0;pointer-events:none}
+#sld text{fill:var(--ink);font:13px var(--txt)}#sld .id{font:600 13.5px var(--num);fill:#b9cfd0}#sld .mt{font:600 15.5px var(--num);font-variant-numeric:tabular-nums}
+#sld .sm{font-size:12px;fill:var(--mute)}#sld .bl{font-weight:700;font-size:14px}
+#sld .zc{font:600 14px var(--num);fill:var(--mute)}#sld .zc.hot{fill:var(--red);font-size:17px}
+#sld .am{fill:var(--amber)}#sld .rd{fill:var(--red)}
+#sld .dev{cursor:pointer;outline:none}#sld .hit{fill:transparent}
+#sld .cb rect.s{stroke-width:2.6;fill:var(--tile);stroke:var(--green)}
+#sld .cb.c rect.s{fill:var(--red);stroke:#ffaca5}
+#sld .cb.t rect.s{stroke:var(--amber);animation:bk 1s steps(2,jump-none) infinite}
+#sld .cb.p rect.s{stroke:#fff;fill:#888}
+@keyframes bk{from{fill:var(--amber)}to{fill:var(--tile)}}
+#sld .ds line{stroke:var(--green);stroke-width:3.2;stroke-linecap:round}#sld .ds circle{fill:var(--tile);stroke:var(--green);stroke-width:2}
+#sld .ds.c line,#sld .ds.c circle{stroke:var(--red)}
+#sld .sel{fill:none;stroke:#fff;stroke-width:1.6;opacity:0}#sld .dev.on .sel,#sld .dev:focus-visible .sel{opacity:1}
+#sld .hn{fill:none;stroke:var(--amber);stroke-width:3;opacity:0}#sld .dev.hint .hn{animation:hn 1.1s ease-out infinite}
+@keyframes hn{from{opacity:1;stroke-width:2}to{opacity:0;stroke-width:16}}
+#sld .eq{fill:var(--tile);stroke:var(--dead);stroke-width:2.6}#sld .eq.run{stroke:var(--red)}#sld .eq.std{stroke:var(--amber)}
+#sld .arc{fill:none;stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 7px #7fe9ff)}
+#sld .flt{fill:var(--red);stroke:#fff;stroke-width:1}
+/* ---- 모달 ---- */
+.md{position:fixed;inset:0;background:#050d10c9;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.md.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:5px;width:min(100%,620px);max-height:100%;overflow:auto;padding:24px}
+.box h2{font-size:23px;font-weight:800;line-height:1.3;letter-spacing:-.01em}.box h3{font-size:16px;margin:18px 0 6px}
+.box ul{padding-left:20px}.box li{margin:3px 0}
+.box .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.box p{margin-top:8px;color:#cadcdc}
+#m-sync .box{width:min(100%,700px);padding:18px}
+.sy{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;margin-top:10px}
+.sy canvas{width:100%;aspect-ratio:1;display:block;max-width:290px;margin:0 auto}
+.cond{display:grid;gap:7px}.cond div{display:grid;grid-template-columns:64px 1fr 84px;gap:8px;align-items:center;font-size:14px}
+.cond .g{position:relative;height:12px;background:#0b1a20}.cond .g::before{content:"";position:absolute;left:33.3%;width:33.4%;top:0;bottom:0;background:#1a5a3a}.cond .g i{position:absolute;top:-3px;bottom:-3px;width:4px;background:var(--amber);margin-left:-2px}.cond .ok i{background:var(--green)}
+.cond b{font:600 16px var(--num);text-align:right;font-variant-numeric:tabular-nums}.cond .ok b{color:var(--green)}
+#syclose{width:100%;min-height:58px;font-size:18px;margin-top:10px}
+#m-book .box{width:min(100%,900px);height:min(100%,760px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+#m-book .hd{display:flex;gap:10px;padding:16px 20px 12px;align-items:center;flex-wrap:wrap}#m-book .hd h2{flex:1;white-space:nowrap}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;padding:6px 14px}.seg button[aria-selected=true]{background:var(--cyan);color:#04191e;font-weight:700}
+#bookb{overflow:auto;padding:4px 20px 24px;flex:1}
+.rl{border-top:1px solid var(--edge);padding:0}.rl summary{display:grid;grid-template-columns:104px 1fr auto;gap:10px;padding:12px 0;cursor:pointer;list-style:none;align-items:baseline}.rl summary::-webkit-details-marker{display:none}
+.rl summary b{font:700 21px var(--num);color:var(--cyan)}.rl summary i{font-style:normal;color:var(--mute);font-size:13px}
+.rl dl{display:grid;grid-template-columns:104px 1fr;gap:7px 10px;padding:0 0 16px;font-size:14.5px}.rl dt{color:var(--mute)}
+.fm{border-top:1px solid var(--edge);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 22px;font-size:14.5px}.fm h3{grid-column:1/-1;margin:0}
+.fx{font:500 16px/1.6 var(--num);white-space:pre-wrap;background:#0b1a20;padding:9px 12px}
+.calc{background:#0f222a;padding:14px;margin-bottom:14px}.calc .in{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.calc input{width:100%;background:#0b1a20;border:1px solid var(--edge);padding:7px 9px;border-radius:3px;font-family:var(--num);font-size:17px}.calc label{font-size:13px;color:var(--mute)}
+.calc output{display:block;font:500 16px/1.7 var(--num)}
+/* 리포트 */
+#s-report .wrap{max-width:980px}
+.rh{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--edge)}
+.rh .G{font:700 116px/.85 var(--num);color:var(--cyan)}.rh .G.D,.rh .G.F{color:var(--red)}.rh .G.C{color:var(--amber)}
+.rt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}.rt th{text-align:left;color:var(--mute);font-weight:400;font-size:13px}.rt th,.rt td{padding:7px 10px 7px 0;border-bottom:1px solid #1f3e49;vertical-align:top}.rt .r{text-align:right;font-family:var(--num);font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#s-report h3{font-size:19px;margin:32px 0 8px}#s-report .why{border-top:1px solid var(--edge);padding:12px 0;display:grid;grid-template-columns:84px 1fr;gap:12px}#s-report .why b{font:700 22px var(--num);color:var(--red)}
+#rchart{width:100%;height:210px;display:block;background:#0b1a20}
+/* 튜토리얼 */
+#tut{position:fixed;inset:0;z-index:30;display:none}#tut.on{display:block}
+#tuth{position:absolute;border:3px solid var(--amber);box-shadow:0 0 0 4000px #050d10b8;border-radius:4px;transition:all .2s}
+#tutb{position:absolute;background:var(--panel);border:1px solid var(--amber);padding:16px;width:min(330px,calc(100vw - 24px));border-radius:4px}#tutb p{margin:4px 0 12px;font-size:15px}
+.shake{animation:sh .45s}@keyframes sh{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
+@media (max-width:1180px) and (min-width:861px){#s-play.on{grid-template-columns:minmax(0,1fr) 320px}#top .cell{padding:6px 10px}#c-dc{display:none!important}#bot{grid-template-columns:1.6fr 1fr}#log{display:none!important}.w{font-size:11px}}
+@media (min-width:861px) and (max-height:760px){#s-play.on{grid-template-rows:auto minmax(0,1fr) 138px}#goal ol{max-height:118px}.w small{display:none}}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:22px;padding:28px 20px}.hero p{font-size:16px;margin:14px 0 20px}.dial{max-width:360px;width:100%;margin:0 auto}
+  .st{grid-template-columns:minmax(0,1fr) 64px;gap:12px}.st .tm{display:none}
+  #s-play.on{grid-template:auto minmax(170px,1fr) minmax(0,46%) / minmax(0,1fr)}
+  #top{flex-wrap:wrap;min-height:0}#top .cell{padding:4px 9px;flex:1 0 21%}#top #c-f{flex:1 0 112px}#zoom{top:auto;bottom:8px;right:8px}#top .cell small{font-size:11px}#top .cell b{font-size:16px}#top #c-f b{font-size:21px;min-width:0}
+  #top .name{flex:1 1 40%;order:-2;border:0}#top .btns{order:-1;padding:4px 6px;gap:4px}#top .btns button{padding:4px 9px;min-height:36px;font-size:13px}#top .name b{font-size:14px}
+  #side{grid-row:3;grid-column:1;border-left:0;border-top:2px solid #07110f}#goal{padding:7px 12px}#goal li:not(.now){display:none}#goal li.now{font-size:14px;padding-top:0}#goal li::before{top:5px}#hintrow{margin-top:3px}#hintrow button{min-height:32px;padding:3px 10px}#hinttx{font-size:13px}
+  #tabs .mo{display:block}#tabs button{padding:8px 11px;min-height:40px}
+  #bot{display:none;position:static;background:none;border:0}#body{padding:11px 12px}
+  body[data-tab=ann] #bot,body[data-tab=log] #bot{display:block;flex:1;min-height:0;overflow:auto}
+  body[data-tab=ann] #body,body[data-tab=log] #body{display:none}
+  body[data-tab=ann] #trend,body[data-tab=ann] #log,body[data-tab=log] #ann{display:none}
+  #bot>div{background:none}#wins{grid-template-columns:repeat(3,1fr)}.w{min-height:44px;font-size:12.5px}#trend canvas{height:130px;flex:none}
+  .sy{grid-template-columns:1fr;gap:8px}.sy canvas{max-width:210px}#m-sync{padding:6px}#m-sync .box{padding:12px}#m-sync .note{display:none}
+  .fm{grid-template-columns:1fr}.box{padding:18px}.md{padding:8px}.rh .G{font-size:84px}.rh{gap:16px}.rl summary{grid-template-columns:92px 1fr}.rl summary i{display:none}.rl dl{grid-template-columns:62px 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:2s!important;transition:none!important}.shake{animation:none}}
+
+</style>
+</head>
+<body>
+<!-- 타이틀 -->
+<section id="s-title" class="scr on">
+  <div class="hero">
+    <div>
+      <h1>발전소·전력망<br>운영 시뮬레이터</h1>
+      <p>주제어실에 앉아 1·2호기와 소내전원을 직접 운전합니다. 주파수를 붙잡고, 지락 피더를 찾아내고, 정전된 발전소를 비상발전기 하나로 되살리세요.</p>
+      <div class="row"><button class="pri" id="b-start">근무 시작</button><button id="b-book0">계전기·단위법 도감</button><button id="b-snd0">소리 켜짐</button></div>
+    </div>
+    <div class="dial"><canvas id="tsync" width="680" height="680" aria-label="동기검정기"></canvas>
+      <button id="b-tsync" class="go">12시에서 투입해 보기</button>
+      <div class="say" id="tsay">바늘이 12시에 올 때 누르면 충격 없이 병입됩니다.</div></div>
+  </div>
+</section>
+<!-- 스테이지 선택 -->
+<section id="s-select" class="scr"><div class="wrap">
+  <h2>근무표</h2><p>순서대로 하면 배우기 쉽지만, 모든 근무를 바로 골라도 됩니다.</p>
+  <div class="stages" id="stlist"></div>
+  <div style="display:flex;gap:8px;margin-top:24px;flex-wrap:wrap"><button id="b-totitle">처음 화면</button><button id="b-book1">계전기·단위법 도감</button></div>
+</div></section>
+<!-- 플레이 -->
+<section id="s-play" class="scr">
+  <header id="top">
+    <div class="cell" id="c-f"><small>계통 주파수</small><b>60.00 Hz</b></div>
+    <div class="cell" id="c-v1"><small>345kV</small><b>1.000</b></div>
+    <div class="cell" id="c-v2"><small>154kV</small><b>1.000</b></div>
+    <div class="cell" id="c-dc"><small>축전지 DC</small><b>100%</b></div>
+    <div class="cell" id="c-t"><small>경과</small><b>0:00</b></div>
+    <div class="cell name"><small id="t-sub">근무</small><b id="t-name"></b></div>
+    <div class="btns"><button id="b-spd" title="배속">1×</button><button id="b-snd">소리</button><button id="b-book">도감</button><button id="b-pause">일시정지</button></div>
+  </header>
+  <div id="sldbox"><svg id="sld" role="group" aria-label="단선결선도"></svg><div id="toast" aria-live="polite"></div>
+    <div id="zoom"><button data-z="in" aria-label="확대">＋</button><button data-z="out" aria-label="축소">－</button><button data-z="fit">전체</button></div></div>
+  <div id="bot">
+    <div id="ann"><div class="hd"><span>경보창</span><button id="b-ack" class="warn">경보 확인</button></div><div id="wins"></div></div>
+    <div id="trend"><canvas id="tcv"></canvas></div>
+    <div id="log"><div id="soe"></div></div>
+  </div>
+  <aside id="side">
+    <div id="goal"></div>
+    <div id="tabs" role="tablist"></div>
+    <div id="body"></div>
+  </aside>
+</section>
+<!-- 리포트 -->
+<section id="s-report" class="scr"><div class="wrap" id="rep"></div></section>
+<!-- 모달 -->
+<div class="md" id="m-brief"><div class="box" role="dialog" aria-modal="true" id="brief"></div></div>
+<div class="md" id="m-pause"><div class="box" role="dialog" aria-modal="true" style="width:min(100%,380px)"><h2>일시정지</h2><p>계통 시간이 멈췄습니다.</p><div class="foot" style="flex-direction:column"><button class="pri" id="p-res">계속 운전</button><button id="p-re">처음부터 다시</button><button id="p-end">운전 종료하고 리포트 보기</button><button id="p-sel">근무표로 나가기</button></div></div></div>
+<div class="md" id="m-sync"><div class="box" role="dialog" aria-modal="true">
+  <h2 id="syt">동기검정기</h2>
+  <div class="sy"><canvas id="sycv" width="580" height="580"></canvas>
+    <div><div class="cond" id="cond"></div>
+      <div class="ctl" style="margin:10px 0 0"><div class="lb"><span id="sym"></span><b class="num" id="syref"></b></div>
+        <div class="step" style="margin-top:6px"><button data-sy="f,-.05">속도 −</button><button data-sy="f,.05">속도 ＋</button><button data-sy="v,-.01">전압 −</button><button data-sy="v,.01">전압 ＋</button></div></div>
+      <label class="ck"><input type="checkbox" id="byp"> 25 동기검정 바이패스 (조건이 안 맞아도 투입, 큰 감점)</label>
+      <p class="note">바늘이 시계방향이면 투입할 쪽이 빠릅니다. 차단기는 지령 후 0.08초 뒤에 닫힙니다.</p></div></div>
+  <button id="syclose" class="go">차단기 투입</button><div class="foot" style="margin-top:8px"><button id="sycancel">닫기</button></div>
+</div></div>
+<div class="md" id="m-book"><div class="box" role="dialog" aria-modal="true"><div class="hd"><h2>계전기·단위법 도감</h2><div class="seg"><button data-bk="r">계전기</button><button data-bk="f">공식·계산기</button><button data-bk="i">조작·인터록</button></div><button id="bk-x">닫기</button></div><div id="bookb"></div></div></div>
+<div id="tut"><div id="tuth"></div><div id="tutb"></div></div>
+<script>
+'use strict';
+/* ============================================================
+   1. 계통 물리 엔진
+   - 절점(node) 어드미턴스 행렬을 매 스텝 풀어 전압·조류를 구한다.
+   - 발전기는 "내부전압 E∠δ + 리액턴스" 모델 + 동요방정식
+   - 기준용량 100 MVA, 고정 타임스텝 10 ms
+   ============================================================ */
+const SB = 100, F0 = 60, DT = 0.01, TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const wrap = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+
+const NODE = {
+  GRD: { kv: 345, n: '외부계통' }, B345: { kv: 345, n: '345kV 모선' }, T1H: { kv: 345, n: '1호 주변압기 고압측' },
+  G1T: { kv: 22, n: '1호 발전기 단자' }, T2H: { kv: 345, n: '2호 주변압기 고압측' }, G2T: { kv: 22, n: '2호 발전기 단자' },
+  ATH: { kv: 345, n: '연계변압기 345kV측' }, B154: { kv: 154, n: '154kV 모선' }, SH: { kv: 154, n: '기동변압기 154kV측' },
+  SL: { kv: 6.9, n: '기동변압기 6.9kV측' }, U1L: { kv: 6.9, n: '1호 소내변압기 2차' }, U2L: { kv: 6.9, n: '2호 소내변압기 2차' },
+  A: { kv: 6.9, n: '6.9kV A 모선' }, B: { kv: 6.9, n: '6.9kV B 모선' }, E1M: { kv: 6.9, n: 'A–비상 연락 케이블' },
+  E: { kv: 6.9, n: '6.9kV 비상모선' }, EGT: { kv: 6.9, n: 'EDG 단자' }, N480: { kv: 0.48, n: '480V 상용모선' }, E480: { kv: 0.48, n: '480V 비상모선' }
+};
+const NID = Object.keys(NODE), NIX = {}; NID.forEach((k, i) => NIX[k] = i);
+const NN = NID.length;
+
+/* 개폐기: a = 투입하려는 쪽(incoming), b = 기준 모선(running) */
+const SWD = {
+  L: { n: '52-L', d: '345kV 송전선 차단기', k: 'CB', a: 'GRD', b: 'B345', ds: 'DL', br: 'L' },
+  DL: { n: '89-L', d: '345kV 송전선 단로기', k: 'DS', cb: 'L' },
+  '1': { n: '52-1', d: '1호기 병입 차단기', k: 'CB', a: 'T1H', b: 'B345', ds: 'D1', br: '1', lock: ['86G1'] },
+  D1: { n: '89-1', d: '1호기 단로기', k: 'DS', cb: '1' },
+  '2': { n: '52-2', d: '2호기 병입 차단기', k: 'CB', a: 'T2H', b: 'B345', ds: 'D2', br: '2', lock: ['86G2'] },
+  D2: { n: '89-2', d: '2호기 단로기', k: 'DS', cb: '2' },
+  T: { n: '52-T', d: '연계변압기 345kV 차단기', k: 'CB', a: 'ATH', b: 'B345', ds: 'DT', br: 'T' },
+  DT: { n: '89-T', d: '연계변압기 단로기', k: 'DS', cb: 'T' },
+  S: { n: '52-S', d: '기동변압기 154kV 차단기', k: 'CB', a: 'SH', b: 'B154', ds: 'DS', br: 'S', lock: ['86S'] },
+  DS: { n: '89-S', d: '기동변압기 단로기', k: 'DS', cb: 'S' },
+  A1: { n: '52-A1', d: '6.9kV A 상용수전 (1호 소내변압기)', k: 'CB', a: 'U1L', b: 'A', br: 'A1', lock: ['86G1', '86A'] },
+  A2: { n: '52-A2', d: '6.9kV A 예비수전 (기동변압기)', k: 'CB', a: 'SL', b: 'A', br: 'A2', lock: ['86S', '86A'] },
+  B1: { n: '52-B1', d: '6.9kV B 상용수전 (2호 소내변압기)', k: 'CB', a: 'U2L', b: 'B', br: 'B1', lock: ['86G2', '86B'] },
+  B2: { n: '52-B2', d: '6.9kV B 예비수전 (기동변압기)', k: 'CB', a: 'SL', b: 'B', br: 'B2', lock: ['86S', '86B'] },
+  E1: { n: '52-E1', d: 'A→비상모선 연락 차단기', k: 'CB', a: 'E1M', b: 'A', ds: 'DE', br: 'E1', lock: ['86E1'] },
+  DE: { n: '89-E1', d: '연락 케이블 비상모선측 단로기', k: 'DS', cb: 'E1' },
+  E2: { n: '52-E2', d: 'B→비상모선 연락 차단기', k: 'CB', a: 'E', b: 'B', br: 'E2', lock: ['86E2'] },
+  EG: { n: '52-EG', d: '비상발전기 차단기', k: 'CB', a: 'EGT', b: 'E', br: 'EG', lock: ['86EG'] },
+  C1: { n: '52-C1', d: '480V 상용모선 차단기', k: 'CB', a: 'N480', b: 'A', br: 'C1' },
+  C2: { n: '52-C2', d: '480V 비상모선 차단기', k: 'CB', a: 'E480', b: 'E', br: 'C2' },
+  F1: { n: '52-F1', d: '345kV 산업단지 송전선', k: 'CB', b: 'B345', fd: 1 },
+  F2: { n: '52-F2', d: '154kV 시내 송전선', k: 'CB', b: 'B154', fd: 1 },
+  F3: { n: '52-F3', d: '154kV 항만 송전선', k: 'CB', b: 'B154', fd: 1 },
+  BA: { n: '52-BA', d: '1호기 급수펌프(BFP-A)', k: 'CB', b: 'A', fd: 1, mot: 1, lock: ['86BA'] },
+  DA: { n: '52-DA', d: '1호기 압입송풍기(FDF-A)', k: 'CB', b: 'A', fd: 1, mot: 1, lock: ['86DA'] },
+  BB: { n: '52-BB', d: '2호기 급수펌프(BFP-B)', k: 'CB', b: 'B', fd: 1, mot: 1, lock: ['86BB'] },
+  DB: { n: '52-DB', d: '2호기 압입송풍기(FDF-B)', k: 'CB', b: 'B', fd: 1, mot: 1, lock: ['86DB'] }
+};
+const SWID = Object.keys(SWD);
+
+const BRD = {
+  L: { a: 'GRD', b: 'B345', x: .02, sw: ['L', 'DL'] },
+  '1': { a: 'T1H', b: 'B345', x: .0006, sw: ['1', 'D1'] },
+  '2': { a: 'T2H', b: 'B345', x: .0006, sw: ['2', 'D2'] },
+  M1: { a: 'G1T', b: 'T1H', x: .0233, tap: 1.03, mva: 600, n: '1호 주변압기' },
+  M2: { a: 'G2T', b: 'T2H', x: .0233, tap: 1.03, mva: 600, n: '2호 주변압기' },
+  T: { a: 'B345', b: 'ATH', x: .0006, sw: ['T', 'DT'] },
+  AT: { a: 'ATH', b: 'B154', x: .02, tap: 1.04, mva: 600, n: '연계변압기', mag: ['ATH', .02] },
+  S: { a: 'B154', b: 'SH', x: .0006, sw: ['S', 'DS'] },
+  ST: { a: 'SH', b: 'SL', x: .167, mva: 60, n: '기동변압기', mag: ['SH', .003] },
+  U1: { a: 'G1T', b: 'U1L', x: .2, mva: 40, n: '1호 소내변압기' },
+  U2: { a: 'G2T', b: 'U2L', x: .2, mva: 40, n: '2호 소내변압기' },
+  A1: { a: 'U1L', b: 'A', x: .002, sw: ['A1'] }, A2: { a: 'SL', b: 'A', x: .002, sw: ['A2'] },
+  B1: { a: 'U2L', b: 'B', x: .002, sw: ['B1'] }, B2: { a: 'SL', b: 'B', x: .002, sw: ['B2'] },
+  E1: { a: 'A', b: 'E1M', x: .002, sw: ['E1'] }, DE: { a: 'E1M', b: 'E', x: .002, sw: ['DE'] },
+  E2: { a: 'B', b: 'E', x: .002, sw: ['E2'] }, EG: { a: 'EGT', b: 'E', x: .002, sw: ['EG'] },
+  C1: { a: 'A', b: 'N480', x: 2, mva: 3.15, sw: ['C1'], n: '480V 상용변압기' },
+  C2: { a: 'E', b: 'E480', x: 3, mva: 2, sw: ['C2'], n: '480V 비상변압기' }
+};
+const BID = Object.keys(BRD);
+const V69 = ['U1L', 'U2L', 'SL', 'A', 'B', 'E1M', 'E', 'EGT'];
+const BR69 = ['A1', 'A2', 'B1', 'B2', 'E1', 'DE', 'E2', 'EG'];
+const UNIT = { G1: { cb: '1', aux: 'A1', mot: ['BA', 'DA'], bus: 'A', nd: 'G1T', lk: '86G1', nm: '1호기' }, G2: { cb: '2', aux: 'B1', mot: ['BB', 'DB'], bus: 'B', nd: 'G2T', lk: '86G2', nm: '2호기' } };
+const GMW = 500, DROOP = GMW / (0.05 * F0); /* 5% 속도조정률 → 약 167 MW/Hz */
+const GRID_BETA = 600;                      /* 외부계통 주파수 특성 600 MW/Hz */
+const IGN = 100;                            /* 6.9kV NGR 지락전류 100 A (39.8 Ω) */
+
+class Sim {
+  constructor() {
+    this.t = 0; this.quiet = true; this.rec = false;
+    this.fx = []; this.soe = []; this.pen = []; this.hist = []; this.syncs = []; this.ops = [];
+    this.sw = {}; for (const k of SWID) this.sw[k] = { c: false, trip: false, fail: false, pend: 0, tr: 0 };
+    this.fd = {}; for (const k of SWID) if (SWD[k].fd) this.fd[k] = { P: 0, Q: 0, p: 0, q: 0, run: 1, vf: 1, st: 0, f: null };
+    this.fix = { N480: { p: 0, vf: 1 }, E480: { p: 0, vf: 1 } };
+    this.g = {
+      GRID: { nd: 'GRD', S: 2000, H: 5, x: .025, D: 30, E: 1.04, d: 0, f: 60, Pm: 0, P: 0, Q: 0, on: true, P0: 100, beta: GRID_BETA, agc: 0, agcOn: false },
+      G1: this.mkUnit('G1'), G2: this.mkUnit('G2'),
+      EDG: { nd: 'EGT', S: 10, H: 3, x: 2.5, D: 30, E: 0, d: 0, f: 0, Pm: 0, P: 0, Q: 0, on: false, st: 'off', t: 0, Pi: 0, Pset: 3, fref: 60, Vref: 1, par: false }
+    };
+    this.br = {}; for (const k of BID) this.br[k] = { P: 0, Q: 0, I: 0, ld: 0, heat: 0, on: false, inr: 0 };
+    this.V = {}; for (const k of NID) this.V[k] = { m: 0, a: 0, re: 0, im: 0, c: 0, f: 0, live: false };
+    this.flt = {};          /* 고장: G1T,G2T,T1H,T2H,SH(3상), E1M(지락), G1S/G2S(고정자 지락) */
+    this.zct = {}; this.v0 = {};
+    this.lk = {}; this.tm = {}; this.q = []; this.al = {}; this.dc = 100; this.ens = 0;
+    this.m = { n: 0, fok: 0, vok: 0, fmin: 60, fmax: 60, vmin: 1, vmax: 1, fsq: 0 };
+    this.fast25 = true; this.fDecay = {};
+    this.st = null; this.v = {}; this.oi = 0; this.oh = 0; this.done = false; this.failed = null; this._h = 0;
+    this.Yr = new Float64Array(NN * NN); this.Yi = new Float64Array(NN * NN); this.Ir = new Float64Array(NN); this.Ii = new Float64Array(NN);
+    this.uf = new Int32Array(NN);
+  }
+  mkUnit(k) { return { k, nd: k + 'T', S: 588, H: 4, x: .085, D: 40, E: 0, d: 0, f: 0, Pm: 0, P: 0, Q: 0, on: false, st: 'off', Pset: 0, Pa: 0, fref: 60, Vref: 1.02, exc: false, avrBad: false, rb: 0, mft: 0, cap: GMW }; }
+  /* ---------- 기록 ---------- */
+  log(kind, text, code) { if (this.quiet) return; this.soe.push({ t: this.t, kind, text, code }); if (this.soe.length > 400) this.soe.shift(); }
+  penal(pts, text) { if (this.quiet) return; this.pen.push({ t: this.t, pts, text }); }
+  emit(type, d) { if (!this.quiet) this.fx.push({ type, d }); }
+  reject(msg, pts = 15) { this.log('bad', '조작 차단: ' + msg); this.penal(pts, msg); this.emit('reject', msg); this.v.ilk = this.t; return { ok: false, why: msg }; }
+  /* ---------- 위상 요소 ---------- */
+  brOn(k) { const d = BRD[k]; if (!d.sw) return true; for (const s of d.sw) if (!this.sw[s].c) return false; return true; }
+  find(i) { const u = this.uf; while (u[i] !== i) i = u[i] = u[u[i]]; return i; }
+  comps() {
+    for (let i = 0; i < NN; i++) this.uf[i] = i;
+    for (const k of BID) { const on = this.br[k].on = this.brOn(k); if (on) { const a = this.find(NIX[BRD[k].a]), b = this.find(NIX[BRD[k].b]); if (a !== b) this.uf[a] = b; } }
+    const cf = {}, cw = {};
+    for (const n in this.g) { const g = this.g[n]; g.c = this.find(NIX[g.nd]); if (this.srcOn(g)) { const w = g.S * g.H; cf[g.c] = (cf[g.c] || 0) + w * g.f; cw[g.c] = (cw[g.c] || 0) + w; } }
+    this.cf = {}; for (const c in cw) this.cf[c] = cf[c] / cw[c];
+    for (const k of NID) { const v = this.V[k]; v.c = this.find(NIX[k]); v.f = this.cf[v.c] || 0; }
+  }
+  srcOn(g) { return g.on && g.f > 40 && (g.exc || g.E > .03); }
+  same(a, b) { return this.V[a].c === this.V[b].c; }
+  live(n) { return this.V[n].m > .3; }
+  /* ---------- 회로 해석 ---------- */
+  shunt(n, gr, bi) { const i = NIX[n] * NN + NIX[n]; this.Yr[i] += gr; this.Yi[i] += bi; }
+  solve() {
+    const Yr = this.Yr, Yi = this.Yi, Ir = this.Ir, Ii = this.Ii; Yr.fill(0); Yi.fill(0); Ir.fill(0); Ii.fill(0);
+    for (let i = 0; i < NN; i++) Yr[i * NN + i] = 1e-6;
+    for (const k of BID) {
+      if (!this.br[k].on) continue; const d = BRD[k], r = d.x * .05, z = r * r + d.x * d.x, g = r / z, b = -d.x / z, i = NIX[d.a], j = NIX[d.b], n = d.tap || 1;
+      Yr[i * NN + i] += g; Yi[i * NN + i] += b; Yr[j * NN + j] += g / n / n; Yi[j * NN + j] += b / n / n;
+      Yr[i * NN + j] -= g / n; Yi[i * NN + j] -= b / n; Yr[j * NN + i] -= g / n; Yi[j * NN + i] -= b / n;
+      if (d.mag) this.shunt(d.mag[0], 0, -d.mag[1] * (1 + this.br[k].inr));
+    }
+    for (const n in this.g) {
+      const g = this.g[n]; if (!this.srcOn(g)) continue; const i = NIX[g.nd], b = -1 / g.x;
+      Yi[i * NN + i] += b; /* I = E * y,  y = -j/x */
+      const er = g.E * Math.cos(g.d), ei = g.E * Math.sin(g.d); Ir[i] += -ei * b; Ii[i] += er * b;
+    }
+    for (const k in this.fd) {
+      const o = this.fd[k]; o.p = o.q = 0; if (!this.sw[k].c) { o.yr = o.yi = 0; continue; }
+      const n = SWD[k].b, V = this.V[n], ff = 1 + 1.5 * (V.f ? (V.f - F0) / F0 : 0), s = Math.pow(clamp(o.vf, .6, 1.3), -.7);
+      let yr = o.P / SB * ff * s, yi = -o.Q / SB * s;
+      if (SWD[k].mot && o.run < 1) { const w = clamp((o.run - .75) / .25, 0, 1), S = o.P / SB / .9 * 3.6; yr = yr * w + S * .3 * (1 - w); yi = yi * w - S * .95 * (1 - w); }
+      if (o.f === '3P') { yr += 8; yi -= 60; } if (o.f === 'LG' && NODE[n].kv > 100) { yr += 3; yi -= 22; }
+      o.yr = yr; o.yi = yi; this.shunt(n, yr, yi);
+    }
+    for (const n in this.fix) { const o = this.fix[n], s = Math.pow(clamp(o.vf, .6, 1.3), -.7); o.yr = o.p / SB * s; o.yi = -o.p * .55 / SB * s; this.shunt(n, o.yr, o.yi); }
+    for (const n of ['G1T', 'G2T', 'T1H', 'T2H', 'SH']) if (this.flt[n]) this.shunt(n, 40, -400);
+    /* 가우스 소거 (복소 대칭, 대각 우세) */
+    for (let k = 0; k < NN; k++) {
+      const pr = Yr[k * NN + k], pi = Yi[k * NN + k], pm = pr * pr + pi * pi;
+      for (let i = k + 1; i < NN; i++) {
+        const ar = Yr[i * NN + k], ai = Yi[i * NN + k]; if (ar === 0 && ai === 0) continue;
+        const mr = (ar * pr + ai * pi) / pm, mi = (ai * pr - ar * pi) / pm;
+        for (let j = k; j < NN; j++) { const br = Yr[k * NN + j], bi = Yi[k * NN + j]; if (br === 0 && bi === 0) continue; Yr[i * NN + j] -= mr * br - mi * bi; Yi[i * NN + j] -= mr * bi + mi * br; }
+        Ir[i] -= mr * Ir[k] - mi * Ii[k]; Ii[i] -= mr * Ii[k] + mi * Ir[k];
+      }
+    }
+    for (let k = NN - 1; k >= 0; k--) {
+      let sr = Ir[k], si = Ii[k];
+      for (let j = k + 1; j < NN; j++) { const ar = Yr[k * NN + j], ai = Yi[k * NN + j]; if (ar === 0 && ai === 0) continue; sr -= ar * Ir[j] - ai * Ii[j]; si -= ar * Ii[j] + ai * Ir[j]; }
+      const pr = Yr[k * NN + k], pi = Yi[k * NN + k], pm = pr * pr + pi * pi;
+      Ir[k] = (sr * pr + si * pi) / pm; Ii[k] = (si * pr - sr * pi) / pm;
+    }
+    for (const n of NID) { const i = NIX[n], v = this.V[n]; v.re = Ir[i]; v.im = Ii[i]; v.m = Math.hypot(v.re, v.im); if (v.m < 1e-4) v.m = 0; v.a = Math.atan2(v.im, v.re); }
+    /* 조류 */
+    for (const k of BID) {
+      const o = this.br[k], d = BRD[k]; if (!o.on) { o.P = o.Q = o.I = o.ld = 0; continue; }
+      const a = this.V[d.a], b = this.V[d.b], r = d.x * .05, z = r * r + d.x * d.x, n = d.tap || 1, dr = a.re - b.re / n, di = a.im - b.im / n;
+      const cr = (dr * r + di * d.x) / z, ci = (di * r - dr * d.x) / z;
+      o.P = (a.re * cr + a.im * ci) * SB; o.Q = (a.im * cr - a.re * ci) * SB; o.I = Math.hypot(cr, ci); o.ld = d.mva ? o.I * SB / d.mva : 0;
+    }
+    for (const n in this.g) {
+      const g = this.g[n]; if (!this.srcOn(g)) { g.P = g.Q = 0; continue; }
+      const v = this.V[g.nd], dr = g.E * Math.cos(g.d) - v.re, di = g.E * Math.sin(g.d) - v.im, cr = di / g.x, ci = -dr / g.x;
+      g.P = (v.re * cr + v.im * ci) * SB; g.Q = (v.im * cr - v.re * ci) * SB; g.I = Math.hypot(cr, ci);
+    }
+    for (const k in this.fd) { const o = this.fd[k], v = this.V[SWD[k].b]; if (o.yr !== undefined) { o.p = v.m * v.m * o.yr * SB; o.q = -v.m * v.m * o.yi * SB; } }
+  }
+  /* ---------- 발전기·여자기·조속기 ---------- */
+  machines(dt) {
+    const G = this.g, big = c => ['GRID', 'G1', 'G2'].some(n => this.srcOn(G[n]) && G[n].c === c);
+    /* 외부계통 */
+    { const g = G.GRID; if (g.on) {
+      if (g.agcOn) g.agc = clamp(g.agc + (F0 - g.f) * 6 * dt, -200, 260);
+      const tgt = clamp(g.P0 + g.agc + (F0 - g.f) * g.beta, -600, 1400); g.Pm += (tgt - g.Pm) * dt / .8;
+      const fc = this.cf[g.c] || g.f; g.f += (g.Pm - g.P - g.D * g.S * (g.f - fc) / F0) * F0 / (2 * g.H * g.S) * dt; g.d += TAU * (g.f - F0) * dt;
+      if (!this.sw.L.c) { g.Pm += (0 - g.Pm) * dt; g.f += (F0 - g.f) * dt; } } }
+    /* 1·2호기 */
+    for (const n of ['G1', 'G2']) {
+      const g = G[n], u = UNIT[n], on = this.sw[u.cb].c && this.sw['D' + u.cb].c; g.online = on && g.st === 'run';
+      if (g.st === 'roll') { g.on = true; g.f = Math.min(g.f + dt * 3.4, g.fref); if (g.f >= 59.5) { g.st = 'run'; this.log('info', `${u.nm} 정격속도 3,600rpm 도달: 41 여자 투입 가능`); this.emit('info', `${u.nm} 정격속도 도달. 여자기를 투입하세요.`); } continue; }
+      if (g.st === 'run') {
+        g.on = true;
+        g.cap = GMW - (this.auxOk(n) < 2 ? 250 : 0);
+        const rate = g.Pset > g.cap && g.Pa > g.cap ? 18 : 9, ps = Math.min(g.Pset, g.cap); g.Pa += clamp(ps - g.Pa, -rate * dt, rate * dt);
+        if (g.online) { const t = clamp(g.Pa + (F0 - g.f) * DROOP, 0, g.cap * 1.05); g.Pm += (t - g.Pm) * dt / .45; }
+        else g.Pm += (0 - g.Pm) * dt / .35;
+        const fc = this.cf[g.c] || g.f; let df = (g.Pm - g.P - g.D * g.S * (g.f - fc) / F0) * F0 / (2 * g.H * g.S);
+        if (!g.online) df += (g.fref - g.f) * .9;
+        g.f += df * dt;
+      } else { g.Pm += (0 - g.Pm) * dt / .2; if (g.f > 0) g.f = Math.max(0, g.f - dt * (g.f > 20 ? .5 : 2)); if (g.E < .03 && g.f < 41) g.on = false; }
+      g.d += TAU * (g.f - F0) * dt;
+      /* 여자기 AVR */
+      const q = g.Q / g.S, vt = this.V[g.nd].m;
+      if (g.exc && !g.avrBad) {
+        let ref = g.Vref - .04 * q; if (q > .68) ref -= (q - .68) * .8; if (q < -.32) ref += (-.32 - q) * .8;
+        g.E = clamp(g.E + 4 * (ref - vt) * dt, 0, 2.3);
+      } else g.E = Math.max(0, g.E - g.E * dt / (g.avrBad ? 2.2 : .7));
+    }
+    /* 비상발전기 */
+    { const g = G.EDG;
+      if (g.st === 'start') { g.t += dt; g.on = true; g.f = 60 * Math.min(1, g.t / 6); if (g.t > 5.2) g.E = clamp(g.E + dt * 1.1, 0, 1); if (g.t > 7) { g.st = 'run'; g.f = g.fref; g.Pi = 0; this.log('info', 'EDG 전압·주파수 확립 (6.9kV, 60Hz)'); this.emit('info', 'EDG 전압 확립. 52-EG 투입 가능.'); } }
+      else if (g.st === 'run') {
+        const par = this.sw.EG.c && big(g.c); if (par && !g.par) { g.Pset = clamp(g.Pm, .5, 8); } if (!par && g.par) { g.Pi = g.Pm; } g.par = par;
+        let t; if (par) t = g.Pset + (F0 - g.f) * 3.3; else { g.Pi = clamp(g.Pi + (g.fref - g.f) * 4 * dt, 0, 9); t = g.Pi + (g.fref - g.f) * 5; }
+        g.Pm += (clamp(t, 0, 9) - g.Pm) * dt / .12;
+        const fc = this.cf[g.c] || g.f; g.f += (g.Pm - g.P - g.D * g.S * (g.f - fc) / F0) * F0 / (2 * g.H * g.S) * dt; g.f = clamp(g.f, 0, 70); g.d += TAU * (g.f - F0) * dt;
+        const q = g.Q / g.S; g.E = clamp(g.E + 7 * (g.Vref - (par ? .05 : .01) * q - this.V.EGT.m) * dt, 0, 2.6);
+      } else { g.E = Math.max(0, g.E - dt); g.f = Math.max(0, g.f - dt * 12); if (g.f <= 0) g.on = false; } }
+  }
+  auxOk(n) { let c = 0; for (const m of UNIT[n].mot) if (this.sw[m].c && this.fd[m].run > .85) c++; return c; }
+  /* ---------- 전동기·소내부하·축전지 ---------- */
+  aux(dt) {
+    for (const n of ['G1', 'G2']) {
+      const u = UNIT[n], r = clamp(this.g[n].P / GMW, 0, 1), [b, d] = u.mot;
+      this.fd[b].P = 3 + 7 * r; this.fd[b].Q = this.fd[b].P * .5; this.fd[d].P = 1.5 + 3.5 * r; this.fd[d].Q = this.fd[d].P * .55;
+      if (n === 'G1') this.fix.N480.p = .8 + 1.2 * r;
+    }
+    this.fix.E480.p = .6 + (this.dc < 99 ? .15 : 0);
+    for (const k in this.fd) {
+      const o = this.fd[k], v = this.V[SWD[k].b].m; o.vf += (Math.max(v, .01) - o.vf) * dt / .15;
+      if (!SWD[k].mot) continue;
+      if (!this.sw[k].c || v < .3) o.run = Math.max(0, o.run - dt / 4);
+      else if (o.run < 1) { o.run = Math.min(1, o.run + dt * v * v / 2.2); o.st += dt; if (o.run >= 1) this.log('info', `${SWD[k].d} 기동 완료`); } else o.st = 0;
+    }
+    for (const n in this.fix) { const o = this.fix[n]; o.vf += (Math.max(this.V[n].m, .01) - o.vf) * dt / .15; }
+    if (this.V.E480.m > .8) this.dc = Math.min(100, this.dc + dt * .8); else this.dc = Math.max(0, this.dc - dt * (this.dcRate || .14));
+    /* 돌입전류 */
+    for (const k of ['AT', 'ST']) { const o = this.br[k], v = this.V[BRD[k].mag[0]].m; if (v > .3 && !o.lv) { o.inr = k === 'AT' ? 2.5 : 6; o.lv = true; if (!this.quiet) this.log('info', `${BRD[k].n} 가압: 여자돌입전류 발생`, '87T'); } if (v < .1) o.lv = false; o.inr *= 1 - dt / .5; }
+    /* 보일러: 급수·통풍 */
+    for (const n of ['G1', 'G2']) {
+      const g = this.g[n], u = UNIT[n]; if (g.st !== 'run') { g.mft = 0; continue; } const ok = this.auxOk(n);
+      if (ok === 0) { g.mft += dt; if (g.mft > 14) this.tripUnit(n, 'MFT', `${u.nm} 급수·통풍 전체 상실 → 보일러 연료차단(MFT)`, () => this.auxOk(n) === 0 && !this.live(u.bus) ? '소내 6.9kV 모선 정전 상태. 급수·통풍 복구 후 재기동 가능' : '보일러·터빈 이상 없음. 소내전원 회복 확인', () => !this.live(u.bus)); } else g.mft = 0;
+      if (ok === 1 && !g.rb) { g.rb = 1; this.log('alarm', `${u.nm} 런백: 보조기기 1대 상실 → 출력 상한 250MW`, 'RB'); this.emit('info', `${u.nm} 런백: 출력 상한 250MW`); } if (ok === 2) g.rb = 0;
+    }
+  }
+  /* ---------- 보호계전 ---------- */
+  pk(key, cond, delay, dt) { if (!cond) { this.tm[key] = 0; return false; } const p = this.tm[key] || 0; this.tm[key] = p + dt; return p < delay && p + dt >= delay; }
+  later(t, fn) { this.q.push({ t: this.t + t, fn }); }
+  lockout(key, relay, title, evid, bad) { if (!this.lk[key]) this.lk[key] = { key, relay, title, evid, bad, t: this.t }; }
+  relay(code, text) { this.log('trip', text, code); this.v.last = code; this.emit('relay', { code, text }); if (!this.quiet) (this.v.rel = this.v.rel || []).push({ t: this.t, code, text }); }
+  tripCB(ids, by) {
+    for (const id of ids) {
+      const s = this.sw[id]; if (!s.c) continue; if (this.dc <= 0) { this.log('bad', `${SWD[id].n} 트립 불가: DC 제어전원 상실`); continue; }
+      if (s.fail) { if (!s.fl) { s.fl = true; this.log('alarm', `${SWD[id].n} 트립 실패: 트립코일 부동작, 수동 개방 필요`, '50BF'); this.emit('info', `${SWD[id].n}가 열리지 않습니다. 수동 개방하세요.`); } continue; }
+      if (s.tr) continue; s.tr = 1; this.later(.05, () => { s.tr = 0; if (s.c) { s.c = false; s.trip = true; this.log('trip', `${SWD[id].n} 개방 (${by})`, '52'); this.emit('trip', id); this.onOpen(id); } });
+    }
+  }
+  tripUnit(n, code, why, evid, bad) {
+    const g = this.g[n], u = UNIT[n]; if (g.st === 'trip' || g.st === 'off') return; this.relay(code, why); { const bd = bad || (() => false), ev = evid || (() => '외부 요인 트립. 발전기 절연·터빈 이상 없음'), was = bd(); this.lockout(u.lk, code, why, () => was && code !== 'MFT' && !bd() ? '정비 완료. 절연·특성시험 결과 정상' : ev(), bd); }
+    this.log('trip', `${u.lk} 록아웃 → ${SWD[u.cb].n}·41·${SWD[u.aux].n} 동시 트립, 터빈 정지`, '86'); g.st = 'trip'; g.exc = false; g.Pset = 0; g.Pa = 0; g.online = false; this.tripCB([u.cb, u.aux], u.lk); this.emit('genTrip', n);
+  }
+  onOpen(id) { for (const n of ['G1', 'G2']) if (UNIT[n].cb === id) { const g = this.g[n]; if (g.st === 'run') { g.Pset = 0; g.Pa = 0; g.fref = 60; } } if (id === 'EG') { this.g.EDG.fref = 60; } }
+  prot(dt) {
+    const G = this.g;
+    if (this.dc <= 0) return;
+    for (const n of ['G1', 'G2']) {
+      const g = G[n], u = UNIT[n], i = n[1]; if (g.st !== 'run') continue; const q = g.Q / g.S;
+      if (this.pk('87' + n, this.flt[u.nd] && g.E > .1, .03, dt)) { this.emit('fault', u.nd); this.tripUnit(n, '87G', `${u.nm} 고정자 권선 단락: 중성점측·단자측 전류차 검출`, () => '고정자 절연저항 0.1MΩ, DGA·내시경에서 권선 소손 확인. 정비 필요', () => !!this.flt[u.nd]); }
+      if (this.pk('87T' + n, this.flt[`T${i}H`] && g.E > .1, .035, dt)) { this.emit('fault', `T${i}H`); this.tripUnit(n, '87T', `${i}호 주변압기 내부고장: 1·2차 전류차 검출`, () => '변압기 유중가스 아세틸렌 급증, 부흐홀츠 동작. 정비 필요', () => !!this.flt[`T${i}H`]); }
+      if (this.pk('64' + n, this.flt[n + 'S'] && g.E > .3, 1, dt)) { this.emit('fault', u.nd); this.tripUnit(n, '64G', `${u.nm} 고정자 1선 지락: 중성점 접지변압기 영상전압 검출`, () => '고정자 대지절연 0.5MΩ. 정비 필요', () => !!this.flt[n + 'S']); }
+      if (g.online && this.pk('40' + n, q < -.25 || (g.E < .45 && !this.flt[u.nd]), .6, dt)) this.tripUnit(n, '40G', `${u.nm} 계자상실: 무효전력 ${Math.round(g.Q)}MVAR 흡수, 임피던스 궤적이 40G 원 안으로 진입`, () => g.avrBad ? 'AVR 전원카드 소손 확인. 여자기 정비 필요' : '여자 계통 이상 없음(조작에 의한 저여자)', () => g.avrBad);
+      if (g.online && this.pk('32' + n, g.P < -.02 * GMW, 5, dt)) this.tripUnit(n, '32R', `${u.nm} 역전력 ${Math.round(g.P)}MW: 터빈 모터링`, () => '터빈 이상 없음. 병입 시 속도를 계통보다 약간 빠르게', () => false);
+      if (g.online && this.pk('81U' + n, g.f < 57.5, 1.5, dt)) this.tripUnit(n, '81U', `${u.nm} 저주파수 ${g.f.toFixed(2)}Hz: 터빈 날개 공진 보호`);
+      if (g.online && this.pk('81O' + n, g.f > 62, 1, dt)) this.tripUnit(n, '81O', `${u.nm} 과주파수 ${g.f.toFixed(2)}Hz: 과속 보호`);
+      if (g.exc && this.pk('59' + n, this.V[u.nd].m > 1.18, 2, dt)) this.tripUnit(n, '59', `${u.nm} 과전압 ${(this.V[u.nd].m * 100).toFixed(0)}%: 절연 보호`);
+      if (g.online && this.pk('51' + n, g.I * SB / g.S > 1.35, 6, dt)) this.tripUnit(n, '51V', `${u.nm} 과전류: 후비보호`);
+      const fc = this.cf[g.c], ref = Object.values(G).filter(o => o !== g && this.srcOn(o) && o.c === g.c).sort((a, b) => b.S * b.H - a.S * a.H)[0];
+      if (g.online && ref && Math.abs(g.d - ref.d) > 2.7) this.tripUnit(n, '78', `${u.nm} 동기탈조: 상차각 ${Math.round(Math.abs(g.d - ref.d) * 57.3)}°`);
+    }
+    /* EDG */
+    { const g = G.EDG; if (g.st === 'run' && this.sw.EG.c) {
+      const why = this.pk('e51', g.I * SB / g.S > 1.35, 4, dt) ? ['51V', 'EDG 과부하'] : this.pk('e81', g.f < 54, 1, dt) ? ['81U', `EDG 저주파수 ${g.f.toFixed(1)}Hz`] : this.pk('e27', this.V.EGT.m < .55, 1.2, dt) ? ['27', 'EDG 전압 붕괴'] : this.pk('e32', g.P < -.8, 3, dt) ? ['32R', 'EDG 역전력'] : null;
+      if (why) { this.relay(why[0], why[1] + ' → 52-EG 트립'); this.tripCB(['EG'], why[0]); this.penal(40, why[1] + '로 비상발전기 차단'); g.Pi = 0; } } }
+    /* 피더 과전류·지락 */
+    for (const k in this.fd) {
+      const o = this.fd[k], hv = NODE[SWD[k].b].kv > 100; if (!this.sw[k].c) { this.tm['50' + k] = 0; continue; }
+      if (hv && o.f && this.live0(SWD[k].b) && this.pk('50' + k, true, .06, dt)) { const lg = o.f === 'LG'; this.emit('fault', k); this.relay(lg ? '50G' : '50', `${SWD[k].d} ${lg ? '1선 지락: 잔류전류(3I0) 순시 검출' : '3상 단락: 순시 과전류 검출'}`); this.tripCB([k], lg ? '50G' : '50'); }
+      if (SWD[k].mot && this.pk('51' + k, o.run < 1 && this.live(SWD[k].b), 9, dt)) { this.relay('51LR', `${SWD[k].d} 기동 지연: 구속(Locked Rotor) 보호`); this.tripCB([k], '51LR'); }
+    }
+    for (const k of ['F1', 'F2', 'F3']) { const o = this.fd[k]; if (o.f && !this.sw[k].c) { this.fDecay[k] = (this.fDecay[k] || 0) + dt; if (this.fDecay[k] > 3 && o.trans !== false) { o.f = null; this.fDecay[k] = 0; this.log('info', `${SWD[k].d} 아크 소멸: 재투입 가능`, '79'); } } }
+    /* 저주파 부하차단 (UFLS) */
+    for (const [k, fs] of [['F3', 59.0], ['F2', 58.7], ['F1', 58.4]]) { const v = this.V[SWD[k].b]; if (this.pk('uf' + k, this.sw[k].c && v.m > .3 && v.f < fs, .15, dt)) { this.relay('81U', `계통 저주파수 ${v.f.toFixed(2)}Hz → ${SWD[k].d} 부하차단`); this.tripCB([k], '81U'); } }
+    /* 6.9kV 저전압 */
+    for (const [b, ids] of [['A', ['BA', 'DA', 'E1']], ['B', ['BB', 'DB', 'E2']], ['E', ['E1', 'E2']]]) {
+      if (this.pk('27' + b, this.V[b].m < .68 && ids.some(i => this.sw[i].c && !this.sw[i].tr), 1.5, dt)) { this.relay('27', `${NODE[b].n} 저전압 ${(this.V[b].m * 100).toFixed(0)}% → ${ids.filter(i => this.sw[i].c).map(i => SWD[i].n).join('·')} 분리`); this.tripCB(ids, '27'); }
+    }
+    /* 변압기 과부하: IEC 표준반한시 (픽업 1.2, TMS 0.5) */
+    for (const [b, ids, lk] of [['ST', ['S', 'A2', 'B2'], '86S'], ['AT', ['T'], null], ['U1', ['A1'], null], ['U2', ['B1'], null]]) {
+      const o = this.br[b], M = o.ld / 1.2; if (M > 1.02) { o.heat += dt / clamp(.5 * .14 / (Math.pow(M, .02) - 1), .3, 60); if (o.heat >= 1) { o.heat = 0; this.relay('51', `${BRD[b].n} 과부하 ${(o.ld * 100).toFixed(0)}%: 반한시 과전류`); if (lk) this.lockout(lk, '51', `${BRD[b].n} 과부하`, () => '변압기 이상 없음. 부하를 줄인 뒤 재투입', () => false); this.tripCB(ids, '51'); } } else o.heat = Math.max(0, o.heat - dt * .1);
+    }
+    if (this.pk('87S', this.flt.SH && this.V.SH.c !== undefined && this.srcIn('SH'), .035, dt)) { this.emit('fault', 'SH'); this.relay('87T', '기동변압기 내부고장: 1·2차 전류차 검출'); this.lockout('86S', '87T', '기동변압기 내부고장', () => this.flt.SH ? '유중가스 아세틸렌 급증. 정비 필요' : '정비 완료. 절연·유중가스 정상', () => !!this.flt.SH); this.tripCB(['S', 'A2', 'B2'], '86S'); }
+    this.ground(dt);
+  }
+  live0(n) { return this.srcIn(n); }
+  srcIn(n) { const c = this.V[n].c; return Object.values(this.g).some(g => this.srcOn(g) && g.c === c); }
+  /* 6.9kV 저항접지 계통의 영상분 전류 */
+  ground(dt) {
+    const F = []; for (const k of ['BA', 'DA', 'BB', 'DB']) if (this.fd[k].f && this.sw[k].c) F.push([k, SWD[k].b]); if (this.flt.E1M) F.push(['E1M', 'E1M']);
+    this.zct = {}; this.v0 = {}; const neu = { U1L: 1, U2L: 1, SL: 1, EGT: .1 };
+    const reach = (from, cut) => { const seen = { [from]: 1 }, st = [from]; while (st.length) { const n = st.pop(); for (const k of BR69) { if (k === cut || !this.br[k].on) continue; const d = BRD[k], o = d.a === n ? d.b : d.b === n ? d.a : null; if (o && !seen[o]) { seen[o] = 1; st.push(o); } } } return seen; };
+    for (const [k, n] of F) {
+      if (!this.live(n)) continue; const all = reach(n); let tot = 0; for (const m in neu) if (all[m] && this.V[m].m > .3) tot += neu[m] * IGN; tot *= this.V[n].m; if (tot < 1) continue;
+      for (const m in all) this.v0[m] = Math.max(this.v0[m] || 0, Math.min(1, this.V[n].m)); if (k !== 'E1M') this.zct[k] = (this.zct[k] || 0) + tot;
+      for (const b of BR69) if (this.br[b].on) { const r = reach(n, b); let th = 0; for (const m in neu) if (all[m] && !r[m] && this.V[m].m > .3) th += neu[m] * IGN; if (th) this.zct[b] = (this.zct[b] || 0) + th * this.V[n].m; }
+    }
+    for (const k of ['BA', 'DA', 'BB', 'DB']) if (this.pk('50G' + k, (this.zct[k] || 0) > 5, .1, dt)) {
+      this.emit('fault', k); this.relay('50G', `${SWD[k].d} 피더 ZCT ${Math.round(this.zct[k])}A: 케이블 1선 지락`); this.lockout('86' + k, '50G', `${SWD[k].d} 케이블 지락`, () => this.fd[k].f ? '케이블 절연저항 0.05MΩ. 교체 필요' : '절연 양호', () => !!this.fd[k].f); this.tripCB([k], '50G'); }
+    for (const k of ['E1', 'E2', 'EG']) if (this.pk('50G' + k, (this.zct[k] || 0) > 5, .15, dt) && this.flt.E1M && this.sw[k].c) {
+      this.emit('fault', 'E1M'); this.relay('50G', `${SWD[k].n} ZCT ${Math.round(this.zct[k])}A: A–비상 연락 케이블 1선 지락`); this.lockout('86' + k, '50G', `${SWD[k].d} 지락 차단`, () => k === 'E1' ? (this.flt.E1M ? '연락 케이블 절연저항 0.08MΩ. 교체 필요' : '절연 양호') : (this.sw.DE.c && this.flt.E1M ? '비상모선에 고장 케이블이 아직 붙어 있음 (89-E1 투입 상태)' : '고장 케이블 분리 확인. 비상모선 절연 양호'), () => this.flt.E1M && (k === 'E1' || this.sw.DE.c)); this.tripCB([k], '50G'); }
+    for (const [k, b, nm] of [['A1', 'A', 'A'], ['A2', 'A', 'A'], ['B1', 'B', 'B'], ['B2', 'B', 'B']]) {
+      const lim = this.t51g || 30; if (this.pk('51G' + k, (this.zct[k] || 0) > 5, lim, dt)) { this.relay('51G', `${nm} 모선 인입 51G 한시 만료: 하위 피더가 고장을 못 끊어 후비 동작`); this.lockout('86' + b, '51G', `6.9kV ${nm} 모선 지락 후비 차단`, () => ['BA', 'DA', 'BB', 'DB'].some(i => SWD[i].b === b && this.fd[i].f && this.sw[i].c) ? '고장 피더가 모선에 아직 붙어 있음' : '고장 피더 분리 확인. 모선 절연 양호', () => ['BA', 'DA', 'BB', 'DB'].some(i => SWD[i].b === b && this.fd[i].f && this.sw[i].c)); this.tripCB([k], '51G'); this.penal(80, `고장 피더 격리 지연 → 6.9kV ${nm} 모선 전체 정전`); }
+    }
+  }
+  /* ---------- 경보창 ---------- */
+  alarms(dt) {
+    const V = this.V, G = this.g, any = o => Object.values(o).some(x => x), rl = c => { const r = this.v.rel; return !!r && r.some(x => c.includes(x.code) && this.t - x.t < 6); };
+    const hv = this.srcIn('B345'), lost = b => V[b].m < .8;
+    const c = {
+      f: hv && Math.abs(V.B345.f - F0) > .2, v: hv && (Math.abs(V.B345.m - 1) > .05 || (this.srcIn('B154') && Math.abs(V.B154.m - 1) > .05)),
+      hv: !hv, ld: ['F1', 'F2', 'F3'].some(k => this.fd[k].P > 0 && !this.sw[k].c), g1: G.G1.st === 'trip', g2: G.G2.st === 'trip',
+      d87: rl(['87G', '87T']), g40: rl(['40G']), g64: any(this.v0) || rl(['64G']), g50: Object.values(this.zct).some(z => z > 5) || rl(['50G']),
+      oc: rl(['50', '51', '51V', '51LR', '51G']), tl: BID.some(k => BRD[k].mva && this.br[k].ld > 1), a27: lost('A'), b27: lost('B'), e27: lost('E'), l48: lost('N480') || lost('E480'),
+      dc: this.dc < 50 || V.E480.m < .8, edg: G.EDG.st === 'start' || G.EDG.st === 'run', lk: Object.keys(this.lk).length > 0, rb: G.G1.rb && G.G1.st === 'run' || G.G2.rb && G.G2.st === 'run',
+      mft: rl(['MFT']), sy: rl(['32R', '78', '50/27']), par: (this.sw.A1.c && this.sw.A2.c && this.same('U1L', 'SL') && V.A.m > .3) || (this.sw.B1.c && this.sw.B2.c && this.same('U2L', 'SL') && V.B.m > .3), il: this.t - (this.v.ilk ?? -99) < 4
+    };
+    for (const k in c) { const a = this.al[k] || (this.al[k] = { on: false, lat: false, ack: true }); const on = !!c[k]; if (on && !a.on) { a.lat = true; a.ack = this.quiet; if (!this.quiet) this.emit('alarm', k); } a.on = on; if (!on && a.ack) a.lat = false; }
+    if (this.pk('par', c.par, 8, dt)) { this.penal(20, '두 변압기 병렬 상태를 8초 넘게 유지'); this.log('alarm', '소내·기동변압기 병렬 지속: 순환전류, 단락용량 초과 위험'); this.emit('info', '두 변압기가 병렬입니다. 한쪽 수전 차단기를 개방하세요.'); }
+  }
+  ack() { let n = 0; for (const k in this.al) if (!this.al[k].ack) { this.al[k].ack = true; n++; if (!this.al[k].on) this.al[k].lat = false; } this.v.acked = this.t; return n; }
+  unacked() { return Object.values(this.al).some(a => !a.ack); }
+  /* ---------- 조작 ---------- */
+  other(id) { return SWD[id]; }
+  op(id, act) {
+    const d = SWD[id], s = this.sw[id];
+    if (this.dc <= 0) return this.reject('DC 125V 제어전원 상실: 차단기 조작 불가', 0);
+    if ((act === 'close') === s.c) return { ok: false, why: '이미 ' + (s.c ? '투입' : '개방') + ' 상태입니다' };
+    if (s.pend || s.tr) return { ok: false, why: '동작 중입니다' };
+    this.ops.push({ t: this.t, id, act });
+    if (d.k === 'DS') {
+      const cb = this.sw[d.cb]; if (cb.c) return this.reject(`${d.n}는 ${SWD[d.cb].n}가 투입된 동안 조작할 수 없습니다. 단로기는 부하전류를 끊지 못합니다`, 25);
+      s.c = act === 'close'; this.log('op', `${d.n} ${s.c ? '투입' : '개방'}`); this.emit(s.c ? 'close' : 'open', id); this.comps(); return { ok: true };
+    }
+    if (act === 'open') { s.pend = 1; this.later(.05, () => { s.pend = 0; if (!s.c) return; const cur = d.fd ? Math.abs(this.fd[id].p) : Math.abs(this.br[d.br].P); s.c = false; s.trip = false; this.log('op', `${d.n} 개방 (수동)`); this.emit('open', id); this.onOpen(id); }); return { ok: true, cur: 1 }; }
+    /* ---- 투입 인터록 ---- */
+    for (const k of d.lock || []) if (this.lk[k]) return this.reject(`${d.n} 투입 차단: ${k} 록아웃이 걸려 있습니다. 원인 확인 후 리셋하세요`);
+    if (d.ds && !this.sw[d.ds].c) return this.reject(`${d.n} 투입 차단: ${SWD[d.ds].n} 단로기가 개방 상태입니다`);
+    if (id === 'E1' && this.sw.E2.c || id === 'E2' && this.sw.E1.c) return this.reject('52-E1과 52-E2는 동시에 투입할 수 없습니다. 비상모선을 통해 1·2호기 소내모선이 병렬됩니다');
+    if (d.fd) {
+      if (d.mot && !this.live(d.b)) return this.reject(`${d.n} 투입 차단: ${NODE[d.b].n}이 정전 상태입니다`);
+      this.fd[id].st = 0; return this.doClose(id);
+    }
+    const a = this.V[d.a], b = this.V[d.b], la = this.live(d.a), lb = this.live(d.b);
+    if (id === 'L' && !this.g.GRID.on) return this.reject('52-L 투입 차단: 외부계통도 정전입니다. 급전지시 없이 송전선을 가압할 수 없습니다');
+    if (id === 'EG' && !la) return this.reject('52-EG 투입 차단: EDG 전압이 확립되지 않았습니다. 먼저 기동하세요');
+    if (la !== lb) {
+      const dead = la ? b.c : a.c;
+      for (const n of ['G1', 'G2']) if (this.V[UNIT[n].nd].c === dead) return this.reject(`${d.n} 투입 차단: 정지 중인 ${UNIT[n].nm} 발전기가 역가압됩니다(오투입 방지)`, 30);
+      if (id !== 'EG' && this.V.EGT.c === dead) return this.reject(`${d.n} 투입 차단: 정지 중인 EDG가 역가압됩니다. 52-EG를 먼저 개방하세요`, 30);
+      return this.doClose(id);
+    }
+    if (la && lb) {
+      if (a.c !== b.c) { if (!this.syncReq) { this.syncReq = id; this.emit('sync', id); } return { ok: false, sync: true, why: '양쪽이 서로 다른 전원입니다. 동기검정 후 투입하세요' }; }
+      if (Math.abs(wrap(a.a - b.a)) > .5) return this.reject('양단 위상차 30° 초과: 25 동기검정 저지');
+    }
+    return this.doClose(id);
+  }
+  doClose(id) {
+    const s = this.sw[id]; s.pend = 1;
+    this.later(.08, () => { s.pend = 0; if (s.c) return; s.c = true; s.trip = false; s.fl = false; this.log('op', `${SWD[id].n} 투입`); this.emit('close', id); this.normD(id); });
+    return { ok: true };
+  }
+  normD() { this.comps(); const ms = Object.values(this.g).filter(g => this.srcOn(g)); for (const g of ms) { const r = ms.filter(o => o.c === g.c).sort((x, y) => y.S * y.H - x.S * x.H)[0]; if (r !== g) g.d = r.d + wrap(g.d - r.d); } }
+  syncInfo(id) { const d = SWD[id], a = this.V[d.a], b = this.V[d.b]; return { th: wrap(a.a - b.a) * 180 / Math.PI, df: a.f - b.f, dv: (a.m - b.m) * 100, fa: a.f, fb: b.f, va: a.m, vb: b.m, la: this.live(d.a), lb: this.live(d.b), same: a.c === b.c, kv: NODE[d.b].kv }; }
+  syncMachine(id) { const c = this.V[SWD[id].a].c, c2 = this.V[SWD[id].b].c; const pick = c => { for (const n of ['EDG', 'G1', 'G2']) { const g = this.g[n]; if (this.srcOn(g) && g.c === c && !(n !== 'EDG' && g.online && this.sw[UNIT[n].cb].c && id !== UNIT[n].cb && c === c2)) return n; } return null; }; const m = pick(c); return m && !(this.srcOn(this.g.GRID) && this.g.GRID.c === c) ? m : pick(c2); }
+  syncClose(id, bypass) {
+    const s = this.syncInfo(id), d = SWD[id]; if (!s.la || !s.lb) return this.op(id, 'close'); if (s.same) return this.op(id, 'close');
+    for (const k of d.lock || []) if (this.lk[k]) return this.reject(`${k} 록아웃 상태`);
+    if (!this.sw.E1.c === false && id === 'E2' || !this.sw.E2.c === false && id === 'E1') return this.reject('52-E1과 52-E2 동시 투입 금지');
+    const bad = []; if (Math.abs(s.th) > 10) bad.push(`위상차 ${s.th.toFixed(0)}°`); if (Math.abs(s.df) > .1) bad.push(`주파수차 ${s.df.toFixed(2)}Hz`); if (Math.abs(s.dv) > 5) bad.push(`전압차 ${s.dv.toFixed(1)}%`);
+    if (bad.length && !bypass) { this.v.ilk = this.t; this.log('bad', `25 동기검정 저지 (${bad.join(', ')})`, '25'); this.penal(15, `동기 조건 불일치 투입 시도 (${bad.join(', ')})`); this.emit('reject', `25 저지: ${bad.join(', ')}`); return { ok: false, why: `25 저지: ${bad.join(', ')}` }; }
+    const rec = { t: this.t, id, th: s.th, df: s.df, dv: s.dv, forced: !!bad.length }; this.syncs.push(rec);
+    for (const n of ['G1', 'G2']) if (UNIT[n].cb === id) { const g = this.g[n]; g.Pset = g.Pa = clamp(Math.max(5, (g.fref - F0) * DROOP), 0, 60); }
+    this.doClose(id);
+    if (bad.length) { this.penal(120, `25 바이패스 비동기 투입 (${bad.join(', ')})`); this.log('bad', `비동기 투입: ${bad.join(', ')}`, '25'); this.emit('shock', id); if (Math.abs(s.th) > 60) for (const n of ['G1', 'G2']) if (UNIT[n].cb === id) this.later(.12, () => this.tripUnit(n, '50/27', `${UNIT[n].nm} 비동기 투입 과도전류: 오투입 보호`, () => '축 비틀림·권선 단말부 점검 완료, 이상 없음', () => false)); if (Math.abs(s.th) > 60 && this.srcOn(this.g.EDG)) { const c = this.V[d.a].c, c2 = this.V[d.b].c; if (this.g.EDG.c === c || this.g.EDG.c === c2) this.later(.12, () => { this.relay('51V', 'EDG 비동기 투입 과전류'); this.tripCB(['EG', id], '51V'); }); } }
+    else { this.log('info', `동기투입 성공: Δθ ${s.th.toFixed(1)}°, Δf ${s.df.toFixed(3)}Hz, ΔV ${s.dv.toFixed(1)}%`, '25'); this.emit('syncok', rec); }
+    return { ok: true, rec };
+  }
+  edg(cmd) {
+    const g = this.g.EDG; if (cmd === 'start') { if (g.st === 'start' || g.st === 'run') return { ok: false, why: '이미 운전 중입니다' }; if (this.dc < 5) return this.reject('축전지 방전: EDG 기동 불가', 0); g.st = 'start'; g.t = 0; g.E = 0; g.f = 0; g.d = 0; g.fref = 60; g.Vref = 1; this.log('op', 'EDG 기동 지령'); this.emit('edg'); return { ok: true }; }
+    if (g.st !== 'run' && g.st !== 'start') return { ok: false, why: '정지 상태입니다' }; if (this.sw.EG.c) return this.reject('52-EG 투입 중에는 EDG를 정지할 수 없습니다. 먼저 개방하세요'); g.st = 'off'; this.log('op', 'EDG 정지'); return { ok: true };
+  }
+  unitStart(n) {
+    const g = this.g[n], u = UNIT[n]; if (g.st === 'run' || g.st === 'roll') return { ok: false, why: '이미 운전 중입니다' };
+    if (this.lk[u.lk]) return this.reject(`${u.nm} 기동 차단: ${u.lk} 록아웃 리셋이 먼저입니다`); if (this.auxOk(n) < 2) return this.reject(`${u.nm} 점화 차단: 급수펌프와 송풍기가 모두 운전 중이어야 합니다`);
+    g.st = 'roll'; g.on = true; g.f = Math.max(g.f, 2); g.fref = 60; g.Vref = 1; g.E = 0; g.exc = false; g.Pset = g.Pa = g.Pm = 0; this.log('op', `${u.nm} 보일러 점화·터빈 승속 시작`); return { ok: true };
+  }
+  excite(n, on) { const g = this.g[n], u = UNIT[n]; if (on) { if (g.st !== 'run') return this.reject(`${u.nm} 여자 투입 차단: 정격속도 도달 전입니다`); if (g.exc) return { ok: false, why: '이미 여자 중입니다' }; g.exc = true; g.E = Math.max(g.E, .05); g.d = 0; this.log('op', `${u.nm} 41 계자차단기 투입: 전압 확립`); } else { if (!g.exc) return { ok: false }; g.exc = false; this.log('op', `${u.nm} 41 계자차단기 개방`); if (g.online) this.penal(60, '병입 운전 중 계자차단기 개방'); } this.emit(on ? 'close' : 'open', null); return { ok: true }; }
+  manualTrip(n) { const u = UNIT[n]; if (this.g[n].st !== 'run') return { ok: false, why: '운전 중이 아닙니다' }; this.tripUnit(n, '5E', `${u.nm} 운전원 수동 비상정지`); return { ok: true }; }
+  reset86(key) {
+    const l = this.lk[key]; if (!l) return { ok: false }; if (l.bad()) { this.penal(80, `${key}: 고장이 남은 상태에서 리셋 시도`); this.log('bad', `${key} 리셋 거부: 점검 결과 불량`, '86'); this.emit('reject', `${key} 리셋 거부. 점검 결과가 불량입니다`); return { ok: false, why: '점검 결과가 불량입니다. 이 록아웃은 정비가 끝날 때까지 유지해야 합니다' }; }
+    delete this.lk[key]; for (const n of ['G1', 'G2']) if (UNIT[n].lk === key) { this.g[n].st = 'off'; } this.log('op', `${key} 록아웃 리셋`, '86'); this.emit('close', null); return { ok: true };
+  }
+  repair() { this.flt = {}; for (const k in this.fd) { this.fd[k].f = null; this.sw[k].fail = false; } this.g.G1.avrBad = this.g.G2.avrBad = false; if (!this.g.GRID.on) { const g = this.g.GRID; g.on = true; g.f = 60; g.Pm = 0; } this.log('info', '정비 완료: 모든 고장 제거'); }
+  /* ---------- 진행 ---------- */
+  metric(dt) {
+    const v = this.V.B345, w = this.V.B154, on = this.srcOn(this.g.GRID) && this.sw.L.c || this.g.G1.online || this.g.G2.online; let dem = 0;
+    for (const k of ['F1', 'F2', 'F3']) { const o = this.fd[k]; dem += o.P; this.ens += Math.max(0, o.P - (this.sw[k].c && this.live(SWD[k].b) ? o.P : 0)) * dt / 3600; }
+    if (on) { const m = this.m, f = v.f; m.n += dt; if (Math.abs(f - F0) <= .2) m.fok += dt; if (Math.abs(v.m - 1) <= .05 && Math.abs(w.m - 1) <= .05) m.vok += dt; m.fmin = Math.min(m.fmin, f); m.fmax = Math.max(m.fmax, f); m.vmin = Math.min(m.vmin, v.m, w.m); m.vmax = Math.max(m.vmax, v.m, w.m); }
+    this._h -= dt; if (this._h <= 0) { this._h = .25; this.hist.push({ t: this.t, f: this.mainF(), v: v.m, w: w.m, p: this.g.G1.P + this.g.G2.P, d: dem }); if (this.hist.length > 6000) this.hist.shift(); }
+  }
+  mainN() { for (const n of ['B345', 'B154', 'A', 'B', 'E']) if (this.live(n)) return n; return null; }
+  mainF() { const n = this.mainN(); return n ? this.V[n].f : 0; }
+  step(dt = DT) {
+    this.t += dt;
+    if (this.q.length) { const due = this.q.filter(e => e.t <= this.t); if (due.length) { this.q = this.q.filter(e => e.t > this.t); due.forEach(e => e.fn()); } }
+    if (this.st && !this.quiet && this.st.tick) this.st.tick(this, dt);
+    this.comps(); this.solve(); this.machines(dt); this.aux(dt); if (!this.quiet) this.prot(dt); else this.zct = {};
+    this.alarms(dt); if (!this.quiet) { this.metric(dt); this.goals(dt); }
+  }
+  goals(dt) {
+    const st = this.st; if (!st || !st.obj || this.done || this.failed) return;
+    const o = st.obj[this.oi]; if (o) { if (o.done(this)) { this.oh += dt; if (this.oh >= (o.hold || 0)) { this.log('info', '목표 달성: ' + o.t); this.emit('goal', this.oi); this.oi++; this.oh = 0; } } else if (o.hold) this.oh = Math.max(0, this.oh - dt * 2); }
+    if (this.oi >= st.obj.length) { this.done = true; return; }
+    const f = st.fail && st.fail(this); if (f) this.failed = f;
+    if (!this.failed && this.dc <= 0) this.failed = '축전지(DC 125V)가 방전되어 보호·제어 기능을 모두 잃었습니다';
+  }
+  hint() { const o = this.st && this.st.obj && this.st.obj[this.oi]; return o && o.next ? o.next(this) : null; }
+  /* ---------- 초기 상태 ---------- */
+  normal(p1, p2, L) {
+    for (const k of ['L', 'DL', '1', 'D1', '2', 'D2', 'T', 'DT', 'S', 'DS', 'A1', 'B1', 'E1', 'DE', 'C1', 'C2', 'F1', 'F2', 'F3', 'BA', 'DA', 'BB', 'DB']) this.sw[k].c = true;
+    for (const [n, p] of [['G1', p1], ['G2', p2]]) { const g = this.g[n]; Object.assign(g, { on: true, st: 'run', exc: true, E: 1.15, f: 60, Pset: p, Pa: p, Pm: p }); }
+    this.load(L); for (const k in this.fd) this.fd[k].run = 1; this.warm(25);
+  }
+  load(L) { for (const k in L) { this.fd[k].P = L[k][0]; this.fd[k].Q = L[k][1]; } }
+  warm(sec) { this.quiet = true; const agc = this.g.GRID.agcOn; this.g.GRID.agcOn = false; for (let i = 0; i < sec / DT; i++) { this.g.GRID.P0 += (F0 - this.g.GRID.f) * 40 * DT; this.step(); } this.g.GRID.agcOn = agc; this.t = 0; this.quiet = false; this.fx = []; this.soe = []; this.pen = []; this.hist = []; this.tm = {}; for (const k in this.al) Object.assign(this.al[k], { ack: true }); }
+}
+
+/* ============================================================
+   2. 스테이지 정의: 목표 / 이벤트 / 상황별 힌트 / 해설
+   ============================================================ */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const curve = (t, pts) => { for (let i = 1; i < pts.length; i++) if (t < pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); return pts[pts.length - 1][1]; };
+const okF = s => { const v = s.V.B345; return v.m > .3 && Math.abs(v.f - F0) <= .2; };
+const okV = s => Math.abs(s.V.B345.m - 1) <= .05 && Math.abs(s.V.B154.m - 1) <= .05;
+const dn = id => SWD[id].n;
+
+/* 주파수·전압 보정 힌트 (모든 스테이지 공용) */
+function swHint(s, cb, why) { const ds = SWD[cb].ds; if (ds && !s.sw[ds].c) return { dev: ds, act: 'close', txt: `${why} 먼저 ${dn(ds)} 단로기를 투입하세요.` }; return { dev: cb, act: 'close', txt: `${why} ${dn(cb)}를 투입하세요.` }; }
+function hintFV(s, band = .1) {
+  if (s.live('B345') && !s.live('B154') && !s.sw.T.c) return swHint(s, 'T', '154kV 모선이 정전입니다.');
+  if (s.live('B345') && s.live('B154') && !s.sw.T.c) return s.sw.DT.c ? { dev: 'T', act: 'sync', txt: '345kV와 154kV가 따로 떨어져 있습니다. 52-T를 동기검정기로 투입하세요.' } : swHint(s, 'T', '345kV와 154kV가 분리돼 있습니다.');
+  if (s.live('E') && !s.sw.C2.c) return { dev: 'C2', act: 'close', txt: '충전기 전원이 끊겨 축전지가 방전 중입니다. 52-C2를 투입하세요.' };
+  const f = s.V.B345.f, us = ['G1', 'G2'].filter(n => s.g[n].online);
+  if (us.length && Math.abs(f - F0) > band) {
+    const up = f < F0, need = (F0 - f) * (s.sw.L.c && s.g.GRID.on ? s.g.GRID.beta : 0) + (F0 - f) * DROOP * us.length;
+    const c = us.filter(n => up ? s.g[n].Pset < s.g[n].cap - 5 : s.g[n].Pset > 20);
+    if (c.length) { const n = c.sort((a, b) => up ? s.g[a].Pset - s.g[b].Pset : s.g[b].Pset - s.g[a].Pset)[0], to = clamp(Math.round((s.g[n].Pa + need / c.length) / 5) * 5, 0, s.g[n].cap);
+      return { ui: n, act: 'mw', g: n, to, txt: `주파수가 ${up ? '낮습니다. 발전이 부하보다 모자랍니다' : '높습니다. 발전이 남습니다'}. ${UNIT[n].nm} 출력을 약 ${to}MW로 ${up ? '올리세요' : '내리세요'}.` }; }
+    if (!up) { const k = ['F3', 'F2', 'F1'].find(k => !s.sw[k].c && s.live(SWD[k].b)); if (k) return { dev: k, act: 'close', txt: `더 줄일 출력이 없는데 주파수가 높습니다. 끊어 둔 ${dn(k)} 부하를 다시 투입하세요.` }; }
+    if (up && s.sw.F3.c && s.g.GRID.agcOn && f < 59.7) return { dev: 'F3', act: 'open', txt: '올릴 출력이 더 없습니다. 52-F3를 열어 부하를 줄이면 주파수가 회복됩니다.' };
+  }
+  const lo = Math.min(s.V.B345.m, s.V.B154.m), hi = Math.max(s.V.B345.m, s.V.B154.m);
+  if (us.length && (lo < .96 || hi > 1.045)) { const up = lo < .96, n = us.sort((a, b) => up ? s.g[a].Vref - s.g[b].Vref : s.g[b].Vref - s.g[a].Vref)[0], to = clamp(s.g[n].Vref + (up ? .02 : -.02), .9, 1.1); return { ui: n, act: 'v', g: n, to, txt: `모선 전압이 ${up ? '낮습니다' : '높습니다'}. ${UNIT[n].nm} AVR 설정을 ${up ? '올려 무효전력을 더 공급하세요' : '내리세요'}.` }; }
+  return null;
+}
+/* EDG를 살려 비상모선에 붙이는 공통 절차 */
+function hintEDG(s) {
+  const g = s.g.EDG; if (s.sw.E1.c) return { dev: 'E1', act: 'open', txt: '비상모선을 상용 계통에서 떼어 냅니다. 52-E1을 개방하세요.' }; if (s.sw.E2.c) return { dev: 'E2', act: 'open', txt: '52-E2를 개방하세요.' };
+  if (g.st === 'off' || g.st === 'trip') return { ui: 'EDG', act: 'edg', txt: '비상발전기 패널에서 EDG를 기동하세요. 약 7초 뒤 전압이 확립됩니다.' };
+  if (g.st === 'start') return { ui: 'EDG', txt: 'EDG 승속 중입니다. 전압 확립을 기다리세요.' };
+  if (!s.sw.EG.c) return { dev: 'EG', act: 'close', txt: '52-EG를 투입해 정전된 비상모선을 가압하세요.' };
+  if (!s.sw.C2.c) return { dev: 'C2', act: 'close', txt: '52-C2를 투입해 480V 비상모선과 충전기를 살리세요.' }; return null;
+}
+
+const STAGES = [
+/* -------------------------------------------------- 1 */
+{ id: 1, name: '정상 운전과 부하 추종', time: '2분 30초', diff: 1,
+  sit: '평일 오전 피크 시간입니다. 1·2호기가 함께 운전 중이고 외부계통 연계 용량은 작습니다. 부하가 바뀌면 주파수가 바로 흔들립니다.',
+  aims: ['주파수 60.00Hz ±0.2Hz 유지', '345kV·154kV 전압 1.00pu ±5% 유지', '150초 버티기 (유지율 70% 이상이면 통과)'],
+  keys: ['MW 설정으로 주파수를 맞춥니다', 'AVR 설정으로 전압을 맞춥니다', '출력은 초당 9MW씩만 변합니다. 미리 움직이세요'],
+  w: { f: 400, v: 350, time: 0, ens: 100, op: 150 }, par: 150, ensLim: 1,
+  init(s) { s.g.GRID.beta = 220; s.normal(395, 395, { F1: [420, 125], F2: [220, 72], F3: [180, 58] }); s.v.n = Math.random() * 9; },
+  tick(s) { const t = s.t, n = Math.sin(t * .9 + s.v.n) * 5 + Math.sin(t * .37 + s.v.n * 2) * 6;
+    s.fd.F1.P = curve(t, [[0, 420], [8, 420], [38, 590], [98, 590], [106, 380], [122, 380], [130, 450]]) + n; s.fd.F2.P = curve(t, [[0, 220], [12, 220], [40, 260], [100, 260], [110, 210]]);
+    s.fd.F2.Q = curve(t, [[0, 72], [48, 80], [58, 195], [96, 195], [106, 65]]); s.fd.F3.Q = curve(t, [[0, 58], [50, 60], [60, 150], [98, 150], [108, 50]]); s.fd.F1.Q = curve(t, [[0, 125], [38, 170], [100, 170], [108, 100]]);
+    const nt = (k, at, x) => { if (t > at && !s.v[k]) { s.v[k] = 1; s.log('info', x); s.emit('info', x); } };
+    nt('a', 8, '급전소: 산업단지 부하가 30초 동안 약 200MW 늘어납니다'); nt('b', 48, '급전소: 냉방 전동기 부하 증가, 역률이 떨어집니다. 전압을 지켜보세요'); nt('c', 97, '급전소: 산업단지 생산라인 정지, 부하가 급감합니다'); },
+  obj: [
+    { t: '부하 상승을 따라 출력을 올려 60Hz 유지', done: s => s.t >= 46, next: s => hintFV(s, .06) || { txt: '잘 유지하고 있습니다. 부하 추세를 보고 미리 조금씩 조정하세요.' } },
+    { t: '역률 저하에 대응해 154kV 전압 유지', done: s => s.t >= 95, next: s => hintFV(s, .06) || { txt: '전압이 0.95pu 아래로 내려가기 전에 AVR 설정을 올리세요.' } },
+    { t: '부하 급감에 맞춰 출력과 전압을 되돌리기', done: s => s.t >= 150, next: s => hintFV(s, .06) || { txt: '부하가 줄면 전압은 올라갑니다. AVR도 같이 내리세요.' } }],
+  end(s) { const a = s.m.fok / s.m.n, b = s.m.vok / s.m.n; return a < .7 || b < .7 ? `유지율 미달 (주파수 ${(a * 100).toFixed(0)}%, 전압 ${(b * 100).toFixed(0)}%). 두 항목 모두 70% 이상이어야 합니다` : null; } },
+/* -------------------------------------------------- 2 */
+{ id: 2, name: '1선 지락과 케이블 고장', time: '3분', diff: 2,
+  sit: '6.9kV 소내 계통은 저항접지(NGR 100A)입니다. 노후 케이블에서 지락이 예상됩니다. 게다가 어느 피더 차단기는 트립코일이 불량입니다.',
+  aims: ['ZCT 전류를 비교해 고장 피더를 찾아 30초 안에 격리', '연락 케이블 고장을 양쪽에서 분리', '비상모선을 건전 모선에서 다시 수전'],
+  keys: ['단선도의 피더마다 ZCT 값(3I0)이 표시됩니다', '고장 피더에는 전체 지락전류가 흐릅니다', '30초를 넘기면 모선 후비 51G가 모선 전체를 끊습니다'],
+  w: { f: 150, v: 150, time: 250, ens: 150, op: 300 }, par: 75, ensLim: 6,
+  init(s) { s.normal(415, 415, { F1: [450, 130], F2: [240, 75], F3: [190, 60] }); s.v.fd = pick(['BA', 'DA', 'BB', 'DB']); },
+  tick(s) { const v = s.v, t = s.t;
+    if (t > 10 && !v.f1) { v.f1 = 1; s.fd[v.fd].f = 'LG'; s.sw[v.fd].fail = true; s.emit('arc', v.fd); }
+    if (v.f1 && !v.iso && !s.sw[v.fd].c) { v.iso = t; v.dt1 = t - 10; s.log('info', `고장 피더 ${dn(v.fd)} 격리 완료 (고장 후 ${v.dt1.toFixed(1)}초)`); s.emit('info', `${dn(v.fd)} 격리 완료. 건전 피더는 계속 운전합니다.`); }
+    if (v.iso && t > v.iso + 12 && !v.f2) { v.f2 = t; s.flt.E1M = true; s.log('alarm', 'A–비상 연락 케이블 지락 발생'); } },
+  obj: [
+    { t: '지락 경보를 확인하고 고장 피더 격리', done: s => !!s.v.iso, next: s => { if (!s.v.f1) return { txt: '정상 운전 중입니다. 곧 지락 경보가 들어옵니다. 각 피더의 ZCT 값을 봐 두세요.' }; return { dev: s.v.fd, act: 'open', txt: `ZCT ${Math.round(s.zct[s.v.fd] || 0)}A가 흐르는 피더가 고장입니다. ${dn(s.v.fd)}를 수동 개방하세요. 이 차단기는 자동 트립에 실패했습니다.` }; } },
+    { t: '고장난 연락 케이블을 89-E1까지 열어 완전 분리', done: s => !!s.v.f2 && !s.sw.E1.c && !s.sw.DE.c, next: s => { if (!s.v.f2) return hintFV(s) || { txt: '1차 고장은 정리됐습니다. 런백으로 줄어든 출력을 다른 호기로 보충하세요.' }; if (s.sw.E1.c) return { dev: 'E1', act: 'open', txt: '52-E1을 개방하세요.' }; return { dev: 'DE', act: 'open', txt: '52-E1은 끊겼지만 케이블 반대쪽이 비상모선에 붙어 있습니다. 89-E1 단로기를 개방하세요.' }; } },
+    { t: '비상모선을 B 모선(52-E2)에서 수전', done: s => s.live('E') && s.live('E480') && s.sw.E2.c, next: s => { if (s.lk['86E2']) return { lk: '86E2', act: 'reset', txt: '86E2가 걸려 있습니다. 고장 케이블이 분리됐는지 확인하고 리셋하세요.' }; if (!s.live('B')) return HB(s); if (s.sw.EG.c) return { dev: 'EG', act: 'open', txt: '52-EG를 개방하세요.' }; if (!s.sw.C2.c) return { dev: 'C2', act: 'close', txt: '52-C2를 투입하세요.' }; return { dev: 'E2', act: 'close', txt: '고장 구간이 떨어졌습니다. 52-E2를 투입해 비상모선을 살리세요. 86E1은 케이블 정비 전까지 유지합니다.' }; } },
+    { t: 'A·B 모선 건전, 주파수·전압 정상 12초 유지', hold: 12, done: s => okF(s) && okV(s) && s.live('A') && s.live('B') && s.live('E'), next: s => (!s.live('A') || !s.live('B')) ? HB(s) : !s.live('E') ? { dev: 'E2', act: 'close', txt: '비상모선이 정전입니다. 52-E2를 투입하세요.' } : hintFV(s) || { txt: '안정 상태를 유지하세요.' } }],
+  fail: s => !s.g.G1.online && !s.g.G2.online ? '1·2호기가 모두 정지해 발전소 전체가 멈췄습니다' : null },
+/* -------------------------------------------------- 3 */
+{ id: 3, name: '발전기 트립과 모선 절체', time: '4분', diff: 3,
+  sit: '1호기에 이상 징후가 있습니다. 1호기가 트립하면 소내변압기(UAT1)도 함께 죽고, 자동 모선 절체와 EDG 자동기동은 점검 중이라 동작하지 않습니다.',
+  aims: ['EDG를 기동해 비상모선 확보', '기동변압기(SUT)로 6.9kV A 모선 복전', '비상모선을 상용 전원으로 동기 절체', '주파수를 ±0.2Hz 안으로 회복'],
+  keys: ['순서: EDG → 52-EG → 52-A2 → 52-E1 동기투입', '정전 중에는 축전지가 계속 방전됩니다', '86G1은 고장이 남아 있으면 리셋하지 않습니다'],
+  w: { f: 200, v: 100, time: 250, ens: 150, op: 300 }, par: 110, ensLim: 8, fr: [.1, .5],
+  init(s) { s.g.GRID.agcOn = true; s.normal(390, 375, { F1: [440, 120], F2: [230, 70], F3: [170, 52] }); s.v.type = pick(['87G', '40G']); s.dcRate = .3; },
+  tick(s) { const v = s.v; if (s.t > 9 && !v.f1) { v.f1 = 1; if (v.type === '87G') { s.flt.G1T = true; s.emit('arc', 'G1T'); } else { s.g.G1.avrBad = true; s.log('alarm', '1호기 AVR 이상: 계자전류 감소 중', 'AVR'); } } },
+  obj: [
+    { t: '1호기 트립 원인을 확인하고 경보 정지', done: s => s.g.G1.st === 'trip' && (s.v.acked || 0) > (s.lk['86G1'] ? s.lk['86G1'].t : 1e9), next: s => s.g.G1.st === 'trip' ? { ui: 'ack', act: 'ack', txt: '경보창에서 무엇이 먼저 동작했는지 보고 [경보 확인]을 누르세요.' } : { txt: '1호기 상태를 지켜보세요. 무효전력(MVAR)과 경보창이 단서입니다.' } },
+    { t: 'EDG로 비상모선·480V 비상모선 복전', done: s => s.live('E') && s.live('E480'), next: s => hintEDG(s) || { txt: '전압 확립을 확인하세요.' } },
+    { t: '52-A2로 6.9kV A 모선을 SUT에서 수전', done: s => s.live('A') && s.sw.A2.c, next: s => s.lk['86S'] ? { lk: '86S', act: 'reset', txt: '86S를 리셋하세요.' } : s.sw.A1.c ? { dev: 'A1', act: 'open', txt: '52-A1을 개방하세요.' } : !s.live('SL') && !s.live('A') ? HB(s) : { dev: 'A2', act: 'close', txt: '52-A1이 열린 것을 확인했습니다. 52-A2를 투입하세요.' } },
+    { t: '비상모선을 52-E1로 동기 절체하고 EDG 정지', done: s => s.sw.E1.c && !s.sw.EG.c && s.live('E') && s.g.EDG.st === 'off', next: s => { if (s.sw.E2.c) return { dev: 'E2', act: 'open', txt: '52-E2를 개방하세요.' }; if (!s.sw.DE.c && !s.sw.E1.c) return { dev: 'DE', act: 'close', txt: '89-E1 단로기를 먼저 투입하세요.' }; if (!s.sw.E1.c) return { dev: 'E1', act: 'sync', txt: '52-E1을 선택해 동기검정기를 엽니다. EDG 속도를 계통 주파수에 맞추고 12시에서 투입하세요.' }; if (s.sw.EG.c) return { dev: 'EG', act: 'open', txt: '병렬이 됐습니다. 52-EG를 개방해 부하를 상용으로 넘기세요.' }; return { ui: 'EDG', act: 'edgstop', txt: 'EDG를 정지하세요.' }; } },
+    { t: '주파수·전압 정상 12초 유지', hold: 12, done: s => okF(s) && okV(s) && s.live('A') && s.live('E'), next: s => !s.live('A') ? HB(s) : !s.live('E') ? (s.sw.E2.c ? { dev: 'E2', act: 'open', txt: '52-E2를 개방하세요.' } : swHint(s, 'E1', '비상모선이 정전입니다.')) : hintFV(s) || { txt: '안정 상태를 유지하세요.' } }],
+  fail: s => !s.g.G2.online ? '2호기까지 정지해 발전소 전체가 멈췄습니다' : null },
+/* -------------------------------------------------- 4 */
+{ id: 4, name: '전계통 블랙스타트', time: '6분', diff: 4,
+  sit: '광역 정전입니다. 외부계통도 죽었고 남은 것은 축전지와 비상발전기뿐입니다. 소내전원부터 한 단계씩 되살려 1호기를 병입하세요.',
+  aims: ['정전된 모선에서 부하와 연락 차단기 분리', 'EDG → 6.9kV → 기동변압기 순서로 가압', '1호기 점화·승속·여자·동기 병입', '154kV 부하를 단계적으로 복구'],
+  keys: ['EDG는 8MW급입니다. 송전 부하를 붙이면 바로 무너집니다', '큰 전동기는 한 대씩 기동하세요', '1호기를 병입할 때는 계통보다 조금 빠르게 (시계방향)'],
+  w: { f: 150, v: 100, time: 250, ens: 150, op: 350 }, par: 190, ensLim: 14, fr: [.2, .75],
+  init(s) {
+    for (const k of ['DL', 'D1', 'D2', 'DT', 'DS', 'DE', 'L', 'F1', 'F2', 'F3', 'A2', 'C2', 'C1']) s.sw[k].c = true; s.load({ F1: [90, 25], F2: [60, 16], F3: [45, 12] });
+    s.g.GRID.on = false; s.g.GRID.E = 1.03; for (const k of ['BA', 'DA', 'BB', 'DB']) s.fd[k].run = 0; s.dc = 72; s.dcRate = .12;
+    for (const n of ['G1', 'G2']) { s.g[n].st = 'trip'; s.sw[UNIT[n].cb].trip = true; s.sw[UNIT[n].aux].trip = true; }
+    s.lk['86G1'] = { key: '86G1', relay: '81U', title: '계통 저주파수로 트립 (전계통 정전)', evid: () => '발전기 절연저항 2,000MΩ, 터빈 진동 정상. 외부 요인 트립으로 판정', bad: () => false, t: 0 };
+    s.lk['86G2'] = { key: '86G2', relay: '87T', title: '2호 주변압기 내부고장', evid: () => '유중가스 아세틸렌 급증, 부흐홀츠 동작. 정비 필요', bad: () => !!s.flt.T2H, t: 0 }; s.flt.T2H = true;
+    s.quiet = true; for (let i = 0; i < 50; i++) s.step(); s.quiet = false; s.t = 0; s.tm = {}; s.log('alarm', '전계통 정전: 345kV·154kV·소내 모선 전압 상실', '27'); },
+  tick() { },
+  obj: [
+    { t: '정전 모선 정리: 52-L·F1·F2·F3·A2 개방', done: s => !['L', 'F1', 'F2', 'F3', 'A2'].some(k => s.sw[k].c), next: s => { const k = ['L', 'F1', 'F2', 'F3', 'A2'].find(k => s.sw[k].c); return { dev: k, act: 'open', txt: `EDG가 감당할 수 없는 부하를 먼저 떼어 냅니다. ${dn(k)}를 개방하세요.` }; } },
+    { t: '86G1 트립 원인 확인 후 리셋', done: s => !s.lk['86G1'], next: () => ({ lk: '86G1', act: 'reset', txt: '[86 록아웃] 탭에서 1호기 점검 결과를 읽고 리셋하세요. 2호기는 변압기 고장이라 건드리지 않습니다.' }) },
+    { t: 'EDG로 비상모선·충전기 복전', done: s => s.live('E') && s.live('E480'), next: s => hintEDG(s) || { txt: '전압 확립을 확인하세요.' } },
+    { t: '6.9kV A 모선 가압 후 FDF-A, BFP-A 순차 기동', done: s => s.live('A') && s.auxOk('G1') === 2, next: s => { if (s.lk['86A']) return { lk: '86A', act: 'reset', txt: '86A를 리셋하세요.' }; if (!s.sw.EG.c) return hintEDG(s); if (s.lk['86E1']) return { lk: '86E1', act: 'reset', txt: '86E1을 확인하고 리셋하세요.' }; if (!s.sw.DE.c && !s.sw.E1.c) return { dev: 'DE', act: 'close', txt: '89-E1 단로기를 먼저 투입하세요.' }; if (s.sw.E2.c) return { dev: 'E2', act: 'open', txt: '52-E2를 개방하세요.' }; if (!s.sw.E1.c) return { dev: 'E1', act: 'close', txt: '52-E1을 투입해 비상모선에서 A 모선으로 역송합니다.' }; if (!s.sw.DA.c) return { dev: 'DA', act: 'close', txt: '작은 전동기부터 기동합니다. 52-DA(송풍기)를 투입하세요.' }; if (s.fd.DA.run < 1) return { txt: '송풍기 기동 중입니다. 전압이 회복될 때까지 기다리세요.' }; if (!s.sw.BA.c) return { dev: 'BA', act: 'close', txt: '전압이 회복됐습니다. 52-BA(급수펌프)를 투입하세요.' }; return { txt: '급수펌프 기동 중입니다.' }; } },
+    { t: '52-A2 투입 → 기동변압기로 154kV·345kV 가압', done: s => s.live('B154') && s.live('B345'), next: s => { if (s.sw.F1.c || s.sw.F2.c || s.sw.F3.c) { const k = ['F1', 'F2', 'F3'].find(k => s.sw[k].c); return { dev: k, act: 'open', txt: `${dn(k)}를 먼저 개방하세요.` }; } if (!s.sw.A2.c) return { dev: 'A2', act: 'close', txt: '52-A2를 투입해 기동변압기를 6.9kV 쪽에서 거꾸로 가압합니다.' }; if (!s.sw.DS.c && !s.sw.S.c) return { dev: 'DS', act: 'close', txt: '89-S 단로기를 먼저 투입하세요.' }; if (!s.sw.DT.c && !s.sw.T.c) return { dev: 'DT', act: 'close', txt: '89-T 단로기를 먼저 투입하세요.' }; if (!s.sw.S.c) return { dev: 'S', act: 'close', txt: '52-S를 투입해 154kV 모선과 연계변압기를 충전하세요. 여자돌입전류로 전압이 잠깐 떨어집니다.' }; return { dev: 'T', act: 'close', txt: '52-T를 투입해 345kV 모선까지 충전하세요.' }; } },
+    { t: '1호기 점화·승속 후 41 여자 투입', done: s => s.g.G1.st === 'run' && s.V.G1T.m > .9, next: s => { const g = s.g.G1; if (g.st === 'off') return { ui: 'G1', act: 'start', g: 'G1', txt: '1호기 패널에서 [점화·승속]을 누르세요.' }; if (g.st === 'roll') return { ui: 'G1', txt: `승속 중입니다 (${Math.round(g.f * 60)}rpm).` }; if (!g.exc) return { ui: 'G1', act: 'exc', g: 'G1', txt: '정격속도입니다. [41 여자 투입]을 눌러 전압을 확립하세요.' }; return { txt: '전압 확립 중입니다.' }; } },
+    { t: '52-1 동기 병입', done: s => s.g.G1.online && s.g.G1.st === 'run', next: s => !s.sw.D1.c ? { dev: 'D1', act: 'close', txt: '89-1 단로기를 먼저 투입하세요.' } : ({ dev: '1', act: 'sync', txt: '52-1을 선택해 동기검정기를 엽니다. 전압차부터 줄이고, 바늘이 시계방향으로 천천히 돌 때 12시에서 투입하세요.' }) },
+    { t: '52-F3, 52-F2 부하를 나눠서 복구', done: s => s.sw.F3.c && s.sw.F2.c && s.live('B154'), next: s => { const h = hintFV(s, .12); if (h) return h; if (!s.sw.F3.c) return { dev: 'F3', act: 'close', txt: '작은 부하부터 붙입니다. 52-F3(45MW)를 투입하세요. 주파수가 떨어지면 출력을 올립니다.' }; return { dev: 'F2', act: 'close', txt: '주파수가 회복됐습니다. 52-F2(60MW)를 투입하세요.' }; } },
+    { t: '주파수·전압 정상 12초 유지', hold: 12, done: s => okF(s) && okV(s) && s.g.G1.online, next: s => hintFV(s) || { txt: '안정 상태를 유지하세요.' } }],
+  fail: s => s.t > 900 ? '제한 시간 15분을 넘겼습니다' : null }
+];
+/* 블랙스타트 도중 전원이 다시 무너졌을 때의 복구 힌트: 현재 목표보다 앞 단계로 되돌린다 */
+STAGES[3].obj.forEach((o, i) => { if (i < 3) return; const base = o.next, ob = STAGES[3].obj; o.next = s => {
+  const g = s.g.G1; if (g.online && s.live('A')) return base(s);
+  if (s.sw['1'].c && g.st !== 'run') return { dev: '1', act: 'open', txt: '1호기가 멈춘 채 52-1이 투입돼 있습니다. 역가압되지 않도록 먼저 개방하세요.' };
+  if (s.sw['1'].c && !s.sw.D1.c) return { dev: '1', act: 'open', txt: '89-1을 조작하려면 52-1을 먼저 개방하세요.' };
+  if (s.sw.A1.c && g.st !== 'run') return { dev: 'A1', act: 'open', txt: '정지한 1호기로 전원이 역류하지 않도록 52-A1을 개방하세요.' };
+  if (s.lk['86G1'] && !s.lk['86G1'].bad()) return { lk: '86G1', act: 'reset', txt: '1호기가 다시 트립했습니다. 원인을 읽고 86G1을 리셋한 뒤 다시 기동하세요.' };
+  if (s.lk['86S']) return { lk: '86S', act: 'reset', txt: '86S를 확인하고 리셋하세요.' };
+  if (!g.online) { const k = ['F1', 'F2', 'F3'].find(k => s.sw[k].c); if (k) return { dev: k, act: 'open', txt: `EDG만으로는 송전 부하를 감당할 수 없습니다. ${dn(k)}를 개방하세요.` }; }
+  if (!s.live('E') || !s.live('A')) { if (s.sw.A2.c && !s.live('SL')) return { dev: 'A2', act: 'open', txt: '전원이 다시 무너졌습니다. 52-A2를 열고 비상모선부터 다시 살립니다.' }; if (!s.live('E')) return hintEDG(s) || { txt: '전압 확립을 확인하세요.' }; }
+  if (!s.live('A') || (s.auxOk('G1') < 2 && !g.online)) return ob[3]._n ? ob[3]._n(s) : base(s);
+  if (i > 4 && (!s.live('B345') || !s.live('B154')) && !g.online) return ob[4]._n(s);
+  if (i > 5 && !(g.st === 'run' && s.V.G1T.m > .9)) return ob[5]._n(s);
+  if (i > 6 && !g.online) return ob[6]._n(s);
+  return base(s); }; o._n = base; });
+/* 소내모선 복구 힌트 */
+function HB(s) { for (const [b, a, r] of [['A', 'A1', 'A2'], ['B', 'B1', 'B2']]) { if (s.live(b)) continue; if (s.lk['86S']) return { lk: '86S', act: 'reset', txt: '86S를 확인하고 리셋하세요.' }; if (s.lk['86' + b]) return { lk: '86' + b, act: 'reset', txt: `86${b}를 확인하고 리셋하세요.` }; if (s.sw[a].c) return { dev: a, act: 'open', txt: `${dn(a)}를 개방하세요.` }; if (!s.live('SL')) { if (!s.live('B154') && !s.sw.T.c) return swHint(s, 'T', '154kV 모선이 정전입니다.'); if (!s.sw.S.c) return swHint(s, 'S', '기동변압기가 정전입니다.'); } return { dev: r, act: 'close', txt: `${dn(r)}를 투입해 기동변압기에서 ${b} 모선을 살리세요.` }; } return null; }
+
+const SANDBOX = { id: 0, name: '자유 운전', time: '제한 없음', diff: 0, free: true,
+  sit: '전 설비 정상 상태에서 시작합니다. 부하를 바꾸고, 고장을 직접 넣어 어떤 계전기가 먼저 동작하는지 확인하세요.',
+  aims: ['정해진 목표 없음', '[고장 주입] 탭에서 고장·부하 조정', '[운전 종료]를 누르면 트립 분석 리포트 표시'], keys: ['25 동기검정 바이패스를 켜고 비동기 투입도 시험할 수 있습니다', '[정비 완료]를 누르면 모든 고장이 사라집니다', '51G 후비 한시는 30초입니다'],
+  w: { f: 300, v: 250, time: 0, ens: 200, op: 250 }, par: 300, ensLim: 20,
+  init(s) { s.normal(400, 400, { F1: [420, 120], F2: [230, 70], F3: [180, 55] }); },
+  tick(s) { s.fd.F1.P += (Math.sin(s.t * .5) * 4 - (s.v.pn || 0)); s.v.pn = Math.sin(s.t * .5) * 4; } };
+const FAULTS = [
+  ['BFP-A 케이블 1선 지락', '50G', s => { s.fd.BA.f = 'LG'; }], ['BFP-A 지락 + 트립코일 불량', '50G→51G', s => { s.fd.BA.f = 'LG'; s.sw.BA.fail = true; }],
+  ['A–비상 연락 케이블 지락', '50G', s => { s.flt.E1M = true; }], ['1호기 고정자 단락', '87G', s => { s.flt.G1T = true; }],
+  ['2호기 계자상실 (AVR 고장)', '40G', s => { s.g.G2.avrBad = true; }], ['2호기 고정자 지락', '64G', s => { s.flt.G2S = true; }],
+  ['1호 주변압기 내부고장', '87T', s => { s.flt.T1H = true; }], ['기동변압기 내부고장', '87T', s => { s.flt.SH = true; }],
+  ['52-F3 송전선 1선 지락 (순간)', '50G', s => { s.fd.F3.f = 'LG'; }], ['52-F1 송전선 3상 단락 (순간)', '50', s => { s.fd.F1.f = '3P'; }],
+  ['외부계통 분리 (52-L 개방)', '81', s => { s.sw.L.c = false; s.emit('trip', 'L'); s.log('trip', '외부계통 분리: 단독계통 전환', '52'); }],
+  ['전계통 정전', '27', s => { const g = s.g.GRID; g.on = false; g.E = 1.03; s.tripUnit('G1', '81U', '1호기 계통 붕괴로 저주파수 트립'); s.tripUnit('G2', '81U', '2호기 계통 붕괴로 저주파수 트립'); }]
+];
+
+/* ============================================================
+   3. 학습 자료 — 계전기 도감 / 공식 / "왜 먼저 동작했나" 해설
+   ============================================================ */
+const RELAYS = [
+  { n: '87G', t: '발전기 비율차동', ur: 'G60', q: '고정자 권선 양 끝(중성점측·단자측) 전류의 벡터 차', p: '정상일 때 들어간 전류와 나온 전류가 같아 차전류는 0입니다. 권선 안에서 단락되면 양쪽 전류가 모두 고장점으로 향해 차전류가 급증합니다. 억제전류에 비례해 동작치를 올려 외부고장 때 CT 오차로 오동작하는 것을 막습니다.', g: '한시 없음 (0.03초), 86G로 트립', c: 'CT 극성·결선, 양측 CT 포화 특성 차이, 저항접지 발전기는 1선 지락 전류가 작아 87G가 못 볼 수 있으므로 64G가 따로 필요합니다.' },
+  { n: '87T', t: '변압기 비율차동', ur: 'T60', q: '변압기 1·2차 전류를 권수비·위상 보정한 뒤의 차', p: '87G와 같은 원리지만 권수비, 결선 위상각, 탭 변화, 여자돌입전류를 보상해야 합니다. 돌입전류는 2고조파가 많아 2고조파 억제로 구분하고, 과여자는 5고조파로 구분합니다.', g: '한시 없음 (0.035초)', c: '최초 가압 때 트립하면 2고조파 함유율을 먼저 확인합니다. Δ측 영상분 제거 설정, CT 비 불일치도 단골 원인입니다.' },
+  { n: '87B', t: '모선 차동', ur: 'B30·B90', q: '모선에 연결된 모든 회선 전류의 합', p: '키르히호프 전류법칙 그대로입니다. 모선 유입·유출의 합이 0이 아니면 모선 안에서 고장입니다.', g: '게임에서는 다루지 않음', c: '외부고장 때 한 CT만 심하게 포화하므로 고임피던스 방식이나 포화 검출이 필요합니다.' },
+  { n: '40G', t: '계자상실', ur: 'G60', q: '단자 전압·전류로 계산한 임피던스 (무효전력 흡수)', p: '여자를 잃으면 발전기는 유도발전기처럼 계통에서 무효전력을 빨아들입니다. 임피던스 궤적이 R-X 평면 아래쪽(−X)의 옵셋 모(mho) 원 안으로 들어가면 동작합니다. 원은 보통 −X′d/2만큼 내려 그리고 지름을 Xd로 잡습니다.', g: 'Q < −0.25pu 상태 0.6초', c: '전력동요와 구분하려고 작은 원은 짧게, 큰 원은 길게 한시를 둡니다. 저여자제한(UEL)보다 안쪽에 있어야 합니다.' },
+  { n: '64G', t: '고정자 지락', ur: 'G60', q: '중성점 접지변압기 2차 전압(영상전압)', p: '고저항 접지 발전기는 1선 지락 전류가 10A 안팎이라 전압으로 찾습니다. 기본파 과전압(59N)은 단자측 약 95%를 보고, 중성점 근처 5%는 3고조파 저전압(27TN)이나 저주파 주입으로 보완해 100%를 만듭니다.', g: '1초', c: 'VT 퓨즈 단선, 변압기 고압측 지락의 정전결합 전압과 구분하는 한시가 필요합니다.' },
+  { n: '50/51', t: '순시·한시 과전류', ur: 'F60·M60', q: '상전류 크기', p: '50은 정정치를 넘으면 바로, 51은 전류가 클수록 빨리 동작하는 반한시 특성입니다. IEC 표준반한시는 t = TMS × 0.14 / ((I/Is)^0.02 − 1) 입니다.', g: '50: 0.06초 / 51: 픽업 120%, TMS 0.5', c: '하위 계전기와 0.2~0.4초 정도 협조시간을 확보합니다. 전동기 피더의 50은 기동전류보다 높아야 합니다.' },
+  { n: '50G/51G', t: '지락 과전류 (ZCT)', ur: 'F60', q: '세 상을 한꺼번에 관통한 영상변류기(ZCT)의 3I0', p: '정상일 때 세 상 전류의 합은 0입니다. 지락이 나면 그만큼이 대지로 빠져 ZCT에 나타납니다. 고장 피더에는 전체 지락전류가, 건전 피더에는 자기 충전전류만 흘러 고장 피더를 골라낼 수 있습니다.', g: '피더 50G: 5A, 0.1초 / 모선 51G: 30초', c: '케이블 실드 접지선은 ZCT를 되돌아 통과시켜야 합니다. 잘못 빼면 실드 전류가 상쇄되거나 더해져 부동작·오동작합니다.' },
+  { n: '59G', t: '영상 과전압 (GPT)', ur: 'F60', q: '접지형 계기용변압기 개방삼각 전압 3V0', p: '1선이 대지로 떨어지면 건전상 대지전압이 √3배까지 오르고 개방삼각에 3V0이 나타납니다. 모선 전체에서 같은 값이 보이므로 지락 유무는 알려도 어느 피더인지는 모릅니다.', g: '경보만', c: '피더를 고르려면 ZCT 전류나 방향지락(67G)과 함께 봐야 합니다.' },
+  { n: '27', t: '저전압', ur: 'F60·M60', q: '모선 전압', p: '모선이 정전되거나 크게 떨어지면 전동기를 떼어 냅니다. 복전 순간 모든 전동기가 한꺼번에 재기동하면 기동전류로 전압이 다시 무너지기 때문입니다.', g: '68% 미만 1.5초', c: '전동기 기동이나 외부고장으로 생긴 순간 전압강하에서 동작하지 않도록 한시를 둡니다. VT 퓨즈 단선 감시(60FL)로 저지합니다.' },
+  { n: '59', t: '과전압', ur: 'G60', q: '단자 전압', p: '부하 급감이나 AVR 고장으로 전압이 오르면 절연과 철심(과자속)을 보호합니다.', g: '118% 2초', c: '저주파수에서의 과여자는 V/Hz(24) 요소가 봅니다.' },
+  { n: '81U/O', t: '저·과주파수', ur: 'G60·F60', q: '전압 파형의 주파수', p: '발전이 모자라면 주파수가 떨어집니다. 송전 쪽 81U는 부하를 단계적으로 잘라 주파수를 받치고(UFLS), 발전기 쪽 81U는 터빈 날개 공진을 피하려고 마지막에 발전기를 뗍니다. 부하차단이 발전기 트립보다 먼저여야 합니다.', g: '부하차단 59.0 / 58.7 / 58.4Hz, 발전기 57.5Hz', c: '게임 값은 연습용입니다. 실제 정정은 전력거래소·송전사업자 기준을 따릅니다.' },
+  { n: '32R', t: '역전력', ur: 'G60', q: '유효전력의 방향', p: '터빈 증기가 끊긴 채 병입돼 있으면 발전기가 전동기로 돌며 전력을 소비합니다. 증기터빈은 말단 날개가 과열되고 디젤은 기관이 손상될 수 있습니다.', g: '발전기 −2% 5초, EDG −0.8MW 3초', c: '증기터빈의 모터링 전력은 정격의 0.5~3% 정도로 작아 감도와 CT·VT 위상오차가 중요합니다.' },
+  { n: '78', t: '동기탈조', ur: 'G60', q: '임피던스 궤적의 이동 속도와 위치', p: '상차각이 180°를 넘으면 전압·전류가 크게 맥동하며 축에 반복 토크가 걸립니다. 임피던스가 발전기·변압기 구간을 천천히 가로지르는 모습으로 찾습니다.', g: '상차각 155°', c: '단락은 임피던스가 순간 이동하고 탈조는 서서히 움직이는 점으로 구분합니다.' },
+  { n: '25', t: '동기검정', ur: 'G60·F60', q: '차단기 양쪽 전압의 크기·위상·주파수 차', p: '세 조건이 모두 창 안에 있을 때만 투입을 허용합니다. 비동기 투입은 ΔP ≈ (V²/X)·sinδ의 충격을 축에 줍니다.', g: '±10°, ±0.1Hz, ±5%', c: 'IEEE C50.13의 원통형 발전기 기준은 ±10°, ±0.067Hz, 전압 0~+5%입니다. 게임은 조금 넓게 잡았습니다.' },
+  { n: '46', t: '역상 과전류', ur: 'G60·M60', q: '전류의 역상분 I2', p: '불평형 전류의 역상분은 회전자에 2배 주파수 전류를 유도해 표면을 과열시킵니다. 열 한계는 I2²·t = K로 봅니다.', g: '게임에서는 다루지 않음', c: '결상, 차단기 한 상 불일치에서 주로 동작합니다.' },
+  { n: '50BF', t: '차단기 실패', ur: 'F60', q: '트립 지령 뒤에도 남아 있는 전류', p: '트립을 냈는데 전류가 계속 흐르면 차단기가 안 열린 것입니다. 정해진 시간 뒤 인접 차단기를 모두 열어 고장을 끊습니다.', g: '경보 (수동 개방 유도)', c: '차단시간 + 전류검출 복귀시간 + 여유로 한시를 정합니다.' },
+  { n: '86', t: '록아웃', ur: '별도 보조계전기', q: '87·40·64 등 주보호의 트립 신호', p: '여러 차단기를 한 번에 트립시키고, 사람이 직접 리셋할 때까지 재투입을 막습니다. 원인을 모르는 채 다시 가압하는 일을 막는 마지막 장치입니다.', g: '점검 결과가 정상일 때만 리셋', c: '리셋 전 확인 순서: ① 동작 계전기 표시 ② 고장 제거·격리 ③ 관련 차단기 개방.' }
+];
+const FORMULAS = [
+  { t: '단위법 (Per Unit)', f: 'Z_base = kV² / MVA\nI_base = MVA / (√3 · kV)\nZ_pu(신) = Z_pu(구) · (S신/S구) · (V구/V신)²', d: '전압이 다른 기기를 한 임피던스 도면에 올리려고 기준값으로 나눕니다. 변압기 %Z는 어느 쪽에서 봐도 같은 값이 됩니다.' },
+  { t: '3상 단락전류', f: 'I_sc = I_base / Z_pu\nS_sc = S_base / Z_pu', d: '임피던스만 합치면 바로 나옵니다. %Z 10%인 변압기 2차 단락전류는 정격의 10배입니다 (상위 계통 무한대 가정).' },
+  { t: '저항접지 지락전류', f: 'I_g = V_LL / (√3 · R_N)', d: '6.9kV에 39.8Ω이면 100A입니다. 전류가 작아 상과전류로는 못 보고 ZCT가 필요합니다.' },
+  { t: '동기 투입 조건', f: 'ΔP ≈ (V1·V2 / X) · sin δ\nΔI ≈ 2·sin(δ/2) / X\n선행각 = 360° · Δf · t_CB', d: '차단기가 닫히는 데 걸리는 시간만큼 미리 투입합니다. Δf 0.1Hz, 80ms면 약 3°입니다.' },
+  { t: '동요방정식과 주파수', f: 'df/dt = ΔP · f0 / (2 · H · S)\nΔf(정상) = −ΔP / β', d: '처음 떨어지는 속도는 관성 H가, 멈추는 위치는 조속기 속도조정률의 합 β가 정합니다. 60Hz로 되돌리는 것은 운전원(AGC)의 출력 조정입니다.' },
+  { t: '속도조정률 (Droop)', f: 'R = (Δf / f0) / (ΔP / P정격)', d: '5% 조정률인 500MW 발전기는 1Hz 떨어질 때 약 167MW를 스스로 올립니다.' },
+  { t: '전압강하와 무효전력', f: 'ΔV ≈ (R·P + X·Q) / V', d: '송전 계통은 X ≫ R이라 전압은 거의 Q가 결정합니다. 그래서 전압은 여자기로 조정합니다.' },
+  { t: '역률', f: 'PF = P / √(P² + Q²)', d: '같은 MW라도 역률이 나쁘면 전류와 변압기 부하율이 올라갑니다.' }
+];
+/* 트립 리포트용: 왜 이 계전기가 먼저 동작했는가 */
+const WHY = {
+  '87G': '87G는 보호구간이 발전기 권선으로 딱 정해져 있어 다른 계전기와 시간 협조가 필요 없습니다. 그래서 한시 없이 동작합니다. 같은 고장을 51V, 27도 보지만 이들은 한시가 있어 87G가 끝낸 뒤에야 움직입니다. 6.9kV A 모선의 27이 뒤이어 동작한 것은 고장이 아니라 1호기 정지로 소내변압기가 죽은 결과입니다.',
+  '40G': '계자가 약해지면 단락 전류는 흐르지 않으므로 87G와 50은 조용합니다. 유효전력도 한동안 유지돼 81도 움직이지 않습니다. 먼저 바뀌는 것은 무효전력입니다. 발전기가 계통에서 무효전력을 빨아들이면서 임피던스가 40G 원 안으로 들어가고, 0.6초를 확인한 뒤 트립했습니다. 동기를 잃어 78이 동작하기 전에 끊는 것이 40G의 역할입니다.',
+  '87T': '변압기 차동은 두 CT 사이만 보므로 한시 없이 동작합니다. 부흐홀츠(96)와 과전류(51)도 같은 고장을 보지만 기계적 지연과 협조시간 때문에 87T보다 늦습니다.',
+  '64G': '고저항 접지라 지락전류가 10A 안팎으로 작습니다. 87G의 최소 동작전류에 못 미치므로 차동은 움직이지 않고, 중성점 전압을 보는 64G만 고장을 알아챕니다. 1초 한시는 VT 회로나 외부 지락과 구분하기 위한 시간입니다.',
+  '50G': '고장 피더의 ZCT에는 NGR을 돌아온 지락전류 전부가 흐르고, 건전 피더에는 자기 케이블의 충전전류만 흐릅니다. 그래서 고장 피더의 50G가 가장 먼저, 혼자 동작합니다. 모선 인입의 51G도 같은 전류를 보지만 하위 피더가 끊을 시간을 주려고 기다립니다. 전류가 100A뿐이라 상과전류 50/51은 부하전류와 구분하지 못합니다.',
+  '51G': '원래는 피더의 50G가 0.1초 만에 끊어야 했습니다. 차단기가 열리지 않아 지락전류가 계속 흘렀고, 후비인 모선 51G의 한시가 끝나면서 모선 전체가 떨어졌습니다. 고장 피더 하나를 못 끊은 대가가 모선 정전입니다.',
+  '50': '송전선 3상 단락은 정격의 수 배에서 수십 배 전류가 흐릅니다. 순시 요소 50은 크기만 확인하고 바로 동작하므로 반한시 51이나 저전압 27보다 앞섭니다.',
+  '51': '단락이 아니라 과부하였습니다. 전류가 정격보다 조금 큰 정도라 순시 50은 움직이지 않고, 열이 쌓이는 시간을 흉내 낸 반한시 51이 천천히 동작했습니다.',
+  '81U': '발전이 부하보다 모자라면 전압보다 주파수가 먼저 무너집니다. 부하차단용 81U는 발전기 81U(57.5Hz)보다 높은 59.0Hz부터 단계적으로 동작해 발전기를 지킵니다. 순서가 뒤바뀌면 발전기가 먼저 떨어져 연쇄 정전이 됩니다.',
+  '27': '전원을 잃은 모선에는 고장전류가 없으므로 과전류·차동은 볼 것이 없습니다. 전압만 보는 27이 1.5초를 확인한 뒤 전동기를 떼어 냈습니다. 복전 때 동시 재기동을 막기 위한 동작입니다.',
+  '32R': '터빈 출력이 모자란 채 병입돼 발전기가 전동기처럼 돌았습니다. 전류와 전압은 정상 범위라 방향만 보는 32R이 동작했습니다. 병입 직전 발전기를 계통보다 약간 빠르게 두면 병입 직후 바로 출력을 내 이 문제를 피합니다.',
+  '78': '상차각이 벌어져 동기를 잃었습니다. 내부 고장이 아니므로 차동은 동작하지 않고, 임피던스 궤적을 보는 78이 동작했습니다.',
+  '51V': '전원 용량을 넘는 전류가 계속 흘렀습니다. 발전기는 단락 때 전류가 금방 줄어들기 때문에 전압이 낮을수록 민감해지는 전압억제형 51V를 씁니다.',
+  '50/27': '정지했거나 동기가 맞지 않은 발전기를 계통에 붙이면 전압이 낮은 상태에서 큰 전류가 흐릅니다. 두 조건을 함께 보는 오투입 보호가 가장 먼저 동작했습니다.',
+  'MFT': '전기 고장이 아닙니다. 6.9kV 모선 정전으로 급수펌프와 송풍기가 모두 멈춰 보일러 보호가 연료를 끊었고, 터빈과 발전기가 뒤따라 정지했습니다. 소내전원이 왜 중요한지 보여 주는 순서입니다.',
+  '59': '여자가 과해 단자전압이 올랐습니다. 전류는 정상이라 전압을 보는 59가 동작했습니다.',
+  '81O': '부하를 갑자기 잃어 터빈이 가속됐습니다. 전기적 과전류는 없으므로 주파수를 보는 81O가 동작했습니다.',
+  '51LR': '전압이 너무 낮아 전동기가 가속하지 못했습니다. 기동전류가 오래 흐르면 회전자가 과열되므로 기동 제한시간을 넘기자 트립했습니다.',
+  '5E': '운전원이 직접 누른 비상정지입니다.'
+};
+const f1 = (x, n = 1) => Number(x).toFixed(n);
+/* 스테이지별 핵심 공식 — 실제 플레이 수치를 대입한다 */
+function reportFormulas(s) {
+  const id = s.st.id, out = [], m = s.m;
+  if (id === 1 || id === 0) {
+    const dev = Math.max(60 - m.fmin, m.fmax - 60), beta = s.g.GRID.beta + 2 * DROOP;
+    out.push(['주파수 편차', 'Δf = ΔP / β', `β = 외부계통 ${s.g.GRID.beta} + 발전기 2 × ${f1(DROOP, 0)} = ${f1(beta, 0)} MW/Hz\n최대 편차 ${f1(dev, 2)}Hz ≈ 수급 불균형 ${f1(dev * beta, 0)}MW`]);
+    out.push(['전압강하', 'ΔV ≈ X·Q / V', `연계변압기 X = 0.02pu (100MVA 기준)\nQ가 100MVAR(1pu) 늘 때마다 154kV 전압이 약 2%씩 추가로 떨어집니다\n최저 전압 ${f1(m.vmin, 3)}pu`]);
+  }
+  if (id === 2 || (id === 0 && (s.v.rel || []).some(r => /G$/.test(r.code)))) {
+    out.push(['저항접지 지락전류', 'I_g = V_LL / (√3 · R_N)', `6,900 / (√3 × 39.8Ω) = 100A\n정격 1,000A급 피더에서는 부하전류의 10% 정도라 상과전류로 구분할 수 없습니다`]);
+    out.push(['정상분과 영상분', '3I0 = Ia + Ib + Ic', `건전 피더: 합 ≈ 0 (충전전류만)\n고장 피더: 합 = I_g${s.v.dt1 ? `\n고장 피더를 격리하는 데 ${f1(s.v.dt1)}초 걸렸습니다 (후비 51G 한시 30초)` : ''}`]);
+  }
+  if (id === 3) {
+    const H = 2 * (5 * 2000 + 4 * 588), dP = 390; out.push(['초기 주파수 변화율', 'df/dt = ΔP · f0 / (2ΣHS)', `390MW × 60 / ${f1(H, 0)}MW·s = ${f1(dP * 60 / H, 2)}Hz/s\n최저 주파수 ${f1(m.fmin, 2)}Hz (부하차단 59.0Hz까지 ${f1(m.fmin - 59, 2)}Hz 여유)`]);
+    if (s.v.type === '87G') out.push(['발전기 단자 단락전류', 'I_sc = I_base / X″d', `I_base = 588MVA / (√3 × 22kV) = 15.4kA\nX″d = 0.2pu로 보면 15.4 / 0.2 = 77kA`]);
+    else out.push(['계자상실 임피던스', 'Z = V² / (P − jQ)', `Q가 음수로 커지면 Z가 R-X 평면의 −X 쪽으로 내려갑니다\n40G 원: 옵셋 −X′d/2, 지름 Xd`]);
+  }
+  if (id === 4) {
+    out.push(['전동기 기동 전압강하', 'V ≈ 1 / (1 + X″·S기동/S발전기)', `BFP 3MW, 기동 피상전력 약 12MVA, EDG 10MVA·X = 0.25pu\nV ≈ 1 / (1 + 0.25 × 1.2) ≈ 0.77pu`]);
+    out.push(['부하 투입 후 주파수', 'Δf = ΔP / β', `단독 1호기 β = ${f1(DROOP, 0)}MW/Hz\n60MW 투입 → 약 ${f1(60 / DROOP, 2)}Hz 하락. 출력을 60MW 올려야 60Hz로 돌아옵니다`]);
+  }
+  for (const y of s.syncs.slice(0, 3)) { const X = y.id === 'E1' || y.id === 'EG' ? .25 : .65; out.push([`${SWD[y.id].n} 동기 투입 기록`, 'ΔP ≈ (V²/X)·sin δ', `Δθ ${f1(y.th)}°, Δf ${f1(y.df, 3)}Hz, ΔV ${f1(y.dv)}%\n기기 정격 기준 충격 ≈ ${f1(Math.abs(Math.sin(y.th / 57.3)) / X * 100, 0)}%  /  선행각 = 360 × ${f1(Math.abs(y.df), 3)} × 0.08 = ${f1(360 * Math.abs(y.df) * .08)}°`]); }
+  return out;
+}
+const STAGE_NOTE = {
+  1: '트립 없이 끝나는 것이 정상입니다. 주파수는 계통 전체가 함께 쓰는 값이라 MW 수급을, 전압은 지역마다 다른 값이라 MVAR 수급을 보여 줍니다. 조속기 속도조정률은 떨어지는 주파수를 멈춰 세울 뿐이고, 60Hz로 되돌리려면 출력 설정 자체를 옮겨야 합니다.',
+  2: '실제 설비의 후비 51G 한시는 보통 1초 전후로 협조합니다. 게임에서는 판단할 시간을 주려고 30초로 늘렸습니다.',
+  3: '실제 발전소는 고속 모선절체(FBTS)와 EDG 자동기동이 수 초 안에 처리합니다. 여기서는 순서를 익히려고 수동으로 진행했습니다.',
+  4: '실제 전계통 정전 복구는 수력·가스터빈 같은 자체기동 발전소에서 송전선으로 시송전을 받는 방식이 일반적입니다. 소내 EDG로 대용량 연계변압기까지 가압하는 과정, 수십 초 만의 승속은 순서를 배우기 위한 단순화입니다.',
+  0: '자유 운전 기록입니다. 고장을 하나씩 넣고 이벤트 기록의 시간 순서를 비교해 보세요.'
+};
+
+/* ============================================================
+   4. 화면·사운드·게임 진행
+   ============================================================ */
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+const Save = { d: { best: {}, tut: false, snd: true }, load() { try { Object.assign(this.d, JSON.parse(localStorage.getItem('pgs-save') || '{}')); } catch (e) { } }, put() { try { localStorage.setItem('pgs-save', JSON.stringify(this.d)); } catch (e) { } } };
+Save.load();
+
+/* ---------- 사운드 (Web Audio) ---------- */
+const Snd = {
+  on: Save.d.snd, ctx: null, horn: null, hum: null,
+  init() { if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    try { const c = this.ctx = new A(); this.m = c.createGain(); this.m.gain.value = this.on ? .55 : 0; this.m.connect(c.destination);
+      const nb = this.nb = c.createBuffer(1, c.sampleRate * .5, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      /* 발전기 험: 120Hz(전원의 2배) 기본 + 고조파 */
+      const g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0; g.connect(f); f.connect(this.m); this.hum = { g, o: [[60, .35], [120, .5], [240, .16], [360, .07]].map(([h, a]) => { const o = c.createOscillator(), k = c.createGain(); o.frequency.value = h; k.gain.value = a; o.connect(k); k.connect(g); o.start(); return [o, h]; }) };
+      const hg = c.createGain(), ho = c.createOscillator(), lf = c.createOscillator(), lg = c.createGain(); ho.type = 'square'; ho.frequency.value = 620; lf.type = 'square'; lf.frequency.value = 3; lg.gain.value = 90; lf.connect(lg); lg.connect(ho.frequency); hg.gain.value = 0; const hf = c.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 1500; ho.connect(hf); hf.connect(hg); hg.connect(this.m); ho.start(); lf.start(); this.horn = hg;
+    } catch (e) { this.ctx = null; } },
+  set(v) { this.on = v; Save.d.snd = v; Save.put(); if (v) this.init(); if (this.ctx) this.m.gain.setTargetAtTime(v ? .55 : 0, this.ctx.currentTime, .03); $('#b-snd').textContent = v ? '소리 켜짐' : '소리 꺼짐'; $('#b-snd0').textContent = $('#b-snd').textContent; },
+  noise(t, f, q, a, len) { if (!this.ctx || !this.on) return; const c = this.ctx, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), n = c.currentTime + t; s.buffer = this.nb; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(a, n); g.gain.exponentialRampToValueAtTime(.0008, n + len); s.connect(b); b.connect(g); g.connect(this.m); s.start(n); s.stop(n + len); },
+  tone(t, f, a, len, ty = 'sine', f2) { if (!this.ctx || !this.on) return; const c = this.ctx, o = c.createOscillator(), g = c.createGain(), n = c.currentTime + t; o.type = ty; o.frequency.setValueAtTime(f, n); if (f2) o.frequency.exponentialRampToValueAtTime(f2, n + len); g.gain.setValueAtTime(a, n); g.gain.exponentialRampToValueAtTime(.0008, n + len); o.connect(g); g.connect(this.m); o.start(n); o.stop(n + len); },
+  close() { this.tone(0, 150, .8, .13, 'sine', 48); this.noise(0, 1900, 1.2, .7, .05); this.noise(.05, 800, 1, .35, .08); },
+  open() { this.noise(0, 2600, 1.5, .5, .04); this.tone(.01, 210, .5, .09, 'sine', 80); },
+  trip() { this.noise(0, 1100, .6, 1.1, .16); this.tone(0, 110, 1, .24, 'sine', 34); this.noise(.07, 3200, 2, .5, .05); },
+  arc() { for (let i = 0; i < 7; i++) this.noise(i * .035, 2200 + Math.random() * 2500, .8, .55, .05); this.tone(0, 120, .5, .35, 'sawtooth', 60); },
+  rej() { this.tone(0, 190, .3, .14, 'square'); this.tone(.16, 150, .3, .2, 'square'); },
+  good() { [523, 659, 784].forEach((f, i) => this.tone(i * .09, f, .22, .3, 'triangle')); },
+  tick() { this.tone(0, 1400, .12, .04, 'square'); },
+  upd(s, run) { if (!this.ctx) return; const t = this.ctx.currentTime; let a = 0, f = 60; if (s && run) { const p = s.g.G1.P + s.g.G2.P, live = [s.g.G1, s.g.G2, s.g.EDG].some(g => s.srcOn(g)); f = s.mainF() || 60; a = live ? .05 + clamp(p / 1000, 0, 1) * .11 : 0; } this.hum.g.gain.setTargetAtTime(a, t, .3); for (const [o, h] of this.hum.o) o.frequency.setTargetAtTime(h * f / 60, t, .1); this.horn.gain.setTargetAtTime(s && run && s.unacked() ? .045 : 0, t, .02); }
+};
+
+/* ---------- 단선결선도 ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const DEV = { /* id: [x, y, 라벨 방향] */
+  DL: [150, 66], L: [150, 96], D1: [240, 156], '1': [240, 190], D2: [960, 156], '2': [960, 190], DT: [600, 156], T: [600, 190], DS: [600, 310], S: [600, 344],
+  A1: [350, 458], A2: [460, 458], B2: [740, 458, -1], B1: [850, 458, -1], BA: [110, 541], DA: [205, 541], C1: [300, 541], E1: [450, 538], DE: [450, 577], E2: [750, 538], DB: [995, 541], BB: [1090, 541],
+  EG: [520, 657], C2: [680, 657], F1: [850, 92], F2: [500, 243, -1], F3: [700, 243]
+};
+const KVc = kv => kv > 300 ? 'kv345' : kv > 100 ? 'kv154' : kv > 10 ? 'kv22' : kv > 1 ? 'kv6' : 'kv0';
+/* 선로: [좌표, 절점 | [절점,개폐기,개폐기,절점], 조류 요소, 부호] */
+const LINES = [
+  [[150, 46, 150, 66], 'GRD', 'L', 1], [[150, 66, 150, 96], ['GRD', 'DL', 'L', 'B345'], 'L', 1], [[150, 96, 150, 125], 'B345', 'L', 1],
+  [[850, 125, 850, 92], 'B345', 'fF1', 1], [[850, 92, 850, 56], { f: 'F1' }, 'fF1', 1],
+  [[240, 125, 240, 156], 'B345', '1', -1], [[240, 156, 240, 190], ['B345', 'D1', '1', 'T1H'], '1', -1], [[240, 190, 240, 228], 'T1H', '1', -1], [[240, 262, 240, 292], 'G1T', 'M1', -1], [[240, 292, 240, 342], 'G1T', 'gG1', -1],
+  [[960, 125, 960, 156], 'B345', '2', -1], [[960, 156, 960, 190], ['B345', 'D2', '2', 'T2H'], '2', -1], [[960, 190, 960, 228], 'T2H', '2', -1], [[960, 262, 960, 292], 'G2T', 'M2', -1], [[960, 292, 960, 342], 'G2T', 'gG2', -1],
+  [[600, 125, 600, 156], 'B345', 'T', 1], [[600, 156, 600, 190], ['B345', 'DT', 'T', 'ATH'], 'T', 1], [[600, 190, 600, 214], 'ATH', 'T', 1], [[600, 248, 600, 278], 'B154', 'AT', 1],
+  [[500, 278, 500, 243], 'B154', 'fF2', 1], [[500, 243, 500, 207], { f: 'F2' }, 'fF2', 1], [[700, 278, 700, 243], 'B154', 'fF3', 1], [[700, 243, 700, 207], { f: 'F3' }, 'fF3', 1],
+  [[600, 278, 600, 310], 'B154', 'S', 1], [[600, 310, 600, 344], ['B154', 'DS', 'S', 'SH'], 'S', 1], [[600, 344, 600, 370], 'SH', 'ST', 1], [[600, 404, 600, 426], 'SL', 'ST', 1],
+  [[600, 426, 460, 426, 460, 458], 'SL', 'A2', 1], [[460, 458, 460, 500], 'A', 'A2', 1], [[600, 426, 740, 426, 740, 458], 'SL', 'B2', 1], [[740, 458, 740, 500], 'B', 'B2', 1],
+  [[240, 292, 350, 292, 350, 338], 'G1T', 'U1', 1], [[350, 372, 350, 458], 'U1L', 'A1', 1], [[350, 458, 350, 500], 'A', 'A1', 1],
+  [[960, 292, 850, 292, 850, 338], 'G2T', 'U2', 1], [[850, 372, 850, 458], 'U2L', 'B1', 1], [[850, 458, 850, 500], 'B', 'B1', 1],
+  [[110, 500, 110, 541], 'A', 'fBA', 1], [[110, 541, 110, 580], { f: 'BA' }, 'fBA', 1], [[205, 500, 205, 541], 'A', 'fDA', 1], [[205, 541, 205, 580], { f: 'DA' }, 'fDA', 1],
+  [[1090, 500, 1090, 541], 'B', 'fBB', 1], [[1090, 541, 1090, 580], { f: 'BB' }, 'fBB', 1], [[995, 500, 995, 541], 'B', 'fDB', 1], [[995, 541, 995, 580], { f: 'DB' }, 'fDB', 1],
+  [[300, 500, 300, 541], 'A', 'C1', 1], [[300, 541, 300, 571], { c: 'C1', n: 'A' }, 'C1', 1], [[300, 601, 300, 625], 'N480', 'C1', 1],
+  [[450, 500, 450, 538], 'A', 'E1', 1], [[450, 538, 450, 577], 'E1M', 'E1', 1], [[450, 577, 450, 618], 'E', 'DE', 1], [[750, 500, 750, 538], 'B', 'E2', 1], [[750, 538, 750, 618], 'E', 'E2', 1],
+  [[520, 618, 520, 657], 'E', 'EG', -1], [[520, 657, 520, 694], 'EGT', 'EG', -1], [[680, 618, 680, 657], 'E', 'C2', 1], [[680, 657, 680, 684], { c: 'C2', n: 'E' }, 'C2', 1], [[680, 714, 680, 738], 'E480', 'C2', 1], [[740, 738, 740, 766], 'E480', null, 1]
+];
+const BUSES = [['B345', 100, 1110, 125], ['B154', 450, 750, 278], ['A', 80, 500, 500], ['B', 700, 1120, 500], ['E', 410, 790, 618], ['N480', 250, 350, 625], ['E480', 625, 775, 738]];
+const SLD = {
+  vb: [0, 0, 1200, 820], c: {}, build() {
+    const o = []; const T = (x, y, t, cl = '', an = 'start', id = '') => `<text x="${x}" y="${y}" class="${cl}" text-anchor="${an}"${id ? ` id="${id}"` : ''}>${t}</text>`;
+    o.push('<defs><pattern id="mz" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#11252d"/><path d="M0 0H40M0 0V40" stroke="#0c1c23" stroke-width="2"/></pattern></defs><rect x="-400" y="-400" width="2000" height="1620" fill="url(#mz)"/>');
+    LINES.forEach((l, i) => { const p = l[0], d = 'M' + p[0] + ' ' + p[1] + p.slice(2).reduce((a, v, j) => a + (j % 2 ? ' ' + v : 'L' + v), ''); o.push(`<path id="l${i}" class="ln" d="${d}"/><path id="f${i}" class="flw" d="${d}"/>`); });
+    for (const [n, a, b, y] of BUSES) o.push(`<path id="b_${n}" class="ln bus" d="M${a} ${y}H${b}"/>`);
+    /* 변압기 */
+    const TR = (x, y, id, nm, side = 1) => { o.push(`<g><circle class="eq" id="tr_${id}a" cx="${x}" cy="${y - 7}" r="11" style="fill:none"/><circle class="eq" id="tr_${id}b" cx="${x}" cy="${y + 7}" r="11" style="fill:none"/></g>`); o.push(T(x + 20 * side, y - 1, nm, 'sm', side > 0 ? 'start' : 'end')); o.push(T(x + 20 * side, y + 15, '', 'mt', side > 0 ? 'start' : 'end', 'm_' + id)); };
+    TR(240, 245, 'M1', '1호 주변압기'); TR(960, 245, 'M2', '2호 주변압기', -1); TR(600, 231, 'AT', '연계변압기'); TR(600, 387, 'ST', '기동변압기 SUT'); TR(350, 355, 'U1', '소내변압기 UAT1'); TR(850, 355, 'U2', '소내변압기 UAT2', -1); TR(300, 586, 'C1', ''); TR(680, 699, 'C2', '');
+    /* 전원·부하 기호 */
+    o.push(`<rect class="eq" id="eq_GRID" x="112" y="14" width="76" height="32"/>` + T(150, 35, '외부계통', '', 'middle') + T(198, 36, '', 'mt', 'start', 'm_GRID'));
+    for (const [k, x, y, nm] of [['F1', 850, 46, '산업단지'], ['F2', 500, 197, '시내'], ['F3', 700, 197, '항만']]) { o.push(`<path class="eq" id="eq_${k}" d="M${x - 9} ${y + 13}H${x + 9}L${x} ${y - 3}Z"/>`); const s = k === 'F2' ? -1 : 1; o.push(T(x + 16 * s, y, nm + ' 부하', 'sm', s > 0 ? 'start' : 'end') + T(x + 16 * s, y + 17, '', 'mt', s > 0 ? 'start' : 'end', 'm_' + k)); }
+    const GN = (k, x, y, r, lab, unit) => { o.push(`<g class="dev" data-u="${unit}" tabindex="0" role="button" aria-label="${lab} 제어 패널"><circle class="eq" id="eq_${k}" cx="${x}" cy="${y}" r="${r}"/><circle class="sel" cx="${x}" cy="${y}" r="${r + 6}"/><circle class="hn" cx="${x}" cy="${y}" r="${r + 5}"/><path d="M${x - 11} ${y + 1}q5.5 -11 11 0t11 0" fill="none" stroke="#dcebea" stroke-width="2.2"/><rect class="hit" x="${x - 34}" y="${y - 34}" width="68" height="68"/></g>`); };
+    GN('G1', 240, 366, 24, '1호기', 'G1'); GN('G2', 960, 366, 24, '2호기', 'G2'); GN('EDG', 520, 714, 20, '비상발전기', 'EDG');
+    o.push(T(204, 348, '1호기 G1', 'bl', 'end') + T(204, 367, '', 'mt', 'end', 'm_G1p') + T(204, 385, '', 'mt', 'end', 'm_G1q') + T(204, 402, '', 'sm', 'end', 'm_G1s')); o.push(T(996, 348, '2호기 G2', 'bl') + T(996, 367, '', 'mt', 'start', 'm_G2p') + T(996, 385, '', 'mt', 'start', 'm_G2q') + T(996, 402, '', 'sm', 'start', 'm_G2s'));
+    for (const [k, x] of [['G1', 240], ['G2', 960]]) o.push(`<path class="ln" d="M${x} 390V412"/><rect class="eq" id="eq_${k}x" x="${x - 42}" y="412" width="84" height="28"/>` + T(x, 431, '', 'sm', 'middle', `m_${k}x`));
+    o.push(T(484, 708, '비상발전기 EDG', 'bl', 'end') + T(484, 726, '', 'mt', 'end', 'm_EDG') + T(484, 743, '', 'sm', 'end', 'm_EDGs'));
+    for (const [k, x, nm] of [['BA', 110, '급수펌프'], ['DA', 205, '송풍기'], ['DB', 995, '송풍기'], ['BB', 1090, '급수펌프']]) { o.push(`<circle class="eq" id="eq_${k}" cx="${x}" cy="596" r="17"/>` + T(x, 601, 'M', 'mt', 'middle') + T(x, 632, nm, 'sm', 'middle') + T(x, 649, '', 'mt', 'middle', 'm_' + k)); }
+    o.push(T(300, 648, '480V 상용모선', 'bl', 'middle') + T(300, 666, '', 'mt', 'middle', 'm_N480') + T(786, 734, '480V 비상모선', 'bl') + T(786, 752, '', 'mt', 'start', 'm_E480'));
+    o.push(`<rect class="eq" id="eq_DC" x="700" y="766" width="80" height="32"/>` + T(740, 787, '충전기·DC', 'sm', 'middle') + T(790, 788, '', 'mt', 'start', 'm_DC'));
+    o.push(T(290, 115, '345kV 모선', 'bl') + T(384, 115, '', 'mt', 'start', 'm_B345') + T(440, 276, '154kV 모선', 'bl', 'end') + T(440, 295, '', 'mt', 'end', 'm_B154') + T(82, 489, '6.9kV A 모선', 'bl') + T(180, 489, '', 'mt', 'start', 'm_A') + T(1118, 489, '6.9kV B 모선', 'bl', 'end') + T(1020, 489, '', 'mt', 'end', 'm_B') + T(600, 588, '6.9kV 비상모선', 'bl', 'middle') + T(600, 606, '', 'mt', 'middle', 'm_E'));
+    /* ZCT */
+    for (const [k, x, y, a] of [['BA', 128, 566], ['DA', 223, 566], ['DB', 977, 566, 'end'], ['BB', 1108, 566], ['E1', 440, 563, 'end'], ['E2', 740, 566, 'end'], ['A1', 338, 484, 'end'], ['A2', 472, 484], ['B1', 862, 484], ['B2', 728, 484, 'end']]) o.push(T(x, y, '', 'zc', a || 'start', 'z_' + k));
+    /* 범례·수급 */
+    const L = [['kv345', '345kV'], ['kv154', '154kV'], ['kv22', '22kV'], ['kv6', '6.9kV'], ['kv0', '480V']]; L.forEach(([c, t], i) => o.push(`<path class="ln live ${c}" d="M${84 + i * 66} 770h20"/>` + T(84 + i * 66, 788, t, 'sm'))); o.push(`<rect x="84" y="718" width="13" height="13" fill="#ff4b3e"/>` + T(103, 730, '투입', 'sm') + `<rect x="146" y="718" width="12" height="12" fill="none" stroke="#33d17e" stroke-width="2.4"/>` + T(164, 730, '개방', 'sm') + `<rect x="207" y="718" width="13" height="13" fill="#ffb52e"/>` + T(226, 730, '트립', 'sm') + `<path class="ln" d="M272 725h22"/>` + T(300, 730, '정전', 'sm'));
+    o.push(T(930, 706, 'MW 수급', 'bl') + T(930, 734, '발전', 'sm') + T(930, 758, '부하', 'sm') + `<rect x="962" y="723" width="110" height="13" fill="#0b1a20"/><rect id="bg_g" x="962" y="723" width="0" height="13" fill="#35d3e8"/><rect x="962" y="747" width="110" height="13" fill="#0b1a20"/><rect id="bg_l" x="962" y="747" width="0" height="13" fill="#8fabae"/>` + T(1080, 735, '', 'mt', 'start', 'm_gen') + T(1080, 759, '', 'mt', 'start', 'm_load') + T(930, 785, '', 'sm', 'start', 'm_bal'));
+    /* 개폐기 */
+    for (const id in DEV) { const [x, y, s = 1] = DEV[id], d = SWD[id], ds = d.k === 'DS', lx = x + 19 * s, an = s > 0 ? 'start' : 'end';
+      o.push(`<g class="dev ${ds ? 'ds' : 'cb'}" data-id="${id}" tabindex="0" role="button"><rect class="sel" x="${x - 17}" y="${y - 15}" width="34" height="30"/><circle class="hn" cx="${x}" cy="${y}" r="17"/>` + (ds ? `<line x1="${x}" y1="${y + 9}" x2="${x}" y2="${y - 9}"/><circle cx="${x}" cy="${y - 9}" r="3.4"/><circle cx="${x}" cy="${y + 9}" r="3.4"/>` : `<rect class="s" x="${x - 10}" y="${y - 10}" width="20" height="20"/>`) + T(lx, y + 5, d.n, 'id', an) + `<rect class="hit" x="${s > 0 ? x - 20 : x - 68}" y="${y - 16}" width="88" height="32"/></g>`); }
+    o.push('<g id="fx" pointer-events="none"></g>'); const el = $('#sld'); el.innerHTML = o.join(''); this.e = {}; el.querySelectorAll('[id]').forEach(n => this.e[n.id] = n); this.dv = {}; el.querySelectorAll('.dev').forEach(n => { this.dv[n.dataset.id || n.dataset.u] = n; const go = () => { if (n.dataset.id) UI.select(n.dataset.id); else UI.tab(n.dataset.u); }; n.addEventListener('click', () => { if (!this.moved) go(); }); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } }); });
+    this.ph = LINES.map(() => 0); this.pan();
+  },
+  set(id, k, v) { const key = id + '|' + k; if (this.c[key] === v) return; this.c[key] = v; const n = this.e[id]; if (!n) return; if (k === 't') n.textContent = v; else n.setAttribute(k, v); },
+  cls(id, base, on) { this.set(id, 'class', on ? base + ' ' + on : base); },
+  chain(s, c) { return (s.sw[c[1]].c && s.live(c[0])) || (s.sw[c[2]].c && s.live(c[3])); },
+  update(s) {
+    const V = s.V, lc = (n, m) => (m > .3 ? 'live ' : m > .05 ? 'live low ' : '') + KVc(NODE[n].kv);
+    LINES.forEach((l, i) => { const n = l[1]; let r; if (typeof n === 'string') r = lc(n, V[n].m); else if (Array.isArray(n)) r = this.chain(s, n) ? 'live ' + KVc(NODE[n[0]].kv) : ''; else if (n.f) { const b = SWD[n.f].b; r = s.sw[n.f].c ? lc(b, V[b].m) : ''; } else r = s.sw[n.c].c ? lc(n.n, V[n.n].m) : ''; this.cls('l' + i, 'ln', r); });
+    for (const [n] of BUSES) this.cls('b_' + n, 'ln bus', lc(n, V[n].m));
+    for (const id in DEV) { const w = s.sw[id], g = this.dv[id], k = (SWD[id].k === 'DS' ? 'dev ds' : 'dev cb') + (w.c ? ' c' : w.trip ? ' t' : '') + (w.pend ? ' p' : '') + (UI.sel === id ? ' on' : '') + (UI.hintDev === id ? ' hint' : ''); if (g._k !== k) { g._k = k; g.setAttribute('class', k); g.setAttribute('aria-label', `${SWD[id].n} ${SWD[id].d} ${w.c ? '투입' : w.trip ? '트립' : '개방'}`); if (SWD[id].k === 'DS') { const [x, y] = DEV[id], ln = g.querySelector('line'); ln.setAttribute('x2', w.c ? x : x - 12); ln.setAttribute('y2', w.c ? y - 9 : y - 6); } } }
+    for (const u of ['G1', 'G2', 'EDG']) { const k = 'dev' + (UI.cur === u ? ' on' : '') + (UI.hintDev === u ? ' hint' : ''), g = this.dv[u]; if (g._k !== k) { g._k = k; g.setAttribute('class', k); } }
+    const mv = (n, d = 1) => V[n].m > .02 ? (V[n].m * NODE[n].kv).toFixed(d) + 'kV' : '정전';
+    this.set('m_B345', 't', V.B345.m > .02 ? `${mv('B345')}  ${V.B345.f.toFixed(2)}Hz` : '정전'); for (const [n, d] of [['B154', 1], ['A', 2], ['B', 2], ['E', 2]]) this.set('m_' + n, 't', mv(n, d)); for (const n of ['N480', 'E480']) this.set('m_' + n, 't', V[n].m > .02 ? (V[n].m * 480).toFixed(0) + 'V' : '정전');
+    for (const n of ['B345', 'B154', 'A', 'B', 'E', 'N480', 'E480']) this.set('m_' + n, 'class', 'mt' + (V[n].m < .3 ? ' rd' : Math.abs(V[n].m - 1) > (NODE[n].kv > 100 ? .05 : .1) ? ' am' : ''));
+    for (const k of ['M1', 'M2', 'AT', 'ST', 'U1', 'U2', 'C1', 'C2']) { const b = s.br[k], L = b.ld; this.set('m_' + k, 't', L > .002 ? (L * 100).toFixed(0) + '%' : k === 'C1' || k === 'C2' ? '' : '0%'); this.set('m_' + k, 'class', 'mt' + (L > 1.2 ? ' rd' : L > 1 ? ' am' : '')); const d = BRD[k]; const col = n => V[n].m > .3 ? `var(--${KVc(NODE[n].kv) === 'kv6' ? 'kv69' : KVc(NODE[n].kv) === 'kv0' ? 'kv480' : KVc(NODE[n].kv)})` : 'var(--dead)'; this.set('tr_' + k + 'a', 'style', 'fill:none;stroke:' + col(k[0] === 'M' ? d.b : d.a)); this.set('tr_' + k + 'b', 'style', 'fill:none;stroke:' + col(k[0] === 'M' ? d.a : d.b)); }
+    this.set('m_GRID', 't', s.g.GRID.on ? `${s.g.GRID.P.toFixed(0)}MW` : '정전'); this.cls('eq_GRID', 'eq', s.g.GRID.on ? 'run' : '');
+    const STN = { off: '정지', roll: '승속 중', run: '무부하', trip: '트립' };
+    for (const k of ['G1', 'G2']) { const g = s.g[k]; this.set(`m_${k}p`, 't', g.st === 'roll' ? `${(g.f * 60).toFixed(0)}rpm` : `${g.P.toFixed(0)}MW`); this.set(`m_${k}q`, 't', `${g.Q.toFixed(0)}MVAR`); this.set(`m_${k}s`, 't', g.online ? '병입 운전' + (g.rb ? ' (런백)' : '') : STN[g.st]); this.set(`m_${k}s`, 'class', 'sm' + (g.st === 'trip' ? ' rd' : '')); this.cls('eq_' + k, 'eq', g.st === 'run' ? 'run' : g.st === 'roll' ? 'std' : ''); this.set(`m_${k}x`, 't', g.exc ? `AVR ${(V[k + 'T'].m * 22).toFixed(1)}kV` : '여자 차단'); this.cls(`eq_${k}x`, 'eq', g.exc ? (g.avrBad ? 'std' : 'run') : ''); }
+    { const g = s.g.EDG; this.set('m_EDG', 't', g.st === 'off' ? '정지' : `${g.P.toFixed(1)}MW`); this.set('m_EDGs', 't', g.st === 'off' ? '' : `${g.f.toFixed(2)}Hz ${(V.EGT.m * 6.9).toFixed(2)}kV`); this.cls('eq_EDG', 'eq', g.st === 'run' ? 'run' : g.st === 'start' ? 'std' : ''); }
+    for (const k of ['F1', 'F2', 'F3', 'BA', 'DA', 'BB', 'DB']) { const f = s.fd[k], on = s.sw[k].c && s.live(SWD[k].b), st = SWD[k].mot; this.set('m_' + k, 't', on ? (st && f.run < 1 ? '기동 중' : `${f.p.toFixed(st ? 1 : 0)}MW`) : st ? '정지' : '정전'); this.set('m_' + k, 'class', 'mt' + (on ? '' : ' rd')); this.cls('eq_' + k, 'eq', on ? 'run' : ''); }
+    this.set('m_DC', 't', `${s.dc.toFixed(0)}%`); this.set('m_DC', 'class', 'mt' + (s.dc < 30 ? ' rd' : s.dc < 60 ? ' am' : '')); this.cls('eq_DC', 'eq', s.dc > 0 ? 'std' : '');
+    for (const k of ['BA', 'DA', 'BB', 'DB', 'E1', 'E2', 'A1', 'A2', 'B1', 'B2']) { const b = SWD[k].b, on = s.sw[k].c && s.live(b), z = s.zct[k] || 0; const hot = z > 5; this.set('z_' + k, 't', on && (hot || s.st.id === 2 || s.st.free || Object.keys(s.v0).length) ? `${hot ? '3I0 ' + z.toFixed(0) : (Object.keys(s.v0).length ? .8 : .1)}A` : ''); this.set('z_' + k, 'class', 'zc' + (hot ? ' hot' : '')); }
+    let gen = 0, load = 0; for (const k of ['G1', 'G2', 'EDG']) gen += s.g[k].P; gen += s.g.GRID.on && s.sw.L.c ? s.g.GRID.P : 0; for (const k of ['F1', 'F2', 'F3']) load += s.sw[k].c && s.live(SWD[k].b) ? s.fd[k].P : 0; const aux = ['BA', 'DA', 'BB', 'DB'].reduce((a, k) => a + s.fd[k].p, 0); const mx = 1100, G = ['G1', 'G2', 'GRID'].reduce((a, k) => a + (s.srcOn(s.g[k]) ? s.g[k].Pm : 0), 0) + (s.srcOn(s.g.EDG) ? s.g.EDG.Pm : 0), D = load + aux;
+    this.set('bg_g', 'width', (clamp(G / mx, 0, 1) * 110).toFixed(0)); this.set('bg_l', 'width', (clamp(D / mx, 0, 1) * 110).toFixed(0)); this.set('m_gen', 't', `${G.toFixed(0)}`); this.set('m_load', 't', `${D.toFixed(0)}`); const f = s.mainF(); this.set('m_bal', 't', !f ? '전원 없음' : f < 59.95 ? '발전 부족: 주파수가 60Hz보다 낮음' : f > 60.05 ? '발전 과잉: 주파수가 60Hz보다 높음' : '수급 균형');
+  },
+  flow(s, dt) { LINES.forEach((l, i) => { const b = l[2]; let p = 0; if (b) { if (b[0] === 'f') p = s.sw[b.slice(1)].c ? s.fd[b.slice(1)].p : 0; else if (b[0] === 'g') p = s.g[b.slice(1)].P; else p = s.br[b].P; } p *= l[3]; const a = Math.abs(p), on = a > .05; this.set('f' + i, 'style', on ? `opacity:${a > 20 ? .85 : .6}` : 'opacity:0'); if (on && !RM) { const v = 14 + 26 * Math.log10(1 + a); this.ph[i] = (this.ph[i] - Math.sign(p) * v * dt) % 20; this.e['f' + i].setAttribute('stroke-dashoffset', this.ph[i].toFixed(1)); } }); },
+  arc(id, big) { const p = DEV[id] || { G1T: [240, 366], G2T: [960, 366], T1H: [240, 245], T2H: [960, 245], SH: [600, 387], E1M: [450, 557] }[id]; if (!p) return; const g = document.createElementNS(SVGNS, 'g'), n = big ? 6 : 3; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, L = big ? 26 + Math.random() * 34 : 14 + Math.random() * 14; let d = `M${p[0]} ${p[1]}`; for (let k = 1; k < 5; k++) d += `L${(p[0] + Math.cos(a) * L * k / 4 + (Math.random() - .5) * 13).toFixed(1)} ${(p[1] + Math.sin(a) * L * k / 4 + (Math.random() - .5) * 13).toFixed(1)}`; const q = document.createElementNS(SVGNS, 'path'); q.setAttribute('d', d); q.setAttribute('class', 'arc'); g.appendChild(q); } $('#fx').appendChild(g); setTimeout(() => g.remove(), big ? 420 : 170); if (big) { setTimeout(() => this.arc(id, false), 200); } },
+  /* 고장 지점 표식 */
+  marks(s) { const k = []; if (s.v.f1 && s.st.id === 2 && s.v.iso && s.fd[s.v.fd].f) k.push(s.v.fd); if (s.flt.E1M && !s.sw.E1.c) k.push('E1M'); if (s.flt.G1T && s.g.G1.st === 'trip') k.push('G1T'); if (s.flt.T1H && s.g.G1.st === 'trip') k.push('T1H'); if (s.flt.T2H) k.push('T2H'); if (s.flt.SH && !s.sw.S.c) k.push('SH'); const key = k.join(); if (this.mk === key) return; this.mk = key; let m = this.e.mkg; if (!m) { m = this.e.mkg = document.createElementNS(SVGNS, 'g'); m.setAttribute('pointer-events', 'none'); $('#sld').insertBefore(m, $('#fx')); } const P = { G1T: [272, 340], T1H: [213, 236], T2H: [987, 236], SH: [573, 380], E1M: [450, 557] }; m.innerHTML = k.map(i => { const [x, y] = P[i] || [DEV[i][0], 570]; return `<path class="flt" d="M${x + 3} ${y - 12}L${x - 7} ${y + 2}H${x}L${x - 4} ${y + 12}L${x + 7} ${y - 3}H${x}Z"/>`; }).join(''); },
+  apply() { const el = $('#sld'); el.setAttribute('viewBox', this.vb.map(v => v.toFixed(1)).join(' ')); },
+  fit() { this.vb = [70, 4, 1108, 806]; this.apply(); },
+  initView() { const b = $('#sldbox').getBoundingClientRect(); if (b.width < 700) { const w = 520, h = w * b.height / b.width; this.vb = [75, 0, w, h]; this.apply(); } else this.fit(); },
+  zoom(f, cx, cy) { const v = this.vb, w = clamp(v[2] * f, 240, 1500), k = w / v[2]; cx = cx ?? v[0] + v[2] / 2; cy = cy ?? v[1] + v[3] / 2; this.vb = [cx - (cx - v[0]) * k, cy - (cy - v[1]) * k, w, v[3] * k]; this.apply(); },
+  scale() { const b = $('#sldbox').getBoundingClientRect(); return Math.max(this.vb[2] / b.width, this.vb[3] / b.height); },
+  focus(id) { const p = DEV[id] || { G1: [240, 366], G2: [960, 366], EDG: [520, 714] }[id]; if (!p) return; const v = this.vb, wide = v[2] > 1000; if (wide && $('#sldbox').clientWidth > 700) return; const mx = wide ? 0 : v[2] * .14, my = wide ? 0 : v[3] * .16; if (p[0] < v[0] + mx || p[0] > v[0] + v[2] - mx || p[1] < v[1] + my || p[1] > v[1] + v[3] - my) { this.vb = [p[0] - v[2] / 2, p[1] - v[3] / 2, v[2], v[3]]; this.apply(); } },
+  pan() { const el = $('#sldbox'), P = new Map(); let d0 = 0; const xy = e => { const b = el.getBoundingClientRect(), s = this.scale(), ox = this.vb[0] + this.vb[2] / 2 - b.width * s / 2, oy = this.vb[1] + this.vb[3] / 2 - b.height * s / 2; return [ox + (e.clientX - b.left) * s, oy + (e.clientY - b.top) * s]; };
+    el.addEventListener('pointerdown', e => { if (e.target.closest('#zoom')) return; P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { this.moved = false; this.tr = 0; } });
+    window.addEventListener('pointermove', e => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (P.size === 1) { this.tr += Math.abs(dx) + Math.abs(dy); if (this.tr > 8) this.moved = true; if (this.moved) { const s = this.scale(); this.vb[0] = clamp(this.vb[0] - dx * s, -250, 1200 - this.vb[2] + 300 > -250 ? Math.max(1200 - this.vb[2] + 250, 0) : 0); this.vb[1] = clamp(this.vb[1] - dy * s, -200, Math.max(820 - this.vb[3] + 200, 0)); this.apply(); } } P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { this.moved = true; const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) { const c = xy({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 }); this.zoom(d0 / d, c[0], c[1]); } d0 = d; } });
+    const up = e => { P.delete(e.pointerId); d0 = 0; }; window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', e => { e.preventDefault(); const c = xy(e); this.zoom(e.deltaY > 0 ? 1.12 : .89, c[0], c[1]); }, { passive: false });
+    $('#zoom').addEventListener('click', e => { const z = e.target.dataset.z; if (z === 'in') this.zoom(.78); if (z === 'out') this.zoom(1.28); if (z === 'fit') this.fit(); }); }
+};
+
+/* ---------- 경보창 ---------- */
+const WIN = [['f', '주파수 이탈', '81'], ['v', '전압 이탈', '27·59'], ['hv', '345kV 정전', '27'], ['ld', '부하 정전', '송전선'], ['g1', '1호기 트립', '86G1', 1], ['g2', '2호기 트립', '86G2', 1],
+['d87', '차동 동작', '87', 1], ['g40', '계자상실', '40G', 1], ['g64', '영상전압', '59G·64G', 1], ['g50', '피더 지락', '50G', 1], ['oc', '과전류', '50·51', 1], ['sy', '탈조·역전력', '78·32R', 1],
+['a27', 'A모선 저전압', '27'], ['b27', 'B모선 저전압', '27'], ['e27', '비상 저전압', '27'], ['l48', '480V 저전압', '27'], ['dc', 'DC 이상', '충전기'], ['edg', 'EDG 운전', '비상'],
+['lk', '록아웃 동작', '86', 1], ['mft', '보일러 정지', 'MFT', 1], ['rb', '런백', 'RB'], ['tl', '과부하', '변압기'], ['par', '병렬 지속', '변압기'], ['il', '조작 위반', '인터록']];
+
+/* ---------- 게임·화면 상태 ---------- */
+const UI = {
+  sim: null, st: null, state: 'title', speed: 1, acc: 0, last: 0, sel: null, cur: 'dev', hintDev: null, hintOn: false, dirty: true, slow: 0, sync: null, bk: 'r',
+  scr(n) { this.state = n; for (const e of $$('.scr')) e.classList.toggle('on', e.id === 's-' + n); if (n === 'select') this.list(); },
+  modal(id, on = true) { $('#m-' + id).classList.toggle('on', on); if (on) { const b = $('#m-' + id).querySelector('.pri,button'); if (b && id !== 'sync') b.focus({ preventScroll: true }); } },
+  anyModal() { return $$('.md.on').some(m => m.id !== 'm-sync') || $('#tut').classList.contains('on'); },
+  running() { return this.state === 'play' && !this.anyModal() && !this.over; },
+  toast(t, k = '', ms = 3800) { const e = document.createElement('div'); e.className = 'ts ' + k; e.innerHTML = t; const b = $('#toast'); b.appendChild(e); while (b.children.length > (innerWidth < 861 ? 1 : 2)) b.firstChild.remove(); setTimeout(() => e.remove(), ms); },
+  list() { $('#stlist').innerHTML = [...STAGES, SANDBOX].map(s => { const b = Save.d.best[s.id]; return `<button class="st" data-st="${s.id}"><div><b>${esc(s.name)}</b><span>${esc(s.sit)}</span></div><p class="tm">약 ${s.time.replace('제한 없음', '')}${s.free ? '<br>제한 없음' : ''}</p><div class="gr">${b ? b.g : ''}<small>${b ? b.p + '점' : s.free ? '' : '기록 없음'}</small></div></button>`; }).join('').replace('약 <br>', ''); },
+  brief(st) { this.st = st; $('#brief').innerHTML = `<h2>${esc(st.name)}</h2><p>${esc(st.sit)}</p><h3>목표</h3><ul>${st.aims.map(a => `<li>${esc(a)}</li>`).join('')}</ul><h3>알아 둘 것</h3><ul>${st.keys.map(a => `<li>${esc(a)}</li>`).join('')}</ul><div class="foot"><button class="pri" id="br-go">운전 시작</button><button id="br-no">근무표로</button></div>`; this.modal('brief'); $('#br-go').onclick = () => { Snd.init(); this.modal('brief', false); this.start(st); }; $('#br-no').onclick = () => { this.modal('brief', false); this.scr('select'); }; },
+  start(st) {
+    this.st = st; const s = this.sim = new Sim(); s.st = st; st.init(s); this.over = false; this.speed = 1; this.acc = 0; this.sel = null; this.hintOn = false; this.hintDev = null; this.sync = null; this.modal('sync', false); this.modal('pause', false); $('#byp').checked = false;
+    $('#toast').innerHTML = ''; $('#b-spd').textContent = '1×'; $('#t-name').textContent = st.name; $('#t-sub').textContent = st.free ? '자유 운전' : `근무 ${st.id}`; this.scr('play'); SLD.c = {}; SLD.mk = null; for (const k in SLD.dv) SLD.dv[k]._k = null; SLD.initView(); this.tabs(); this.tab(st.free ? 'fault' : st.id === 1 ? 'G1' : 'dev'); this.goalKey = null; this.soeN = -1; this.dirty = true; this.last = performance.now(); this.render(0, true);
+    if (!Save.d.tut) this.tut(0);
+  },
+  finish(early) {
+    if (this.over) return; this.over = true; const s = this.sim; if (!early && this.st.end && !s.failed) s.failed = this.st.end(s); this.modal('sync', false); this.sync = null; this.res = this.score(s, early); if (this.res.ok && !this.st.free) { const b = Save.d.best[this.st.id]; if (!b || b.p < this.res.p) { Save.d.best[this.st.id] = { p: this.res.p, g: this.res.g }; Save.put(); } Snd.good(); }
+    setTimeout(() => { if (this.over && this.sim === s) this.report(); }, early ? 0 : 1100); if (!early) this.toast(s.failed ? `근무 실패. ${esc(s.failed)}` : '모든 목표를 달성했습니다. 리포트를 작성합니다.', s.failed ? 'trip' : 'good', 1500);
+  },
+  score(s, early) {
+    const w = this.st.w, m = s.m, r = m.n > 0; const [f0, f1x] = this.st.fr || [.3, 1], fq = r ? clamp((m.fok / m.n - f0) / (f1x - f0), 0, 1) : 0, vq = r ? clamp((m.vok / m.n - .3) / .7, 0, 1) : 0, tq = clamp((this.st.par * 3.2 - s.t) / (this.st.par * 2), 0, 1), eq = clamp(1 - s.ens / this.st.ensLim, 0, 1), pt = s.pen.reduce((a, p) => a + p.pts, 0), oq = clamp(1 - pt / w.op, 0, 1);
+    const a = { f: Math.round(w.f * fq), v: Math.round(w.v * vq), time: Math.round(w.time * tq), ens: Math.round(w.ens * eq), op: Math.round(w.op * oq) }; const p = Object.values(a).reduce((x, y) => x + y, 0), ok = !s.failed && (this.st.free || s.done); return { a, p, pt, ok, early, g: !ok ? 'F' : p >= 900 ? 'S' : p >= 800 ? 'A' : p >= 650 ? 'B' : p >= 500 ? 'C' : 'D' };
+  },
+  /* ---------- 탭 패널 ---------- */
+  tabs() { const t = [['dev', '선택 기기'], ['G1', '1호기'], ['G2', '2호기'], ['EDG', 'EDG'], ['lk', '86 록아웃']]; if (this.st.free) t.unshift(['fault', '고장 주입']); t.push(['ann', '경보', 1], ['log', '기록', 1]); $('#tabs').innerHTML = t.map(([k, n, m]) => `<button role="tab" data-tab="${k}" class="${m ? 'mo' : ''}">${n}</button>`).join(''); },
+  tab(k) { this.cur = k; document.body.dataset.tab = k; for (const b of $$('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === k); const tb = $(`#tabs [data-tab="${k}"]`); if (tb && tb.scrollIntoView && innerWidth < 861) tb.scrollIntoView({ inline: 'center', block: 'nearest' }); this.dirty = true; this.panel(); },
+  select(id) { this.sel = id; this.tab('dev'); SLD.focus(id); Snd.tick(); },
+  panel() {
+    const s = this.sim, B = $('#body'); if (!s) return; const k = this.cur; let h = ''; this.live = null;
+    if (k === 'dev') {
+      const id = this.sel; if (!id) h = `<h3>기기를 선택하세요</h3><p class="note">단선결선도에서 차단기(네모)나 단로기(칼날)를 누르면 여기서 투입·개방할 수 있습니다. 발전기를 누르면 출력 패널이 열립니다.</p>`;
+      else { const d = SWD[id], w = s.sw[id]; h = `<h3><span class="num">${d.n}</span>${esc(d.d)}</h3><dl class="kv" id="dkv"></dl><div class="pair"><button class="go" data-op="close" ${w.c ? 'disabled' : ''}>투입</button><button class="off" data-op="open" ${w.c ? '' : 'disabled'}>개방</button></div><p class="note am" id="dnote"></p>`; }
+    } else if (k === 'G1' || k === 'G2') {
+      const g = s.g[k], u = UNIT[k]; h = `<h3><span class="num">${k}</span>${u.nm} 500MW</h3><dl class="kv" id="gkv"></dl>`;
+      if (g.st === 'run' && g.online) h += `<div class="ctl"><div class="lb"><span>유효전력 설정</span><b id="mwv"></b></div><input type="range" id="mwr" min="0" max="500" step="5" value="${g.Pset}" aria-label="유효전력 설정"><div class="step"><button data-mw="-25">−25</button><button data-mw="-5">−5</button><button data-mw="5">＋5</button><button data-mw="25">＋25</button></div></div>`;
+      if (g.st === 'run' && !g.online) h += `<div class="ctl"><div class="lb"><span>속도 설정</span><b id="fv"></b></div><div class="step"><button data-fr="-.1">−0.1</button><button data-fr="-.02">−0.02</button><button data-fr=".02">＋0.02</button><button data-fr=".1">＋0.1</button></div></div>`;
+      if (g.exc) h += `<div class="ctl"><div class="lb"><span>AVR 전압 설정</span><b id="vv"></b></div><input type="range" id="vr" min=".9" max="1.1" step=".005" value="${g.Vref}" aria-label="AVR 전압 설정"><div class="step"><button data-vr="-.02">−2%</button><button data-vr="-.005">−0.5%</button><button data-vr=".005">＋0.5%</button><button data-vr=".02">＋2%</button></div></div>`;
+      h += '<div class="ctl">'; if (g.st === 'trip') h += `<p class="note am">${u.lk} 록아웃이 걸려 있습니다. [86 록아웃] 탭에서 원인을 확인하세요.</p>`; if (g.st === 'off') h += `<button class="pri" style="width:100%" data-g="start">점화·승속</button><p class="note">급수펌프와 송풍기가 모두 운전 중이어야 점화할 수 있습니다.</p>`; if (g.st === 'roll') h += '<p class="note am">승속 중입니다. 3,600rpm에서 여자를 투입할 수 있습니다.</p>';
+      if (g.st === 'run') h += `<div class="pair"><button class="${g.exc ? '' : 'pri'}" data-g="exc" ${g.exc ? 'disabled' : ''}>41 여자 투입</button><button data-g="dex" ${g.exc ? '' : 'disabled'}>41 개방</button></div>` + (g.exc && !g.online ? `<button class="pri" style="width:100%;min-height:46px" data-sel="${u.cb}">${SWD[u.cb].n} 동기검정기 열기</button>` : '') + `<button class="warn" style="width:100%;margin-top:8px" data-g="trip">비상정지 (5E)</button>`; h += '</div>';
+    } else if (k === 'EDG') {
+      const g = s.g.EDG; h = `<h3><span class="num">EDG</span>비상발전기 8MW</h3><dl class="kv" id="ekv"></dl><div class="pair"><button class="go" data-e="start" ${g.st === 'off' ? '' : 'disabled'}>기동</button><button class="off" data-e="stop" ${g.st === 'off' ? 'disabled' : ''}>정지</button></div>`;
+      if (g.st === 'run') h += `<div class="ctl"><div class="lb"><span>${g.par ? '출력 설정 (병렬·조정률 운전)' : '속도 설정 (단독·정속 운전)'}</span><b id="efv"></b></div><div class="step">${g.par ? '<button data-ep="-1">−1MW</button><button data-ep="-.2">−0.2</button><button data-ep=".2">＋0.2</button><button data-ep="1">＋1MW</button>' : '<button data-ef="-.1">−0.1</button><button data-ef="-.02">−0.02</button><button data-ef=".02">＋0.02</button><button data-ef=".1">＋0.1</button>'}</div></div><div class="ctl"><div class="lb"><span>전압 설정</span><b id="evv"></b></div><div class="step"><button data-ev="-.02">−2%</button><button data-ev="-.005">−0.5%</button><button data-ev=".005">＋0.5%</button><button data-ev=".02">＋2%</button></div></div>`;
+      h += `<p class="note">기동 후 약 7초 뒤 전압이 확립됩니다. 52-EG로 비상모선에 연결하세요.</p>`;
+    } else if (k === 'lk') {
+      const L = Object.values(s.lk); h = L.length ? '' : '<h3>동작한 록아웃이 없습니다</h3><p class="note">87G, 40G 같은 주보호가 동작하면 86이 걸리고 관련 차단기 투입이 막힙니다. 원인을 확인한 뒤 여기서 리셋합니다.</p>';
+      for (const l of L) h += `<div class="lk" data-lk="${l.key}"><h4><span class="num">${l.key}</span>${esc(l.relay)} 동작</h4><p class="sub">${esc(l.title)}</p><div class="ev"><b>현장 점검 결과</b><br><span class="evt">${esc(l.evid())}</span></div><label class="ck"><input type="checkbox">동작한 계전기 표시를 확인했다</label><label class="ck"><input type="checkbox">고장이 제거됐거나 격리됐다</label><label class="ck"><input type="checkbox">관련 차단기가 모두 열려 있다</label><button data-rst="${l.key}" disabled style="width:100%;margin-top:6px">${l.key} 리셋</button></div>`;
+      if (L.length) h += '<p class="note">점검 결과가 불량이면 리셋하지 않고 유지하는 것이 맞는 조치입니다.</p>';
+    } else if (k === 'fault') {
+      h = `<h3>고장 주입</h3><div class="fl" style="margin-top:8px">${FAULTS.map((f, i) => `<button data-ft="${i}">${esc(f[0])}<span>${f[1]}</span></button>`).join('')}</div><div class="pair"><button data-rep="1">정비 완료</button><button data-end="1">운전 종료</button></div><div class="ctl"><div class="lb"><span>산업단지 부하</span><b id="sl1"></b></div><input type="range" min="100" max="700" step="10" data-ld="F1" value="${Math.round(s.fd.F1.P)}" aria-label="산업단지 부하"><div class="lb"><span>시내 부하 무효전력</span><b id="sl2"></b></div><input type="range" min="0" max="250" step="5" data-lq="F2" value="${Math.round(s.fd.F2.Q)}" aria-label="시내 무효전력"></div>`;
+    }
+    B.innerHTML = h; this.pkey = this.keyOf(); this.nums();
+  },
+  keyOf() { const s = this.sim, k = this.cur; if (k === 'dev') return k + this.sel + (this.sel ? s.sw[this.sel].c : ''); if (k === 'G1' || k === 'G2') { const g = s.g[k]; return k + g.st + g.online + g.exc; } if (k === 'EDG') return k + s.g.EDG.st + s.g.EDG.par; if (k === 'lk') return k + Object.keys(s.lk).join(); return k; },
+  nums() {
+    const s = this.sim, k = this.cur, set = (q, t) => { const e = $(q); if (e && e.textContent !== t) e.textContent = t; }, kv = (id, r) => { const e = $(id); if (e) { const h = r.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); if (e._h !== h) { e._h = h; e.innerHTML = h; } } };
+    const nv = n => s.V[n].m > .02 ? `${(s.V[n].m * NODE[n].kv).toFixed(NODE[n].kv > 100 ? 1 : 2)}kV ${s.V[n].f.toFixed(2)}Hz` : '정전';
+    if (k === 'dev' && this.sel) {
+      const id = this.sel, d = SWD[id], w = s.sw[id], r = [['상태', w.c ? '투입' : w.trip ? '트립 개방' : '개방']]; let n = '';
+      if (d.k === 'DS') { r.push(['직렬 차단기', `${SWD[d.cb].n} ${s.sw[d.cb].c ? '투입' : '개방'}`]); n = s.sw[d.cb].c ? `단로기는 부하전류를 끊지 못합니다. ${SWD[d.cb].n}를 먼저 개방하세요.` : ''; }
+      else { if (d.a) r.push([NODE[d.a].n, nv(d.a)]); r.push([NODE[d.b].n, nv(d.b)]); if (d.fd) { const f = s.fd[id]; r.push(['유효·무효', `${f.p.toFixed(1)}MW ${f.q.toFixed(1)}MVAR`], ['역률', f.p ? (f.p / Math.hypot(f.p, f.q)).toFixed(2) : '0']); if (d.mot || 1) if (NODE[d.b].kv < 10) r.push(['ZCT 3I0', `${(s.zct[id] || 0).toFixed(1)}A`]); if (d.mot) r.push(['기동 진행', `${Math.round(f.run * 100)}%`]); } else { const b = s.br[d.br]; r.push(['통과 전력', `${Math.abs(b.P).toFixed(1)}MW ${Math.abs(b.Q).toFixed(1)}MVAR`]); if (NODE[d.b].kv === 6.9) r.push(['ZCT 3I0', `${(s.zct[id] || 0).toFixed(1)}A`]); }
+        const lk = (d.lock || []).find(x => s.lk[x]); if (lk) n = `${lk} 록아웃 상태라 투입할 수 없습니다.`; else if (!w.c && d.ds && !s.sw[d.ds].c) n = `${SWD[d.ds].n} 단로기가 열려 있습니다.`; else if (!w.c && d.a && s.live(d.a) && s.live(d.b) && !s.same(d.a, d.b)) n = '양쪽이 서로 다른 전원입니다. 투입을 누르면 동기검정기가 열립니다.'; else if (w.fail && w.fl) n = '자동 트립에 실패한 차단기입니다. 수동 개방은 가능합니다.'; }
+      kv('#dkv', r); set('#dnote', n);
+    } else if (k === 'G1' || k === 'G2') {
+      const g = s.g[k], sm = Math.hypot(g.P, g.Q); kv('#gkv', [['유효전력', `${g.P.toFixed(0)}MW`], ['무효전력', `${g.Q.toFixed(0)}MVAR`], ['역률', sm > 2 ? `${Math.abs(g.P / sm).toFixed(3)} ${g.Q >= 0 ? '지상' : '진상'}` : '0'], ['단자전압', `${(s.V[k + 'T'].m * 22).toFixed(2)}kV (${s.V[k + 'T'].m.toFixed(3)}pu)`], ['주파수', `${g.f.toFixed(2)}Hz`], ['출력 상한', `${g.cap}MW${g.rb ? ' 런백' : ''}`]]);
+      set('#mwv', `${g.Pset.toFixed(0)}MW`); set('#vv', `${g.Vref.toFixed(3)}pu`); set('#fv', `${g.fref.toFixed(2)}Hz`); const a = $('#mwr'), b = $('#vr'); if (a && document.activeElement !== a) a.value = g.Pset; if (b && document.activeElement !== b) b.value = g.Vref;
+    } else if (k === 'EDG') { const g = s.g.EDG; kv('#ekv', [['상태', { off: '정지', start: '기동 중', run: g.par ? '병렬 운전' : s.sw.EG.c ? '단독 운전' : '무부하' }[g.st]], ['출력', `${g.P.toFixed(1)}MW ${g.Q.toFixed(1)}MVAR`], ['부하율', `${(Math.hypot(g.P, g.Q) / 10 * 100).toFixed(0)}%`], ['주파수', `${g.f.toFixed(2)}Hz`], ['전압', `${(s.V.EGT.m * 6.9).toFixed(2)}kV`]]); set('#efv', g.par ? `${g.Pset.toFixed(1)}MW` : `${g.fref.toFixed(2)}Hz`); set('#evv', `${g.Vref.toFixed(3)}pu`); }
+    else if (k === 'fault') { set('#sl1', `${s.fd.F1.P.toFixed(0)}MW`); set('#sl2', `${s.fd.F2.Q.toFixed(0)}MVAR`); }
+    else if (k === 'lk') for (const e of $$('.lk[data-lk]')) { const l = s.lk[e.dataset.lk]; if (l) { const t = e.querySelector('.evt'), x = l.evid(); if (t.textContent !== x) t.textContent = x; } }
+  },
+  /* ---------- 조작 결과 ---------- */
+  res1(r) { this.lastRej = null; this.drain(); if (r && !r.ok && r.why && !r.sync && r.why !== this.lastRej) this.toast(esc(r.why), 'bad'); this.lastRej = null; this.dirty = true; return r; },
+  op(id, a) { const s = this.sim; if (!this.running()) return; const d = SWD[id]; if (a === 'close' && d.a && !s.sw[id].c && s.live(d.a) && s.live(d.b) && !s.same(d.a, d.b)) { const lk = (d.lock || []).find(x => s.lk[x]); if (!lk && !(d.ds && !s.sw[d.ds].c) && !(id === 'E1' && s.sw.E2.c) && !(id === 'E2' && s.sw.E1.c)) { this.openSync(id); return; } } this.res1(s.op(id, a)); this.drain(); },
+  openSync(id) { this.sync = id; this.sim.syncReq = null; $('#syt').textContent = `${SWD[id].n} 동기검정기`; this.modal('sync'); this.symP = null; },
+  drain() { const s = this.sim; if (!s) return; for (const { type, d } of s.fx.splice(0)) {
+      if (type === 'close') Snd.close(); else if (type === 'open') { Snd.open(); if (d) SLD.arc(d); } else if (type === 'trip') { Snd.trip(); if (d) SLD.arc(d, 1); } else if (type === 'fault' || type === 'arc') { Snd.arc(); SLD.arc(d, 1); }
+      else if (type === 'relay') this.toast(`<b>${esc(d.code)}</b>${esc(d.text)}`, 'trip', 6500); else if (type === 'reject') { Snd.rej(); this.lastRej = d; this.toast(esc(d), 'bad', 5200); } else if (type === 'info') this.toast(esc(d), '', 5200);
+      else if (type === 'goal') { Snd.good(); this.hintOn = false; this.hintDev = null; this.toast('목표 달성: ' + esc(this.st.obj[d].t), 'good', 3600); } else if (type === 'syncok') { Snd.good(); const a = Math.abs(d.th); this.toast(`${a < 3 ? '충격 없는 완벽한 병입입니다' : '동기투입 성공'} (Δθ ${d.th.toFixed(1)}°, Δf ${d.df.toFixed(2)}Hz)`, 'good'); }
+      else if (type === 'shock') { Snd.trip(); Snd.arc(); SLD.arc(d, 1); if (!RM) { const p = $('#sldbox'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); } this.toast('비동기 투입! 축에 큰 토크 충격이 걸렸습니다.', 'trip'); } else if (type === 'genTrip' || type === 'alarm') this.dirty = true; else if (type === 'edg') Snd.tone(0, 40, .5, 1.6, 'sawtooth', 75); }
+    if (s.syncReq) { s.syncReq = null; } },
+  hint(on) { this.hintOn = on; const h = on && this.sim.hint(); this.hintDev = h ? h.dev || (['G1', 'G2', 'EDG'].includes(h.ui) ? h.ui : null) : null; const e = $('#hinttx'); if (e) { const t = on ? (h ? h.txt : '지금은 특별한 조치가 필요 없습니다.') : ''; if (e.textContent !== t) e.textContent = t; } for (const b of $$('#tabs button')) b.classList.toggle('al', !!h && (h.lk && b.dataset.tab === 'lk' || h.ui === b.dataset.tab)); },
+  goals() { const s = this.sim, st = this.st, G = $('#goal'); const key = st.free ? 'free' : s.oi + '/' + this.hintOn; if (this.goalKey !== key) { this.goalKey = key;
+      if (st.free) G.innerHTML = '<div class="sub">자유 운전입니다. 고장을 넣거나 부하를 바꾸고 반응을 관찰하세요.</div>'; else { G.innerHTML = `<ol>${st.obj.map((o, i) => `<li class="${i < s.oi ? 'ok' : i === s.oi ? 'now' : ''}">${esc(o.t)}${i === s.oi && o.hold ? '<span class="bar"><i style="width:0"></i></span>' : ''}</li>`).join('')}</ol><div id="hintrow"><button data-hint="1">${this.hintOn ? '힌트 끄기' : '힌트'}</button><span id="hinttx"></span></div>`; const n = G.querySelector('.now'); if (n) { const l = G.querySelector('ol'); l.scrollTop = Math.max(0, n.offsetTop - l.offsetTop - 40); } } }
+    const b = G.querySelector('.bar i'), o = st.obj && st.obj[s.oi]; if (b && o) b.style.width = clamp(s.oh / o.hold * 100, 0, 100) + '%'; if (this.hintOn) this.hint(true); },
+  /* ---------- 주기 갱신 ---------- */
+  render(dt, force) {
+    const s = this.sim; if (!s) return; SLD.flow(s, this.running() ? dt * this.speed : 0); this.slow -= dt; if (this.sync) this.drawSync(); if (this.slow > 0 && !force) return; this.slow = .1;
+    SLD.update(s); SLD.marks(s); this.goals(); if (this.pkey !== this.keyOf()) this.panel(); else this.nums();
+    const V = s.V, f = s.mainF(), c = (id, t, k) => { const e = $(id), b = e.lastElementChild; if (b.textContent !== t) b.textContent = t; const n = 'cell' + (id === '#c-n' ? ' name' : '') + (k ? ' ' + k : ''); if (e.className !== n) e.className = n; };
+    c('#c-f', f ? f.toFixed(2) + ' Hz' : '정전', !f ? 'ko' : Math.abs(f - 60) > .5 ? 'ko' : Math.abs(f - 60) > .2 ? 'bad' : ''); for (const [i, n] of [['#c-v1', 'B345'], ['#c-v2', 'B154']]) c(i, V[n].m > .02 ? V[n].m.toFixed(3) + 'pu' : '정전', V[n].m < .3 ? 'ko' : Math.abs(V[n].m - 1) > .05 ? 'bad' : ''); c('#c-dc', s.dc.toFixed(0) + '%', s.dc < 30 ? 'ko' : s.dc < 60 ? 'bad' : ''); c('#c-t', mmss(s.t), '');
+    for (const [k] of WIN) { const a = s.al[k], e = this.we[k]; if (!a) continue; const n = 'w' + (a.on && !a.ack ? ' new' : a.on ? ' on' : a.lat && !a.ack ? ' ret' : ''); if (e.className !== n) e.className = n; }
+    const last = s.soe.length ? s.soe[s.soe.length - 1] : null; if (this.soeN !== last) { this.soeN = last; const e = $('#soe'); e.innerHTML = s.soe.slice(-60).reverse().map(x => `<div class="k-${x.kind}"><time>${x.t.toFixed(2)}</time><span>${x.code ? `<b class="num">${esc(x.code)}</b> ` : ''}${esc(x.text)}</span></div>`).join('') || '<div><time>0.00</time><span class="sub">이벤트가 시간순으로 기록됩니다</span></div>'; }
+    const at = $('#tabs [data-tab=ann]'); if (at) at.classList.toggle('al', s.unacked()); this.trend($('#tcv'), s.hist, s.t, 60); Snd.upd(s, this.running());
+  },
+  trend(cv, H, tEnd, span, marks) {
+    const r = cv.getBoundingClientRect(), D = Math.min(2, devicePixelRatio || 1); if (r.width < 20 || r.height < 20) return; const W = Math.round(r.width * D), h = Math.round(r.height * D); if (cv.width !== W || cv.height !== h) { cv.width = W; cv.height = h; } const x = cv.getContext('2d'); x.setTransform(D, 0, 0, D, 0, 0); const w = r.width, hh = r.height; x.clearRect(0, 0, w, hh);
+    const t0 = marks ? 0 : Math.max(0, tEnd - span), sp = marks ? Math.max(tEnd, 1) : span, L = 40, R = w - 6, mid = hh / 2, X = t => L + (t - t0) / sp * (R - L); x.font = '11px ' + getComputedStyle(document.body).fontFamily;
+    const pane = (y0, y1, lo, hi, a, b, lab, ser, fmt) => { const Y = v => y1 - (clamp(v, lo, hi) - lo) / (hi - lo) * (y1 - y0); x.fillStyle = '#0b1a20'; x.fillRect(L, y0, R - L, y1 - y0); x.fillStyle = '#17402f'; x.fillRect(L, Y(b), R - L, Y(a) - Y(b)); x.fillStyle = '#8fabae'; x.textAlign = 'right'; x.fillText(fmt(b), L - 4, Y(b) + 4); x.fillText(fmt(a), L - 4, Y(a) + 4); for (const [k, c] of ser) { x.strokeStyle = c; x.lineWidth = 1.8; x.beginPath(); let on = false; for (const p of H) { if (p.t < t0) continue; const v = p[k]; if (!v || v < (k === 'f' ? 40 : .02)) { on = false; continue; } if (on) x.lineTo(X(p.t), Y(v)); else x.moveTo(X(p.t), Y(v)); on = true; } x.stroke(); } x.textAlign = 'left'; x.fillStyle = '#dcebea'; x.fillText(lab, L + 5, y0 + 12); };
+    let fl = 59.5, fh = 60.5; for (const p of H) if (p.t >= t0 && p.f > 50) { fl = Math.min(fl, p.f - .1); fh = Math.max(fh, p.f + .1); } fl = Math.max(fl, 57);
+    pane(2, mid - 3, fl, fh, 59.8, 60.2, '주파수 Hz', [['f', '#35d3e8']], v => v.toFixed(1)); pane(mid + 3, hh - 2, .85, 1.12, .95, 1.05, '전압 pu  345kV 하늘색, 154kV 보라색', [['v', '#35d3e8'], ['w', '#c39bff']], v => v.toFixed(2));
+    if (marks) { x.strokeStyle = '#ff4b3e'; x.fillStyle = '#ff8d84'; x.lineWidth = 1; let lx = -99; for (const m of marks) { const q = X(m.t); x.beginPath(); x.moveTo(q, 2); x.lineTo(q, hh - 2); x.stroke(); if (q - lx > 34) { x.fillText(m.code, Math.min(q + 3, R - 28), mid - 8); lx = q; } } x.fillStyle = '#8fabae'; x.textAlign = 'right'; x.fillText('0:00부터 ' + mmss(tEnd) + '까지', R - 4, 14); }
+  },
+  /* ---------- 동기검정기 ---------- */
+  dial(cv, th, ok, f) { const x = cv.getContext('2d'), W = cv.width, c = W / 2, r = W * .44; x.clearRect(0, 0, W, W); x.fillStyle = '#e9efe9'; x.beginPath(); x.arc(c, c, r, 0, TAU); x.fill(); x.strokeStyle = '#33505a'; x.lineWidth = W * .02; x.stroke(); x.strokeStyle = '#1e9d57'; x.lineWidth = W * .035; x.beginPath(); const w = 10 * Math.PI / 180; x.arc(c, c, r * .9, -Math.PI / 2 - w, -Math.PI / 2 + w); x.stroke();
+    x.strokeStyle = '#1b2b31'; for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18, L = i % 3 ? .06 : .11; x.lineWidth = i % 3 ? W * .004 : W * .008; x.beginPath(); x.moveTo(c + Math.sin(a) * r * .84, c - Math.cos(a) * r * .84); x.lineTo(c + Math.sin(a) * r * (.84 - L), c - Math.cos(a) * r * (.84 - L)); x.stroke(); }
+    x.fillStyle = '#1b2b31'; x.textAlign = 'center'; x.font = `700 ${W * .045}px ${getComputedStyle(document.body).fontFamily}`; x.fillText('느림', c - r * .5, c + r * .24); x.fillText('빠름', c + r * .5, c + r * .24); x.lineWidth = W * .009; for (const s of [-1, 1]) { x.beginPath(); x.arc(c, c, r * .56, Math.PI / 2 - s * .2, Math.PI / 2 - s * .8, s > 0); x.stroke(); const a = Math.PI / 2 - s * .8, px = c + Math.cos(a) * r * .56, py = c + Math.sin(a) * r * .56; x.beginPath(); x.arc(px, py, W * .014, 0, TAU); x.fill(); }
+    x.save(); x.translate(c, c); x.rotate(th * Math.PI / 180); x.fillStyle = ok ? '#0f8a46' : '#c92d20'; x.beginPath(); x.moveTo(0, -r * .82); x.lineTo(W * .02, 0); x.lineTo(0, r * .2); x.lineTo(-W * .02, 0); x.fill(); x.restore(); x.fillStyle = '#1b2b31'; x.beginPath(); x.arc(c, c, W * .032, 0, TAU); x.fill(); if (f !== undefined) { x.font = `600 ${W * .05}px Bahnschrift,"DIN Alternate","Roboto Condensed",sans-serif`; x.fillText(f, c, c + r * .7); } },
+  drawSync() { const s = this.sim, id = this.sync, i = s.syncInfo(id); if (s.sw[id].c) { this.modal('sync', false); this.sync = null; return; } if (!i.la || !i.lb) { this.modal('sync', false); this.sync = null; this.toast('한쪽 전원이 사라져 동기검정기를 닫았습니다.', 'bad'); return; }
+    const a = Math.abs(i.th) <= 10, b = Math.abs(i.df) <= .1, c = Math.abs(i.dv) <= 5; this.dial($('#sycv'), i.th, a && b && c, `${i.df >= 0 ? '+' : ''}${i.df.toFixed(3)}Hz`); const g = (n, v, lim, ok, t) => `<div class="${ok ? 'ok' : ''}"><span>${n}</span><span class="g"><i style="left:${clamp(50 + v / lim * 16.7, 1, 99)}%"></i></span><b>${t}</b></div>`; $('#cond').innerHTML = g('위상', i.th, 10, a, i.th.toFixed(0) + '°') + g('주파수', i.df, .1, b, i.df.toFixed(3) + 'Hz') + g('전압', i.dv, 5, c, i.dv.toFixed(1) + '%');
+    const m = this.sm = s.syncMachine(id), o = m && s.g[m]; $('#sym').textContent = o ? `${m === 'EDG' ? 'EDG' : UNIT[m].nm} 조정` : '조정할 발전기 없음'; $('#syref').textContent = o ? `${o.online || o.par ? o.f.toFixed(2) : o.fref.toFixed(2)}Hz / ${o.Vref.toFixed(3)}pu` : ''; const n = Math.abs(i.th) < 2.5; if (n && !this._n && b) Snd.tick(); this._n = n; },
+  adj(k, d) { const s = this.sim, m = this.sm; if (!m) return; const g = s.g[m]; if (k === 'v') g.Vref = clamp(+(g.Vref + d).toFixed(3), .9, 1.1); else if (g.online) g.Pset = clamp(g.Pset + d * 200, 0, g.cap); else g.fref = clamp(+(g.fref + d).toFixed(2), 58.5, 61.5); },
+  /* ---------- 리포트 ---------- */
+  report() {
+    const s = this.sim, st = this.st, r = this.res, m = s.m, rel = s.v.rel || []; this.scr('report'); $('#s-report').scrollTop = 0; Snd.upd(null, false); const pct = (a, b) => b ? (a / b * 100).toFixed(0) + '%' : '기록 없음'; const W = st.w, L = [['주파수 안정도', m.n ? `±0.2Hz 안 ${pct(m.fok, m.n)}, 범위 ${m.fmin.toFixed(2)}~${m.fmax.toFixed(2)}Hz` : '병입 전 종료', r.a.f, W.f], ['전압 안정도', m.n ? `±5% 안 ${pct(m.vok, m.n)}, 범위 ${m.vmin.toFixed(3)}~${m.vmax.toFixed(3)}pu` : '병입 전 종료', r.a.v, W.v], ['소요 시간', `${mmss(s.t)}${W.time ? ` (기준 ${mmss(st.par)})` : ''}`, r.a.time, W.time], ['정전 부하량', `${s.ens.toFixed(2)}MWh`, r.a.ens, W.ens], ['오조작 감점', s.pen.length ? `${s.pen.length}건, −${r.pt}점` : '없음', r.a.op, W.op]];
+    const seen = {}, codes = rel.filter(x => !seen[x.code] && (seen[x.code] = 1)); const nx = !st.free && STAGES.find(x => x.id === st.id + 1);
+    const why = codes.map((x, i) => `<div class="why"><b>${esc(x.code)}</b><div>${i === 0 ? `<strong>가장 먼저 동작 (${x.t.toFixed(2)}초)</strong><br>` : `<span class="sub">${x.t.toFixed(2)}초</span><br>`}${esc(WHY[x.code] || x.text)}</div></div>`).join('');
+    $('#rep').innerHTML = `<div class="rh"><div class="G ${st.free ? '' : r.g}">${st.free ? '<span style="font-size:.5em">기록</span>' : r.g}</div><div><h2>${esc(st.name)} ${st.free ? '종료' : r.ok ? '완료' : r.early ? '중도 종료' : '실패'}</h2><p style="color:#b9cfd0">${s.failed ? esc(s.failed) : st.free ? '' : r.ok ? `${r.p}점 / 1000점` : '목표를 모두 마치기 전에 종료했습니다.'}</p></div></div>
+    <h3>운전 성적</h3><table class="rt"><tr><th>항목</th><th>기록</th><th class="r">점수</th></tr>${L.map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td><td class="r">${l[3] ? `${l[2]} / ${l[3]}` : ''}</td></tr>`).join('')}</table>
+    ${s.pen.length ? `<h3>감점 내역</h3><table class="rt">${s.pen.slice(0, 20).map(p => `<tr><td class="num">${p.t.toFixed(1)}s</td><td>${esc(p.text)}</td><td class="r">−${p.pts}</td></tr>`).join('')}</table>` : ''}
+    <h3>주파수·전압 추이</h3><canvas id="rchart"></canvas>
+    <h3>왜 이 계전기가 먼저 동작했는가</h3>${why || '<p class="sub">동작한 보호계전기가 없습니다.</p>'}<p class="note" style="font-size:14.5px;border-top:1px solid var(--edge);padding-top:12px">${STAGE_NOTE[st.id]}</p>
+    <h3>핵심 공식에 이번 수치를 넣어 보기</h3>${reportFormulas(s).map(f => `<div class="fm"><h3>${esc(f[0])}</h3><div class="fx">${esc(f[1])}</div><div style="white-space:pre-line">${esc(f[2])}</div></div>`).join('')}
+    <h3>이벤트 기록 (SOE)</h3><table class="rt">${s.soe.slice(-80).map(x => `<tr class="k-${x.kind}"><td class="num">${x.t.toFixed(3)}</td><td class="num">${esc(x.code || '')}</td><td>${esc(x.text)}</td></tr>`).join('')}</table>
+    <div class="foot" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:28px"><button class="${r.ok && nx ? '' : 'pri'}" id="r-re">다시 하기</button>${r.ok && nx ? `<button class="pri" id="r-nx">다음 근무: ${esc(nx.name)}</button>` : ''}<button id="r-sel">근무표</button><button id="r-bk">도감</button></div>`;
+    const rc = () => this.trend($('#rchart'), s.hist, s.t, 0, rel); rc(); this.rc = rc; $('#r-re').onclick = () => this.start(st); if ($('#r-nx')) $('#r-nx').onclick = () => { this.scr('select'); this.brief(nx); }; $('#r-sel').onclick = () => this.scr('select'); $('#r-bk').onclick = () => this.book();
+  },
+  /* ---------- 도감 ---------- */
+  book(k) { if (k) this.bk = k; k = this.bk; for (const b of $$('[data-bk]')) b.setAttribute('aria-selected', b.dataset.bk === k); const B = $('#bookb');
+    if (k === 'r') B.innerHTML = RELAYS.map(r => `<details class="rl"><summary><b>${r.n}</b><span>${r.t}</span><i>GE UR 계열 예: ${r.ur}</i></summary><dl><dt>검출량</dt><dd>${r.q}</dd><dt>원리</dt><dd>${r.p}</dd><dt>게임 정정</dt><dd>${r.g}</dd><dt>현장 포인트</dt><dd>${r.c}</dd></dl></details>`).join('');
+    else if (k === 'f') { B.innerHTML = `<div class="calc"><b>단락전류 계산기</b><div class="in"><label>정격용량 MVA<input id="k1" type="number" value="600" min="0"></label><label>2차 전압 kV<input id="k2" type="number" value="22" min="0"></label><label>%Z<input id="k3" type="number" value="14" min="0"></label></div><output id="ko"></output></div>` + FORMULAS.map(f => `<div class="fm"><h3>${f.t}</h3><div class="fx">${f.f}</div><div>${f.d}</div></div>`).join(''); const c = () => { const S = +$('#k1').value, V = +$('#k2').value, z = +$('#k3').value / 100; $('#ko').textContent = S > 0 && V > 0 && z > 0 ? `기준전류 ${(S / Math.sqrt(3) / V).toFixed(2)}kA   기준임피던스 ${(V * V / S).toFixed(4)}Ω\n3상 단락전류 ${(S / Math.sqrt(3) / V / z).toFixed(1)}kA   단락용량 ${(S / z).toFixed(0)}MVA (상위 계통 무한대 가정)` : '세 값을 모두 0보다 크게 입력하세요'; }; $('#ko').style.whiteSpace = 'pre-line'; for (const i of ['#k1', '#k2', '#k3']) $(i).oninput = c; c(); }
+    else B.innerHTML = [['표시 색', '빨강 투입, 초록 개방, 호박색 점멸은 트립입니다. 발전소마다 색 규칙이 다를 수 있으니 현장 기준을 따르세요.'], ['차단기와 단로기 순서', '끊을 때는 차단기 → 단로기, 넣을 때는 단로기 → 차단기입니다. 단로기는 아크를 끄는 기능이 없어 차단기가 투입된 동안 움직이지 않도록 막습니다.'], ['52-E1과 52-E2', '비상모선을 통해 1호기와 2호기 소내모선이 병렬되지 않도록 한쪽만 투입할 수 있습니다.'], ['역가압 방지', '정지한 발전기 쪽으로 전원이 들어가면 발전기가 유도전동기처럼 급가속하며 회전자가 손상됩니다. 투입하면 정지 발전기에 전압이 걸리는 차단기는 막힙니다.'], ['동기검정 25', '양쪽에 서로 다른 전원이 살아 있으면 반드시 동기검정기를 거칩니다. 한쪽이 정전이면 바로 투입할 수 있습니다.'], ['변압기 병렬', '소내변압기와 기동변압기를 함께 투입하면 순환전류가 흐르고 단락용량이 커집니다. 절체할 때만 짧게 겹치고 8초 안에 한쪽을 여세요.'], ['DC 125V', '차단기 투입·트립과 보호계전기가 모두 축전지로 움직입니다. 방전되면 고장이 나도 끊을 수 없습니다.'], ['단축키', 'H 힌트, A 경보 확인, B 도감, P 일시정지, C 선택 기기 투입, O 선택 기기 개방']].map(([a, b]) => `<div class="fm"><h3>${a}</h3><div style="grid-column:1/-1">${b}</div></div>`).join('');
+    B.scrollTop = 0; this.modal('book'); },
+  /* ---------- 튜토리얼 ---------- */
+  tut(i) { const mob = innerWidth < 861, S = [['#c-f', '주파수가 계통의 맥박입니다. 발전과 부하가 맞으면 60.00Hz, 부하가 많으면 내려갑니다.'], ['#sldbox', `단선결선도입니다. 네모는 차단기, 칼날은 단로기입니다. 누르면 ${mob ? '아래' : '오른쪽'} 패널에서 투입·개방합니다. 끌면 이동하고 ${mob ? '두 손가락으로' : '휠로'} 확대합니다.`], ['#side', '지금 할 일이 위에, 조작 패널이 아래에 있습니다. 막히면 [힌트]를 누르세요. 조작할 기기가 단선도에서 깜빡입니다.'], [mob ? '#tabs' : '#ann', '경보가 들어오면 창이 깜빡이고 경보음이 납니다. [경보 확인]을 누르면 소리가 멈춥니다.']];
+    const T = $('#tut'); if (i >= S.length) { T.classList.remove('on'); Save.d.tut = true; Save.put(); this.last = performance.now(); return; } T.classList.add('on'); const r = $(S[i][0]).getBoundingClientRect(), h = $('#tuth').style; h.left = r.left + 2 + 'px'; h.top = r.top + 2 + 'px'; h.width = r.width - 4 + 'px'; h.height = r.height - 4 + 'px'; const b = $('#tutb'); b.innerHTML = `<p>${S[i][1]}</p><button class="pri" id="tn">${i < S.length - 1 ? '다음' : '운전 시작'}</button> <button id="ts">건너뛰기</button>`; const bw = Math.min(330, innerWidth - 24); let bx = r.left + r.width / 2 - bw / 2, by = r.bottom + 12; if (r.height > innerHeight * .4) { by = r.top + r.height / 2 - 80; if (r.left > innerWidth / 2) bx = r.left - bw - 16; } else if (by > innerHeight - 190) by = r.top - 190; b.style.left = clamp(bx, 12, innerWidth - bw - 12) + 'px'; b.style.top = clamp(by, 12, innerHeight - 190) + 'px'; $('#tn').onclick = () => this.tut(i + 1); $('#ts').onclick = () => this.tut(99); $('#tn').focus(); },
+  /* 모바일에서는 경보반을 조작 패널 안으로 옮긴다 */
+  place() { const b = $('#bot'), s = $('#side'); if (innerWidth < 861) { if (b.parentNode !== s) s.appendChild(b); } else { if (b.parentNode === s) $('#s-play').insertBefore(b, s); if (this.cur === 'ann' || this.cur === 'log') this.tab('dev'); } },
+  pause(on = true) { if (on && (this.state !== 'play' || this.over)) return; this.modal('pause', on); if (on) Snd.upd(null, false); this.last = performance.now(); },
+  ack() { if (!this.sim || !this.running()) return; this.sim.ack(); Snd.tick(); },
+  /* ---------- 메인 루프: 고정 타임스텝 ---------- */
+  frame(now) {
+    const dt = Math.min(.1, Math.max(0, (now - this.last) / 1000)); this.last = now;
+    if (this.state === 'title') { const T = this.ts; T.th = (T.th + (T.hold > 0 ? 0 : T.sl * dt)) % 360; if (T.hold > 0) { T.hold -= dt; if (T.hold <= 0) { T.th = Math.random() * 200 + 80; T.sl = 45 + Math.random() * 45; } } const a = T.th > 180 ? T.th - 360 : T.th; this.dial($('#tsync'), a, Math.abs(a) < 10); }
+    if (this.sim && this.state === 'play') { if (this.running()) { this.acc += dt * this.speed; let n = 0; while (this.acc >= DT && n < 60) { this.sim.step(DT); this.acc -= DT; n++; if (this.sim.done || this.sim.failed) break; } if (n >= 60) this.acc = 0; this.drain(); if (this.sim.done || this.sim.failed) this.finish(false); } this.render(dt); }
+    requestAnimationFrame(t => this.frame(t));
+  },
+  init() {
+    this.place(); this.iw = innerWidth; this.ts = { th: 100, sl: 60, hold: 0 }; SLD.build(); $('#wins').innerHTML = WIN.map(([k, t, c, r]) => `<div class="w" id="w_${k}" style="--c:${r ? '#ff5a4d' : '#ffb52e'}">${t}${c ? `<small>${c}</small>` : ''}</div>`).join(''); this.we = {}; for (const [k] of WIN) this.we[k] = $('#w_' + k); Snd.set(Save.d.snd); 
+    $('#b-start').onclick = () => { Snd.init(); this.scr('select'); }; $('#b-totitle').onclick = () => this.scr('title'); for (const b of ['#b-book0', '#b-book1', '#b-book']) $(b).onclick = () => this.book(); $('#bk-x').onclick = () => { this.modal('book', false); this.last = performance.now(); }; for (const b of ['#b-snd', '#b-snd0']) $(b).onclick = () => { Snd.set(!Snd.on); if (Snd.on) Snd.close(); };
+    $('#b-tsync').onclick = () => { const T = this.ts; if (T.hold > 0) return; Snd.init(); const a = T.th > 180 ? T.th - 360 : T.th; T.hold = 1.6; const ok = Math.abs(a) <= 10; (ok ? Snd.close : Snd.trip).call(Snd); if (Math.abs(a) < 3) setTimeout(() => Snd.good(), 120); $('#tsay').textContent = ok ? `위상차 ${a.toFixed(1)}°. ${Math.abs(a) < 3 ? '완벽한 병입입니다.' : '무난한 병입입니다.'}` : `위상차 ${a.toFixed(0)}°. 이 각도면 정격의 ${(Math.abs(2 * Math.sin(a / 114.6)) / .35).toFixed(1)}배쯤 되는 전류가 흐릅니다 (X = 0.35pu 기준).`; };
+    $('#stlist').onclick = e => { const b = e.target.closest('[data-st]'); if (b) this.brief([...STAGES, SANDBOX].find(s => s.id === +b.dataset.st)); };
+    $('#b-spd').onclick = () => { this.speed = this.speed === 1 ? 2 : this.speed === 2 ? 4 : 1; $('#b-spd').textContent = this.speed + '×'; }; $('#b-pause').onclick = () => this.pause(); $('#b-ack').onclick = () => this.ack();
+    $('#p-res').onclick = () => this.pause(false); $('#p-re').onclick = () => { this.modal('pause', false); this.start(this.st); }; $('#p-end').onclick = () => { this.modal('pause', false); this.finish(true); }; $('#p-sel').onclick = () => { this.modal('pause', false); this.over = true; this.sim = null; Snd.upd(null, false); this.scr('select'); };
+    $('#sycancel').onclick = () => { this.modal('sync', false); this.sync = null; }; $('#syclose').onclick = () => { if (!this.sync) return; const r = this.sim.syncClose(this.sync, $('#byp').checked); this.res1(r); this.drain(); if (r.ok) { this.modal('sync', false); this.sync = null; } }; $('#m-sync').onclick = e => { const b = e.target.closest('[data-sy]'); if (b) { const [k, d] = b.dataset.sy.split(','); this.adj(k, +d); } };
+    $('#m-book').onclick = e => { const b = e.target.closest('[data-bk]'); if (b) this.book(b.dataset.bk); else if (e.target.id === 'm-book') $('#bk-x').click(); };
+    $('#goal').onclick = e => { if (e.target.dataset.hint) { this.hint(!this.hintOn); if (this.hintOn) { const h = this.sim.hint(); if (h && this.hintDev) SLD.focus(this.hintDev); if (h && h.dev) this.select(h.dev); else if (h && h.lk) this.tab('lk'); else if (h && ['G1', 'G2', 'EDG'].includes(h.ui)) this.tab(h.ui); else if (h && h.ui === 'ack' && innerWidth < 861) this.tab('ann'); } this.goalKey = null; this.goals(); } };
+    $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) this.tab(b.dataset.tab); };
+    $('#body').onclick = e => { const b = e.target.closest('button'); if (!b || !this.sim || !this.running()) return; const D = b.dataset, s = this.sim, g = s.g[this.cur], E = s.g.EDG, r3 = v => +v.toFixed(3); if (D.op) this.op(this.sel, D.op); else if (D.mw) g.Pset = clamp(Math.round(g.Pset + +D.mw), 0, GMW); else if (D.fr) g.fref = clamp(r3(g.fref + +D.fr), 58.5, 61.5); else if (D.vr) g.Vref = clamp(r3(g.Vref + +D.vr), .9, 1.1); else if (D.g === 'start') this.res1(s.unitStart(this.cur)); else if (D.g === 'exc') this.res1(s.excite(this.cur, true)); else if (D.g === 'dex') this.res1(s.excite(this.cur, false)); else if (D.g === 'trip') { if (b._a) this.res1(s.manualTrip(this.cur)); else { b._a = 1; b.textContent = '한 번 더 누르면 정지합니다'; setTimeout(() => { b._a = 0; b.textContent = '비상정지 (5E)'; }, 2500); } } else if (D.sel) { this.select(D.sel); this.op(D.sel, 'close'); } else if (D.e) this.res1(s.edg(D.e)); else if (D.ef) E.fref = clamp(r3(E.fref + +D.ef), 58.5, 61.5); else if (D.ep) E.Pset = clamp(r3(E.Pset + +D.ep), 0, 8); else if (D.ev) E.Vref = clamp(r3(E.Vref + +D.ev), .9, 1.1); else if (D.rst) this.res1(s.reset86(D.rst)); else if (D.ft) { FAULTS[+D.ft][2](s); this.toast('고장 주입: ' + esc(FAULTS[+D.ft][0]), 'bad', 2500); } else if (D.rep) { s.repair(); this.toast('모든 고장을 정비했습니다. 86은 직접 리셋하세요.', 'good'); } else if (D.end) this.finish(true); this.drain(); this.nums(); };
+    $('#body').addEventListener('input', e => { const t = e.target, s = this.sim; if (!s) return; if (t.id === 'mwr') s.g[this.cur].Pset = +t.value; else if (t.id === 'vr') s.g[this.cur].Vref = +t.value; else if (t.dataset.ld) s.fd[t.dataset.ld].P = +t.value; else if (t.dataset.lq) s.fd[t.dataset.lq].Q = +t.value; else if (t.type === 'checkbox') { const l = t.closest('.lk'); l.querySelector('[data-rst]').disabled = [...l.querySelectorAll('input')].some(i => !i.checked); } this.nums(); });
+    addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || (e.target.tagName === 'INPUT' && e.target.type === 'number')) return; const k = e.key.toLowerCase(); if (k === 'escape') { if ($('#tut').classList.contains('on')) this.tut(99); else if ($('#m-book').classList.contains('on')) $('#bk-x').click(); else if (this.sync) $('#sycancel').click(); else if ($('#m-pause').classList.contains('on')) this.pause(false); else if (this.state === 'play') this.pause(); return; } if (this.state !== 'play') return; if (k === 'p') this.pause(!$('#m-pause').classList.contains('on')); else if (!this.running()) return; else if (k === 'b') this.book(); else if (k === 'a') this.ack(); else if (k === 'h') { const b = $('[data-hint]'); if (b) b.click(); } else if ((k === 'c' || k === 'o') && this.sel && this.cur === 'dev') this.op(this.sel, k === 'c' ? 'close' : 'open'); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.running()) this.pause(); }); addEventListener('resize', () => { this.place(); if (this.state === 'play' && this.iw !== innerWidth) SLD.initView(); this.iw = innerWidth; if (this.state === 'report' && this.rc) this.rc(); if ($('#tut').classList.contains('on')) this.tut(0); }); this.last = performance.now(); requestAnimationFrame(t => this.frame(t));
+  }
+};
+UI.init();
+
+</script>
+</body>
+</html>
