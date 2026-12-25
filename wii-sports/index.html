@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>WII-STYLE SPORTS CLUB</title>
-<meta name="claude:search" content="A bright 3D casual sports game collection played in the browser: ten-pin bowling with full scoring, tennis against a computer rival, a home run derby, three-hole golf with wind and green slopes, and table tennis. Round-headed avatars play in a sunny white and sky-blue club. Works with swipe, mouse or keyboard, and keeps personal bests on the device. Korean interface; a party-style motion sports mini game compilation in the spirit of 2000s console sports games.">
+<title>통통 스포츠 클럽</title>
+<meta name="claude:search" content="Bouncy Sports Club — a bright 3D casual sports game collection played in the browser: ten-pin bowling with full scoring, tennis against a computer rival, a home run derby, three-hole golf with wind and green slopes, and table tennis. Round-headed avatars play in a sunny white and sky-blue club. Works with swipe, mouse or keyboard, and keeps personal bests on the device. Korean interface; a party-style motion sports mini game compilation in the spirit of 2000s console sports games.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#8fd4ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -271,7 +271,7 @@ kbd{font:700 12.5px/1 ui-rounded,system-ui,sans-serif;display:inline-block;paddi
   <div id="shout" class="layer" aria-live="polite"></div>
   <div id="modal" class="layer"></div>
   <div id="wipe" class="layer"><i></i><i></i><span></span></div>
-  <div id="boot" class="layer"><p>스포츠 클럽 문을 여는 중…</p></div>
+  <div id="boot" class="layer"><p>통통 스포츠 클럽 문을 여는 중…</p></div>
 </div>
 <noscript>이 게임은 JavaScript가 켜져 있어야 해요.</noscript>
 <script>
@@ -4196,7 +4196,7 @@ const GLYPHS={
 
 /* ───────── Core: math, game-time scheduler, saved records, input ───────── */
 /* The name on the title screen. Change it here (and in <title>) to rename the game. Capitals, digits and - ! ? & only. */
-const BRAND = { top: 'WII-STYLE', first: 'SPORTS', second: 'CLUB', ko: '스포츠 클럽' };
+const BRAND = { top: 'BOUNCY', first: 'SPORTS', second: 'CLUB', ko: '통통 스포츠 클럽' };
 const TAU = Math.PI * 2, DEG = Math.PI / 180;
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -6190,8 +6190,8 @@ class Rally extends Stage {
     const solve = () => { v.set((land.x - from.x - 0.5 * ax * T * T) / T, (floor - from.y + 0.5 * g * T * T) / T, (land.z - from.z) / T); tn = -from.z / v.z; yn = from.y + v.y * tn - 0.5 * g * tn * tn; };
     solve();
     if (o.net) { v.y = (K.H0 + K.net * 0.55 - from.y + 0.5 * g * tn * tn) / tn; yn = K.H0 + K.net * 0.55; } else for (let i = 0; i < 60 && yn < top + K.clear; i++) { T *= 1.03; solve(); }
-    const b = this.ball; b.seg = { t0: this.now, p: from.clone(), v: v.clone(), ax, g }; b.live = true; b.by = o.by; b.bounces = 0; b.serve = !!o.serve; b.T = T; b.netT = yn < top - 0.01 ? this.now + tn : 0; b.land = land.clone(); b.end = this.now + T;
-    b.good = !b.netT && this.inside(land, o); this.plan = null; this.speedNow = v.length();
+    const b = this.ball; b.seg = { t0: this.now, p: from.clone(), v: v.clone(), ax, g }; b.live = true; b.by = o.by; b.bounces = 0; b.serve = !!o.serve; b.box = o.box; b.T = T; b.netT = yn < top - 0.01 ? this.now + tn : 0; b.land = land.clone(); b.end = this.now + T;
+    b.good = !b.netT && this.inside(land, { by: b.by, serve: b.serve, box: b.box }); this.plan = null; this.speedNow = v.length();
     if (b.good) {
       // after the bounce: where and when the receiver should meet it
       const vy = -(v.y - g * T), up = vy * K.e, kx = K.kz * (1 + (o.top || 0) * 0.12), d = clamp(up / K.g * 1.02, K.wait[0], K.wait[1]);
@@ -6201,15 +6201,25 @@ class Rally extends Stage {
     }
   }
   inside(p, o) {
-    const K = this.K, r = K.r * 0.9; if (Math.abs(p.x) > K.HW + r || Math.abs(p.z) > K.HL + r) return false;
+    // a ball that touches the line is in (the full ball radius counts) and it has to come down on the receiver's half
+    const K = this.K, r = K.r; if (Math.abs(p.x) > K.HW + r || Math.abs(p.z) > K.HL + r) return false;
+    if (o.by === 0 ? p.z > 0 : p.z < 0) return false;
     if (o.serve && K.SL && (Math.abs(p.z) > K.SL + r || p.x * o.box < -r)) return false; return true;
   }
   bounce() {
-    const K = this.K, b = this.ball, p = this.ballAt(b.end, v3()); p.y = K.H0 + K.r; b.bounces++;
-    audio.play(K.sfx.bounce, { v: clamp(this.speedNow / K.fast, 0.35, 1), pan: clamp(p.x / K.HW * 0.4, -0.6, 0.6) });
-    this.mark.position.set(p.x, K.H0 + 0.008 * K.size, p.z); this.mark.tint(b.good ? '#ffffff' : '#ff5a4d'); this.time.tween(0.6, (t) => { this.mark.scale.setScalar(K.r * (1.6 + t * 3.2)); this.mark.fade(1 - t); }, ease.out);
-    this.dust(p);
-    if (b.good) { b.seg = { t0: b.end, p, v: this.next.v, ax: this.next.ax, g: this.next.g }; b.end = Infinity; } else { b.seg = { t0: b.end, p, v: v3(b.seg.v.x * 0.7, Math.abs(b.seg.v.y - b.seg.g * b.T) * K.e, b.seg.v.z * 0.7), ax: 0, g: K.g }; b.end = Infinity; this.point(b.by ? 0 : 1, b.serve ? 'fault' : 'out'); }
+    const K = this.K, b = this.ball, p = this.ballAt(b.end, v3()); b.bounces++;
+    // judge at the place the ball really comes down (the same point the player sees); a ball that touches the line is in
+    const good = !b.netT && this.inside(p, { by: b.by, serve: b.serve, box: b.box }); b.good = good;
+    audio.play(K.sfx.bounce, { v: good ? clamp(this.speedNow / K.fast, 0.35, 1) : 0.35, pan: clamp(p.x / K.HW * 0.4, -0.6, 0.6) });
+    if (good) {
+      p.y = K.H0 + K.r;
+      this.mark.position.set(p.x, K.H0 + 0.008 * K.size, p.z); this.mark.tint('#ffffff'); this.time.tween(0.6, (t) => { this.mark.scale.setScalar(K.r * (1.6 + t * 3.2)); this.mark.fade(1 - t); }, ease.out);
+      this.dust(p);
+      b.seg = { t0: b.end, p, v: this.next.v, ax: this.next.ax, g: this.next.g }; b.end = Infinity;
+    } else {
+      // off the table: the ball does not bounce in mid-air, it keeps falling to the floor and the call is made
+      b.end = Infinity; this.point(b.by ? 0 : 1, b.serve ? 'fault' : 'out');
+    }
   }
   dust() {}
 
@@ -6274,7 +6284,7 @@ class Rally extends Stage {
     const K = this.K, P = this.foe, f = this.level, p = this.ballAt(this.now, v3()); this.rallies++;
     const strain = P.strain || 0, fast = clamp((this.speedNow / K.fast) - 0.75), err = lerp(K.ai.err[0], K.ai.err[1], f) + strain * lerp(K.ai.strain[0], K.ai.strain[1], f) + fast * 0.13 * (1 - f * 0.6), miss = Math.random() < err, loose = this.lastQ <= 1 ? 1 : 0, near = Math.min(1.05, lerp(0.38, 0.98, f) * rnd(0.6, 1) * (1 + loose * 0.25)), away = Math.random() < lerp(0.45, 0.85, f);
     let x = clamp((away ? (this.me.x > 0 ? -1 : 1) : rnd(-1, 1)) * near, -1, 1) * (K.HW - K.ai.margin); if (f < 0.5 && Math.abs(x - this.me.x) > K.ai.kind) x = this.me.x + Math.sign(x - this.me.x) * K.ai.kind; x = clamp(x, -K.HW + K.ai.margin, K.HW - K.ai.margin);
-    let z = K.HL * rnd(K.ai.depth[0], K.ai.depth[1]), net = false; if (miss) { const k = Math.random(); if (k < 0.4) net = true; else if (k < 0.75) z = K.HL + rnd(0.05, 0.12) * K.HL; else x = Math.sign(x || 1) * (K.HW * rnd(1.08, 1.2)); }
+    let z = K.HL * rnd(K.ai.depth[0], K.ai.depth[1]), net = false; if (miss) { const k = Math.random(); if (k < 0.4) net = true; else if (k < 0.75) z = K.HL * rnd(1.08, 1.22); else x = Math.sign(x || 1) * (K.HW * rnd(1.12, 1.3)); }
     const high = !miss && Math.random() < K.ai.lob * (1 + strain), T = lerp(K.ai.T[0], K.ai.T[1], f) * (1 + strain * 0.18) * (1 - loose * K.punish * f) * (1 - Math.min(0.16, this.rallies * 0.01)) * rnd(0.95, 1.06) * (high ? K.ai.lobT : 1);
     this.launch(p, v3(x, 0, z), T, { by: 1, net, top: high ? 0 : 0.25, curve: K.ai.curve * rnd(-1, 1) * f }); audio.play(K.sfx.hit, { v: 0.62, pan: clamp(p.x / K.HW * 0.3, -0.4, 0.4) }); this.trail.clear(); this.trail.color('#ffffff'); void pl;
   }
@@ -6285,20 +6295,25 @@ class Rally extends Stage {
   /* ── points ── */
   point(who, why) {
     if (this.phase !== 'rally' && this.phase !== 'serve' && this.phase !== 'served') return; const K = this.K, B = this.ball;
-    if (why === 'fault' && K.SL && !this.second) { this.second = true; this.phase = 'dead'; ui.shout('FAULT', { tone: 'grey', calm: true, hold: 0.8, sub: '세컨드 서브' }); audio.play('miss'); this.time.after(1.25, () => this.serveSetup()); return; }
+    if (why === 'fault') this.faultCount = (this.faultCount || 0) + 1;
+    // two-serve sports (tennis) replay the serve after the first fault; table tennis has a single serve, so one fault ends the point
+    if (why === 'fault' && K.SL && this.faultCount < 2) { this.second = true; this.phase = 'dead'; ui.hint(''); this.ring.hide(); this.meter.classList.remove('on'); ui.shout('FAULT', { tone: 'grey', calm: true, hold: 0.8, sub: '재서브 · 세컨드 서브' }); audio.play('miss'); this.time.after(1.25, () => this.serveSetup()); return; }
     this.phase = 'dead'; ui.hint(''); this.score[who]++; this.showScore(); this.ring.hide(); this.meter.classList.remove('on');
-    const win = who === 0, ace = B.serve && why === 'winner', T = { out: ['OUT', win ? '상대 공이 나갔어요' : '라인을 벗어났어요'], net: ['NET', win ? '상대가 네트에 걸렸어요' : '네트에 걸렸어요'], fault: ['DOUBLE FAULT', ''], winner: [ace ? 'ACE!' : win ? pick(['WINNER!', 'NICE!', 'GREAT!']) : 'POINT', win ? (ace ? '손도 못 댄 서브' : `${this.rallies}번 만에 득점`) : '한 점 내줬어요'] }[why] || ['POINT', ''];
+    const win = who === 0, ace = B.serve && why === 'winner', dbl = !!K.SL && this.faultCount >= 2;
+    const T = why === 'fault'
+      ? (dbl ? ['DOUBLE FAULT', win ? '상대가 서브를 두 번 놓쳤어요' : '더블 폴트 · 상대 득점'] : ['FAULT', win ? '상대 서브 폴트 · 내 득점' : '서브 폴트 · 상대 득점'])
+      : ({ out: ['OUT', win ? '상대 공이 나갔어요' : '라인을 벗어났어요'], net: ['NET', win ? '상대가 네트에 걸렸어요' : '네트에 걸렸어요'], winner: [ace ? 'ACE!' : win ? pick(['WINNER!', 'NICE!', 'GREAT!']) : 'POINT', win ? (ace ? '손도 못 댄 서브' : `${this.rallies}번 만에 득점`) : '한 점 내줬어요'] }[why] || ['POINT', '']);
     ui.shout(T[0], { tone: win ? (ace || this.stats.last === 'p' ? 'gold' : 'mint') : 'coral', calm: !win || why !== 'winner', sub: T[1], hold: 1.05 });
     if (win) { this.stats.winners++; if (ace) this.stats.aces++; audio.play('point'); this.cheer(ace || this.rallies > 7 ? 1 : 0.55); this.me.av.play(MOVES.fist); this.foe.av.play(MOVES.slump); buzz(25); } else { audio.play('aww', { v: 0.5 }); this.me.av.play(MOVES.slump); this.foe.av.play(MOVES.fist); }
     const [a, b] = this.score, n = K.to, lead = Math.max(a, b), over = lead >= n && (!K.deuce || Math.abs(a - b) >= 2); this.comment(win, why, over);
     if (over) { this.time.after(1.3, () => this.end(a > b)); return; }
-    this.time.after(1.55, () => { this.served = (this.served || 0) + 1; this.server = K.deuce && a >= n - 1 && b >= n - 1 ? (a + b) % 2 : ((this.served / K.turn) | 0) % 2; this.second = false; this.rallies = 0; this.serveSetup(); });
+    this.time.after(1.55, () => { this.served = (this.served || 0) + 1; this.server = K.deuce && a >= n - 1 && b >= n - 1 ? (a + b) % 2 : ((this.served / K.turn) | 0) % 2; this.second = false; this.faultCount = 0; this.rallies = 0; this.serveSetup(); });
   }
   comment(win, why, over) {
     if (over) return; const [a, b] = this.score, n = this.K.to;
     if (a === n - 1 && b < n - 1) ui.cast('매치 포인트! 한 점이면 승리합니다!'); else if (b === n - 1 && a < n - 1) ui.cast('상대의 매치 포인트, 집중해야 합니다!'); else if (this.rallies > 8) ui.cast(`${this.rallies}번이나 주고받은 명승부!`); else if (win) ui.cast(pick(['빈 곳을 정확히 찔렀어요!', '흐름이 좋습니다!', '관중석이 들썩입니다!'])); else ui.cast(why === 'winner' ? pick(['상대가 날카로웠어요.', '한 발 먼저 움직여 봅시다.']) : pick(['괜찮아요, 다음 공이 있습니다.', '타이밍을 조금만 더 맞춰 볼까요?']));
   }
-  begin() { this.playing = true; this.server = 0; this.served = 0; this.showScore(); audio.crowd(this.K.murmur); this.serveSetup(); ui.cast(`Lv.${1 + Math.round(this.skill)} ${this.foeName} 선수와 ${this.K.to}점 선취 경기!`); }
+  begin() { this.playing = true; this.server = 0; this.served = 0; this.second = false; this.faultCount = 0; this.showScore(); audio.crowd(this.K.murmur); this.serveSetup(); ui.cast(`Lv.${1 + Math.round(this.skill)} ${this.foeName} 선수와 ${this.K.to}점 선취 경기!`); }
   serveSetup() {
     const me = this.server === 0; this.phase = me ? 'serve' : 'foeserve'; this.toss = null; this.plan = null; this.me.plan = this.foe.plan = null; this.ball.live = false; this.rallies = 0; this.trail.clear(); this.showScore(); this.pressed = false; this.dir = 0;
     this.placeServe(me); if (!me) { this.time.after(1.0, () => this.foeServe()); ui.hint(''); } else ui.hint(this.K.serveHint);
@@ -6336,7 +6351,7 @@ class Rally extends Stage {
     if (B.live) {
       if (B.netT && this.now >= B.netT) { this.ballAt(B.netT, B.p); B.seg = { t0: B.netT, p: B.p.clone(), v: v3(B.seg.v.x * 0.08, 0.4, -B.seg.v.z * 0.05), ax: 0, g: K.g }; B.netT = 0; B.end = Infinity; audio.play(K.sfx.net); this.netShake = 1; this.point(B.by ? 0 : 1, B.serve ? 'fault' : 'net'); }
       if (this.now >= B.end) this.bounce();
-      this.ballAt(this.now, B.p); const floor = Math.abs(B.p.x) < K.HW * 1.02 && Math.abs(B.p.z) < K.HL * 1.02 ? K.H0 : 0; if (B.p.y < floor + K.r) { if (B.p.y > floor - K.r * 5 || floor === 0) { const s = B.seg, d = this.now - s.t0, vy = s.v.y - s.g * d; if (vy < 0 && this.phase === 'dead') { B.p.y = floor + K.r; B.seg = { t0: this.now, p: B.p.clone(), v: v3((s.v.x) * 0.72, Math.max(0, -vy * 0.58), s.v.z * 0.72), ax: 0, g: s.g }; } } }
+      this.ballAt(this.now, B.p); const floor = Math.abs(B.p.x) <= K.HW + K.r && Math.abs(B.p.z) <= K.HL + K.r && (B.by === 0 ? B.p.z <= 0 : B.p.z >= 0) ? K.H0 : 0; if (B.p.y < floor + K.r) { if (B.p.y > floor - K.r * 5 || floor === 0) { const s = B.seg, d = this.now - s.t0, vy = s.v.y - s.g * d; if (vy < 0 && this.phase === 'dead') { B.p.y = floor + K.r; B.seg = { t0: this.now, p: B.p.clone(), v: v3((s.v.x) * 0.72, Math.max(0, -vy * 0.58), s.v.z * 0.72), ax: 0, g: s.g }; } } }
       m.visible = true; m.position.copy(B.p); m.rotation.x += dt * 14; m.rotation.z += dt * 6; this.trail.push(B.p, this.camera);
       const pl = this.plan;
       if (pl && this.phase !== 'dead') {
