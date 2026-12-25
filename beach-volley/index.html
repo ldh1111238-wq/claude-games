@@ -148,6 +148,8 @@ body.twoP #p2note{display:block;}
 .tip-line{margin-top:11px; font-size:11.5px; font-weight:800; color:#43708a; line-height:1.5;}
 .tip-line b{color:#e04a63;}
 .tip-line .pc{display:none;}
+.rotate-tip{display:none; margin-top:8px; font-size:11.5px; font-weight:800; color:#0a7897; background:#d7f5fb; border-radius:12px; padding:6px 9px;}
+@media (orientation: portrait){ .rotate-tip{display:block;} }
 body.pc .tip-line .pc{display:inline;} body.pc .tip-line .mob{display:none;}
 .pause-title,.end-title{margin:2px 0 0; font-size:clamp(25px, 6.6vw, 36px); font-weight:900; letter-spacing:-.03em; color:#0b6fb8;}
 .end-title.win{color:#e8465f;}
@@ -244,11 +246,12 @@ body.pc .tip-line .pc{display:inline;} body.pc .tip-line .mob{display:none;}
         </div>
         <label class="chk" for="chkShades"><input type="checkbox" id="chkShades"><span>🕶 선글라스</span></label>
       </div>
-      <div id="p2note">2P 한 화면 — 왼쪽 절반 드래그 = 댕구 / 오른쪽 절반 드래그 = 토수 · A·D+W = 댕구, ←·→+↑ = 토수</div>
+      <div class="rotate-tip">📱 가로로 돌리면 코트가 더 크고 시원해요!</div>
+      <div id="p2note">2P 한 화면 — 왼쪽 드래그 = 댕구 / 오른쪽 드래그 = 토수 · 댕구 A·D 이동·W 점프·S 스파이크/다이빙 · 토수 ←·→ 이동·↑ 점프·↓ 스파이크/다이빙</div>
       <button id="btnStart" class="btn-start">🏐 플레이!</button>
       <div class="tip-line">
-        <span class="mob"><b>코트를 드래그</b>해 이동 · <b>큰 버튼</b>으로 점프 &amp; 스파이크!</span>
-        <span class="pc"><b>←/→ 또는 A/D</b> 이동 · <b>Space</b>(또는 ↑/W) 점프·스파이크 · 마우스 드래그도 OK!</span>
+        <span class="mob"><b>코트 드래그</b> 이동 · <b>큰 버튼</b> = 제자리 점프 / 이동 중 다이빙 / 공중 스파이크!</span>
+        <span class="pc"><b>←/→·A/D</b> 이동 · <b>↑/W/Space</b> 점프 · <b>↓/S</b> 다이빙(지상)·스파이크(공중) · 마우스 드래그도 OK!</span>
       </div>
     </div>
   </div>
@@ -325,17 +328,25 @@ const NET_BAR_R = 9;        // 네트 윗봉(상단 밴드) 반지름
 const BALL_R = 17;
 const GRAV_BALL = 1500;
 const GRAV_P = 2600;
-const JUMP_V = -1238;       // 점프 정점 ≈ 295px (체공 ≈ 0.95s)
-const MOVE = 430;           // 기본 이동 속도 (×hs)
-const BODY_R = 34;
-const HIT_OFF = 52;         // 몸통 중심 = 발에서 52 위
-const REACH_X = 92;         // 자동 리시브 가로 반경 (관대!)
-const REACH_AIR_X = 86;     // 공중 히트 가로 반경
-const SPIKE_ZONE_Y = GY - 152;
+const JUMP_V = -1130;       // 점프 정점 ≈ 245px (체공 ≈ 0.87s)
+const MOVE = 900;           // 기본 이동 속도 (×hs)
+// ── 피카츄 배구식 순수 물리 타격 판정 (캐릭터 스케일에 맞춘 몸통 타원) ──
+const PSCALE = 0.70;        // 캐릭터 스케일 (기존의 0.7배, 아담하게)
+const BODY_CY = 42;         // 몸통 판정 중심 높이 (발에서 위로)
+const BODY_RX = 29;         // 몸통 판정 가로 반지름
+const BODY_RY = 43;         // 몸통 판정 세로 반지름
+const DIVE_CY = 22, DIVE_RX = 46, DIVE_RY = 22;   // 다이빙 중 낮고 넓은 판정
+const DIVE_TIME = 0.28, DIVE_SPEED = 950, DIVE_RECOVER = 0.2;
+const SPIKE_WINDOW = 0.26;  // 공중에서 스파이크 버튼 유효 시간
+const SPIKE_REACH = 26;     // 스파이크 판정 여유 (몸통 판정 + 여유)
+const BOUNCE_E = 0.62;      // 몸통 탄성 계수
+const BOUNCE_TAN = 0.5;     // 접선(미끄러짐) 성분 유지율
+const BOUNCE_MIN = 520;     // 몸통에 맞았을 때 최소 튕김 속도
+const PLAYER_VEL_K = 0.55;  // 플레이어 속도가 공에 전해지는 비율 (지상)
 const AI_CFG = {
-  easy:   { speed: 235, react: 0.30, spikeP: 0.10, missP: 0.24, aim: 'human', serveDelay: 1.15 },
-  normal: { speed: 345, react: 0.17, spikeP: 0.34, missP: 0.07, aim: 'any',   serveDelay: 0.85 },
-  hard:   { speed: 455, react: 0.07, spikeP: 0.58, missP: 0.0,  aim: 'away',  serveDelay: 0.6  },
+  easy:   { speed: 480, react: 0.28, spikeP: 0.10, missP: 0.30, jumpP: 0.60, aim: 'near', serveDelay: 1.15 },
+  normal: { speed: 720, react: 0.15, spikeP: 0.36, missP: 0.08, jumpP: 0.84, aim: 'any',  serveDelay: 0.85 },
+  hard:   { speed: 950, react: 0.06, spikeP: 0.62, missP: 0.0,  jumpP: 0.97, aim: 'away', serveDelay: 0.6  },
 };
 
 let netX = 580;
@@ -354,18 +365,16 @@ let slowmo = 0, slowmoDur = 0.3;
 let pointT = 0, pointWinner = 0, pointReason = '', pointGo = false;
 let rallyT = 0, rallyHits = 0, maxRally = 0;
 let serveClock = 0, serveDelay = 0, serveAuto = 0;
-let goldenSlowCd = 0;
-let goldenRing = [false, false];
-let goldenSeen = [false, false];
+let goldenRing = [false, false];   // 공중 스파이크 사거리 표시 (보조·보정 없음)
 let netPing = 0, netPingX = 0;
 let tutorialT = 0;
 let frozen = false;
-let matchStats = { rallies: 0, spikes: 0, golden: 0, dragMoves: 0 };
+let matchStats = { rallies: 0, spikes: 0, dives: 0, dragMoves: 0 };
 
 const counter = {
-  hits: 0, bumps: 0, sets: 0, spikes: 0, spikeHits: 0, serves: 0, autoBumps: 0, diveBumps: 0,
+  hits: 0, bumps: 0, spikes: 0, spikeHits: 0, serves: 0, diveSaves: 0, dives: 0, bodyHits: 0, whiffs: 0,
   netCrossings: 0, netHits: 0, netTops: 0, points: 0, matches: 0, hitstops: 0, lastHitstopMs: 0,
-  jumps: 0, assistSpikes: 0, goldenActivations: 0, dragInputs: 0, dragMoves: 0, landings: [], pointsLog: [], events: [],
+  jumps: 0, dragInputs: 0, dragMoves: 0, landings: [], pointsLog: [], events: [],
 };
 function logEvent(type, data) {
   counter.events.push(Object.assign({ t: r2(time), type }, data || {}));
@@ -373,7 +382,7 @@ function logEvent(type, data) {
 }
 
 const ball = {
-  x: 0, y: 0, vx: 0, vy: 0, r: BALL_R, rot: 0, spin: 0, fire: 0, trail: [],
+  x: 0, y: 0, vx: 0, vy: 0, r: BALL_R, rot: 0, spin: 0, fire: 0, red: 0, trail: [],
   touchedSide: -1, lastKind: '', lastHitter: -1, held: false, onGround: false, dead: false,
 };
 
@@ -381,7 +390,9 @@ function makePlayer(side) {
   return {
     side, x: 0, y: GY, vx: 0, vy: 0, onGround: true, facing: side === 0 ? 1 : -1,
     hitLock: 0, hitKind: '', hitAnim: 0, anim: 0,
-    squash: 0, jumpBuf: 0, assistSpike: 0, assistX: null,
+    squash: 0, jumpBuf: 0,
+    spikeT: 0, spikeDir: 0,              // 공중 스파이크 입력 창 / 방향(+1 직진, −1 대각선, 0 아래 찌르기)
+    diveT: 0, diveDir: side === 0 ? 1 : -1, diveHit: false, recoverT: 0,
     blink: 0, blinkT: rand(1.2, 3.4), runPhase: 0, idleT: rand(0, 3),
     spikeFlash: 0, cheekT: 0, sweatT: 0, cheer: 0, droop: 0, expr: 'focus', exprT: 0,
     earSway: 0, earV: 0, landT: 0, glow: 0,
@@ -389,18 +400,18 @@ function makePlayer(side) {
     dragTarget: null, dragId: null,
     // keyboard
     kLeft: false, kRight: false,
-    ai: { targetX: 0, reactT: 0, spikeT: 0, spikeCool: 0, missX: 0, willMiss: false, think: 0, serveT: 0 },
+    ai: { targetX: 0, reactT: 0, spikeCool: 0, jumpCool: 0, missX: 0, willMiss: false, missDir: 1, missAmt: 0, wasIncoming: false, wantJump: false, think: 0, serveT: 0 },
   };
 }
 const players = [makePlayer(0), makePlayer(1)];
 const inputs = { p1: { left: false, right: false }, p2: { left: false, right: false } };
 
 function sideOf(x) { return x < netX ? 0 : 1; }
-function courtMin(side) { return side === 0 ? 34 : netX + 44; }
-function courtMax(side) { return side === 0 ? netX - 44 : view.W - 34; }
+function courtMin(side) { return side === 0 ? 30 : netX + 30; }
+function courtMax(side) { return side === 0 ? netX - 30 : view.W - 30; }
 function playerMin(side) { return courtMin(side); }
-function playerMax(side) { return side === 0 ? netX - 40 : view.W - 34; }
-function isHuman(side) { return side === 0 || settings.twoPlayer; }
+function playerMax(side) { return courtMax(side); }
+function isHuman(side) { return side === 0 || settings.twoPlayer; }function isHuman(side) { return side === 0 || settings.twoPlayer; }
 
 // ═══════════════════════════ sound (Web Audio 합성) ═══════════════════════════
 const Sound = (() => {
@@ -474,6 +485,8 @@ const Sound = (() => {
     net() { tone('triangle', 170, 105, 0.14, 0.3); noise(0.12, 0.22, 'lowpass', 520, 240, 0.6); },
     netTop() { tone('triangle', 560, 380, 0.1, 0.22); noise(0.05, 0.12, 'bandpass', 1400, 800, 0.9); },
     sand() { noise(0.22, 0.26, 'lowpass', 1000, 300, 0.5); tone('sine', 120, 70, 0.12, 0.16); },
+    dive() { noise(0.2, 0.22, 'bandpass', 1500, 320, 1.2); tone('sine', 430, 170, 0.14, 0.1); },
+    swish() { noise(0.12, 0.16, 'highpass', 1200, 2600, 0.7); },
     golden() { tone('sine', 1046, 1046, 0.09, 0.14); tone('sine', 1568, 1568, 0.12, 0.12, 0.06); },
     point() { tone('triangle', 523, 523, 0.11, 0.2); tone('triangle', 659, 659, 0.11, 0.2, 0.09); tone('triangle', 784, 784, 0.2, 0.22, 0.18); },
     win() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone('triangle', f, f, 0.24, 0.22, i * 0.11)); tone('sine', 1318, 1568, 0.5, 0.14, 0.56); },
@@ -904,9 +917,9 @@ function buildBackground() {
     g.strokeStyle = 'rgba(255,255,255,.82)'; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
     g.strokeStyle = 'rgba(255,220,130,.75)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0, y0 - 1.2); g.lineTo(x1, y1 - 1.2); g.stroke();
   }
-  const L0 = 30, R0 = W - 30, baseY = GY + 58;
-  rope(L0, GY - 6, L0 + 6, baseY); rope(L0 + 6, baseY, netX - 40, baseY);
-  rope(R0, GY - 6, R0 - 6, baseY); rope(R0 - 6, baseY, netX + 40, baseY);
+  const L0 = 24, R0 = W - 24, baseY = GY + 58;
+  rope(L0, GY - 6, L0 + 6, baseY); rope(L0 + 6, baseY, netX - 30, baseY);
+  rope(R0, GY - 6, R0 - 6, baseY); rope(R0 - 6, baseY, netX + 30, baseY);
 
   // ── beach décor row near shore
   const dy = GY - 42;
@@ -1223,7 +1236,16 @@ function drawBall(c, t) {
   if (b.trail.length > 1) {
     for (let i = 1; i < b.trail.length; i++) {
       const fade = i / b.trail.length, pt = b.trail[i];
-      if (b.fire > 0 || pt.fire) {
+      if (pt.red) {
+        // 스파이크 빨간 잔상
+        c.save(); c.globalCompositeOperation = 'lighter';
+        const rr = b.r * (0.5 + fade * 0.85);
+        c.globalAlpha = 0.55 * fade; c.fillStyle = 'rgba(255,60,40,.95)';
+        c.beginPath(); c.arc(pt.x, pt.y, rr, 0, TAU); c.fill();
+        c.globalAlpha = 0.8 * fade; c.fillStyle = 'rgba(255,214,150,.9)';
+        c.beginPath(); c.arc(pt.x, pt.y, rr * 0.45, 0, TAU); c.fill();
+        c.restore();
+      } else if (b.fire > 0 || pt.fire) {
         c.save(); c.globalCompositeOperation = 'lighter';
         const rr = b.r * (0.45 + fade * 0.85) + Math.sin(t * 30 + i) * 1.5;
         c.globalAlpha = 0.5 * fade;
@@ -1353,7 +1375,7 @@ function drawDog(c, p, t) {
   const bob = moving ? -Math.abs(Math.sin(ph)) * 3 : Math.sin(p.anim * 2.4) * 1.1;
   const hitK = p.hitAnim > 0 ? clamp(p.hitAnim / 0.26, 0, 1) : 0;
   const kind = p.hitKind;
-  const spiky = p.spikeFlash > 0 || (p.assistSpike > 0 && air);
+  const spiky = p.spikeFlash > 0 || (p.spikeT > 0 && air);
   const cheer = p.cheer > 0;
   const droop = p.droop > 0;
   const expr = p.expr;
@@ -1541,7 +1563,7 @@ function drawRabbit(c, p, t) {
   const bob = moving ? -Math.abs(Math.sin(ph)) * 3 : Math.sin(p.anim * 2.4 + 1.1) * 1.1;
   const hitK = p.hitAnim > 0 ? clamp(p.hitAnim / 0.26, 0, 1) : 0;
   const kind = p.hitKind;
-  const spiky = p.spikeFlash > 0 || (p.assistSpike > 0 && air);
+  const spiky = p.spikeFlash > 0 || (p.spikeT > 0 && air);
   const cheer = p.cheer > 0;
   const droop = p.droop > 0;
   const expr = p.expr;
@@ -1728,16 +1750,27 @@ function drawPlayers(c, t) {
   for (const p of players) {
     const h = GY - p.y;
     const k = clamp(1 - h / 400, 0.34, 1);
+    const dv = p.diveT > 0;
     c.fillStyle = 'rgba(95,62,28,' + (0.25 * k) + ')';
-    c.beginPath(); c.ellipse(p.x + 3, GY + 6, 35 * k, 9 * k, 0, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(p.x + 3 + (dv ? p.diveDir * 18 : 0), GY + 6, (dv ? 46 : 24) * k, 8 * k, 0, 0, TAU); c.fill();
     c.fillStyle = 'rgba(70,45,20,' + (0.15 * k) + ')';
-    c.beginPath(); c.ellipse(p.x + 1, GY + 6, 20 * k, 5 * k, 0, 0, TAU); c.fill();
+    c.beginPath(); c.ellipse(p.x + 1 + (dv ? p.diveDir * 18 : 0), GY + 6, (dv ? 28 : 13) * k, 4.5 * k, 0, 0, TAU); c.fill();
   }
   for (const p of players) {
     c.save();
+    if (p.diveT > 0) {
+      // 다이빙 자세: 몸을 눕혀 날아가는 방향으로 미끄러진다
+      c.translate(p.x, GY - 2);
+      c.scale(p.facing, 1);
+      c.rotate(p.diveDir * p.facing * 1.22);
+      c.scale(PSCALE, PSCALE);
+      if (p.side === 0) drawDog(c, p, t); else drawRabbit(c, p, t);
+      c.restore();
+      continue;
+    }
     c.translate(p.x, p.y);
-    let sx = 1, sy = 1;
-    if (p.squash > 0) { const q = clamp(p.squash / 0.16, 0, 1); sy = 1 - 0.15 * q; sx = 1 + 0.11 * q; }
+    let sx = PSCALE, sy = PSCALE;
+    if (p.squash > 0) { const q = clamp(p.squash / 0.16, 0, 1); sy = PSCALE * (1 - 0.15 * q); sx = PSCALE * (1 + 0.11 * q); }
     if (!p.onGround) { const q = clamp(Math.abs(p.vy) / 1400, 0, 1); sy *= 1 + 0.045 * q; sx *= 1 - 0.03 * q; }
     if (p.cheer > 0) c.translate(0, -Math.abs(Math.sin(t * 9 + p.side * 1.3)) * 26 * Math.min(1, p.cheer * 1.6));
     if (p.droop > 0) c.translate(0, 4);
@@ -1869,7 +1902,8 @@ function drawLandingMarker(c, t) {
   if (ball.vy <= 0) return;
   const side = sideOf(ball.x);
   if (!isHuman(side)) return;
-  const dy = (GY - BALL_R) - ball.y;
+  // 서서 받을 때 몸통 윗면에 닿는 높이 → 그 높이를 지나는 x 지점을 표시
+  const dy = (GY - (BODY_CY + BODY_RY + ball.r * 0.85)) - ball.y;
   const disc = ball.vy * ball.vy + 2 * GRAV_BALL * dy;
   if (disc < 0) return;
   const tt = (-ball.vy + Math.sqrt(disc)) / GRAV_BALL;
@@ -2021,8 +2055,8 @@ const el = {
 
 // ═══════════════════════════ helpers ═══════════════════════════
 const DRAG_SPEED = 1500;
-function homeX(side) { return side === 0 ? netX - (netX - 34) * 0.56 : netX + (view.W - 34 - netX) * 0.56; }
-function oppRange(side) { return side === 0 ? [netX + 62, view.W - 62] : [62, netX - 62]; }
+function homeX(side) { return side === 0 ? netX - (netX - 30) * 0.52 : netX + (view.W - 30 - netX) * 0.52; }
+function oppRange(side) { return side === 0 ? [netX + 46, view.W - 46] : [46, netX - 46]; }
 
 let hintUntil = -1;
 function setHint(html, dur) {
@@ -2063,7 +2097,8 @@ function updateHud() {
 
 let lastBtnSig = '';
 function updateButtons(force) {
-  const sig = state + '|' + server + '|' + goldenRing[0] + ',' + goldenRing[1] + '|' + settings.twoPlayer + '|' + score[0] + ':' + score[1];
+  const sig = state + '|' + server + '|' + goldenRing[0] + ',' + goldenRing[1] + '|' + settings.twoPlayer + '|' + score[0] + ':' + score[1]
+    + '|' + players[0].onGround + (players[0].diveT > 0) + moveDir(players[0]) + '|' + players[1].onGround + (players[1].diveT > 0) + moveDir(players[1]);
   if (!force && sig === lastBtnSig) return;
   lastBtnSig = sig;
   const playing = state === 'serve' || state === 'rally' || state === 'point';
@@ -2073,10 +2108,13 @@ function updateButtons(force) {
     btn.classList.toggle('off', !show);
     if (!show) return;
     const isServe = state === 'serve' && server === side;
+    const pl = players[side];
+    const inAir = state === 'rally' && !pl.onGround;
+    const moving = state === 'rally' && pl.onGround && moveDir(pl) !== 0;
     btn.classList.toggle('serve', isServe);
-    btn.classList.toggle('spike', !isServe && goldenRing[side]);
-    txt.textContent = isServe ? '서브!' : goldenRing[side] ? '스파이크!' : '점프!';
-    ico.textContent = isServe ? '🏐' : goldenRing[side] ? '💥' : '🏐';
+    btn.classList.toggle('spike', !isServe && (inAir || goldenRing[side]));
+    txt.textContent = isServe ? '서브!' : inAir ? '스파이크!' : moving ? '다이빙!' : '점프!';
+    ico.textContent = isServe ? '🏐' : inAir ? '💥' : moving ? '🤿' : '🏐';
   };
   setBtn(el.actionBtn, el.actTxt, el.actIco, 0);
   setBtn(el.actionBtn2, el.actTxt2, el.actionBtn2.querySelector('.ico'), 1);
@@ -2088,9 +2126,10 @@ let matchOver = false;
 function resetPlayer(p, x) {
   p.x = x; p.y = GY; p.vx = 0; p.vy = 0; p.onGround = true;
   p.dragTarget = null; p.dragId = null;
-  p.hitAnim = 0; p.hitKind = ''; p.spikeFlash = 0; p.assistSpike = 0; p.squash = 0;
+  p.hitAnim = 0; p.hitKind = ''; p.spikeFlash = 0; p.squash = 0;
+  p.spikeT = 0; p.spikeDir = 0; p.diveT = 0; p.diveDir = p.side === 0 ? 1 : -1; p.diveHit = false; p.recoverT = 0;
   p.cheer = 0; p.droop = 0; p.expr = 'focus'; p.exprT = 0; p.sweatT = 0; p.hitLock = 0;
-  p.ai.targetX = x; p.ai.reactT = 0; p.ai.spikeCool = 0; p.ai.willMiss = false; p.ai.wasIncoming = false; p.ai.serveT = 0;
+  p.ai.targetX = x; p.ai.reactT = 0; p.ai.spikeCool = 0; p.ai.jumpCool = 0; p.ai.willMiss = false; p.ai.wasIncoming = false; p.ai.serveT = 0; p.ai.wantJump = false;
 }
 
 function resetAttract() {
@@ -2111,7 +2150,7 @@ function setupServe(side) {
   const cfg = AI_CFG[settings.diff] || AI_CFG.easy;
   serveClock = 0;
   serveDelay = isHuman(side) ? 0 : cfg.serveDelay;
-  serveAuto = 4.8;
+  serveAuto = settings.twoPlayer ? 1e9 : 4.8;   // 2P는 자동 서브 없이 수동 서브
   const p = players[side], o = players[1 - side];
   const spanX = side === 0 ? (netX - 34) : (view.W - 34 - netX);
   resetPlayer(p, side === 0 ? netX - spanX * 0.70 : netX + spanX * 0.70);
@@ -2120,16 +2159,16 @@ function setupServe(side) {
   resetPlayer(o, 1 - side === 0 ? netX - osp * 0.56 : netX + osp * 0.56);
   o.expr = 'focus';
   p.ai.serveT = 0;
-  ball.held = true; ball.dead = false; ball.onGround = false; ball.fire = 0; ball.trail.length = 0; ball.spin = 0;
+  ball.held = true; ball.dead = false; ball.onGround = false; ball.fire = 0; ball.red = 0; ball.trail.length = 0; ball.spin = 0;
   ball.touchedSide = side; ball.lastKind = ''; ball.lastHitter = side;
-  ball.x = p.x + p.facing * 30; ball.y = GY - 104; ball.vx = 0; ball.vy = 0; ball.rot = 0;
-  rallyHits = 0; rallyT = 0; goldenRing = [false, false]; goldenSeen = [false, false]; goldenSlowCd = 0;
+  ball.x = p.x + p.facing * 26; ball.y = GY - 104; ball.vx = 0; ball.vy = 0; ball.rot = 0;
+  rallyHits = 0; rallyT = 0; goldenRing = [false, false];
   hitstop = 0;
   if (state === 'serve' && isHuman(side)) {
-    if (settings.twoPlayer) setHint('🏐 <b>' + NAMES[side] + '</b> 차례! 점프 버튼을 탭하면 서브!', 5);
-    else setHint('🏐 <b>버튼</b>을 탭하면 서브! 코트를 <b>드래그</b>하면 이동해요', 5);
+    if (settings.twoPlayer) setHint('🏐 <b>' + NAMES[side] + '</b> 차례! <b>점프 버튼</b>을 탭하면 서브!', 5);
+    else setHint('🏐 <b>버튼</b>을 탭하면 서브! 코트를 <b>드래그</b>해 이동하세요', 5);
   } else if (!isHuman(side)) {
-    if (!settings.twoPlayer) setHint('토수가 서브해요! 공 아래로 <b>드래그</b>해서 받아내세요', 3.2);
+    if (!settings.twoPlayer) setHint('토수가 서브해요! 공 아래로 <b>이동</b>해서 받아내세요', 3.2);
   }
   updateHud(); updateButtons(true);
 }
@@ -2140,14 +2179,15 @@ function resetPositions() {
 
 function startMatch() {
   hitstop = 0; shake = 0; flash = 0; slowmo = 0; matchOver = false; pointGo = false;
-  score = [0, 0]; rallyHits = 0; maxRally = 0; goldenSeen = [false, false];
-  matchStats = { rallies: 0, spikes: 0, golden: 0, dragMoves: 0 };
+  score = [0, 0]; rallyHits = 0; maxRally = 0;
+  matchStats = { rallies: 0, spikes: 0, dives: 0, dragMoves: 0 };
   counter.landings.length = 0; counter.pointsLog.length = 0;
   el.titleOverlay.classList.add('hidden'); el.pauseOverlay.classList.add('hidden'); el.endOverlay.classList.add('hidden');
   document.body.classList.add('playing');
   Sound.unlock(); Sound.click();
   resetPositions();
   setupServe(0);
+  if (view.cw < view.ch) setHint('📱 가로로 돌리면 코트가 더 크고 시원해요! <b>버튼</b>을 탭하면 서브!', 5);
   updateHud();
 }
 
@@ -2193,7 +2233,7 @@ function endMatch(winner) {
   el.endStats.innerHTML =
     '<span class="stat-chip">최고 랠리 <b>' + maxRally + '회</b></span>' +
     '<span class="stat-chip">스파이크 <b>' + matchStats.spikes + '개</b></span>' +
-    '<span class="stat-chip">골든 찬스 <b>' + counter.goldenActivations + '번</b></span>';
+    '<span class="stat-chip">다이빙 캐치 <b>' + counter.diveSaves + '번</b></span>';
   el.endOverlay.classList.remove('hidden');
   document.body.classList.remove('playing');
   const wp = players[winner], lp = players[1 - winner];
@@ -2310,14 +2350,17 @@ window.addEventListener('keydown', (e) => {
   if (settings.twoPlayer) {
     if (code === 'KeyA') inputs.p1.left = true;
     else if (code === 'KeyD') inputs.p1.right = true;
-    else if (code === 'KeyW' || code === 'Space') { pressAction(players[0]); }
+    else if (code === 'KeyW' || code === 'Space') { pressJump(players[0]); }
+    else if (code === 'KeyS') { pressAttack(players[0]); }
     else if (code === 'ArrowLeft') inputs.p2.left = true;
     else if (code === 'ArrowRight') inputs.p2.right = true;
-    else if (code === 'ArrowUp' || code === 'Enter') { pressAction(players[1]); }
+    else if (code === 'ArrowUp') { pressJump(players[1]); }
+    else if (code === 'ArrowDown' || code === 'Enter') { pressAttack(players[1]); }
   } else {
     if (code === 'ArrowLeft' || code === 'KeyA') inputs.p1.left = true;
     else if (code === 'ArrowRight' || code === 'KeyD') inputs.p1.right = true;
-    else if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW' || code === 'Enter') { pressAction(players[0]); }
+    else if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW' || code === 'Enter') { pressJump(players[0]); }
+    else if (code === 'ArrowDown' || code === 'KeyS') { pressAttack(players[0]); }
   }
   if (isGameCode(code)) e.preventDefault();
 });
@@ -2365,21 +2408,22 @@ function arcShot(x0, y0, tx, ty, T, minClear) {
 }
 
 function aimTarget(side, mode) {
-  const a = side === 0 ? netX + 64 : 64, b = side === 0 ? view.W - 64 : netX - 64;
+  const rng = oppRange(side);
+  const a = rng[0], b = rng[1];
   const opp = players[1 - side];
   const mid = (a + b) / 2, half = (b - a) / 2;
-  if (mode === 'human') return clamp(opp.x + rand(-half * 0.34, half * 0.34), a, b);
+  if (mode === 'near') return clamp(opp.x + rand(-half * 0.78, half * 0.78), a, b);
   if (mode === 'away') {
     const oppNearNet = opp.x < mid;
-    let tx = oppNearNet ? rand(mid + half * 0.15, b) : rand(a, mid - half * 0.15);
-    if (Math.abs(tx - opp.x) < half * 0.5) tx = oppNearNet ? b - rand(0, half * 0.15) : a + rand(0, half * 0.15);
+    let tx = oppNearNet ? rand(mid + half * 0.2, b) : rand(a, mid - half * 0.2);
+    if (Math.abs(tx - opp.x) < half * 0.55) tx = oppNearNet ? b - rand(0, half * 0.15) : a + rand(0, half * 0.15);
     return clamp(tx, a, b);
   }
-  return rand(a + half * 0.12, b - half * 0.12);
+  return rand(a + half * 0.08, b - half * 0.08);
 }
 
-function canHit(p) {
-  return state === 'rally' && !ball.dead && !ball.held && ball.touchedSide !== p.side && sideOf(ball.x) === p.side;
+function canTouchBall(p) {
+  return state === 'rally' && !ball.dead && !ball.held && sideOf(ball.x) === p.side;
 }
 
 function startSlowmo(dur) {
@@ -2388,34 +2432,64 @@ function startSlowmo(dur) {
 
 // ═══════════════════════════ actions & hits ═══════════════════════════
 function jump(p) {
-  if (!p.onGround) return false;
+  if (!p.onGround || p.diveT > 0 || p.recoverT > 0) return false;
   p.vy = JUMP_V; p.onGround = false; p.y -= 1.5; p.squash = 0;
   counter.jumps++;
   Sound.jump();
   spawnDust(p.x, GY + 2, 4, '#f5e4bd', 90, 0.6);
+  logEvent('jump', { side: p.side });
   return true;
 }
 
-function pressAction(p) {
+function moveDir(p) {
+  const inp = p.side === 0 ? inputs.p1 : inputs.p2;
+  const d = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+  if (d !== 0) return d;
+  if (p.dragTarget != null) {
+    const dx = p.dragTarget - p.x;
+    if (Math.abs(dx) > 14) return sgn(dx);
+  }
+  return 0;
+}
+
+function doPlayerAction(p) {   // 원버튼: 공중=스파이크 / 지상 이동 중=다이빙 / 제자리=점프
+  if (p.diveT > 0 || p.recoverT > 0) return;
+  if (!p.onGround) { startSpike(p); return; }
+  const dir = moveDir(p);
+  if (dir !== 0) startDive(p, dir); else jump(p);
+}
+
+function pressAction(p) {      // 모바일 큰 버튼 (서브도 여기서)
   Sound.unlock();
   if (state === 'serve') {
     if (server === p.side && isHuman(p.side)) launchServe(p);
     return;
   }
-  if (state !== 'rally') return;
-  if (!isHuman(p.side)) return;
-  if (p.onGround) {
-    jump(p);
-    if (goldenRing[p.side]) {
-      p.assistSpike = 0.7; p.assistX = ball.x;
-      counter.assistSpikes++;
-      startSlowmo(0.24);
-    } else if (canHit(p)) {
-      p.assistSpike = 0.58; p.assistX = ball.x;
-    }
-  }
-  bumpBtn(p.side);
+  if (state !== 'rally' || !isHuman(p.side)) return;
+  doPlayerAction(p);
 }
+
+function pressJump(p) {        // PC 점프 버튼
+  Sound.unlock();
+  if (state === 'serve') {
+    if (server === p.side && isHuman(p.side)) launchServe(p);
+    return;
+  }
+  if (state !== 'rally' || !isHuman(p.side)) return;
+  if (p.diveT > 0 || p.recoverT > 0) return;
+  if (p.onGround) jump(p);
+}
+
+function pressAttack(p) {      // PC 공격 버튼 (공중=스파이크 / 지상=이동 방향 다이빙, 제자리면 점프)
+  Sound.unlock();
+  if (state === 'serve') {
+    if (server === p.side && isHuman(p.side)) launchServe(p);
+    return;
+  }
+  if (state !== 'rally' || !isHuman(p.side)) return;
+  doPlayerAction(p);
+}
+
 function bumpBtn(side) {
   const btn = side === 0 ? el.actionBtn : el.actionBtn2;
   if (!btn) return;
@@ -2423,146 +2497,195 @@ function bumpBtn(side) {
   setTimeout(() => btn.classList.remove('pressed'), 110);
 }
 
+function startDive(p, dir) {
+  if (!p.onGround || p.diveT > 0 || p.recoverT > 0) return;
+  p.diveDir = dir; p.diveT = DIVE_TIME; p.diveHit = false;
+  p.vx = dir * DIVE_SPEED * hs;
+  p.squash = 0.12;
+  counter.dives++;
+  Sound.dive();
+  spawnDust(p.x, GY + 2, 8, '#f5e4bd', 110, 0.7);
+  logEvent('dive', { side: p.side, dir });
+}
+
+function startSpike(p) {
+  if (p.spikeT > 0 || p.onGround || p.diveT > 0 || p.recoverT > 0) return;
+  p.spikeT = SPIKE_WINDOW;
+  const dir = moveDir(p);
+  const toOpp = p.side === 0 ? 1 : -1;
+  p.spikeDir = dir === 0 ? 0 : (dir * toOpp > 0 ? 1 : -1);   // +1 직진 강타 / −1 대각선 / 0 아래 찌르기
+  p.hitKind = 'spike'; p.hitAnim = 0.24; p.spikeFlash = 0.2;
+  Sound.swish();
+  logEvent('spikePress', { side: p.side, dir: p.spikeDir });
+  trySpikeHit(p);
+}
+
+function bodyCenter(p) { return { x: p.x, y: p.y - BODY_CY }; }
+
+function ballNearSpike(p) {
+  const c = bodyCenter(p);
+  const rx = BODY_RX + ball.r + SPIKE_REACH, ry = BODY_RY + ball.r + SPIKE_REACH;
+  const dx = ball.x - c.x, dy = ball.y - c.y;
+  return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) < 1;
+}
+
+function trySpikeHit(p) {
+  if (p.spikeT <= 0 || !canTouchBall(p)) return false;
+  if (!ballNearSpike(p)) return false;
+  doSpike(p);
+  return true;
+}
+
 function launchServe(p) {
   if (state !== 'serve') return;
   const side = p.side, dir = side === 0 ? 1 : -1;
-  const x0 = p.x + dir * 28, y0 = GY - 100;
-  const mode = isHuman(side) ? 'any' : AI_CFG[settings.diff].aim;
+  const x0 = p.x + dir * 26, y0 = GY - 96;
+  const mode = isHuman(side) ? 'any' : (AI_CFG[settings.diff] || AI_CFG.easy).aim;
   const tx = aimTarget(side, mode);
   const ty = GY - BALL_R;
   const T = clamp(1.02 + Math.abs(tx - x0) / 2600, 1.05, 1.34);
   const v = arcShot(x0, y0, tx, ty, T, 44);
   ball.held = false; ball.x = x0; ball.y = y0; ball.vx = v.vx; ball.vy = v.vy;
-  ball.touchedSide = side; ball.lastHitter = side; ball.lastKind = 'serve'; ball.fire = 0; ball.trail.length = 0; ball.spin = -4;
-  state = 'rally'; rallyT = 0; rallyHits = 0; goldenSeen = [false, false];
+  ball.touchedSide = side; ball.lastHitter = side; ball.lastKind = 'serve'; ball.fire = 0; ball.red = 0; ball.trail.length = 0; ball.spin = -4;
+  state = 'rally'; rallyT = 0; rallyHits = 0;
   counter.serves++;
   p.hitAnim = 0.26; p.hitKind = 'serve'; p.expr = 'happy'; p.exprT = 0.6;
   spawnRing(x0, y0, 8, 42, '#ffffff', 0.28, 3.5);
   spawnDust(p.x, GY + 2, 3, '#f5e4bd', 70, 0.5);
   Sound.serve();
   logEvent('serve', { side, tx: r2(tx), T: r2(v.T) });
-  if (side === 0) setHint('공 아래로 <b>드래그</b>해서 받아내고, 🎯가 뜨면 <b>점프</b> 버튼!', 4);
+  if (isHuman(side) && !settings.twoPlayer) setHint('공이 오면 그 아래로 <b>이동</b>! 공중에서 <b>버튼</b> = 스파이크!', 4);
   updateButtons(true);
 }
 
-function doBump(p, kind) {
-  const side = p.side;
-  const x0 = ball.x, y0 = ball.y;
-  const mode = isHuman(side) ? 'any' : (settings.twoPlayer ? 'any' : AI_CFG[settings.diff].aim);
-  const tx = aimTarget(side, mode);
-  const ty = GY - BALL_R;
-  const T = kind === 'dive' ? 1.24 : 1.14;
-  const v = arcShot(x0, y0, tx, ty, T, 40);
-  ball.vx = v.vx; ball.vy = v.vy; ball.touchedSide = side; ball.lastHitter = side; ball.lastKind = kind;
-  ball.fire = 0; ball.trail.length = 0; ball.spin = 6 * (side === 0 ? 1 : -1);
-  counter.hits++; counter.bumps++; rallyHits++;
-  if (kind === 'dive') counter.diveBumps++; else counter.autoBumps++;
-  p.hitAnim = 0.26; p.hitKind = kind; p.expr = 'focus'; p.exprT = 0.5;
-  goldenSeen[1 - side] = false;
-  if (kind === 'dive') { p.vy = -310; p.onGround = false; p.assistSpike = 0; }
-  spawnRing(x0, y0, 10, 50, kind === 'dive' ? '#bfe9ff' : '#ffffff', 0.3, 4);
-  spawnDust(x0, Math.min(y0 + 14, GY - 2), 4, '#f5e6c2', 100, 0.6);
-  Sound.bump();
-  if (kind === 'dive') floatText(x0, Math.max(60, y0 - 36), '다이빙 리시브!', '#c8f0ff', 22, 0.75);
-  logEvent(kind, { side, x: r2(x0), y: r2(y0), tx: r2(tx) });
-  if (isHuman(side)) bumpBtn(side);
-}
-
-function doJumpSet(p) {
-  const side = p.side;
-  const x0 = ball.x, y0 = ball.y;
-  const mode = isHuman(side) ? 'any' : (settings.twoPlayer ? 'any' : AI_CFG[settings.diff].aim);
-  const tx = aimTarget(side, mode);
-  const ty = GY - BALL_R;
-  const v = arcShot(x0, y0, tx, ty, 1.08, 40);
-  ball.vx = v.vx; ball.vy = v.vy; ball.touchedSide = side; ball.lastHitter = side; ball.lastKind = 'set';
-  ball.fire = 0; ball.trail.length = 0; ball.spin = 5;
-  counter.hits++; counter.sets++; rallyHits++;
-  p.hitAnim = 0.26; p.hitKind = 'set'; p.expr = 'happy'; p.exprT = 0.5;
-  goldenSeen[1 - side] = false;
-  spawnRing(x0, y0, 8, 44, '#d9f4ff', 0.3, 3.5);
-  Sound.set_();
-  floatText(x0, Math.max(60, y0 - 34), '점프 토스!', '#e8f8ff', 22, 0.7);
-  logEvent('set', { side, x: r2(x0), y: r2(y0), tx: r2(tx) });
-  if (isHuman(side)) bumpBtn(side);
-}
-
+// ── 스파이크: 공이 몸 근처일 때 공중에서 버튼 → 방향에 따라 직진·대각선·아래 찍기 강타 ──
 function doSpike(p) {
-  const side = p.side;
+  const side = p.side, toOpp = side === 0 ? 1 : -1;
   const x0 = ball.x, y0 = ball.y;
-  const mode = isHuman(side) ? 'away' : (settings.twoPlayer ? 'away' : AI_CFG[settings.diff].aim);
-  const tx = aimTarget(side, mode);
-  const ty = GY - BALL_R;
-  const dist = Math.abs(tx - x0);
-  const T0 = clamp(0.34 + dist / 2000, 0.4, 0.58);
-  const v = arcShot(x0, y0, tx, ty, T0, 28);
-  const steep = v.T <= 0.68;
-  ball.vx = v.vx; ball.vy = v.vy; ball.touchedSide = side; ball.lastHitter = side; ball.lastKind = steep ? 'spike' : 'power';
-  ball.fire = 0.95; ball.trail.length = 0; ball.spin = 18 * (side === 0 ? 1 : -1);
-  counter.hits++; counter.spikes++; counter.spikeHits++; rallyHits++;
+  const halfW = side === 0 ? (view.W - 26 - netX) : (netX - 26);
+  const kind = p.spikeDir;
+  let tx, vxAbs, Tmin, Tmax, label;
+  if (kind > 0) { tx = netX + toOpp * halfW * 0.74; vxAbs = 1040 * hs; Tmin = 0.28; Tmax = 0.52; label = '쾅!!'; }
+  else if (kind < 0) { tx = netX + toOpp * halfW * 0.32; vxAbs = 900 * hs; Tmin = 0.28; Tmax = 0.52; label = '대각선 쾅!!'; }
+  else { tx = netX + toOpp * halfW * 0.50; vxAbs = 780 * hs; Tmin = 0.24; Tmax = 0.44; label = '아래 찍기 쾅!'; }
+  tx = clamp(tx, side === 0 ? netX + 40 : 40, side === 0 ? view.W - 40 : netX - 40);
+  const dxa = Math.abs(tx - x0);
+  const T = clamp(dxa / Math.max(vxAbs, 1), Tmin, Tmax);
+  const v = arcShot(x0, y0, tx, GY - BALL_R, T, 42);
+  ball.vx = v.vx; ball.vy = v.vy;
+  ball.touchedSide = side; ball.lastHitter = side; ball.lastKind = 'spike';
+  ball.fire = 0.95; ball.red = 0.7; ball.trail.length = 0; ball.spin = 22 * toOpp;
+  counter.hits++; counter.spikes++; counter.spikeHits++; counter.bumps++; rallyHits++;
   matchStats.spikes++;
-  p.hitAnim = 0.3; p.hitKind = 'spike'; p.spikeFlash = 0.36; p.expr = 'happy'; p.exprT = 0.7;
-  if (!p.onGround) p.vy = Math.max(p.vy, 40);
-  goldenSeen[1 - side] = false;
-  // 타격감
+  p.spikeT = 0; p.spikeFlash = 0.42; p.hitAnim = 0.3; p.hitKind = 'spike'; p.expr = 'happy'; p.exprT = 0.7;
+  p.hitLock = 0.16;
+  goldenRing[side] = false;
   hitstop = 0.05; counter.hitstops++; counter.lastHitstopMs = 50;
-  shake = Math.max(shake, 11); flash = Math.max(flash, 0.5);
-  startSlowmo(0.3);
-  spawnBurst(x0, y0, 30, ['#fff3b0', '#ffd23e', '#ff8a2a', '#ff5f4a', '#ffffff'], 560, 11);
-  spawnRing(x0, y0, 14, 104, '#ffe066', 0.36, 6);
+  shake = Math.max(shake, 12); flash = Math.max(flash, 0.45);
+  startSlowmo(0.14);
+  spawnBurst(x0, y0, 28, ['#fff3b0', '#ffd23e', '#ff8a2a', '#ff4a4a', '#ffffff'], 560, 11);
+  spawnRing(x0, y0, 14, 104, '#ff5a4a', 0.36, 6);
   spawnRing(x0, y0, 8, 64, '#ffffff', 0.26, 3);
-  floatText(clamp(x0 - p.facing * 6, 70, view.W - 70), Math.max(70, y0 - 44), steep ? '팡!' : '강타!', '#fff2a8', 46, 0.8);
+  floatText(clamp(x0 - toOpp * 6, 70, view.W - 70), Math.max(70, y0 - 44), label, '#ffe066', 40, 0.8);
   Sound.spike();
-  logEvent('spike', { side, x: r2(x0), y: r2(y0), T: r2(v.T), steep, tx: r2(tx) });
+  logEvent('spike', { side, x: r2(x0), y: r2(y0), T: r2(v.T), dir: kind, tx: r2(tx) });
   if (isHuman(side)) bumpBtn(side);
-  if (isHuman(1 - side)) { /* 받을 준비! */ }
 }
 
-function updateGolden(dt) {
-  for (let s = 0; s < 2; s++) {
-    const p = players[s];
-    let g = false;
-    if (state === 'rally' && canHit(p)) {
-      const dx = Math.abs(ball.x - p.x);
-      const movingAway = (s === 0 ? ball.vx : -ball.vx) > 420;
-      if (ball.y < SPIKE_ZONE_Y && ball.y > 50 && ball.vy > -140 && dx < 210 && !movingAway) g = true;
-    }
-    goldenRing[s] = g;
-    if (g && !goldenSeen[s]) {
-      goldenSeen[s] = true;
-      if (isHuman(s)) {
-        counter.goldenActivations++;
-        if (goldenSlowCd <= 0) { startSlowmo(0.24); goldenSlowCd = 1.3; Sound.golden(); }
-        setHint('🎯 <b>골든 링</b>! 지금 <b>점프</b> 버튼을 누르면 스파이크!', 2.2);
+// ── 몸통-공 단순 탄성 충돌 (피카츄 배구식): 맞는 위치(머리 위/앞/뒤)에 따라 각도가 정직하게 결정 ──
+function collidePlayerBall(p) {
+  if (p.hitLock > 0 || !canTouchBall(p)) return false;
+  const diving = p.diveT > 0;
+  const cx = p.x + (diving ? p.diveDir * 8 : 0);
+  const cy = diving ? GY - DIVE_CY : p.y - BODY_CY;
+  const rx = diving ? DIVE_RX : BODY_RX;
+  const ry = diving ? DIVE_RY : BODY_RY;
+  const RB = ball.r * 0.85;
+  const RX = rx + RB, RY = ry + RB;
+  const dx = ball.x - cx, dy = ball.y - cy;
+  const ux = dx / RX, uy = dy / RY;
+  const d2 = ux * ux + uy * uy;
+  if (d2 >= 1) return false;
+  const d = Math.sqrt(d2) || 0.0001;
+  // 겹친 만큼 타원 밖으로 밀어냄
+  ball.x = cx + dx / d; ball.y = cy + dy / d;
+  // 타원 법선 (몸통 중심 → 공)
+  let nx = dx / (RX * RX), ny = dy / (RY * RY);
+  const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+  // 플레이어 속도 프레임에서의 상대 속도
+  const k = diving ? 0.22 : (p.onGround ? PLAYER_VEL_K : 1);
+  const pvx = p.vx * k;
+  const pvy = (!diving && !p.onGround) ? p.vy * 0.34 : 0;
+  const rvx = ball.vx - pvx, rvy = ball.vy - pvy;
+  const vn = rvx * nx + rvy * ny;             // 음수 = 공이 몸으로 파고듦
+  const txv = rvx - vn * nx, tyv = rvy - vn * ny;
+  const floor = diving ? 660 : BOUNCE_MIN;
+  const outN = Math.max(-vn * BOUNCE_E, floor);
+  ball.vx = nx * outN + txv * BOUNCE_TAN + pvx;
+  ball.vy = ny * outN + tyv * BOUNCE_TAN + pvy;
+  ball.fire = 0; ball.red = 0; ball.spin = (nx > 0 ? -1 : 1) * 5;
+  ball.touchedSide = p.side; ball.lastHitter = p.side;
+  p.hitLock = 0.1;
+  if (diving) {
+    // 다이빙 캐치: 낮게 날아온 공을 떠올린다
+    ball.lastKind = 'dive';
+    counter.diveSaves++; counter.hits++; counter.bumps++; rallyHits++;
+    matchStats.dives++;
+    p.diveHit = true; p.diveT = Math.min(p.diveT, 0.06); p.recoverT = DIVE_RECOVER + 0.05;
+    p.hitAnim = 0.28; p.hitKind = 'dive'; p.spikeFlash = 0.26; p.expr = 'surprised'; p.exprT = 0.6;
+    hitstop = Math.max(hitstop, 0.03);
+    shake = Math.max(shake, 6);
+    spawnRing(ball.x, ball.y, 12, 70, '#bfe9ff', 0.32, 5);
+    spawnDust(p.x, GY - 2, 8, '#f1ddb0', 130, 0.7);
+    floatText(clamp(ball.x, 70, view.W - 70), Math.max(70, ball.y - 40), '다이빙 캐치!', '#c8f0ff', 24, 0.8);
+    Sound.bump(); Sound.dive();
+    logEvent('diveSave', { side: p.side, x: r2(ball.x), y: r2(ball.y), vx: r2(ball.vx), vy: r2(ball.vy) });
+    if (isHuman(p.side)) bumpBtn(p.side);
+  } else {
+    ball.lastKind = 'bump';
+    counter.bodyHits++; counter.hits++; counter.bumps++; rallyHits++;
+    p.hitAnim = 0.24; p.hitKind = 'bump';
+    p.expr = 'focus'; p.exprT = 0.4;
+    spawnRing(ball.x, ball.y, 8, 44, '#ffffff', 0.26, 3.5);
+    Sound.bump();
+    logEvent('bump', { side: p.side, x: r2(ball.x), y: r2(ball.y), vx: r2(ball.vx), vy: r2(ball.vy), nx: r2(nx), ny: r2(ny) });
+    if (isHuman(p.side)) bumpBtn(p.side);
+  }
+  return true;
+}
+
+function collidePlayers() {
+  for (const p of players) {
+    if (state !== 'rally') return;
+    collidePlayerBall(p);
+  }
+}
+
+// 스파이크 입력 창: 공중에서 버튼을 누른 뒤 잠깐 동안 공이 몸 근처로 오면 스파이크 발동
+function updateSpikeInputs(dt) {
+  for (const p of players) {
+    if (p.spikeT > 0) {
+      trySpikeHit(p);
+      if (p.spikeT > 0) {
+        p.spikeT = Math.max(0, p.spikeT - dt);
+        if (p.spikeT <= 0) { counter.whiffs++; logEvent('whiff', { side: p.side }); }
       }
     }
   }
-  goldenSlowCd = Math.max(0, goldenSlowCd - dt);
 }
 
-function updateHits() {
-  for (let side = 0; side < 2; side++) {
-    const p = players[side];
-    if (!canHit(p)) continue;
-    const adx = Math.abs(ball.x - p.x);
-    if (!p.onGround) {
-      if (adx < REACH_AIR_X && ball.y > p.y - 152 && ball.y < p.y - 6) {
-        if (ball.y <= netTopY() - 14) doSpike(p); else doJumpSet(p);
-        continue;
-      }
-    } else {
-      if (ball.vy > -220 && adx < REACH_X + 8 && ((ball.y > GY - 140 && ball.y < GY + 4) || ball.y > GY - 64)) {
-        doBump(p, (ball.y > GY - 58 || adx > REACH_X - 14) ? 'dive' : 'bump');
-        continue;
-      }
-    }
+// 공중에서 공이 스파이크 사거리에 있으면 버튼·링 표시 (보조·보정 없음, 순수 표시)
+function updateSpikeCue() {
+  for (let s = 0; s < 2; s++) {
+    const p = players[s];
+    goldenRing[s] = state === 'rally' && isHuman(s) && !p.onGround && p.diveT <= 0 && canTouchBall(p) && ballNearSpike(p);
   }
 }
 
 // ═══════════════════════════ ball ═══════════════════════════
 function updateHeldBall() {
   const p = players[server];
-  ball.x = p.x + p.facing * 30;
+  ball.x = p.x + p.facing * 26;
   ball.y = GY - 104 + Math.sin(time * 5) * 4;
   ball.rot = Math.sin(time * 2) * 0.35;
   ball.trail.length = 0;
@@ -2571,13 +2694,29 @@ function updateHeldBall() {
 function updateBall(dt) {
   const b = ball;
   if (b.dead) return;
+  // 고속 터널링 방지: 한 서브스텝에 12px 이상 못 움직이게
+  const spd = Math.hypot(b.vx, b.vy);
+  const steps = Math.max(1, Math.min(6, Math.ceil((spd * dt) / 12)));
+  const h = dt / steps;
+  for (let i = 0; i < steps; i++) {
+    stepBall(h);
+    if (state !== 'rally') return;
+    collidePlayers();
+    if (state !== 'rally') return;
+  }
+  if (b.fire > 0) b.fire = Math.max(0, b.fire - dt);
+  if (b.red > 0) b.red = Math.max(0, b.red - dt);
+  b.trail.push({ x: b.x, y: b.y, fire: b.fire > 0, red: b.red > 0 });
+  if (b.trail.length > 13) b.trail.shift();
+}
+
+function stepBall(dt) {
+  const b = ball;
+  if (b.dead) return;
   const prevX = b.x;
   b.vy += GRAV_BALL * dt;
   b.x += b.vx * dt; b.y += b.vy * dt;
   b.rot += b.spin * dt;
-  if (b.fire > 0) b.fire = Math.max(0, b.fire - dt);
-  b.trail.push({ x: b.x, y: b.y, fire: b.fire > 0 });
-  if (b.trail.length > 13) b.trail.shift();
 
   // side walls (화면 밖으로는 못 나감)
   if (b.x < 16 + b.r) { b.x = 16 + b.r; b.vx = Math.abs(b.vx) * 0.5; }
@@ -2592,7 +2731,7 @@ function updateBall(dt) {
       b.x = prevSide === 0 ? netX - NET_HALF - b.r : netX + NET_HALF + b.r;
       b.vx = -b.vx * 0.42; b.vy *= 0.5;
       netPing = 1; counter.netHits++; Sound.net();
-      b.touchedSide = -1; b.fire = 0;
+      b.touchedSide = -1; b.fire = 0; b.red = 0;
       floatText(netX, topBarY - 26, '네트!', '#ffffff', 22, 0.6);
       logEvent('net', {});
     } else if (b.y > topBarY - NET_BAR_R - b.r - 2) {
@@ -2612,7 +2751,7 @@ function updateBall(dt) {
 
   // 착지
   if (b.y + b.r >= GY) {
-    b.y = GY - b.r; b.onGround = true; b.dead = true; b.fire = 0; b.vx = 0; b.vy = 0;
+    b.y = GY - b.r; b.onGround = true; b.dead = true; b.fire = 0; b.red = 0; b.vx = 0; b.vy = 0;
     const landSide = sideOf(b.x);
     const winner = 1 - landSide;
     counter.landings.push({ x: r2(b.x), side: landSide });
@@ -2622,8 +2761,8 @@ function updateBall(dt) {
     let reason;
     const lk = b.lastKind, ls = b.lastHitter;
     if (lk === 'serve' && ls === winner) reason = '💥 서브 에이스!';
-    else if (lk === 'spike' || lk === 'power') reason = ls === winner ? '💥 스파이크 강타 성공!' : '💥 스파이크에 뚫렸어요!';
-    else if (lk === 'dive' && ls === winner) reason = '🙌 다이빙 리시브 대성공!';
+    else if (lk === 'spike') reason = ls === winner ? '💥 스파이크 강타 성공!' : '💥 스파이크에 뚫렸어요!';
+    else if (lk === 'dive' && ls === winner) reason = '🙌 다이빙 캐치 성공!';
     else reason = ls === winner ? '상대 코트에 떨어졌어요!' : '공을 놓쳤어요!';
     scorePoint(winner, reason, lk);
   }
@@ -2644,7 +2783,7 @@ function scorePoint(winner, reason, kind) {
   spawnConfetti(wp.x, wp.y - 96, 30);
   spawnBurst(ball.x, GY - 30, 12, ['#fff3b0', '#9ee9ff', '#ffffff'], 300, 8);
   shake = Math.max(shake, 4);
-  showBanner(NAMES[winner] + ' 득점!', reason, kind === 'spike' || kind === 'power');
+  showBanner(NAMES[winner] + ' 득점!', reason, kind === 'spike');
   popScore(winner);
   Sound.point();
   const t = settings.target;
@@ -2653,10 +2792,34 @@ function scorePoint(winner, reason, kind) {
   updateHud(); updateButtons(true);
 }
 
-// ═══════════════════════════ AI (토수) ═══════════════════════════
+// ═══════════════════════════ AI (토수) — 사람과 같은 물리·같은 조작만 사용 ═══════════════════════════
+function ballXAtHeight(b, yT) {
+  // 공이 높이 yT 를 지날 때의 x 좌표와 남은 시간
+  const dy = yT - b.y;
+  const disc = b.vy * b.vy + 2 * GRAV_BALL * dy;
+  if (disc < 0) return null;
+  const t = (-b.vy + Math.sqrt(disc)) / GRAV_BALL;
+  if (t < 0) return null;
+  return { x: b.x + b.vx * t, t };
+}
+
+function aiSpikeJumpTime(b) {
+  // 점프 후 공이 몸통 위쪽에 닿을 때까지의 시간 (음의 근이면 이미 늦음)
+  const vy = b.vy;
+  const A = 0.5 * GRAV_P - 0.5 * GRAV_BALL;            // 550
+  const Bc = JUMP_V - vy;                               // -1130 - vy
+  const C = (GY - BODY_CY - BODY_RY) - b.y;             // 393 - y
+  const D = Bc * Bc - 4 * A * C;
+  if (D < 0) return 99;
+  const t = (-Bc - Math.sqrt(D)) / (2 * A);
+  return t;
+}
+
 function updateAI(dt) {
   if (settings.twoPlayer) return;
-  const p = players[1], ai = p.ai, cfg = AI_CFG[settings.diff];
+  const p = players[1], ai = p.ai, cfg = AI_CFG[settings.diff] || AI_CFG.easy;
+  ai.spikeCool = Math.max(0, ai.spikeCool - dt);
+  ai.jumpCool = Math.max(0, ai.jumpCool - dt);
   if (state === 'serve') {
     if (server === 1) {
       ai.serveT += dt;
@@ -2665,33 +2828,42 @@ function updateAI(dt) {
     return;
   }
   if (state !== 'rally') return;
-  ai.spikeCool = Math.max(0, ai.spikeCool - dt);
-  const hs2 = sideOf(ball.x) === 1;
-  const incoming = ball.touchedSide !== 1 && (hs2 || ball.vx > 0);
+  const b = ball;
+  const incoming = !b.dead && b.touchedSide !== 1 && (b.x >= netX - 40 || b.vx > 0);
   if (incoming && !ai.wasIncoming) {
     ai.reactT = 0;
     ai.willMiss = Math.random() < cfg.missP;
     ai.missDir = Math.random() < 0.5 ? -1 : 1;
-    ai.missAmt = rand(142, 198);
+    ai.missAmt = rand(72, 120);
+    ai.wantJump = !ai.willMiss && Math.random() < cfg.jumpP;
   }
   ai.wasIncoming = incoming;
-  if (incoming) {
+  const land = predictLanding();
+  if (incoming && land) {
     ai.reactT += dt;
-    const land = predictLanding();
-    if (ai.reactT >= cfg.react && land) {
-      let tx = land.x + (ai.willMiss ? ai.missDir * ai.missAmt : 0);
+    const tj = aiSpikeJumpTime(b);
+    if (ai.reactT >= cfg.react && p.onGround) {
+      // 점프하면 점프 후 tj초 뒤에 닿을 x, 서면 몸통 위면에 닿을 x → 그 살짝 뒤에 선다
+      let cx = null;
+      if (ai.wantJump && b.vy > 40 && tj >= 0 && tj < 2) cx = b.x + b.vx * tj;
+      if (cx == null) {
+        const stand = ballXAtHeight(b, GY - (BODY_CY + BODY_RY + b.r * 0.85));
+        cx = stand ? stand.x : land.x;
+      }
+      const tx = cx + 30 + (ai.willMiss ? ai.missDir * ai.missAmt : 0);
       ai.targetX = clamp(tx, playerMin(1), playerMax(1));
     }
-  } else if (ball.touchedSide === 1) {
-    ai.targetX = homeX(1);
+    // 점프: 점프 후 공이 몸통 위쪽에 닿는 타이밍
+    if (ai.wantJump && ai.reactT >= cfg.react && p.onGround && p.diveT <= 0 && p.recoverT <= 0 && ai.jumpCool <= 0 && b.vy > 40) {
+      const cxNow = b.x + b.vx * tj;
+      if (tj >= 0 && tj < 0.135 && cxNow > netX + 16 && Math.abs(ai.targetX - p.x) < 28) { jump(p); ai.jumpCool = 0.9; }
+    }
+    // 공중에서 공이 근처면 스파이크
+    if (!p.onGround && p.spikeT <= 0 && ai.spikeCool <= 0 && canTouchBall(p) && ballNearSpike(p)) {
+      if (Math.random() < cfg.spikeP * dt * 40) { startSpike(p); ai.spikeCool = 1.3; }
+    }
   } else {
     ai.targetX = homeX(1);
-  }
-  // 스파이크 찬스 → 점프 결정
-  if (goldenRing[1] && p.onGround && ai.spikeCool <= 0 && Math.abs(ball.x - p.x) < 230) {
-    if (Math.random() < cfg.spikeP * dt * 6) {
-      jump(p); p.assistSpike = 0.7; p.assistX = ball.x; ai.spikeCool = 1.5;
-    }
   }
 }
 
@@ -2702,7 +2874,6 @@ function updatePlayerTimers(p, dt) {
   p.hitAnim = Math.max(0, p.hitAnim - dt);
   p.spikeFlash = Math.max(0, p.spikeFlash - dt);
   p.squash = Math.max(0, p.squash - dt);
-  p.assistSpike = Math.max(0, p.assistSpike - dt);
   p.hitLock = Math.max(0, p.hitLock - dt);
   p.sweatT = Math.max(0, p.sweatT - dt);
   p.cheer = Math.max(0, p.cheer - dt);
@@ -2719,36 +2890,44 @@ function updatePlayerTimers(p, dt) {
 
 function updatePlayerControl(p, dt) {
   const side = p.side;
+  const mn = playerMin(side), mx = playerMax(side);
+  // ── 다이빙 슬라이딩 ──
+  if (p.diveT > 0) {
+    p.diveT -= dt;
+    p.vx = p.diveDir * DIVE_SPEED * hs * (p.diveT > 0.09 ? 1 : 0.3);
+    p.x += p.vx * dt;
+    if (Math.random() < dt * 26) spawnDust(p.x - p.diveDir * 14, GY + 1, 1, '#f3dfb6', 70, 0.45);
+    if (p.x < mn) { p.x = mn; p.diveT = Math.min(p.diveT, 0.05); }
+    if (p.x > mx) { p.x = mx; p.diveT = Math.min(p.diveT, 0.05); }
+    if (p.diveT <= 0) { p.diveT = 0; p.recoverT = Math.max(p.recoverT, DIVE_RECOVER); p.vx = 0; }
+    return;
+  }
+  if (p.recoverT > 0) p.recoverT = Math.max(0, p.recoverT - dt);
+  const canMove = p.recoverT <= 0;
+
   let wantVx = 0;
   if (isHuman(side)) {
     const inp = side === 0 ? inputs.p1 : inputs.p2;
-    if (p.dragTarget != null) {
-      const dx = p.dragTarget - p.x;
-      if (Math.abs(dx) > 1.2) wantVx = clamp(dx * 28, -DRAG_SPEED * hs, DRAG_SPEED * hs);
-    } else {
-      const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
-      wantVx = dir * MOVE * hs;
-    }
-    if (p.assistSpike > 0 && !p.onGround && canHit(p)) {
-      const tx = ball.x + ball.vx * 0.05;
-      wantVx = clamp((tx - p.x) * 16, -1700 * hs, 1700 * hs);
+    if (canMove) {
+      if (p.dragTarget != null) {
+        const dx = p.dragTarget - p.x;
+        if (Math.abs(dx) > 1.2) wantVx = clamp(dx * 30, -DRAG_SPEED * hs, DRAG_SPEED * hs);
+      } else {
+        const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+        wantVx = dir * MOVE * hs;
+      }
     }
   } else {
-    const cfg = AI_CFG[settings.diff];
+    const cfg = AI_CFG[settings.diff] || AI_CFG.easy;
     const dx = p.ai.targetX - p.x;
     const sp = cfg.speed * hs;
-    wantVx = Math.abs(dx) < 3 ? 0 : clamp(dx * 9, -sp, sp);
-    if (p.assistSpike > 0 && !p.onGround && canHit(p)) {
-      const tx = ball.x + ball.vx * 0.05;
-      wantVx = clamp((tx - p.x) * 16, -sp * 2.4, sp * 2.4);
-    }
+    wantVx = (!canMove || Math.abs(dx) < 3) ? 0 : clamp(dx * 10, -sp, sp);
   }
-  const acc = (p.onGround ? 20000 : 9000) * hs;
+  const acc = (p.onGround ? 24000 : 14000) * hs;
   const dv = wantVx - p.vx;
   p.vx += clamp(dv, -acc * dt, acc * dt);
   if (Math.abs(p.vx) < 1.5 && Math.abs(wantVx) < 1.5) p.vx = 0;
   p.x += p.vx * dt;
-  const mn = playerMin(side), mx = playerMax(side);
   if (p.x < mn) { p.x = mn; if (p.vx < 0) p.vx = 0; }
   if (p.x > mx) { p.x = mx; if (p.vx > 0) p.vx = 0; }
   if (p.dragTarget != null) p.dragTarget = clamp(p.dragTarget, mn, mx);
@@ -2757,7 +2936,7 @@ function updatePlayerControl(p, dt) {
     p.vy += GRAV_P * dt;
     p.y += p.vy * dt;
     if (p.y >= GY) {
-      p.y = GY; p.vy = 0; p.onGround = true; p.squash = 0.16; p.assistSpike = 0;
+      p.y = GY; p.vy = 0; p.onGround = true; p.squash = 0.16; p.spikeT = 0;
       spawnDust(p.x, GY + 3, 5, '#f3dfb6', 90, 0.7);
     }
   }
@@ -2790,9 +2969,8 @@ function simulate(dt) {
   }
   if (state === 'rally') {
     rallyT += dt;
-    updateGolden(dt);
     updateAI(dt);
-    updateHits();
+    updateSpikeInputs(dt);
     if (state === 'rally') updateBall(dt);
   } else if (state === 'serve') {
     updateHeldBall();
@@ -2806,6 +2984,7 @@ function simulate(dt) {
       else setupServe(pointWinner);
     }
   }
+  updateSpikeCue();
   updateParticles(dt);
   updateFloats(dt);
 }
@@ -2816,7 +2995,8 @@ function resize() {
   const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
   const aspect = cw / ch;
-  const newW = aspect < 0.62 ? 480 : aspect < 0.95 ? 660 : aspect < 1.35 ? 940 : 1160;
+  // 세로(폰)에서도 넓은 코트 비율로 줌아웃 — 한쪽 코트 폭이 캐릭터 판정 폭(58)의 6배 이상
+  const newW = aspect < 0.62 ? 720 : aspect < 0.95 ? 860 : aspect < 1.35 ? 1000 : 1160;
   const oldW = view.W;
   view.cw = cw; view.ch = ch; view.dpr = dpr; view.W = newW;
   let topPad = 62;
@@ -2826,7 +3006,8 @@ function resize() {
   view.s = Math.min(cw / newW, availH / H);
   view.hs = newW / 1160;
   view.ox = (cw - newW * view.s) / 2;
-  view.oy = topPad + Math.max(0, (availH - H * view.s) / 2);
+  const freeH = Math.max(0, availH - H * view.s);
+  view.oy = topPad + freeH * (aspect < 0.95 ? 0.38 : 0.5);   // 세로에선 위쪽 점수판·아래쪽 버튼 공간을 남기고 코트를 가운데보다 살짝 위에
   netX = newW / 2; hs = view.hs;
   if (oldW !== newW && oldW > 0) {
     const k = newW / oldW;
@@ -2952,7 +3133,7 @@ window.__volley = {
   snapshot() {
     const pl = (p) => ({
       x: r2(p.x), y: r2(p.y), vx: r2(p.vx), vy: r2(p.vy), onGround: p.onGround, expr: p.expr,
-      hitAnim: r2(p.hitAnim), hitKind: p.hitKind, spikeFlash: r2(p.spikeFlash), assistSpike: r2(p.assistSpike),
+      hitAnim: r2(p.hitAnim), hitKind: p.hitKind, spikeFlash: r2(p.spikeFlash), spikeT: r2(p.spikeT), spikeDir: p.spikeDir, diveT: r2(p.diveT), recoverT: r2(p.recoverT),
       dragTarget: p.dragTarget == null ? null : r2(p.dragTarget), cheer: r2(p.cheer), droop: r2(p.droop),
       ai: { targetX: r2(p.ai.targetX), willMiss: p.ai.willMiss, reactT: r2(p.ai.reactT), missDir: p.ai.missDir, missAmt: r2(p.ai.missAmt || 0), wasIncoming: p.ai.wasIncoming },
     });
@@ -2961,7 +3142,7 @@ window.__volley = {
       rallyHits, rallyT: r2(rallyT), maxRally, hitstop: r2(hitstop), shake: r2(shake), slowmo: r2(slowmo),
       goldenRing: [goldenRing[0], goldenRing[1]], frozen,
       settings: { twoPlayer: settings.twoPlayer, diff: settings.diff, target: settings.target, shades: settings.shades, muted: settings.muted },
-      ball: { x: r2(ball.x), y: r2(ball.y), vx: r2(ball.vx), vy: r2(ball.vy), r: ball.r, rot: r2(ball.rot), held: ball.held, fire: ball.fire > 0, dead: ball.dead, side: ball.x < netX ? 0 : 1, touchedSide: ball.touchedSide, lastKind: ball.lastKind },
+      ball: { x: r2(ball.x), y: r2(ball.y), vx: r2(ball.vx), vy: r2(ball.vy), r: ball.r, rot: r2(ball.rot), held: ball.held, fire: ball.fire > 0, red: ball.red > 0, dead: ball.dead, side: ball.x < netX ? 0 : 1, touchedSide: ball.touchedSide, lastKind: ball.lastKind },
       p1: pl(players[0]), p2: pl(players[1]),
       world: { W: view.W, H, GY, HORIZON, SHORE, netX, netTop: netTopY(), hs: r2(view.hs), s: r2(view.s), ox: r2(view.ox), oy: r2(view.oy), cw: view.cw, ch: view.ch, dpr: view.dpr, touch: view.touch, extL: r2(view.extL), extR: r2(view.extR), extT: r2(view.extT), extB: r2(view.extB) },
       counters: JSON.parse(JSON.stringify(counter)),
