@@ -1030,7 +1030,12 @@ function drawDishIcon(ctx, dish, cx, cy, size, t, opt) {
   ctx.translate(cx, cy);
   const k = size / 100;
   ctx.scale(k, k);
-  if (opt.shadow) { ctx.shadowColor = 'rgba(30,10,2,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; }
+  if (opt.shadow) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(40,16,4,.24)';
+    ell(ctx, 0, 34, 40, 10); ctx.fill();
+    ctx.restore();
+  }
   if (dish.kind === 'tteok') iconTteok(ctx, dish.cheese, t, dish.quality);
   else if (dish.kind === 'fish') iconFish(ctx, t);
   else if (dish.kind === 'kimbap') iconKimbap(ctx, t);
@@ -1964,26 +1969,60 @@ function cheeseChipRect(r) {
   return { x: r.x + r.w - w - 10, y: r.y + Math.min(46, r.h * 0.17) + 8, w, h };
 }
 
-function stationCard(ctx, r, accent, glow) {
-  ctx.save();
-  ctx.shadowColor = 'rgba(18,7,2,.5)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 9;
-  rrPath(ctx, r.x, r.y, r.w, r.h, 24); ctx.fillStyle = '#ffe7c8'; ctx.fill();
-  ctx.restore();
-  const g = lg(ctx, 0, r.y, 0, r.y + r.h, [[0, '#fff8ec'], [0.55, '#ffedd4'], [1, '#f8d6ac']]);
-  rrPath(ctx, r.x, r.y, r.w, r.h, 24); ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(112,56,20,.42)'; ctx.stroke();
-  rrPath(ctx, r.x + 5, r.y + 5, r.w - 10, r.h - 10, 19);
-  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+/* 정적 카드 껍데기+헤더를 스프라이트로 캐싱 (매 프레임 그림자·그라디언트 재계산 방지) */
+const _cardSprites = new Map();
+function clearArtCaches() { _cardSprites.clear(); }
+
+function _buildCardSprite(r, accent, ico, title, priceTxt, accent2) {
+  const pad = 26;
+  const k = Math.max(0.4, (L.dpr || 1) * (L.scale || 1));
+  const key = [Math.round(r.w), Math.round(r.h), accent, ico, title, priceTxt, accent2 || '', k.toFixed(3)].join('|');
+  let sp = _cardSprites.get(key);
+  if (sp) return sp;
+  const c = document.createElement('canvas');
+  c.width = Math.max(2, Math.ceil((r.w + pad * 2) * k));
+  c.height = Math.max(2, Math.ceil((r.h + pad * 2) * k));
+  const g = c.getContext('2d');
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.translate(pad - r.x, pad - r.y);
+  // 그림자 + 바탕
+  g.save();
+  g.shadowColor = 'rgba(18,7,2,.5)'; g.shadowBlur = 22; g.shadowOffsetY = 9;
+  rrPath(g, r.x, r.y, r.w, r.h, 24); g.fillStyle = '#ffe7c8'; g.fill();
+  g.restore();
+  rrPath(g, r.x, r.y, r.w, r.h, 24);
+  g.fillStyle = lg(g, 0, r.y, 0, r.y + r.h, [[0, '#fff8ec'], [0.55, '#ffedd4'], [1, '#f8d6ac']]); g.fill();
+  g.lineWidth = 3.2; g.strokeStyle = 'rgba(112,56,20,.42)'; g.stroke();
+  rrPath(g, r.x + 5, r.y + 5, r.w - 10, r.h - 10, 19);
+  g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke();
   // 상단 액센트 띠
-  ctx.save(); rrPath(ctx, r.x + 12, r.y + 2, r.w - 24, 6, 3); ctx.clip();
-  ctx.fillStyle = accent || '#ffb45c'; ctx.fillRect(r.x + 12, r.y, r.w - 24, 10);
-  ctx.restore();
+  g.save(); rrPath(g, r.x + 12, r.y + 2, r.w - 24, 6, 3); g.clip();
+  g.fillStyle = accent || '#ffb45c'; g.fillRect(r.x + 12, r.y, r.w - 24, 10);
+  g.restore();
+  // 헤더 (아이콘 원 + 제목 + 가격)
+  if (ico) {
+    const h = stParts(r).head;
+    const cx = h.x + 19, cy = h.y + h.h / 2 + 2;
+    g.fillStyle = lg(g, cx - 18, cy - 18, cx + 18, cy + 18, [[0, accent2 || '#ffc46a'], [1, '#f0863a']]);
+    g.beginPath(); g.arc(cx, cy, 18, 0, TAU); g.fill();
+    g.lineWidth = 2.4; g.strokeStyle = 'rgba(120,52,12,.45)'; g.stroke();
+    drawTxt(g, ico, cx, cy + 1, { size: 20 });
+    drawTxt(g, title, h.x + 46, cy + 1, { size: r.w < 290 ? 22 : 26, weight: 900, align: 'left', color: '#5a2a10' });
+    if (priceTxt) drawTxt(g, priceTxt, h.x + h.w - 4, cy + 1, { size: r.w < 290 ? 15 : 17, weight: 800, align: 'right', color: '#a05a1c' });
+  }
+  sp = { c, pad };
+  _cardSprites.set(key, sp);
+  return sp;
+}
+
+function stationCard(ctx, r, accent, glow, ico, title, priceTxt, accent2) {
+  const sp = _buildCardSprite(r, accent, ico, title, priceTxt, accent2);
+  ctx.drawImage(sp.c, r.x - sp.pad, r.y - sp.pad, r.w + sp.pad * 2, r.h + sp.pad * 2);
   if (glow) {
     const a = 0.55 + 0.35 * Math.sin(nowSec() * 6);
-    ctx.save();
-    ctx.shadowColor = `rgba(255,196,70,${a})`; ctx.shadowBlur = 26;
-    rrPath(ctx, r.x, r.y, r.w, r.h, 24); ctx.lineWidth = 5; ctx.strokeStyle = `rgba(255,206,88,${a})`; ctx.stroke();
-    ctx.restore();
+    rrPath(ctx, r.x - 2, r.y - 2, r.w + 4, r.h + 4, 25);
+    ctx.lineWidth = 13; ctx.strokeStyle = `rgba(255,200,80,${(a * 0.26).toFixed(3)})`; ctx.stroke();
+    ctx.lineWidth = 4.5; ctx.strokeStyle = `rgba(255,214,96,${a.toFixed(3)})`; ctx.stroke();
   }
 }
 
@@ -2030,13 +2069,12 @@ function drawFootBar(ctx, f, ratio, fillStops, opt) {
 function drawHintPill(ctx, f, text, active, t, accent) {
   const y = f.y + 21, h = 30;
   const pulse = active ? 1 + Math.sin(t * 8) * 0.02 : 1;
-  ctx.save();
-  ctx.translate(f.x + f.w / 2, y + h / 2); ctx.scale(pulse, pulse);
+    ctx.save(); ctx.translate(f.x + f.w / 2, y + h / 2); ctx.scale(pulse, pulse);
   if (active) {
-    ctx.shadowColor = 'rgba(255,140,60,.55)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 3;
+    rrPath(ctx, -f.w / 2 - 2, -h / 2 + 1, f.w + 4, h + 5, 17);
+    ctx.fillStyle = 'rgba(190,80,24,.34)'; ctx.fill();
     rrPath(ctx, -f.w / 2, -h / 2, f.w, h, 15);
     ctx.fillStyle = accent || lg(ctx, 0, -h / 2, 0, h / 2, [[0, '#ffb24d'], [1, '#ff7d3c']]); ctx.fill();
-    ctx.shadowColor = 'transparent';
     rrPath(ctx, -f.w / 2 + 1.5, -h / 2 + 1.5, f.w - 3, h - 3, 13.5); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.stroke();
     drawTxt(ctx, text, 0, 1, { size: f.w < 250 ? 15 : 17.5, weight: 900, color: '#fff', stroke: 'rgba(150,60,10,.45)', lw: 3 });
   } else {
@@ -2052,8 +2090,7 @@ function drawHintPill(ctx, f, text, active, t, accent) {
 function drawTteokStation(ctx, r, t) {
   const P = stParts(r), b = P.body, f = P.foot, S = G.st.tteok;
   const ready = S.state === 'ready', cooking = S.state === 'cooking';
-  stationCard(ctx, r, '#ff8a5b', ready);
-  stationHeader(ctx, r, '🍲', '떡볶이', fmtW(MENU.tteok.price), '#ffc46a');
+  stationCard(ctx, r, '#ff8a5b', ready, '🍲', '떡볶이', fmtW(MENU.tteok.price), '#ffc46a');
 
   const cx = b.x + b.w / 2;
   const pw = Math.min(b.w * 0.74, b.h * 1.16, 200);
@@ -2147,10 +2184,8 @@ function drawTteokStation(ctx, r, t) {
   // 준비 완료 반짝임
   if (ready) {
     const pu = 0.55 + 0.45 * Math.sin(t * 7);
-    ctx.save();
-    ctx.shadowColor = `rgba(255,214,90,${0.85 * pu})`; ctx.shadowBlur = 22;
-    ell(ctx, cx, rimY, pw * 0.56, ph * 1.28); ctx.lineWidth = 4.5; ctx.strokeStyle = `rgba(255,222,110,${0.55 + 0.4 * pu})`; ctx.stroke();
-    ctx.restore();
+    ell(ctx, cx, rimY, pw * 0.56, ph * 1.28); ctx.lineWidth = 11; ctx.strokeStyle = `rgba(255,214,90,${(0.24 * pu).toFixed(3)})`; ctx.stroke();
+    ctx.lineWidth = 4.2; ctx.strokeStyle = `rgba(255,226,120,${(0.55 + 0.4 * pu).toFixed(3)})`; ctx.stroke();
     for (let i = 0; i < 3; i++) {
       const sx = cx + Math.cos(t * 2 + i * 2.1) * pw * 0.56, sy = rimY - ph * 0.7 + Math.sin(t * 2.6 + i * 2) * 12;
       ctx.fillStyle = `rgba(255,244,180,${0.6 + 0.4 * Math.sin(t * 8 + i)})`;
@@ -2180,8 +2215,7 @@ function drawFishStation(ctx, r, t) {
   const P = stParts(r), b = P.body, f = P.foot, S = G.st.fish;
   let maxR = 0, anyReady = false, present = 0;
   S.sk.forEach(sk => { if (sk.refill <= 0) { present++; if (sk.r > maxR) maxR = sk.r; if (sk.r >= 0.85) anyReady = true; } });
-  stationCard(ctx, r, '#ffb45c', anyReady && present > 0);
-  stationHeader(ctx, r, '🍢', '어묵 꼬치', fmtW(MENU.fish.price), '#ffd27a');
+  stationCard(ctx, r, '#ffb45c', anyReady && present > 0, '🍢', '어묵 꼬치', fmtW(MENU.fish.price), '#ffd27a');
 
   const cx = b.x + b.w / 2;
   const panW = Math.min(b.w * 0.86, 236), panH = Math.min(b.h * 0.62, 132);
@@ -2282,8 +2316,7 @@ function drawKimbapStation(ctx, r, t) {
   const P = stParts(r), b = P.body, f = P.foot, S = G.st.kimbap;
   const canTap = S.step <= 2 || S.step === 4 || S.done;
   const glow = S.step === 4 || S.done;
-  stationCard(ctx, r, '#8ec06c', glow);
-  stationHeader(ctx, r, '🍙', '바삭 김밥', fmtW(MENU.kimbap.price), '#b9dc8e');
+  stationCard(ctx, r, '#8ec06c', glow, '🍙', '바삭 김밥', fmtW(MENU.kimbap.price), '#b9dc8e');
 
   const cx = b.x + b.w / 2;
   // 재료 그릇 5개
@@ -2459,8 +2492,7 @@ function drawFryerStation(ctx, r, t) {
   const p = frying ? S.t / S.cook : (S.state === 'ruined' ? 1.35 : 0);
   const golden = frying && p >= 0.6 && p <= S.perfectEnd;
   const ruined = S.state === 'ruined';
-  stationCard(ctx, r, '#ffb44d', golden);
-  stationHeader(ctx, r, '🍤', '모둠 튀김', fmtW(MENU.fryer.price), '#ffd27a');
+  stationCard(ctx, r, '#ffb44d', golden, '🍤', '모둠 튀김', fmtW(MENU.fryer.price), '#ffd27a');
 
   const cx = b.x + b.w / 2;
   const fw = Math.min(b.w * 0.84, 230), fh = Math.min(b.h * 0.68, 138);
@@ -2544,9 +2576,8 @@ function drawFryerStation(ctx, r, t) {
   // 황금 구간 강조 테두리
   if (golden) {
     const pu = 0.55 + 0.45 * Math.sin(t * 9);
-    ctx.save(); ctx.shadowColor = `rgba(255,210,70,${0.8 * pu})`; ctx.shadowBlur = 20;
-    rrPath(ctx, fx - 2, fy - 2, fw + 4, fh + 4, 16); ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,224,110,${0.5 + 0.45 * pu})`; ctx.stroke();
-    ctx.restore();
+    rrPath(ctx, fx - 3, fy - 3, fw + 6, fh + 6, 17); ctx.lineWidth = 11; ctx.strokeStyle = `rgba(255,210,70,${(0.24 * pu).toFixed(3)})`; ctx.stroke();
+    ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,224,110,${(0.5 + 0.45 * pu).toFixed(3)})`; ctx.stroke();
   }
   if (ruined) {
     drawTxt(ctx, '탔어요! 🗑', cx, fy + fh * 0.5, { size: 24, weight: 900, color: '#fff', stroke: 'rgba(60,20,10,.85)', lw: 6 });
@@ -2589,9 +2620,8 @@ function drawTray(ctx, lay, t) {
     const sel = G.selected >= 0 && G.tray[G.selected];
     if (sel) {
       const pu = 0.5 + 0.5 * Math.sin(t * 7);
-      ctx.save(); ctx.shadowColor = `rgba(220,70,40,${0.35 + 0.25 * pu})`; ctx.shadowBlur = 14;
+      fillRR(ctx, lb.x - 2, lb.y - 2, lb.w + 4, lb.h + 4, 19, `rgba(255,130,70,${(0.25 + 0.2 * pu).toFixed(3)})`);
       fillRR(ctx, lb.x, lb.y, lb.w, lb.h, 17, lg(ctx, 0, lb.y, 0, lb.y + lb.h, [[0, '#e8553a'], [1, '#b8321e']]), 'rgba(255,200,170,.75)', 2.4);
-      ctx.restore();
       drawTxt(ctx, '🗑 버리기', lb.x + lb.w / 2, lb.y + 18, { size: 17, weight: 900, color: '#fff' });
       drawTxt(ctx, '선택한 접시를 버려요', lb.x + lb.w / 2, lb.y + 37, { size: 11.5, weight: 700, color: 'rgba(255,232,220,.9)' });
     } else {
@@ -2605,7 +2635,8 @@ function drawTray(ctx, lay, t) {
     const sel = G.selected === i;
     ctx.save();
     if (sel) {
-      ctx.shadowColor = 'rgba(255,214,92,.9)'; ctx.shadowBlur = 18;
+      rrPath(ctx, sl.x - 4, sl.y - 4, sl.w + 8, sl.h + 8, 20);
+      ctx.fillStyle = 'rgba(255,210,90,.35)'; ctx.fill();
     }
     rrPath(ctx, sl.x, sl.y, sl.w, sl.h, 16);
     ctx.fillStyle = dish ? (dish.quality >= 0.9 ? 'rgba(255,248,228,.96)' : 'rgba(240,232,222,.92)') : 'rgba(255,238,214,.08)';
@@ -2640,24 +2671,18 @@ function drawTray(ctx, lay, t) {
    ══════════════════════════════════════════════════════════════ */
 
 function drawPillBase(ctx, r, alpha, glow) {
-  ctx.save();
-  if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 16; }
   rrPath(ctx, r.x, r.y, r.w, r.h, Math.min(18, r.h / 2));
   ctx.fillStyle = `rgba(30,13,6,${alpha == null ? 0.62 : alpha})`; ctx.fill();
-  ctx.shadowColor = 'transparent';
   ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(255,214,160,.26)'; ctx.stroke();
-  ctx.restore();
 }
 
 function drawIconBtn(ctx, r, glyph, active) {
   const rad = Math.min(r.w, r.h) / 2 - 6;
   const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  ctx.beginPath(); ctx.arc(cx, cy + 3, rad, 0, TAU);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
   ctx.beginPath(); ctx.arc(cx, cy, rad, 0, TAU);
   ctx.fillStyle = active ? 'rgba(255,150,70,.85)' : 'rgba(30,13,6,.66)'; ctx.fill();
-  ctx.restore();
-  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, TAU);
   ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(255,214,160,.34)'; ctx.stroke();
   drawTxt(ctx, glyph, cx, cy + 1, { size: rad * 1.05 });
 }
@@ -2667,11 +2692,10 @@ function drawHud(ctx, lay, t) {
   const st = G.stage;
 
   /* 날짜 */
-  ctx.save();
-  ctx.shadowColor = 'rgba(255,140,60,.4)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 3;
+  rrPath(ctx, E.day.x, E.day.y + 3, E.day.w, E.day.h, E.day.h / 2);
+  ctx.fillStyle = 'rgba(120,44,12,.4)'; ctx.fill();
   rrPath(ctx, E.day.x, E.day.y, E.day.w, E.day.h, E.day.h / 2);
   ctx.fillStyle = lg(ctx, E.day.x, E.day.y, E.day.x, E.day.y + E.day.h, [[0, '#ffe2a0'], [0.55, '#ffb458'], [1, '#ff8a48']]); ctx.fill();
-  ctx.restore();
   rrPath(ctx, E.day.x, E.day.y, E.day.w, E.day.h, E.day.h / 2); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(120,52,10,.35)'; ctx.stroke();
   drawTxt(ctx, `🌇 ${G.day}일차`, E.day.x + E.day.w / 2, E.day.y + E.day.h / 2 + 1, { size: Math.min(22, E.day.w * 0.175), weight: 900, color: '#43200a' });
 
@@ -2692,7 +2716,7 @@ function drawHud(ctx, lay, t) {
   }
 
   /* 오늘 매출 목표 */
-  drawPillBase(ctx, E.sales, 0.62, G.salesToday >= st.target ? 'rgba(255,206,80,.5)' : null);
+  drawPillBase(ctx, E.sales, 0.62);
   const ratio = clamp(G.salesToday / st.target, 0, 3);
   const lbl = E.sales.h < 50 ? 13.5 : 15;
   drawTxt(ctx, '오늘 매출', E.sales.x + 12, E.sales.y + E.sales.h * 0.32, { size: lbl, weight: 800, align: 'left', color: 'rgba(255,226,186,.82)' });
@@ -2727,10 +2751,10 @@ function drawHud(ctx, lay, t) {
   /* 콤보 / 피버 */
   if (G.fever > 0) {
     const pu = 0.5 + 0.5 * Math.sin(t * 11);
-    ctx.save(); ctx.shadowColor = 'rgba(255,120,40,.8)'; ctx.shadowBlur = 16 + pu * 10;
+    rrPath(ctx, E.combo.x - 2, E.combo.y + 2, E.combo.w + 4, E.combo.h + 4, E.combo.h / 2 + 2);
+    ctx.fillStyle = `rgba(255,120,60,${(0.22 + 0.2 * pu).toFixed(3)})`; ctx.fill();
     rrPath(ctx, E.combo.x, E.combo.y, E.combo.w, E.combo.h, E.combo.h / 2);
     ctx.fillStyle = lg(ctx, E.combo.x, 0, E.combo.x + E.combo.w, 0, [[0, '#ff9a3c'], [0.5, '#ff5a3c'], [1, '#ffb03c']]); ctx.fill();
-    ctx.restore();
     drawTxt(ctx, `🔥 피버 ${Math.ceil(G.fever)}초`, E.combo.x + E.combo.w / 2, E.combo.y + E.combo.h / 2 + 1, { size: Math.min(18.5, E.combo.w * 0.16), weight: 900, color: '#fff', stroke: 'rgba(120,30,10,.5)', lw: 3 });
   } else {
     drawPillBase(ctx, E.combo);
@@ -3525,6 +3549,7 @@ function buyUpgrade(id) {
 function pauseGame() {
   if (G.phase !== 'playing') return;
   G.phase = 'paused';
+  input.drag = null; input.down = false;
   showPause();
 }
 function resumeGame() {
@@ -3830,6 +3855,7 @@ function resize() {
   ctx = cv.getContext('2d');
   recomputeLayout();
   _bgKey = '';
+  if (typeof clearArtCaches === 'function') clearArtCaches();
 }
 
 function onWinResize() {
