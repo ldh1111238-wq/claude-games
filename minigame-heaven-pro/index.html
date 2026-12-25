@@ -2087,7 +2087,7 @@ const upZone = m => (m < 150 ? 0 : m < 320 ? 1 : m < 520 ? 2 : 3);
 const UP_PAL = [ISLE.day, ISLE.warm, ISLE.night, ISLE.space];
 
 defGame('up', {
-  name: '높이높이', line: '발판을 박차고 우주까지 오르기', how: ['탭하면 점프, 공중에서 한 번 더!', '착지하는 순간 탭하면 퍼펙트 점프'],
+  name: '높이높이', line: '발판을 박차고 우주까지 오르기', how: ['탭하면 점프, 공중에서 한 번 더!', '공중에선 좌우 화면을 탭해 방향 전환!', '착지하는 순간 탭하면 퍼펙트 점프'],
   col: '#2f9df4', col2: '#9be0ff', goal: 150, hardGoal: 200, unit: '점', tut: 'tap'
 }, class {
   constructor(s) { this.s = s; this.fx = s.fx; this.a = s.a; this.hard = s.hard; }
@@ -2097,8 +2097,8 @@ defGame('up', {
   }
   reset() {
     this.P = []; this.items = []; this.t = 0; this.cam = -this.vh * 0.17; this.maxAlt = 0; this.bonus = 0; this.zone = 0; this.trail = []; this.bright = 0;
-    this.p = { x: -20, y: 0, vy: 0, dir: 1, on: null, air: 0, landT: 9, buf: 0, spin: 0, spinT: 0, boost: 0 };
-    this.genY = 0; this.genX = 0; this.n = 0;
+    this.p = { x: -20, y: 0, vy: 0, dir: 1, on: null, air: 0, landT: 9, buf: 0, spin: 0, spinT: 0, boost: 0, sprT: 0 };
+    this.genY = 0; this.genX = 0; this.n = 0; this.lastT = null; this.springX = 0; this.floorY = 0;
     this.P.push({ x: 0, y: 0, w: 360, type: 'ground', vx: 0, dip: new Spring(0, 240, 12), t: 0, z: 0, i: 0 });
     this.p.on = this.P[0]; this.storm = 420; this.a.faceT = 1; this.a.set('run'); this.a.cad = 11;
     for (let i = 0; i < 12; i++) this.gen();
@@ -2124,9 +2124,13 @@ defGame('up', {
     let x = this.genX + rand(70, 170) * (Math.random() < 0.5 ? -1 : 1);
     const lim = 178 - w / 2; if (Math.abs(x) > lim) x = this.genX - sign(x) * rand(60, 150); x = clamp(x, -lim, lim); this.genX = x;
     let type = 'isle'; const r = Math.random();
+    const afterSpring = this.lastT === 'spring';
     if (this.n > 3) { if (r < 0.12 && this.lastT !== 'spring') type = 'spring'; else if (r < 0.12 + lerp(0.18, 0.34, d) + (h ? 0.12 : 0)) type = 'cloud'; }
+    /* 스프링 바로 위 발판은 반드시 닿을 수 있는 곳에 놓는다(멈춰 있는 발판) */
+    if (afterSpring) { const l2 = 178 - (type === 'cloud' ? 112 : w) / 2, off = rand(28, 46), cd = [this.springX - off, this.springX + off].filter(v => Math.abs(v) <= l2); x = cd.length ? cd[(Math.random() * cd.length) | 0] : clamp(this.springX, -l2, l2); this.genX = x; }
+    if (type === 'spring') this.springX = x;
     this.lastT = type;
-    const mv = this.n > 7 && type !== 'spring' && Math.random() < lerp(0.12, 0.5, d) + (h ? 0.16 : 0);
+    const mv = this.n > 7 && type !== 'spring' && !afterSpring && Math.random() < lerp(0.12, 0.5, d) + (h ? 0.16 : 0);
     const pl = { x, y: this.genY, w: type === 'cloud' ? 112 : w, type, bx: x, amp: mv ? rand(24, Math.max(26, lim * 0.6)) : 0, sp: rand(0.9, 1.5) * (h ? 1.35 : 1), ph: rand(6), vx: 0, dip: new Spring(0, 240, 12), t: 0, z: upZone(-this.genY / 10), i: this.n, v: this.n % 2, col: new Spring(0, 300, 9) };
     if (pl.amp) pl.bx = clamp(x, -lim + pl.amp, lim - pl.amp);
     this.P.push(pl);
@@ -2141,14 +2145,22 @@ defGame('up', {
     p.x += p.dir * 60 * dt; if (Math.abs(p.x) > 60) { p.x = 60 * sign(p.x); p.dir *= -1; } this.a.faceT = p.dir; this.a.vy = p.vy;
   }
   tempo() { return 1 + norm(0, 640, this.maxAlt) * 0.13; }
-  press() {
+  press(x, y) {
     const p = this.p;
     if (p.on) return this.jump(p.landT < (this.hard ? 0.12 : 0.17));
+    if (x != null) this.steer(x < this.W / 2 ? -1 : 1);
+    if (p.sprT > 0) return;
     if (p.vy > 0) { const nx = p.x + p.dir * this.speed() * 0.08; for (const q of this.P) if (q.y >= p.y - 2 && q.y - p.y < p.vy * 0.1 + 6 && Math.abs(nx - q.x) < q.w / 2 + 8 && !q.dead) { p.buf = 0.14; return; } }
     if (p.air > 0) {
       p.air--; p.vy = -575; p.spinT = 0.42; this.a.set('jump'); this.a.stretch(1.1); this.a.expr('fun', 0.5); Sfx.play('jump2');
       this.fx.ring(p.x, p.y - 6, 52, { c: '#ffffff', w: 7, fy: 0.42, life: 0.36 }); this.fx.dust(p.x, p.y, 8, { sz: 0.9 }); this.fx.twinkle(p.x, p.y - 20, 5, { c: '#bff0ff' });
     } else p.buf = 0.12;
+  }
+  /* 공중 방향 전환: 좌우 화면 탭(또는 ←/→ 키)으로 그쪽을 향해 날아간다 */
+  steer(d) {
+    const p = this.p; if (p.on || p.dir === d) return;
+    p.dir = d; p.spinT = 0; this.a.squash(1);
+    this.fx.ring(p.x, p.y - 24, 30, { c: '#ffffff', w: 5, fy: 0.42, life: 0.24 }); this.fx.twinkle(p.x - d * 16, p.y - 30, 3, { c: '#d6f4ff', v: 120 });
   }
   jump(perf) {
     const p = this.p, q = p.on;
@@ -2171,7 +2183,7 @@ defGame('up', {
     this.a.vy = p.on ? 0 : p.vy; this.a.faceT = p.dir;
     if (!p.on && p.vy > 60 && this.a.mode !== 'fall') this.a.set('fall');
     if (p.spinT > 0) { p.spinT -= dt; p.spin = Ease.outCubic(1 - clamp(p.spinT / 0.42)) * TAU * p.dir; } else p.spin = 0;
-    if (p.boost > 0) { p.boost -= dt; if (Math.random() < dt * 60) this.fx.twinkle(p.x, p.y - 20, 1, { v: 30, r: 16, z: 0 }); }
+    if (p.boost > 0) { p.boost -= dt; if (Math.random() < dt * 60) this.fx.twinkle(p.x, p.y - 20, 1, { v: 30, r: 16, z: 0 }); } if (p.sprT > 0) p.sprT -= dt;
     this.trail.unshift([p.x, p.y - 26, p.boost > 0 ? 1 : 0]); if (this.trail.length > 16) this.trail.pop();
     /* 별 */
     for (let i = this.items.length - 1; i >= 0; i--) {
@@ -2185,7 +2197,7 @@ defGame('up', {
     const z = upZone(this.maxAlt);
     if (z > this.zone) { this.zone = z; const S = this.scr(p.x, p.y - 60); this.s.star(3 + z, S.x, S.y); this.fx.pop(UP_ZONE[z][0] + ' 도착!', 0, this.cam - 90, { st: ['gold', 'pink', 'violet', 'cyan'][z], size: 34, life: 1.6, vy: -24 }); this.fx.confetti(p.x, p.y - 40, 40); Sfx.play('fanfare'); this.s.flags.zone = z; }
     /* 카메라: 위로만 */
-    const want = p.y - (p.vy < 0 ? 40 : 10); if (want < this.cam) this.cam = damp(this.cam, want, p.vy < -700 ? 12 : 6, dt);
+    const hgt = p.on ? 0 : Math.max(0, this.floorY - p.y); const want = p.y - (p.vy < 0 ? 40 : 10) + Math.min(this.vh * 0.3, hgt * 0.5); if (want < this.cam) this.cam = damp(this.cam, want, p.vy < -700 ? 12 : 6, dt);
     while (this.genY > this.cam - this.vh) this.gen();
     this.P = this.P.filter(q => q.y < this.cam + this.vh * 0.9 && !(q.dead > 0.6));
     /* 폭풍 구름이 차오른다 */
@@ -2201,20 +2213,20 @@ defGame('up', {
       if (q.type === 'spring' && Math.abs(p.x - q.x) < 12 && p.landT > 0.02) return this.spring(q);
       if (q.type === 'cloud' && !q.dead) { q.sink = (q.sink || 0) + h; if (q.sink > (this.hard ? 0.95 : 1.35)) { q.dead = 0.01; p.on = null; p.vy = 0; p.air = 1; this.fx.dust(q.x, q.y + 8, 14, { sz: 1.5 }); Sfx.play('poof'); } }
     } else {
-      const y0 = p.y; p.vy = Math.min(900, p.vy + 1650 * h); p.y += p.vy * h; p.x += p.dir * this.speed() * h;
+      const y0 = p.y; p.vy = Math.min(900, p.vy + 1650 * h); p.y += p.vy * h; p.x += p.dir * this.speed() * (p.sprT > 0 ? 0.4 : 1) * h;
       if (p.x > 178) { p.x = 178; p.dir = -1; this.a.squash(1); } if (p.x < -178) { p.x = -178; p.dir = 1; this.a.squash(1); }
       if (p.vy > 0) for (const q of this.P) if (!q.dead && y0 <= q.y + 1 && p.y >= q.y && Math.abs(p.x - q.x) < q.w / 2 + 9) { this.land(q); break; }
     }
   }
   land(q) {
-    const p = this.p, hard = clamp(p.vy / 700, 0.4, 1.3); p.on = q; p.y = q.y; p.vy = 0; p.landT = 0; p.spinT = 0; p.air = 1;
+    const p = this.p, hard = clamp(p.vy / 700, 0.4, 1.3); p.on = q; p.y = q.y; p.vy = 0; p.landT = 0; p.spinT = 0; p.air = 1; p.sprT = 0; this.floorY = q.y;
     this.a.set('run'); this.a.land(hard); q.dip.kick(150 * hard); q.col?.kick(5); this.fx.dust(p.x, q.y, 9, { c: q.type === 'cloud' ? '#ffffff' : ['#fff6dc', '#ffe3c0', '#cfe2ff', '#e9d2ff'][q.z] });
     Sfx.play(q.type === 'cloud' ? 'soft' : 'land');
     if (q.i > (this.top || 0)) { this.bonus += 0; this.top = q.i; }
     if (p.buf > 0) this.jump(true);
   }
   spring(q) {
-    const p = this.p; p.on = null; p.vy = -1130; p.air = 1; q.boing = 1; q.dip.kick(260); q.sq = new Spring(1, 380, 9); q.sq.t = 0;
+    const p = this.p; p.on = null; p.vy = -1050; p.air = 1; p.sprT = 1.6; { const up = this.P.find(o => o.i === q.i + 1); if (up) { const dx = up.x - q.x; if (Math.abs(dx) > 4) p.dir = sign(dx); } } q.boing = 1; q.dip.kick(260); q.sq = new Spring(1, 380, 9); q.sq.t = 0;
     this.a.set('jump'); this.a.stretch(1.7); this.a.expr('joy', 1); this.fx.lines(0.9, 0.55); this.fx.shake(0.22); p.boost = 1; p.spinT = 0.42;
     this.fx.ring(p.x, q.y, 110, { c: '#7fe6ff', w: 12, fy: 0.36 }); this.fx.spark(p.x, q.y - 6, 14, { ang: -Math.PI / 2, arc: 0.7, v: 480, c: ['#ffe27a', '#ffffff', '#7fe6ff'] }); this.fx.pop('슈웅!', p.x, p.y - 70, { st: 'cyan', size: 28 }); Sfx.play('spring'); this.bonus += 5;
   }
@@ -3987,7 +3999,7 @@ const App = {
     const TAP = ['Space', 'Enter', 'NumpadEnter'], LCR = { ArrowLeft: 0, KeyA: 0, Digit1: 0, ArrowUp: 1, ArrowDown: 1, KeyS: 1, KeyW: 1, Digit2: 1, ArrowRight: 2, KeyD: 2, Digit3: 2 };
     window.addEventListener('keydown', e => {
       const k = e.code, top = UI.stack[UI.stack.length - 1]; if (top) { if (k === 'Escape' && !e.repeat) { if (this.paused && UI.stack.length === 1) { Sfx.play('click'); this.resume(); } else if (top.o.soft !== false) { Sfx.play('back'); UI.close(top); } } else if (k === 'KeyP' && this.paused && !e.repeat) this.resume(); return; }
-      if (this.st !== 'game' || !this.s) return; if (k === 'Escape' || k === 'KeyP') { e.preventDefault(); if (!e.repeat) this.pause(); return; } const lcr = this.s.id === 'block' && LCR[k] !== undefined; if (!TAP.includes(k) && !lcr && k !== 'ArrowUp') return; e.preventDefault(); if (e.repeat || !this.live()) return; if (lcr && this.s.state === 'play') this.s.g.dir(LCR[k]); else this.s.press(null, null);
+      if (this.st !== 'game' || !this.s) return; if (k === 'Escape' || k === 'KeyP') { e.preventDefault(); if (!e.repeat) this.pause(); return; } const upSd = this.s.id === 'up' && (k === 'ArrowLeft' || k === 'KeyA' || k === 'ArrowRight' || k === 'KeyD') ? (k === 'ArrowLeft' || k === 'KeyA' ? -1 : 1) : 0; if (upSd) { e.preventDefault(); if (!e.repeat && this.live() && this.s.state === 'play') this.s.g.steer(upSd); return; } const lcr = this.s.id === 'block' && LCR[k] !== undefined; if (!TAP.includes(k) && !lcr && k !== 'ArrowUp') return; e.preventDefault(); if (e.repeat || !this.live()) return; if (lcr && this.s.state === 'play') this.s.g.dir(LCR[k]); else this.s.press(null, null);
     }); window.addEventListener('keyup', e => { if (this.st === 'game' && !UI.stack.length && (TAP.includes(e.code) || e.code === 'ArrowUp')) { e.preventDefault(); if (this.s) this.s.release(); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { Save.put(true); if (this.live()) this.pause(true); Au.hush(true); } else { this.last = performance.now(); if (Save.d.daily && Save.d.daily.date !== dayKey()) { Meta.day(); if (Lobby.on) Lobby.refresh(); } if (!this.paused) Au.hush(false); } }); window.addEventListener('pagehide', () => Save.put(true));
     let rt = 0; const rs = () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => this.resize()); }; window.addEventListener('resize', rs); window.addEventListener('orientationchange', () => setTimeout(rs, 250)); if (window.ResizeObserver) { this.ro = new ResizeObserver(rs); this.ro.observe($('#app')); }
