@@ -208,25 +208,30 @@ a{color:inherit;text-decoration:none}
 /* ============================================================
    스도쿠
    ============================================================ */
-.sd-wrap{display:flex;flex-direction:column;align-items:center;gap:11px}
-.sd-board{display:grid;grid-template-columns:repeat(var(--bx),minmax(0,1fr));gap:6px;width:min(100%,400px);touch-action:manipulation}
-.sd-board.n4{width:min(100%,290px)}
-.sd-board.n9{width:min(100%,432px)}
-.sd-box{display:grid;grid-template-columns:repeat(var(--bw),minmax(0,1fr));gap:3px;padding:4px;border-radius:14px;background:#efeaff}
-.sd-box.alt{background:#e2f2ff}
-.sd-cell{position:relative;aspect-ratio:1/1;min-width:0;border:0;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;font:800 clamp(16px,5vw,24px)/1 var(--font);color:var(--ink);cursor:pointer;box-shadow:0 1px 0 rgba(92,78,170,.10);transition:background .12s ease, transform .07s ease}
-.sd-cell:active{transform:scale(.93)}
-.sd-board.n9 .sd-cell{font-size:clamp(14px,4.1vw,21px);border-radius:7px}
-.sd-cell.given{font-weight:900}
-.sd-cell.me{color:#3b82f6}
-.sd-cell.peer{background:#f6f3ff}
-.sd-cell.same{background:#ffefad}
-.sd-cell.sel{background:#7c5cff;color:#fff;box-shadow:0 0 0 3px rgba(124,92,255,.32)}
-.sd-cell.sel.me{color:#fff}
-.sd-cell.bad{background:#ffe0e5;color:#e04659}
-.sd-cell.sel.bad{background:#e04659;color:#fff}
+.sd-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.sd-board{position:relative;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));grid-template-rows:repeat(var(--n,6),minmax(0,1fr));width:min(100%,400px);aspect-ratio:1/1;background:#fff;border:3px solid #6B659A;border-radius:16px;overflow:hidden;box-shadow:0 12px 28px rgba(92,78,170,.16), 0 2px 0 rgba(92,78,170,.10);touch-action:manipulation;isolation:isolate}
+.sd-board.n4{width:min(100%,300px)}
+.sd-board.n9{width:min(100%,440px)}
+.sd-cell{position:relative;z-index:0;min-width:0;min-height:0;border:0;border-radius:0;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;font:800 clamp(16px,5vw,24px)/1 var(--font);color:#2B254B;cursor:pointer;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums;transition:background .1s ease, transform .07s ease;touch-action:manipulation}
+.sd-cell:active{transform:scale(.94)}
+.sd-board.n4 .sd-cell{font-size:clamp(24px,7.5vw,36px)}
+.sd-board.n9 .sd-cell{font-size:clamp(13px,3.9vw,22px)}
+.sd-cell.given{font-weight:900;color:#2B254B}
+.sd-cell.me{color:#4F46E5;font-weight:800}
+.sd-cell.peer{background:#F4F2FC}
+.sd-cell.same{background:#DEF3F1;font-weight:900}
+.sd-cell.sel{background:#DDD6FE;box-shadow:inset 0 0 0 3px #7C5CFF;z-index:2;font-weight:900}
+.sd-cell.sel.me{color:#4F46E5}
+.sd-cell.bad{background:#FFE4E9;color:#E11D48}
+.sd-cell.sel.bad{background:#FFD5DE;box-shadow:inset 0 0 0 3px #E11D48;color:#E11D48}
 .sd-cell.hintf{animation:pop .4s ease}
 .sd-cell.win{animation:pop .5s ease backwards}
+.sd-grid-lines{position:absolute;inset:0;z-index:3;pointer-events:none}
+.sd-grid-lines i{position:absolute;display:block;background:#DFDCF0}
+.sd-grid-lines i.v{top:0;bottom:0;width:1px;transform:translateX(-100%)}
+.sd-grid-lines i.h{left:0;right:0;height:1px;transform:translateY(-100%)}
+.sd-grid-lines i.v.bx{width:3px;background:#6B659A}
+.sd-grid-lines i.h.by{height:3px;background:#6B659A}
 .sd-notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(var(--nc,3),1fr);gap:0;align-items:center;justify-items:center;font-size:clamp(7px,2.1vw,10.5px);font-weight:800;color:#8b87b5;line-height:1}
 .sd-notes i{font-style:normal}
 .sd-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,420px)}
@@ -1185,7 +1190,7 @@ function mountSudoku(host, params) {
       <div class="hud-chip">❌ 실수 <b id="sd-miss">0</b></div>
       <div class="hud-chip">💡 힌트 <b id="sd-hint">0</b></div>
     </div>
-    <div class="sd-board n${n}" id="sd-board" style="--bx:${bx};--bw:${bw}" role="grid" aria-label="스도쿠 판"></div>
+    <div class="sd-board n${n}" id="sd-board" style="--n:${n};--bw:${bw};--bh:${bh}" role="grid" aria-label="스도쿠 판"></div>
     <div class="sd-pad${n === 4 ? ' n4' : ''}" id="sd-pad">${Array.from({ length: n }, (_, k) => `<button type="button" class="sd-num" data-d="${k + 1}">${k + 1}</button>`).join('')}</div>
     <div class="sd-tools">
       <button type="button" class="tool" id="sd-notes" aria-pressed="false">✏️ 메모 <small>OFF</small></button>
@@ -1223,15 +1228,15 @@ function mountSudoku(host, params) {
   }
   function renderBoard(shakeIdx) {
     let html = '';
-    for (let br = 0; br < by; br++) {
-      for (let bc = 0; bc < bx; bc++) {
-        html += `<div class="sd-box${(br + bc) % 2 ? ' alt' : ''}">`;
-        for (let rr = 0; rr < bh; rr++) for (let cc = 0; cc < bw; cc++) {
-          html += cellHTML((br * bh + rr) * n + (bc * bw + cc));
-        }
-        html += '</div>';
-      }
+    for (let i = 0; i < N; i++) html += cellHTML(i);
+    // 정통 일체형 격자선 오버레이: 칸 경계 1px(#DFDCF0) · 박스 경계 3px(#6B659A)
+    html += '<div class="sd-grid-lines" aria-hidden="true">';
+    for (let k = 1; k < n; k++) {
+      const p = (k * 100 / n).toFixed(4) + '%';
+      html += `<i class="v${k % bw === 0 ? ' bx' : ''}" style="left:${p}"></i>`;
+      html += `<i class="h${k % bh === 0 ? ' by' : ''}" style="top:${p}"></i>`;
     }
+    html += '</div>';
     boardEl.innerHTML = html;
     if (shakeIdx !== undefined && shakeIdx >= 0) {
       const c = boardEl.querySelector(`[data-i="${shakeIdx}"]`);
