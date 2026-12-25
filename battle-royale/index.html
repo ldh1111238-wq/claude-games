@@ -3473,7 +3473,7 @@ function showEndScreen() {
   UI.end.classList.toggle('win', win); UI.end.classList.toggle('lose', !win);
   UI.endTitle.textContent = win ? '🐔 치킨이닭!' : '탈락…';
   UI.endRank.textContent = win ? '#1 / 20' : '#' + state.rank + ' / 20';
-  UI.endSub.textContent = win ? '마지막 생존자! 오늘 저녁은 치킨이다 🍗' : (state.deathMsg || '다음엔 더 잘할 수 있어요!');
+  UI.endSub.textContent = win ? 'VICTORY! 마지막 생존자 — 오늘 저녁은 치킨이다 🍗' : (state.deathMsg || '다음엔 더 잘할 수 있어요!');
   UI.endKills.textContent = String(player.kills);
   UI.endTime.textContent = fmtTime(state.matchTime);
   UI.endDmg.textContent = String(Math.round(player.damageDealt));
