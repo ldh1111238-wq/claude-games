@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>TIDY UP!</title>
-<meta name="claude:search" content="TIDY UP! is a cute 3D hidden object game. The player looks at one target at a time and taps it in a toy-like diorama before the clock runs out; a wrong tap costs a heart and the combo. Places change every level: bedroom, cafe, camping, kindergarten, wedding hall, beach, night market, toy store, library and space station. Glossy vinyl-toy look with bubble lettering. Also known as: find it, seek and find, room cleanup game.">
+<title>SNAP TO PLACE</title>
+<meta name="claude:search" content="SNAP TO PLACE is a cute 3D hidden object game. The player looks at one target at a time and taps it in a toy-like diorama before the clock runs out; a wrong tap costs a heart and the combo. Places change every level: bedroom, cafe, camping, kindergarten, wedding hall, beach, night market, toy store, library and space station. Glossy vinyl-toy look with bubble lettering. Also known as: find it, seek and find, room cleanup game.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -42,9 +42,9 @@ svg.bub { display: block; height: 100%; width: auto; overflow: visible; }
 #title > * { pointer-events: auto; }
 .logo { font-size: min(23.5vw, 15.4vh, 150px); width: 3.62em; height: 2.62em; position: relative; pointer-events: none; }
 .logo > * { position: absolute; }
-.logo .l1 { height: 1.52em; left: 50%; top: 0; transform: translateX(-50%); }
-.logo .l2 { height: 1.5em; left: .62em; top: 1.12em; }
-.logo .tag { left: 2.42em; top: 1.66em; width: 1.36em; transform: rotate(-9deg); animation: tag 2.6s ease-in-out infinite; }
+.logo .l1 { height: .98em; left: 50%; top: 0; transform: translateX(-50%); }
+.logo .l2 { height: 1.22em; left: 50%; top: .80em; transform: translateX(-50%); }
+.logo .tag { left: 2.42em; top: 1.70em; width: 1.3em; transform: rotate(-9deg); animation: tag 2.6s ease-in-out infinite; }
 .logo .tw { width: .3em; animation: twinkle 2.2s ease-in-out infinite; }
 @keyframes tag { 0%, 100% { transform: rotate(-9deg) } 50% { transform: rotate(-4deg) scale(1.05) } }
 @keyframes twinkle { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0 } 50% { transform: scale(1) rotate(40deg); opacity: 1 } }
@@ -172,6 +172,7 @@ svg.bub { display: block; height: 100%; width: auto; overflow: visible; }
 #curtain.up { visibility: visible; transform: none; transition: transform .52s cubic-bezier(.4, 0, .2, 1); }
 #curtain.away { visibility: visible; transform: translateY(-128vh); transition: transform .56s cubic-bezier(.5, 0, .4, 1); }
 #curtain .big { animation: bob 1s ease-in-out infinite; }
+#curtain .big.multi { flex-direction: column; align-items: center; gap: 1.2vh; height: auto; } #curtain .big.multi .bub { height: min(23vw, 11.5vh, 112px); }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg) } 50% { transform: translateY(-14px) rotate(1.5deg) } }
 #curtain .dots { display: flex; gap: 12px; } #curtain .dots b { width: 15px; height: 15px; border-radius: 50%; background: #fff; animation: dot .9s ease-in-out infinite; } #curtain .dots b:nth-child(2) { animation-delay: .15s } #curtain .dots b:nth-child(3) { animation-delay: .3s }
 @keyframes dot { 0%, 100% { transform: translateY(0) scale(.8); opacity: .6 } 50% { transform: translateY(-14px) scale(1.1); opacity: 1 } }
@@ -245,7 +246,7 @@ svg.bub { display: block; height: 100%; width: auto; overflow: visible; }
   </div>
 
   <div id="title">
-    <h1 class="sr">TIDY UP! GAME</h1>
+    <h1 class="sr">SNAP TO PLACE GAME</h1>
     <div class="logo" id="logo" aria-hidden="true"></div>
     <div class="foot"><button class="go" id="start" type="button" aria-label="GAME START"></button><div class="best" id="best"></div></div>
   </div>
@@ -432,10 +433,10 @@ function gameTag() {
 }
 
 document.getElementById('logo').innerHTML =
-  `<div class="l1">${bubble('TIDY', { t: 37, ew: 11, depth: 15, side: '#0d6a86', fill: CANDY.slice(0, 4), under: true, tilt: [-7, 5, -4, 7], sizes: [1.07, 0.95, 1.05, 1.0], lift: [3, -6, 5, -4], gap: 45, jump: true })}</div>` +
-  `<div class="l2">${bubble('UP!', { t: 37, ew: 11, depth: 15, side: '#0d6a86', fill: [CANDY[4], CANDY[5], CANDY[6]], under: true, tilt: [-6, 6, 10], sizes: [1.02, 1.0, 1.08], lift: [0, 4, -5], gap: 45, jump: true })}</div>` +
+  `<div class="l1">${bubble('SNAP TO', { t: 30, ew: 9, depth: 12, side: '#0d6a86', fill: CANDY.slice(0, 6), under: true, tilt: [-6, 4, -4, 6, -5, 5], sizes: [1.05, 0.96, 1.04, 1.0, 0.98, 1.05], lift: [3, -5, 4, -4, 3, -4], gap: 24, jump: true })}</div>` +
+  `<div class="l2">${bubble('PLACE', { t: 37, ew: 11, depth: 15, side: '#0d6a86', fill: [CANDY[4], CANDY[0], CANDY[2], CANDY[3], CANDY[1]], under: true, tilt: [-7, 5, -4, 7, 4], sizes: [1.04, 0.96, 1.05, 1.0, 1.06], lift: [3, -6, 5, -4, 4], gap: 38, jump: true })}</div>` +
   `<div class="tag">${gameTag()}</div>` +
-  twinkle('#fff', 'left:3.36em;top:-.02em') + twinkle('#fff7b0', 'left:.2em;top:1.5em;animation-delay:.7s') + twinkle('#fff', 'left:2.5em;top:1.28em;animation-delay:1.3s;width:.2em');
+  twinkle('#fff', 'left:3.36em;top:-.02em') + twinkle('#fff7b0', 'left:.2em;top:1.52em;animation-delay:.7s') + twinkle('#fff', 'left:2.5em;top:1.1em;animation-delay:1.3s;width:.2em');
 document.getElementById('start').innerHTML = bubble('GAME START', { t: 25, ew: 9, depth: 6, fill: '#ffffff', edge: '#d2590f', side: '#a8420a', gloss: false });
 </script>
 <script>/* three.js r181 — MIT License — Copyright 2010-2025 three.js authors. Trimmed to the parts used here. */
@@ -7104,7 +7105,7 @@ const UI = {
     const s = b.querySelectorAll('.stars > i'); for (let i = 0; i < 3; i++) { await wait(i ? 190 : 420); if (i < stars) { s[i].classList.add('on'); Sound.star(i); } }
     await wait(120); b.querySelector('.bonus').classList.add('on'); await wait(1250); b.classList.add('out'); await wait(280); b.hidden = true;
   },
-  async cover(text, color) { const c = $('curtain'); c.style.setProperty('--next', color); $('say').innerHTML = bubble(text, { t: 30, ew: 13, depth: 12, fill: ['#ffffff', '#fff0b8'], edge: NAVY, side: '#1a235acc', gloss: false, tilt: [-4, 3, -3, 5] }); c.className = ''; void c.offsetWidth; c.className = 'up'; Sound.sweep(); await wait(560); },
+  async cover(text, color) { const c = $('curtain'); c.style.setProperty('--next', color); const say = $('say'), lines = String(text).split('\n'); say.classList.toggle('multi', lines.length > 1); say.innerHTML = lines.length > 1 ? lines.map((ln) => bubble(ln, { t: 30, ew: 12, depth: 11, fill: ['#ffffff', '#fff0b8'], edge: NAVY, side: '#1a235acc', gloss: false, tilt: [-4, 3, -3, 5], gap: 32 })).join('') : bubble(text, { t: 30, ew: 13, depth: 12, fill: ['#ffffff', '#fff0b8'], edge: NAVY, side: '#1a235acc', gloss: false, tilt: [-4, 3, -3, 5] }); c.className = ''; void c.offsetWidth; c.className = 'up'; Sound.sweep(); await wait(560); },
   async uncover() { const c = $('curtain'); c.className = 'up away'; Sound.sweep(); await wait(560); c.className = ''; },
 
   over(o) {
@@ -7263,7 +7264,7 @@ const Game = {
     if (why === 'TIME UP!') UI.pop('TIME UP!', Stage.w / 2, Stage.h * 0.45, { cls: 'bad', h: clamp(Stage.w * 0.2, 64, 120), fill: ['#ff8ca0', '#ff1f4b'] });
   },
   async again(home) {
-    if (this.state !== 'over') return; this.setState('intro'); this.beg = null; Sound.wake(); Sound.press(); const t = THEMES[0]; await UI.cover(home ? 'TIDY UP!' : 'LEVEL 1', t.ui); $('over').hidden = true; $('over').innerHTML = '';
+    if (this.state !== 'over') return; this.setState('intro'); this.beg = null; Sound.wake(); Sound.press(); const t = THEMES[0]; await UI.cover(home ? 'SNAP TO\nPLACE' : 'LEVEL 1', t.ui); $('over').hidden = true; $('over').innerHTML = '';
     this.newRun(); await this.build(1);
     if (home) { $('hud').hidden = true; $('title').hidden = false; this.layout('title', true); this.float(); this.setState('title'); await nextFrame(); await UI.uncover(); }
     else { this.layout('play', true); this.showHud(); Sound.play(0); Stage.renderer.shadowMap.needsUpdate = true; Stage.render(0.016, this.clock); await nextFrame(); await UI.uncover(); this.ready(); }
