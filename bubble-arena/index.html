@@ -489,7 +489,15 @@ function drawStar(ctx, x, y, r, color, rot, inner = 0.45){
 const COLS = 13, ROWS = 11;
 const EMPTY = 0, WALL = 1, BOX = 2;
 const FUSE = 2.6, TRAP_TIME = 4.0, STREAM_DUR = 0.72, STREAM_HIT = 0.46, INV_TIME = 1.6;
-const BASE_SPEED = 4.3, MAX_RANGE = 8, MAX_BALLOONS = 6, MAX_SPEED = 7.0, MAX_NEEDLES = 5;
+const BASE_SPEED = 5.25, MAX_RANGE = 8, MAX_BALLOONS = 6, MAX_SPEED = 7.0, MAX_NEEDLES = 5;
+// Movement feel: free continuous movement with a slim hitbox, corner assist (auto lane slide) and axis fallback.
+const HITBOX_R = 0.33;           // collision half-extent in tile units (tile width 0.66 -> roomy 1-tile corridors)
+const CORNER_ASSIST = 0.45;      // max lateral offset (fraction of a tile) from the open lane centre that auto-slides
+const CORNER_SLIDE_SPEED = 7.6;  // lateral nudge speed (tiles/s) while sliding onto the lane
+const MOVE_STEP = 0.04;          // collision sub-step (tiles)
+const LANE_LOOKAHEAD = 0.55;     // how far ahead along the candidate lane must be clear for the auto-slide
+const DPAD_DEADZONE = 0.11;      // virtual D-pad centre dead zone (fraction of pad radius)
+const DPAD_DIAG = 0.5;           // minor/major axis ratio where the second axis joins (diagonal intent + axis fallback)
 const BOX_DENSITY = 0.62, ITEM_CHANCE = 0.72;
 
 const ANIMALS = [
@@ -619,7 +627,7 @@ try {
   if (sp.get('seed')) FIXED_SEED = parseInt(sp.get('seed'), 10) >>> 0;
 } catch (e) {}
 const Input = { down: new Set(), stack: [[], []] };
-const Touch = { dir: { x: 0, y: 0 }, pid: null };
+const Touch = { dir: { x: 0, y: 0, primary: null }, pid: null };
 
 // ============================== Themes ==============================
 function drawCloudShape(b, x, y, s, alpha = 0.82){
@@ -1069,7 +1077,7 @@ function makeEntity(id, name, animal, color, isAI, cx, cy, aiKey){
   return {
     id, name, animal, color, isAI, human: !isAI,
     cx, cy, x: cx, y: cy, moving: false, from: { x: cx, y: cy }, to: { x: cx, y: cy }, t: 0,
-    dir: { x: 0, y: 1 }, want: { x: 0, y: 0 },
+    dir: { x: 0, y: 1 }, want: { x: 0, y: 0 }, assist: null,
     speed: isAI ? cfg.speed : BASE_SPEED, range: 2, maxBalloons: 1, activeBalloons: 0, needles: 0,
     alive: true, trapped: false, trapT: 0, trapMax: TRAP_TIME, trapBy: null, trapStreamId: -1, trappedAt: 0,
     invUntil: 0, walkPhase: 0, koAt: 0, kos: 0, itemsGot: 0,
@@ -1352,7 +1360,152 @@ function applyItem(ent, type){
   if (ent.id === 0) updateHud(true);
 }
 
-function stepEntity(ent, dt){
+// ---- collision helpers for the free (continuous) movement used by human players ----
+function solidTileAt(x, y){
+  // true when any WALL/BOX tile overlaps the collision box (half-extent HITBOX_R) centred at (x, y)
+  const r = HITBOX_R;
+  const x0 = Math.floor(x - r + 0.5), x1 = Math.floor(x + r + 0.5);
+  const y0 = Math.floor(y - r + 0.5), y1 = Math.floor(y + r + 0.5);
+  for (let ty = y0; ty <= y1; ty++){
+    for (let tx = x0; tx <= x1; tx++){
+      if (Math.abs(x - tx) >= 0.5 + r - 1e-9 || Math.abs(y - ty) >= 0.5 + r - 1e-9) continue;
+      const t = tileAt(tx, ty);
+      if (t === WALL || t === BOX) return true;
+    }
+  }
+  return false;
+}
+
+function freeAt(ent, x, y){
+  if (solidTileAt(x, y)) return false;
+  const bx = Math.round(x), by = Math.round(y);
+  if (balloonAtCell(bx, by)){
+    // the balloon under your feet stays passable until your centre leaves its cell, so you can always walk off your own balloon
+    if (!(Math.round(ent.x) === bx && Math.round(ent.y) === by)) return false;
+  }
+  return true;
+}
+
+function sweepAxis(ent, ax, dir, dist){
+  // moves as far as possible along one axis, stopping flush against the blocker
+  let moved = 0;
+  while (dist > 1e-9){
+    const step = Math.min(MOVE_STEP, dist);
+    const nx = ax === 'x' ? ent.x + dir * step : ent.x;
+    const ny = ax === 'y' ? ent.y + dir * step : ent.y;
+    if (freeAt(ent, nx, ny)){
+      ent.x = nx; ent.y = ny; moved += step; dist -= step;
+      continue;
+    }
+    let lo = 0, hi = step;
+    for (let i = 0; i < 5; i++){
+      const mid = (lo + hi) * 0.5;
+      const mx = ax === 'x' ? ent.x + dir * mid : ent.x;
+      const my = ax === 'y' ? ent.y + dir * mid : ent.y;
+      if (freeAt(ent, mx, my)) lo = mid; else hi = mid;
+    }
+    if (lo > 1e-6){
+      if (ax === 'x') ent.x += dir * lo; else ent.y += dir * lo;
+      moved += lo;
+    }
+    return { moved, blocked: true };
+  }
+  return { moved, blocked: false };
+}
+
+function laneTargetOk(ent, ax, dir, c){
+  const sx = ax === 'x' ? ent.x : c, sy = ax === 'y' ? ent.y : c;
+  if (!freeAt(ent, sx, sy)) return false;                        // must be reachable with a straight sideways slide
+  // the lane must be genuinely open ahead (probe past the next junction, not just a sliver)
+  const fx = ax === 'x' ? ent.x + dir * LANE_LOOKAHEAD : c, fy = ax === 'y' ? ent.y + dir * LANE_LOOKAHEAD : c;
+  return freeAt(ent, fx, fy);
+}
+
+function findLaneTarget(ent, ax, dir){
+  // nearest lane centre (integer lateral coordinate) within CORNER_ASSIST that we can slide onto and keep going forward along
+  const lat = ax === 'x' ? 'y' : 'x';
+  const p = ent[lat];
+  const lo = Math.floor(p + 1e-9), hi = lo + 1;
+  const cands = [];
+  if (p - lo <= CORNER_ASSIST + 1e-9) cands.push(lo);
+  if (hi - p <= CORNER_ASSIST + 1e-9) cands.push(hi);
+  cands.sort((a, b) => Math.abs(a - p) - Math.abs(b - p));
+  for (const c of cands){ if (laneTargetOk(ent, ax, dir, c)) return c; }
+  return null;
+}
+
+function stepFreeEntity(ent, dt){
+  if (!ent.alive || ent.trapped){ ent.moving = false; ent.assist = null; return; }
+  const w = ent.want || { x: 0, y: 0 };
+  const axes = [];
+  const push = (ax) => { const v = ax === 'x' ? w.x : w.y; if (v) axes.push({ ax, d: v > 0 ? 1 : -1 }); };
+  if (w.primary === 'y'){ push('y'); push('x'); } else { push('x'); push('y'); }
+  if (!axes.length){
+    ent.moving = false; ent.assist = null;
+    const icx = Math.round(ent.x), icy = Math.round(ent.y);
+    if (icx !== ent.cx || icy !== ent.cy){ ent.cx = icx; ent.cy = icy; onEntityCell(ent); }
+    return;
+  }
+  const budget = ent.speed * dt;
+  const prim = axes[0];
+  if (ent.assist && (ent.assist.ax !== prim.ax || ent.assist.d !== prim.d)) ent.assist = null;
+
+  let moved = 0;
+  const fwd = sweepAxis(ent, prim.ax, prim.d, budget);
+  moved += fwd.moved;
+
+  // corner assist + lane magnet: slide sideways toward the nearest open lane centre
+  const lat = prim.ax === 'x' ? 'y' : 'x';
+  const off = ent[lat] - Math.round(ent[lat]);
+  if (fwd.blocked || Math.abs(off) > 0.02){
+    let target = null;
+    if (ent.assist && ent.assist.ax === prim.ax && ent.assist.d === prim.d && laneTargetOk(ent, prim.ax, prim.d, ent.assist.target)) target = ent.assist.target;
+    if (target == null) target = findLaneTarget(ent, prim.ax, prim.d);
+    if (target != null){
+      const diff = target - ent[lat];
+      if (Math.abs(diff) > 1e-4){
+        ent.assist = { ax: prim.ax, d: prim.d, target };
+        const slide = Math.min(Math.abs(diff), Math.max(ent.speed, CORNER_SLIDE_SPEED) * dt);
+        const sres = sweepAxis(ent, lat, diff > 0 ? 1 : -1, slide);
+        moved += sres.moved;
+        if (Math.abs(target - ent[lat]) <= 1e-4) ent.assist = null;
+        // leftover forward budget once the nudge has cleared the corner
+        const rem = budget - fwd.moved;
+        if (rem > 1e-9){
+          const fwd2 = sweepAxis(ent, prim.ax, prim.d, rem);
+          moved += fwd2.moved;
+        }
+      } else {
+        ent.assist = null;
+      }
+    } else {
+      ent.assist = null;
+    }
+  } else {
+    ent.assist = null;
+  }
+
+  // diagonal input (keyboard 2 keys / D-pad diagonal wedge): if the primary axis is stuck, use the other axis right away
+  if (moved < 1e-6 && axes.length > 1){
+    ent.assist = null;
+    const sec = axes[1];
+    const f2 = sweepAxis(ent, sec.ax, sec.d, budget);
+    moved += f2.moved;
+    if (moved > 0) ent.dir = { x: sec.ax === 'x' ? sec.d : 0, y: sec.ax === 'y' ? sec.d : 0 };
+  } else if (moved > 0){
+    ent.dir = { x: prim.ax === 'x' ? prim.d : 0, y: prim.ax === 'y' ? prim.d : 0 };
+  }
+
+  const ncx = Math.round(ent.x), ncy = Math.round(ent.y);
+  if (ncx !== ent.cx || ncy !== ent.cy){
+    ent.cx = ncx; ent.cy = ncy;
+    onEntityCell(ent);
+  }
+  ent.moving = moved > 1e-6;
+  if (ent.moving) ent.walkPhase += dt * 12;
+}
+
+function stepCellEntity(ent, dt){
   if (!ent.alive || ent.trapped){ ent.moving = false; return; }
   // mid-move reversal
   if (ent.moving && ent.want){
@@ -1398,12 +1551,17 @@ function stepEntity(ent, dt){
   if (ent.moving) ent.walkPhase += dt * 12;
 }
 
+function stepEntity(ent, dt){
+  if (ent.ai) stepCellEntity(ent, dt);
+  else stepFreeEntity(ent, dt);
+}
+
 function placeBalloon(ent){
   if (!G || G.state !== 'playing' || !ent || !ent.alive || ent.trapped) return false;
   if (ent.activeBalloons >= ent.maxBalloons) return false;
   let cx = Math.round(ent.x), cy = Math.round(ent.y);
   if (tileAt(cx, cy) !== EMPTY || balloonAtCell(cx, cy)){
-    if (ent.moving){ cx = ent.from.x; cy = ent.from.y; }
+    if (ent.ai && ent.moving){ cx = ent.from.x; cy = ent.from.y; }
     if (tileAt(cx, cy) !== EMPTY || balloonAtCell(cx, cy)) return false;
   }
   for (const e of G.entities){
@@ -1438,7 +1596,7 @@ function trapEntity(ent, stream){
   if (!ent.alive || ent.trapped || (ent.invUntil && G.t < ent.invUntil)) return;
   const cx = Math.round(ent.x), cy = Math.round(ent.y);
   ent.cx = cx; ent.cy = cy; ent.x = cx; ent.y = cy;
-  ent.moving = false; ent.t = 0; ent.want = { x: 0, y: 0 };
+  ent.moving = false; ent.t = 0; ent.want = { x: 0, y: 0 }; ent.assist = null;
   ent.dir = { x: 0, y: 1 };
   ent.trapped = true;
   ent.trapT = TRAP_TIME; ent.trapMax = TRAP_TIME;
@@ -1533,15 +1691,26 @@ function processExplosions(now){
   if (G.balloons.some(b => b.exploded)) G.balloons = G.balloons.filter(b => !b.exploded);
 }
 
+function entityOccupiedCells(e){
+  // cells overlapped by the entity's collision box (used for stream damage instead of a single cell)
+  const r = HITBOX_R;
+  const out = [];
+  const x0 = Math.floor(e.x - r + 0.5), x1 = Math.floor(e.x + r + 0.5);
+  const y0 = Math.floor(e.y - r + 0.5), y1 = Math.floor(e.y + r + 0.5);
+  for (let ty = y0; ty <= y1; ty++){
+    for (let tx = x0; tx <= x1; tx++){
+      if (Math.abs(e.x - tx) >= 0.5 + r - 1e-9 || Math.abs(e.y - ty) >= 0.5 + r - 1e-9) continue;
+      out.push(cellKey(tx, ty));
+    }
+  }
+  return out;
+}
+
 function applyStreamDamage(s, now){
   for (const e of G.entities){
     if (!e.alive) continue;
     let hit = false;
-    if (e.moving){
-      hit = s.set.has(cellKey(e.from.x, e.from.y)) || s.set.has(cellKey(e.to.x, e.to.y));
-    } else {
-      hit = s.set.has(cellKey(e.cx, e.cy));
-    }
+    for (const k of entityOccupiedCells(e)){ if (s.set.has(k)){ hit = true; break; } }
     if (!hit) continue;
     if (e.trapped){
       // a chained stream in the very same burst must not instantly pop a freshly trapped bubble
@@ -1853,17 +2022,22 @@ function aiUpdate(ent, now, dt){
 
 // ============================== Update loop ==============================
 function humanWant(idx){
-  if (idx === 0 && Touch.dir.x === 0 && Touch.dir.y === 0){
-    // fall through to keyboard
-  }
   if (idx === 0 && (Touch.dir.x || Touch.dir.y)) return Touch.dir;
   const st = Input.stack[idx];
   if (st && st.length){
     const code = st[st.length - 1];
     const d = KEY_DIRS[code];
-    if (d) return { x: d[0], y: d[1] };
+    if (d){
+      const primary = d[0] !== 0 ? 'x' : 'y';
+      // two perpendicular keys held: the older one becomes the fallback axis (axis fallback when the primary is blocked)
+      if (st.length > 1){
+        const d2 = KEY_DIRS[st[st.length - 2]];
+        if (d2 && d2[0] !== d[0] && d2[1] !== d[1]) return { x: d[0] + d2[0], y: d[1] + d2[1], primary };
+      }
+      return { x: d[0], y: d[1], primary };
+    }
   }
-  return { x: 0, y: 0 };
+  return { x: 0, y: 0, primary: Touch.dir.primary || 'x' };
 }
 
 function updateParticles(dt){
@@ -2624,7 +2798,7 @@ function clearInputs(){
   Input.down.clear();
   Input.stack[0].length = 0;
   Input.stack[1].length = 0;
-  Touch.dir = { x: 0, y: 0 };
+  Touch.dir = { x: 0, y: 0, primary: null };
   resetKnob();
 }
 
@@ -2733,22 +2907,39 @@ function updateDpad(e){
   const r = dp.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const dx = e.clientX - cx, dy = e.clientY - cy;
-  const dead = r.width * 0.13;
+  const dead = r.width * DPAD_DEADZONE;
   const mag = Math.hypot(dx, dy);
   const knob = $('#dpad .knob');
   if (mag < dead){
-    Touch.dir = { x: 0, y: 0 };
+    Touch.dir = { x: 0, y: 0, primary: Touch.dir.primary || null };
     if (knob) knob.style.transform = 'translate(0px, 0px)';
     return;
   }
-  let dir;
-  if (Math.abs(dx) > Math.abs(dy)) dir = { x: Math.sign(dx), y: 0 };
-  else dir = { x: 0, y: Math.sign(dy) };
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  // primary axis: switch as soon as the finger clearly favours the other axis (small hysteresis against 45-degree jitter)
+  let primary;
+  const prev = Touch.dir && Touch.dir.primary;
+  if (prev === 'x' && ay > ax * 1.1) primary = 'y';
+  else if (prev === 'y' && ax > ay * 1.1) primary = 'x';
+  else if (prev) primary = prev;
+  else primary = ax >= ay ? 'x' : 'y';
+  if (primary === 'x' && ax <= 1e-6) primary = 'y';
+  if (primary === 'y' && ay <= 1e-6) primary = 'x';
+  const dir = { x: 0, y: 0, primary };
+  if (primary === 'x'){
+    dir.x = dx > 0 ? 1 : -1;
+    if (ay >= ax * DPAD_DIAG) dir.y = dy > 0 ? 1 : -1;
+  } else {
+    dir.y = dy > 0 ? 1 : -1;
+    if (ax >= ay * DPAD_DIAG) dir.x = dx > 0 ? 1 : -1;
+  }
   Touch.dir = dir;
   if (knob){
-    const maxR = r.width * 0.26;
+    const maxR = r.width * 0.30;
     const k = Math.min(1, mag / (r.width * 0.34));
-    knob.style.transform = 'translate(' + (dir.x * maxR * k).toFixed(1) + 'px,' + (dir.y * maxR * k).toFixed(1) + 'px)';
+    const diag = dir.x && dir.y;
+    const vx = diag ? dir.x * 0.7071 : dir.x, vy = diag ? dir.y * 0.7071 : dir.y;
+    knob.style.transform = 'translate(' + (vx * maxR * k).toFixed(1) + 'px,' + (vy * maxR * k).toFixed(1) + 'px)';
   }
 }
 
@@ -2763,19 +2954,23 @@ function bindControls(){
       dp.classList.add('active');
       updateDpad(e);
     });
-    dp.addEventListener('pointermove', (e) => {
-      if (Touch.pid !== e.pointerId) return;
+    // follow the same pointer everywhere (pointer capture keeps the stream alive outside the pad;
+    // the window listeners are a fallback for browsers where capture is refused)
+    const moveDp = (e) => {
+      if (Touch.pid === null || Touch.pid !== e.pointerId) return;
       e.preventDefault();
       updateDpad(e);
-    });
+    };
     const endDp = (e) => {
-      if (Touch.pid !== e.pointerId) return;
+      if (Touch.pid === null || Touch.pid !== e.pointerId) return;
       Touch.pid = null;
-      Touch.dir = { x: 0, y: 0 };
+      const last = Touch.dir.primary || null;
+      Touch.dir = { x: 0, y: 0, primary: last };
       resetKnob();
     };
-    dp.addEventListener('pointerup', endDp);
-    dp.addEventListener('pointercancel', endDp);
+    window.addEventListener('pointermove', moveDp, { passive: false });
+    window.addEventListener('pointerup', endDp);
+    window.addEventListener('pointercancel', endDp);
     dp.addEventListener('lostpointercapture', endDp);
   }
   const bb = $('#btnBubble');
@@ -2966,7 +3161,7 @@ window.__BB = {
       streamInfo: G.streams.map(s => ({ id: s.id, owner: s.ownerId, cells: Array.from(s.set).map(k => (k % COLS) + ',' + Math.floor(k / COLS)), t0: +s.t0.toFixed(2), dmg: +s.damageUntil.toFixed(2) })),
       items: Object.keys(G.items).map(k => ({ x: (k % COLS), y: Math.floor(k / COLS), type: G.items[k].type })),
       pending: Object.keys(G.pending).map(k => ({ x: (k % COLS), y: Math.floor(k / COLS), type: G.pending[k] })),
-      entities: G.entities.map(e => ({ id: e.id, name: e.name, animal: e.animal, isAI: e.isAI, cx: e.cx, cy: e.cy, x: +e.x.toFixed(2), y: +e.y.toFixed(2), alive: e.alive, trapped: e.trapped, trapT: +e.trapT.toFixed(2), range: e.range, maxBalloons: e.maxBalloons, speed: +e.speed.toFixed(2), needles: e.needles, activeBalloons: e.activeBalloons, kos: e.kos, itemsGot: e.itemsGot, moving: e.moving, invUntil: e.invUntil, ai: e.ai ? { mode: e.ai.mode, path: e.ai.path.slice(0, 6).map(p => p.x + ',' + p.y) } : null })),
+      entities: G.entities.map(e => ({ id: e.id, name: e.name, animal: e.animal, isAI: e.isAI, cx: e.cx, cy: e.cy, x: +e.x.toFixed(2), y: +e.y.toFixed(2), alive: e.alive, trapped: e.trapped, trapT: +e.trapT.toFixed(2), range: e.range, maxBalloons: e.maxBalloons, speed: +e.speed.toFixed(2), needles: e.needles, activeBalloons: e.activeBalloons, kos: e.kos, itemsGot: e.itemsGot, moving: e.moving, invUntil: e.invUntil, assist: e.assist ? { ax: e.assist.ax, d: e.assist.d, target: e.assist.target } : null, ai: e.ai ? { mode: e.ai.mode, path: e.ai.path.slice(0, 6).map(p => p.x + ',' + p.y) } : null })),
       stats: { explosions: G.stats.explosions, kos: G.stats.kos, boxes: G.stats.boxes },
       winnerId: G.winnerId, endAt: G.endAt,
       particles: G.particles.length,
@@ -2989,6 +3184,9 @@ window.__BB = {
   place(id){ return doPlace(id || 0); },
   needle(id){ doNeedle(id || 0); },
   giveItem(id, type){ if (G && G.entities[id] && ITEM_DEF[type]) applyItem(G.entities[id], type); },
+  feel(){ return { baseSpeed: BASE_SPEED, maxSpeed: MAX_SPEED, hitbox: HITBOX_R, cornerAssist: CORNER_ASSIST, cornerSlideSpeed: CORNER_SLIDE_SPEED, dpadDeadzone: DPAD_DEADZONE, dpadDiag: DPAD_DIAG, moveStep: MOVE_STEP }; },
+  input(){ return { touch: { x: Touch.dir.x, y: Touch.dir.y, primary: Touch.dir.primary || null, pid: Touch.pid }, stack: Input.stack.map(a => a.slice()) }; },
+  setPos(id, x, y){ const e = G && G.entities[id]; if (!e) return false; e.x = x; e.y = y; e.cx = Math.round(x); e.cy = Math.round(y); e.moving = false; e.assist = null; return true; },
   pause(){ if (G && G.state === 'playing') togglePause(); },
   resume(){ if (G && G.state === 'paused') togglePause(); },
   toTitle(){ goTitle(); },
