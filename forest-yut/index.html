@@ -2586,6 +2586,9 @@ async function api(method, path, body) {
   return data || { ok: false, code: 'bad_response', message: '서버 응답을 읽지 못했어요.' };
 }
 async function detectBackend() {
+  /* GitHub Pages(정적 호스팅)·로컬 파일에는 온라인 방 백엔드(api/)가 없다 → 404 요청·콘솔 오류 없이 오프라인으로 시작 */
+  const host = (location && location.hostname) || '';
+  if (location.protocol === 'file:' || /(^|\.)github\.io$/i.test(host)) { S.online = false; return; }
   try {
     const res = await fetch('api/load', { cache: 'no-store' });
     if (res.ok) {
