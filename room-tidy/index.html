@@ -7113,8 +7113,8 @@ const UI = {
     el.innerHTML = `<div class="card" role="dialog" aria-label="GAME OVER"><div class="head">${bubble('GAME OVER', { t: 30, ew: 13, depth: 12, fill: [CANDY[0], CANDY[5], CANDY[1], CANDY[2], CANDY[3], CANDY[4], CANDY[0], CANDY[5]], side: '#1a235acc', under: true, tilt: [-6, 4, -3, 5] })}</div>
       <div class="why">${bubble(o.why, { t: 26, ew: 9, depth: 6, fill: ['#ff7d93', '#ff1f4b'], edge: '#ffe3e8', side: '#ffb3c0', gloss: false })}</div>${o.best ? `<div class="nb">${bubble('NEW BEST!', { t: 27, ew: 10, depth: 8, fill: CANDY[1], side: '#b2560a', under: true, tilt: [-4, 5] })}</div>` : ''}
       <div class="rows" style="width:100%;display:grid;gap:8px">${row('REACHED', plain('LEVEL ' + o.level, NAVY, 24))}${row('PLACE', plain(o.place, NAVY, 22), '', 's')}${row('SCORE', plain(o.score, NAVY, 25), o.best ? 'hot' : '')}${row('BEST', plain(`LV.${o.top.level}  ${o.top.score}`, NAVY, 22), '', 's')}</div>
-      <button class="go" id="retry" type="button" aria-label="RETRY">${bubble('RETRY', { t: 27, ew: 9, depth: 6, fill: '#ffffff', edge: '#d2590f', side: '#a8420a', gloss: false })}</button>
-      <button class="round home" id="home" type="button" aria-label="Title screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></button></div>`;
+      <button class="go" id="retry" type="button" aria-label="레벨 ${o.level} 다시 하기">${bubble('RETRY LV.' + o.level, { t: 27, ew: 9, depth: 6, fill: '#ffffff', edge: '#d2590f', side: '#a8420a', gloss: false })}</button>
+      <button class="round home" id="home" type="button" aria-label="처음부터 (타이틀 화면)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.500 12 5l8 6.500M6.500 10v9h11v-9"/></svg></button></div>`;
     el.hidden = false;
   },
 };
@@ -7124,7 +7124,7 @@ const UI = {
    right thing : points × combo, next target
    wrong thing : one heart, shake, combo back to zero. Time is never cut.
    floor, wall : free, just a puff of dust
-   0 hearts or 0 seconds : game over, always restart from level 1
+   0 hearts or 0 seconds : game over, retry restarts the same level; the home button goes back to the title (LV.1)
    ===================================================================== */
 const MAX_HEARTS = 5;
 const Game = {
@@ -7145,7 +7145,7 @@ const Game = {
     else { this.layout('title', true); await this.build(1); this.float(); this.setState('title'); await nextFrame(); $('load').remove(); $('view').classList.add('on'); if (this.eager) this.begin(); }
     try { window.claude?.hot?.snapshot?.(() => (this.state === 'play' || this.state === 'intro' || this.state === 'clear' ? { level: this.level, score: this.score, hearts: this.hearts } : {})); } catch (e) { /* only exists inside claude.ai */ }
   },
-  sorry() { const s = $('sorry'); $('load').remove(); $('title').hidden = true; s.hidden = false; s.innerHTML = `<div style="height:52px">${bubble('OOPS!', { fill: CANDY[0], under: true })}</div><button class="go" type="button" aria-label="RELOAD">${bubble('RELOAD', { t: 27, ew: 9, depth: 6, fill: '#ffffff', edge: '#d2590f', side: '#a8420a', gloss: false })}</button><p>3D 화면을 불러오지 못했어요. 눌러서 다시 열어 주세요.</p>`; s.querySelector('button').addEventListener('click', () => location.reload()); },
+  sorry() { const s = $('sorry'); $('load')?.remove(); $('title').hidden = true; s.hidden = false; s.innerHTML = `<div style="height:52px">${bubble('OOPS!', { fill: CANDY[0], under: true })}</div><button class="go" type="button" aria-label="RELOAD">${bubble('RELOAD', { t: 27, ew: 9, depth: 6, fill: '#ffffff', edge: '#d2590f', side: '#a8420a', gloss: false })}</button><p>3D 화면을 불러오지 못했어요. 눌러서 다시 열어 주세요.</p>`; s.querySelector('button').addEventListener('click', () => location.reload()); },
   setState(s) { this.state = s; $('app').classList.toggle('playing', s !== 'title' && s !== 'boot'); },
   showBest() { $('best').innerHTML = this.best.level ? plain('BEST LV.' + this.best.level, '#fff', 25) : ''; },
 
@@ -7264,10 +7264,12 @@ const Game = {
     if (why === 'TIME UP!') UI.pop('TIME UP!', Stage.w / 2, Stage.h * 0.45, { cls: 'bad', h: clamp(Stage.w * 0.2, 64, 120), fill: ['#ff8ca0', '#ff1f4b'] });
   },
   async again(home) {
-    if (this.state !== 'over') return; this.setState('intro'); this.beg = null; Sound.wake(); Sound.press(); const t = THEMES[0]; await UI.cover(home ? 'SNAP TO\nPLACE' : 'LEVEL 1', t.ui); $('over').hidden = true; $('over').innerHTML = '';
-    this.newRun(); await this.build(1);
+    if (this.state !== 'over') return; this.setState('intro'); this.beg = null; Sound.wake(); Sound.press();
+    // RETRY restarts on the level that just ended (hearts and clock refilled); the home button goes back to the title, where GAME START begins at LV.1.
+    const n = home ? 1 : max(1, this.level | 0), t = levelSpec(n).theme; await UI.cover(home ? 'SNAP TO\nPLACE' : 'LEVEL ' + n, t.ui); $('over').hidden = true; $('over').innerHTML = '';
+    this.newRun(); await this.build(n);
     if (home) { $('hud').hidden = true; $('title').hidden = false; this.layout('title', true); this.float(); this.setState('title'); await nextFrame(); await UI.uncover(); }
-    else { this.layout('play', true); this.showHud(); Sound.play(0); Stage.renderer.shadowMap.needsUpdate = true; Stage.render(0.016, this.clock); await nextFrame(); await UI.uncover(); this.ready(); }
+    else { this.layout('play', true); this.showHud(); Sound.play((n - 1) % 10); Stage.renderer.shadowMap.needsUpdate = true; Stage.render(0.016, this.clock); await nextFrame(); await UI.uncover(); this.ready(); }
   },
   buzz(p) { try { navigator.vibrate?.(p); } catch (e) { /* not on this phone */ } },
 
