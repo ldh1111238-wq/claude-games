@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>바둑 &amp; 장기 첫걸음 · 한 판 두며 배우는 입문 게임</title>
+<meta name="description" content="아무것도 몰라도 OK! 9×9 바둑과 장기를 직접 두면서 숨구멍·따먹기·포 다리·멱 막힘·외통수까지 10분 만에 깨우는 인터랙티브 입문 게임.">
+<meta name="theme-color" content="#f2e8d0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="바둑·장기 첫걸음">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d9a45a'/%3E%3Ccircle cx='23' cy='25' r='14' fill='%23181818'/%3E%3Ccircle cx='42' cy='41' r='14' fill='%23fffaf0' stroke='%23b08a52' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#f2e8d0;
+    --ink:#2b1d10;
+    --ink2:#5a4326;
+    --muted:#8a7354;
+    --wood:#c98f4e;
+    --gold:#d98a2b;
+    --green:#1f7a4c;
+    --red:#b2312c;
+    --card:#fffaf0;
+    --line:#e2cda6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{height:100%}
+  body{
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(700px 380px at 12% -6%, #fff7e2 0%, rgba(255,247,226,0) 62%),
+      radial-gradient(620px 340px at 100% 4%, #f7e3bd 0%, rgba(247,227,189,0) 60%),
+      radial-gradient(620px 420px at 50% 112%, #e6d0a2 0%, rgba(230,208,162,0) 60%),
+      var(--paper);
+    min-height:100vh;
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+    overflow-x:hidden;
+    overscroll-behavior:none;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:
+      repeating-linear-gradient(93deg, rgba(120,90,40,.045) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(3deg, rgba(120,90,40,.035) 0 1px, transparent 1px 11px);
+  }
+  button{font-family:inherit}
+  .screen{position:relative;z-index:1;display:none;flex-direction:column;min-height:100vh;min-height:100dvh;max-width:560px;margin:0 auto;width:100%}
+  .screen.active{display:flex}
+  .subscreen{display:none;flex-direction:column;flex:1;min-height:0}
+  .subscreen.active{display:flex}
+
+  /* ---------- home ---------- */
+  .home-wrap{padding:calc(28px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;flex:1}
+  .home-hero{padding:8px 4px 2px}
+  .eyebrow{display:inline-block;font-size:12.5px;font-weight:800;color:#9a6a2c;background:rgba(224,165,58,.18);padding:5px 11px;border-radius:999px;margin-bottom:10px;letter-spacing:.01em}
+  .home-hero h1{margin:0 0 8px;font-size:clamp(30px,8.2vw,40px);font-weight:900;letter-spacing:-.03em;line-height:1.14;color:#2b1d10}
+  .home-hero h1 span{background:linear-gradient(100deg,#b9792b,#d94f35);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .home-sub{margin:0;font-size:14.5px;color:#6b563d;line-height:1.55}
+  .mode-card{position:relative;display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:1.5px solid #e2cda6;border-radius:24px;padding:18px 14px;cursor:pointer;color:inherit;background:linear-gradient(135deg,#fffbf1 0%,#f5e7c9 100%);box-shadow:0 10px 26px rgba(90,58,20,.16), inset 0 1px 0 rgba(255,255,255,.8);overflow:hidden;transition:transform .12s ease}
+  .mode-card:active{transform:scale(.98)}
+  .mode-card.baduk{background:linear-gradient(135deg,#fffbf1 0%,#efe1c2 62%,#e2c58e 100%)}
+  .mode-card.janggi{background:linear-gradient(135deg,#fffbf1 0%,#f0e3c8 62%,#dcc79b 100%)}
+  .mc-icon{width:76px;height:76px;flex:0 0 76px;border-radius:18px;background:radial-gradient(circle at 30% 25%, #fff8e6, #e6cf9f);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 5px rgba(90,60,20,.2), 0 3px 8px rgba(90,60,20,.12)}
+  .mc-body{flex:1;min-width:0}
+  .mc-title{font-size:20px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;color:#2b1d10}
+  .mc-tag{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#3c2a17;color:#ffe9bf}
+  .mc-desc{font-size:12.8px;color:#6b563d;margin-top:4px;line-height:1.45}
+  .mc-prog{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12.5px;font-weight:800;color:#8a5a1e;flex-wrap:wrap}
+  .mc-prog .stars{letter-spacing:1px;font-size:14px;color:#d49a2e}
+  .mc-prog .stars .off{color:#d8c7a3}
+  .mc-prog .badge{background:#23744a;color:#fff;font-size:11px;padding:2px 7px;border-radius:999px}
+  .mc-arrow{font-size:28px;color:#a6763a;font-weight:700;margin-left:auto;padding-left:2px;line-height:1}
+  .home-tip{display:flex;gap:9px;align-items:flex-start;background:rgba(255,250,240,.7);border:1.5px dashed #d9c091;border-radius:16px;padding:11px 13px;font-size:13px;color:#6b563d;line-height:1.5}
+  .home-tip b{color:#3c2a17}
+  .home-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:10px 4px 0}
+  .linkbtn{background:none;border:none;color:#8a6a3c;font-size:13px;font-weight:800;padding:8px 6px;cursor:pointer;text-decoration:none}
+  .linkbtn:active{opacity:.6}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
+  .roundbtn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1.5px solid #d7c09a;background:#fffaf0;color:#4a3520;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(80,50,20,.12);padding:0;line-height:1}
+  .roundbtn:active{transform:scale(.93)}
+  .tb-title{flex:1;text-align:center;font-weight:900;font-size:16.5px;letter-spacing:-.01em;color:#3c2a17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+
+  /* ---------- menus ---------- */
+  .scroll{flex:1;overflow-y:auto;padding:6px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+  .cta-card{display:flex;align-items:center;gap:12px;width:100%;border:none;border-radius:20px;padding:15px 15px;margin-bottom:16px;background:linear-gradient(135deg,#3e2c1a,#5c4023);color:#ffeccb;box-shadow:0 10px 22px rgba(60,38,12,.32);cursor:pointer;text-align:left;transition:transform .12s}
+  .cta-card:active{transform:scale(.985)}
+  .cta-card .cta-ico{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:rgba(255,236,203,.14);display:flex;align-items:center;justify-content:center;font-size:24px}
+  .cta-card .cta-t{font-size:17px;font-weight:900;letter-spacing:-.01em}
+  .cta-card .cta-d{font-size:12.5px;opacity:.82;margin-top:2px}
+  .cta-card .cta-go{margin-left:auto;font-size:22px;opacity:.8;padding-left:4px}
+  .sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 4px 10px;font-size:15px;font-weight:900;color:#3c2a17}
+  .sec-title span{font-size:12.5px;font-weight:800;color:#9a6a2c}
+  .step-list{display:flex;flex-direction:column;gap:10px}
+  .step-card{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line);background:rgba(255,251,241,.94);border-radius:18px;padding:11px 13px;cursor:pointer;text-align:left;color:inherit;box-shadow:0 4px 12px rgba(90,58,20,.08);transition:transform .12s}
+  .step-card:active{transform:scale(.985)}
+  .step-card.done{background:linear-gradient(135deg,#fffaf0,#f3e2bd);border-color:#d9b26a}
+  .step-num{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#e9b75f,#c07f2c);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 4px rgba(90,50,0,.25)}
+  .step-card.done .step-num{background:radial-gradient(circle at 32% 28%,#6dbb8c,#23744a)}
+  .step-body{flex:1;min-width:0}
+  .step-name{font-size:15px;font-weight:800;color:#2b1d10;line-height:1.3}
+  .step-desc{font-size:12.5px;color:#7b6648;margin-top:2px;line-height:1.35}
+  .step-status{text-align:right;white-space:nowrap;font-weight:900;font-size:13px;color:#c99a3a;letter-spacing:1px}
+  .step-status small{display:block;font-size:11px;letter-spacing:0;color:#8a5a1e;font-weight:800;margin-top:1px}
+
+  /* ---------- lesson & game ---------- */
+  .lesson-meta{padding:2px 16px 2px}
+  .dots{display:flex;gap:7px;justify-content:center;margin-bottom:7px;height:12px;align-items:center}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#dcc8a2;display:block}
+  .dots i.cur{background:#d98a2b;box-shadow:0 0 0 3px rgba(217,138,43,.25)}
+  .dots i.done{background:#3f8f61}
+  .tipbox{display:flex;gap:8px;align-items:flex-start;background:linear-gradient(135deg,#fff9ea,#f7ecd2);border:1.5px solid #e6d1a8;border-radius:14px;padding:9px 12px;font-size:13.5px;font-weight:700;color:#5a4326;line-height:1.45}
+  .tipbox .ti{flex:0 0 auto}
+  .prompt{margin:7px 2px 0;font-size:14.5px;font-weight:800;color:#2b1d10;line-height:1.45;min-height:21px}
+  .board-wrap{display:flex;justify-content:center;align-items:flex-start;padding:9px 16px 2px;width:100%}
+  #baduk-canvas,#baduk-game-canvas,#janggi-canvas,#janggi-game-canvas{
+    border-radius:14px;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    box-shadow:0 0 0 5px #7a5128, 0 0 0 8px #b58346, 0 0 0 9px #5c3b1c, 0 12px 26px rgba(60,35,10,.38);
+    background:#e2ad62;
+  }
+  .feedback{text-align:center;font-size:13.5px;font-weight:800;color:#7a5a2a;min-height:21px;padding:7px 18px 0;line-height:1.4;transition:color .2s}
+  .feedback.good{color:#1f7a4c}
+  .feedback.bad{color:#b23a2a}
+  .lesson-actions{display:flex;gap:10px;justify-content:center;padding:8px 16px calc(14px + env(safe-area-inset-bottom))}
+  .btn{font-size:14px;font-weight:800;border-radius:14px;padding:11px 18px;border:1.5px solid #d7c09a;background:#fffaf0;color:#4a3520;cursor:pointer;box-shadow:0 3px 8px rgba(80,50,20,.1);min-width:104px;line-height:1.2}
+  .btn:active{transform:scale(.96)}
+  .btn.primary{background:linear-gradient(180deg,#e0a64a,#c3812c);color:#fff;border-color:#b0701f;box-shadow:0 6px 14px rgba(160,100,30,.35)}
+  .btn.big{padding:14px 22px;font-size:15.5px;width:100%;min-width:0}
+  .quiz-area{display:flex;gap:10px;justify-content:center;padding:10px 16px 0}
+  .quiz-area .btn{flex:1;max-width:170px}
+
+  .game-status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 18px;font-size:13.5px;font-weight:800;color:#4a3520;min-height:24px}
+  .turn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  .turn .dot{width:15px;height:15px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.3);flex:0 0 15px}
+  .turn .dot.black{background:radial-gradient(circle at 32% 28%,#666,#111)}
+  .turn .dot.white{background:radial-gradient(circle at 32% 28%,#fff,#cfc6b2)}
+  .turn .dot.green{background:radial-gradient(circle at 32% 28%,#59b98a,#17704a);border-color:#0f4d31}
+  .turn .dot.red{background:radial-gradient(circle at 32% 28%,#e0706a,#a52424);border-color:#7d1818}
+  .caps{display:flex;gap:3px;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-height:22px;max-width:62%}
+  .caps .lab{font-size:11.5px;color:#8a7354;font-weight:800;margin:0 2px}
+  .caps .cp{width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;line-height:1;font-family:"Batang","AppleMyungjo","Noto Serif CJK KR",serif}
+  .cp.c{background:#eaf6ee;color:#1b7a4a;border:1.5px solid #1b7a4a}
+  .cp.h{background:#fbeceb;color:#b02a2a;border:1.5px solid #b02a2a}
+  .game-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
+  .game-actions.three{grid-template-columns:repeat(3,1fr)}
+  .gbtn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:800;padding:9px 4px 8px;border-radius:14px;border:1.5px solid #d7c09a;background:#fffaf0;color:#4a3520;cursor:pointer;box-shadow:0 3px 8px rgba(80,50,20,.1);line-height:1.2}
+  .gbtn .gi{font-size:17px;line-height:1.1}
+  .gbtn:active{transform:scale(.95)}
+  .gbtn.on{background:linear-gradient(180deg,#e9c170,#d79e45);border-color:#b9822f;color:#3a2410}
+  .gbtn:disabled{opacity:.42}
+  .check-banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);font-size:46px;font-weight:900;color:#e33b2b;text-shadow:0 3px 0 #fff, 0 0 18px rgba(255,80,40,.65);letter-spacing:.05em;opacity:0;pointer-events:none;z-index:20;transition:opacity .2s, transform .25s cubic-bezier(.2,1.6,.4,1)}
+  .check-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #janggi-game{position:relative}
+
+  /* ---------- sheet / modal / confetti ---------- */
+  .sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,112%);width:100%;max-width:560px;background:linear-gradient(180deg,#fffcf4,#f7ead0);border-radius:24px 24px 0 0;box-shadow:0 -14px 40px rgba(60,35,10,.36);padding:16px 18px calc(16px + env(safe-area-inset-bottom));z-index:70;transition:transform .32s cubic-bezier(.2,.9,.3,1.08);border-top:1.5px solid #e6cf9f}
+  .sheet.show{transform:translate(-50%,0)}
+  .sheet-badge{font-size:15px;font-weight:900;color:#c07a1c;margin-bottom:4px}
+  .sheet-msg{font-size:14.5px;font-weight:700;color:#3c2a17;line-height:1.5;margin-bottom:12px}
+  .modal{position:fixed;inset:0;background:rgba(35,22,8,.52);display:flex;align-items:center;justify-content:center;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;padding:20px}
+  .modal.show{opacity:1;pointer-events:auto}
+  .modal-card{width:100%;max-width:360px;background:linear-gradient(180deg,#fffcf4,#f7ead0);border-radius:24px;padding:22px 20px;box-shadow:0 20px 50px rgba(30,18,5,.45);text-align:center}
+  .modal-card h2{margin:0 0 6px;font-size:22px;font-weight:900;color:#2b1d10}
+  .modal-card p{margin:4px 0;font-size:14px;color:#5a4326;font-weight:700;line-height:1.55}
+  .modal-actions{display:flex;gap:10px;margin-top:16px}
+  .modal-actions .btn{flex:1;min-width:0;padding:12px 8px}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+  .cf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:cfFall linear forwards}
+  @keyframes cfFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(106vh) rotate(680deg);opacity:.85}}
+  @media (prefers-reduced-motion:reduce){.cf{display:none}}
+  @media (max-height:700px){
+    .mode-card{padding:14px 12px}
+    .mc-icon{width:64px;height:64px;flex-basis:64px}
+    .home-wrap{gap:12px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<section id="scr-home" class="screen active">
+  <div class="home-wrap">
+    <div class="home-hero">
+      <div class="eyebrow">한 판 두며 배우는 보드 입문</div>
+      <h1>바둑 &amp; 장기<br><span>첫걸음</span></h1>
+      <p class="home-sub">아무것도 몰라도 괜찮아요.<br>직접 눌러 두면서 10분 만에 룰을 깨워요!</p>
+    </div>
+
+    <button class="mode-card baduk" id="go-baduk" type="button">
+      <div class="mc-icon" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 56 56">
+          <rect x="2" y="2" width="52" height="52" rx="10" fill="#e0aa5f"/>
+          <path d="M12 8v40M24 8v40M36 8v40M48 8v40M8 12h40M8 24h40M8 36h40M8 48h40" stroke="#5a3a16" stroke-width="1.6" opacity=".75"/>
+          <circle cx="21" cy="21" r="10.5" fill="#1b1b1b"/>
+          <ellipse cx="17.5" cy="17" rx="3.4" ry="2" fill="#777" opacity=".8"/>
+          <circle cx="36" cy="36" r="10.5" fill="#fffaf0" stroke="#b08a52" stroke-width="1.6"/>
+          <circle cx="21" cy="36" r="3.2" fill="#2b2b2b" opacity=".55"/>
+          <circle cx="36" cy="21" r="3.2" fill="#fffaf0" opacity=".85"/>
+        </svg>
+      </div>
+      <div class="mc-body">
+        <div class="mc-title">바둑 첫걸음 <span class="mc-tag">9×9</span></div>
+        <div class="mc-desc">숨구멍 → 따먹기 → 단수 → 집 → 패<br>교재 없이 손으로 배우고 AI와 대국</div>
+        <div class="mc-prog" id="home-baduk-prog"></div>
+      </div>
+      <div class="mc-arrow" aria-hidden="true">›</div>
+    </button>
+
+    <button class="mode-card janggi" id="go-janggi" type="button">
+      <div class="mc-icon" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 56 56">
+          <rect x="2" y="2" width="52" height="52" rx="10" fill="#dcae6a"/>
+          <path d="M10 12h36M10 28h36M10 44h36M14 8v40M28 8v40M42 8v40M14 12l14 16-14 16M42 12L28 28l14 16" stroke="#5a3a16" stroke-width="1.4" opacity=".6"/>
+          <circle cx="28" cy="18" r="10" fill="#fff7e3" stroke="#1b7a4a" stroke-width="2.4"/>
+          <text x="28" y="22.6" text-anchor="middle" font-size="13" font-weight="900" fill="#1b7a4a" font-family="Batang,serif">楚</text>
+          <circle cx="28" cy="38" r="10" fill="#fff7e3" stroke="#b02a2a" stroke-width="2.4"/>
+          <text x="28" y="42.6" text-anchor="middle" font-size="13" font-weight="900" fill="#b02a2a" font-family="Batang,serif">漢</text>
+        </svg>
+      </div>
+      <div class="mc-body">
+        <div class="mc-title">장기 첫걸음 <span class="mc-tag">초보용</span></div>
+        <div class="mc-desc">궁·사·차·포·마·상 행마<br>포 다리·멱 막힘·장군·외통수까지</div>
+        <div class="mc-prog" id="home-janggi-prog"></div>
+      </div>
+      <div class="mc-arrow" aria-hidden="true">›</div>
+    </button>
+
+    <div class="home-tip">
+      <span aria-hidden="true">🪵</span>
+      <span><b>긴 설명은 없어요.</b> 한 줄 핵심 팁 + 빛나는 칸 + 직접 눌러 보는 미션만 있으면 돼요. 배운 만큼 별이 쌓여요.</span>
+    </div>
+
+    <div class="home-foot">
+      <a class="linkbtn" href="../">← 게임 모음으로</a>
+      <button class="linkbtn" id="home-sound" type="button">🔊 소리 켜짐</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BADUK ================= -->
+<section id="scr-baduk" class="screen">
+  <!-- menu -->
+  <div id="baduk-menu" class="subscreen active">
+    <div class="topbar">
+      <button class="roundbtn" data-nav="home" type="button" aria-label="뒤로">←</button>
+      <div class="tb-title">⚫⚪ 바둑 첫걸음</div>
+      <button class="roundbtn snd-toggle" type="button" aria-label="소리">🔊</button>
+    </div>
+    <div class="scroll">
+      <button class="cta-card" id="baduk-start-game" type="button">
+        <span class="cta-ico" aria-hidden="true">🆚</span>
+        <span>
+          <div class="cta-t">AI와 실전 대국</div>
+          <div class="cta-d">9×9 · 왕초보 배려 AI · 활로 표시·힌트·무르기</div>
+        </span>
+        <span class="cta-go" aria-hidden="true">›</span>
+      </button>
+      <div class="sec-title">인터랙티브 레슨 6단계 <span id="baduk-prog-label"></span></div>
+      <div id="baduk-step-list" class="step-list"></div>
+    </div>
+  </div>
+
+  <!-- lesson -->
+  <div id="baduk-lesson" class="subscreen">
+    <div class="topbar">
+      <button class="roundbtn" id="baduk-lesson-back" type="button" aria-label="뒤로">←</button>
+      <div class="tb-title" id="baduk-lesson-title">1단계</div>
+      <button class="roundbtn snd-toggle" type="button" aria-label="소리">🔊</button>
+    </div>
+    <div class="lesson-meta">
+      <div class="dots" id="baduk-dots"></div>
+      <div class="tipbox"><span class="ti" aria-hidden="true">💡</span><span id="baduk-tip"></span></div>
+      <div class="prompt" id="baduk-prompt"></div>
+    </div>
+    <div class="board-wrap"><canvas id="baduk-canvas"></canvas></div>
+    <div id="baduk-quiz" class="quiz-area" style="display:none"></div>
+    <div class="feedback" id="baduk-feedback"></div>
+    <div class="lesson-actions">
+      <button class="btn" id="baduk-hintbtn" type="button">✨ 힌트</button>
+      <button class="btn" id="baduk-resetbtn" type="button">↺ 다시</button>
+    </div>
+  </div>
+
+  <!-- game -->
+  <div id="baduk-game" class="subscreen">
+    <div class="topbar">
+      <button class="roundbtn" id="baduk-game-back" type="button" aria-label="뒤로">←</button>
+      <div class="tb-title">실전 대국 · 9×9</div>
+      <button class="roundbtn snd-toggle" type="button" aria-label="소리">🔊</button>
+    </div>
+    <div class="game-status">
+      <div class="turn" id="baduk-turn"></div>
+      <div class="caps" id="baduk-caps"></div>
+    </div>
+    <div class="board-wrap"><canvas id="baduk-game-canvas"></canvas></div>
+    <div class="feedback" id="baduk-game-feedback"></div>
+    <div class="game-actions">
+      <button class="gbtn" id="bg-hint" type="button"><span class="gi">✨</span>힌트</button>
+      <button class="gbtn" id="bg-undo" type="button"><span class="gi">↩</span>무르기</button>
+      <button class="gbtn on" id="bg-lib" type="button"><span class="gi">👁</span>활로 ON</button>
+      <button class="gbtn" id="bg-count" type="button"><span class="gi">🏁</span>계가</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JANGGI ================= -->
+<section id="scr-janggi" class="screen">
+  <!-- menu -->
+  <div id="janggi-menu" class="subscreen active">
+    <div class="topbar">
+      <button class="roundbtn" data-nav="home" type="button" aria-label="뒤로">←</button>
+      <div class="tb-title">🟢🔴 장기 첫걸음</div>
+      <button class="roundbtn snd-toggle" type="button" aria-label="소리">🔊</button>
+    </div>
+    <div class="scroll">
+      <button class="cta-card" id="janggi-start-game" type="button">
+        <span class="cta-ico" aria-hidden="true">🆚</span>
+        <span>
+          <div class="cta-t">AI와 실전 대국</div>
+          <div class="cta-d">9×10 판 · 초(楚)가 먼저 · 초보 배려 AI · 힌트·무르기</div>
+        </span>
+        <span class="cta-go" aria-hidden="true">›</span>
+      </button>
+      <div class="sec-title">인터랙티브 레슨 7단계 <span id="janggi-prog-label"></span></div>
+      <div id="janggi-step-list" class="step-list"></div>
+    </div>
+  </div>
+
+  <!-- lesson -->
+  <div id="janggi-lesson" class="subscreen">
+    <div class="topbar">
+      <button class="roundbtn" id="janggi-lesson-back" type="button" aria-label="뒤로">←</button>
+      <div class="tb-title" id="janggi-lesson-title">1단계</div>
+      <button class="roundbtn snd-toggle" type="button" aria-label="소리">🔊</button>
+    </div>
+    <div class="lesson-meta">
+      <div class="dots" id="janggi-dots"></div>
+      <div class="tipbox"><span class="ti" aria-hidden="true">💡</span><span id="janggi-tip"></span></div>
+      <div class="prompt" id="janggi-prompt"></div>
+    </div>
+    <div class="board-wrap"><canvas id="janggi-canvas"></canvas></div>
+    <div class="feedback" id="janggi-feedback"></div>
+    <div class="lesson-actions">
+      <button class="btn" id="janggi-hintbtn" type="button">✨ 힌트</button>
+      <button class="btn" id="janggi-resetbtn" type="button">↺ 다시</button>
+    </div>
+  </div>
+
+  <!-- game -->
+  <div id="janggi-game" class="subscreen">
+    <div class="topbar">
+      <button class="roundbtn" id="janggi-game-back" type="button" aria-label="뒤로">←</button>
+      <div class="tb-title">실전 대국 · 장기</div>
+      <button class="roundbtn snd-toggle" type="button" aria-label="소리">🔊</button>
+    </div>
+    <div class="game-status">
+      <div class="turn" id="janggi-turn"></div>
+      <div class="caps" id="janggi-caps"></div>
+    </div>
+    <div class="board-wrap"><canvas id="janggi-game-canvas"></canvas></div>
+    <div class="check-banner" id="janggi-check">장군!</div>
+    <div class="feedback" id="janggi-game-feedback"></div>
+    <div class="game-actions three">
+      <button class="gbtn" id="jg-hint" type="button"><span class="gi">✨</span>힌트</button>
+      <button class="gbtn" id="jg-undo" type="button"><span class="gi">↩</span>무르기</button>
+      <button class="gbtn" id="jg-new" type="button"><span class="gi">♻</span>새 대국</button>
+    </div>
+  </div>
+</section>
+
+<!-- shared sheet / modal / confetti -->
+<div id="sheet" class="sheet" role="dialog" aria-live="polite">
+  <div class="sheet-badge" id="sheet-badge">정답! ⭐</div>
+  <div class="sheet-msg" id="sheet-msg"></div>
+  <button class="btn primary big" id="sheet-btn" type="button">다음 문제 →</button>
+</div>
+<div id="modal" class="modal">
+  <div class="modal-card" id="modal-card"></div>
+</div>
+<div id="confetti"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   바둑 & 장기 첫걸음 — 단일 파일 입문 게임
+   part1: 코어 유틸 · 저장 · 사운드 · 화면 전환 · 시트/모달/축하
+   ===================================================================== */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+
+/* ---------- 저장 ---------- */
+const LS_KEY = 'badukJanggiLearn_v1';
+const DEFAULT_PROGRESS = { baduk: { steps: {} }, janggi: { steps: {} }, muted: false, stats: { bg: 0, bw: 0, jg: 0, jw: 0 } };
+let progress = (function () {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      p.baduk = p.baduk || { steps: {} }; p.janggi = p.janggi || { steps: {} };
+      p.baduk.steps = p.baduk.steps || {}; p.janggi.steps = p.janggi.steps || {};
+      p.stats = Object.assign({ bg: 0, bw: 0, jg: 0, jw: 0 }, p.stats || {});
+      p.muted = !!p.muted;
+      return p;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_PROGRESS));
+})();
+function saveProgress() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch (e) {}
+}
+function markMission(game, stepId, missionIdx, total) {
+  const st = progress[game].steps;
+  if (!st[stepId]) st[stepId] = new Array(total).fill(false);
+  while (st[stepId].length < total) st[stepId].push(false);
+  st[stepId][missionIdx] = true;
+  saveProgress();
+}
+function stepDoneCount(game, step) {
+  const arr = progress[game].steps[step.id];
+  if (!arr) return 0;
+  let n = 0;
+  for (let i = 0; i < step.missions.length; i++) if (arr[i]) n++;
+  return n;
+}
+function isStepDone(game, step) {
+  return stepDoneCount(game, step) >= step.missions.length;
+}
+function totalStars(game, steps) {
+  let done = 0, missions = 0, md = 0;
+  steps.forEach(s => { if (isStepDone(game, s)) done++; missions += s.missions.length; md += stepDoneCount(game, s); });
+  return { done, missions, md, steps: steps.length };
+}
+
+/* ---------- 사운드 (Web Audio 합성, 외부 리소스 0) ---------- */
+const Sfx = {
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      } catch (e) { this.ctx = null; }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} }
+  },
+  get on() { return !progress.muted; },
+  tone(freq, dur, opt) {
+    if (!this.on) return;
+    this.init();
+    if (!this.ctx) return;
+    opt = opt || {};
+    const type = opt.type || 'sine', gain = opt.gain == null ? 0.14 : opt.gain, when = opt.when || 0;
+    try {
+      const t = this.ctx.currentTime + when;
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (opt.slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.slideTo), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t); o.stop(t + dur + 0.04);
+    } catch (e) {}
+  },
+  noise(dur, opt) {
+    if (!this.on) return;
+    this.init();
+    if (!this.ctx) return;
+    opt = opt || {};
+    try {
+      const t = this.ctx.currentTime + (opt.when || 0);
+      const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = opt.freq || 1800; f.Q.value = 0.9;
+      const g = this.ctx.createGain(); g.gain.value = opt.gain == null ? 0.3 : opt.gain;
+      src.connect(f); f.connect(g); g.connect(this.ctx.destination);
+      src.start(t);
+    } catch (e) {}
+  },
+  click() { this.tone(540, 0.05, { type: 'triangle', gain: 0.06 }); },
+  badukPlace() { this.noise(0.055, { gain: 0.34, freq: 2200 }); this.tone(200, 0.075, { type: 'sine', gain: 0.18, slideTo: 115 }); },
+  badukCapture() { this.noise(0.07, { gain: 0.3, freq: 1500 }); this.tone(520, 0.17, { type: 'triangle', gain: 0.16, slideTo: 900 }); this.tone(330, 0.13, { type: 'sine', gain: 0.12, when: 0.05 }); },
+  wood() { this.noise(0.045, { gain: 0.4, freq: 900 }); this.tone(150, 0.09, { type: 'sine', gain: 0.22, slideTo: 82 }); },
+  woodCapture() { this.noise(0.09, { gain: 0.45, freq: 720 }); this.tone(115, 0.14, { type: 'sine', gain: 0.25, slideTo: 60 }); this.tone(680, 0.1, { type: 'triangle', gain: 0.1, when: 0.04 }); },
+  illegal() { this.tone(190, 0.13, { type: 'square', gain: 0.055, slideTo: 120 }); },
+  check() { this.tone(880, 0.15, { type: 'triangle', gain: 0.18 }); this.tone(660, 0.2, { type: 'triangle', gain: 0.16, when: 0.13 }); },
+  success() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.22, { type: 'triangle', gain: 0.16, when: i * 0.085 }));
+    this.tone(1318.5, 0.36, { type: 'sine', gain: 0.1, when: 0.38 });
+  },
+  bigWin() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => this.tone(f, 0.28, { type: 'triangle', gain: 0.16, when: i * 0.1 }));
+    this.tone(2093, 0.5, { type: 'sine', gain: 0.08, when: 0.62 });
+  },
+  fail() { this.tone(230, 0.26, { type: 'sawtooth', gain: 0.055, slideTo: 110 }); },
+  syncSoundBtns() {
+    const muted = !!progress.muted;
+    $$('.snd-toggle').forEach(b => { b.textContent = muted ? '🔇' : '🔊'; });
+    const hs = $('#home-sound');
+    if (hs) hs.textContent = muted ? '🔇 소리 꺼짐' : '🔊 소리 켜짐';
+  },
+  toggle() {
+    progress.muted = !progress.muted; saveProgress(); this.syncSoundBtns();
+    if (!progress.muted) { this.init(); this.click(); }
+  }
+};
+
+/* ---------- 라우팅 ---------- */
+const route = { screen: 'home', sub: null };
+
+function showScreen(name) {
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  const el = $('#scr-' + name);
+  if (el) el.classList.add('active');
+  route.screen = name;
+  hideSheet(); closeModal();
+  try { window.scrollTo(0, 0); } catch (e) {}
+  if (name === 'home') { updateHome(); }
+  else if (name === 'baduk') { showSub('baduk', 'menu'); updateBadukMenu(); }
+  else if (name === 'janggi') { showSub('janggi', 'menu'); updateJanggiMenu(); }
+}
+function showSub(game, sub) {
+  ['menu', 'lesson', 'game'].forEach(s => {
+    const el = $('#' + game + '-' + s);
+    if (el) el.classList.toggle('active', s === sub);
+  });
+  route.sub = sub;
+  try { window.scrollTo(0, 0); } catch (e) {}
+  requestAnimationFrame(() => { layoutCurrent(); requestAnimationFrame(() => layoutCurrent()); });
+}
+
+/* ---------- 시트 / 모달 / 축하 ---------- */
+let sheetAction = null;
+function showSheet(badge, msg, btnLabel, action) {
+  $('#sheet-badge').textContent = badge;
+  $('#sheet-msg').textContent = msg;
+  $('#sheet-btn').textContent = btnLabel;
+  sheetAction = action;
+  $('#sheet').classList.add('show');
+}
+function hideSheet() { $('#sheet').classList.remove('show'); }
+let modalActions = [];
+function showModal(html, actions) {
+  const card = $('#modal-card');
+  card.innerHTML = html;
+  modalActions = actions || [];
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-actions';
+  modalActions.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn' + (a.primary ? ' primary' : '');
+    b.textContent = a.label;
+    b.addEventListener('click', () => { Sfx.init(); Sfx.click(); const fn = a.fn; fn(); });
+    wrap.appendChild(b);
+  });
+  card.appendChild(wrap);
+  $('#modal').classList.add('show');
+}
+function closeModal() { $('#modal').classList.remove('show'); }
+
+function burstConfetti(n) {
+  const layer = $('#confetti');
+  if (!layer) return;
+  const colors = ['#e0a64a', '#d94f35', '#3f8f61', '#4a90d9', '#f2c14e', '#b9792b', '#ffffff'];
+  const count = n || 26;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.className = 'cf';
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.background = colors[Math.floor(Math.random() * colors.length)];
+    s.style.animationDuration = (1.5 + Math.random() * 1.1) + 's';
+    s.style.animationDelay = (Math.random() * 0.25) + 's';
+    s.style.width = (6 + Math.random() * 6) + 'px';
+    s.style.height = (10 + Math.random() * 8) + 'px';
+    layer.appendChild(s);
+    setTimeout(() => { try { s.remove(); } catch (e) {} }, 3000);
+  }
+}
+
+function pulse(now, speed, phase) { return 0.5 + 0.5 * Math.sin(now * (speed || 4.2) + (phase || 0)); }
+
+/* ---------- 캔버스 크기 계산 ---------- */
+function sizeBoardCanvas(canvas, kind, reserveBottom) {
+  const wrap = canvas.parentElement;
+  const availW = Math.max(200, wrap.clientWidth - 42);
+  const rectTop = wrap.getBoundingClientRect().top;
+  const availH = Math.max(200, window.innerHeight - rectTop - (reserveBottom || 0));
+  let w;
+  if (kind === 'baduk') w = Math.min(availW, availH);
+  else w = Math.min(availW, availH / 1.115);
+  w = Math.floor(Math.max(180, w));
+  let m, g, h;
+  if (kind === 'baduk') {
+    m = w * 0.075; g = (w - 2 * m) / 8; h = w;
+  } else {
+    m = w * 0.066; g = (w - 2 * m) / 8; h = Math.round(2 * m + 9 * g);
+  }
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  return { w, h, dpr, m, g };
+}
+
+/* ---------- 캔버스 공통 렌더 헬퍼 ---------- */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function drawWoodBase(ctx, S, H, c1, c2, c3, seed) {
+  const bg = ctx.createLinearGradient(0, 0, S, H);
+  bg.addColorStop(0, c1); bg.addColorStop(0.5, c2); bg.addColorStop(1, c3);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, S, H);
+  ctx.save();
+  ctx.globalAlpha = 0.085; ctx.strokeStyle = '#6b3f12'; ctx.lineWidth = Math.max(1, S * 0.003);
+  const rnd = mulberry32(seed || 7);
+  for (let i = 0; i < 24; i++) {
+    const yy = rnd() * H;
+    ctx.beginPath(); ctx.moveTo(0, yy);
+    const amp = (rnd() - 0.5) * H * 0.05;
+    ctx.bezierCurveTo(S * 0.3, yy + amp, S * 0.62, yy - amp, S, yy + (rnd() - 0.5) * H * 0.03);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // warm vignette
+  const vg = ctx.createRadialGradient(S * 0.5, H * 0.42, S * 0.2, S * 0.5, H * 0.5, Math.max(S, H) * 0.78);
+  vg.addColorStop(0, 'rgba(255,245,220,0.10)');
+  vg.addColorStop(0.7, 'rgba(90,50,10,0)');
+  vg.addColorStop(1, 'rgba(70,36,6,0.22)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, S, H);
+}
+function drawPulseRing(ctx, cx, cy, r, color, lw, now, speed) {
+  const p = pulse(now, speed || 4.4, (cx + cy) * 0.05);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.shadowColor = color; ctx.shadowBlur = 10 + 8 * p;
+  ctx.globalAlpha = 0.72 + 0.28 * p;
+  ctx.beginPath(); ctx.arc(cx, cy, r * (0.92 + 0.12 * p), 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+function drawGlowDot(ctx, cx, cy, r, color, now, phase) {
+  const p = pulse(now, 4.6, phase || 0);
+  ctx.save();
+  ctx.shadowColor = color; ctx.shadowBlur = 8 + 6 * p;
+  ctx.globalAlpha = 0.75 + 0.25 * p;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(cx, cy, r * (0.9 + 0.18 * p), 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+/* =====================================================================
+   part2: 바둑 규칙 엔진 (9×9) + 보드 렌더러
+   ===================================================================== */
+const BSIZE = 9;
+const B_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const bIdx = (x, y) => y * 9 + x;
+const bIn = (x, y) => x >= 0 && x < 9 && y >= 0 && y < 9;
+function bNewBoard() { return new Int8Array(81); } // 0 empty · 1 black · 2 white
+function bNeighbors(x, y) {
+  const out = [];
+  for (let i = 0; i < 4; i++) {
+    const nx = x + B_DIRS[i][0], ny = y + B_DIRS[i][1];
+    if (bIn(nx, ny)) out.push([nx, ny]);
+  }
+  return out;
+}
+function bGroup(board, x, y) {
+  const c = board[bIdx(x, y)];
+  if (!c) return null;
+  const seen = new Set([bIdx(x, y)]);
+  const stack = [[x, y]];
+  const stones = [];
+  const libs = new Set();
+  while (stack.length) {
+    const cur = stack.pop();
+    const cx = cur[0], cy = cur[1];
+    stones.push([cx, cy]);
+    for (let i = 0; i < 4; i++) {
+      const nx = cx + B_DIRS[i][0], ny = cy + B_DIRS[i][1];
+      if (!bIn(nx, ny)) continue;
+      const v = board[bIdx(nx, ny)];
+      if (v === 0) libs.add(bIdx(nx, ny));
+      else if (v === c && !seen.has(bIdx(nx, ny))) { seen.add(bIdx(nx, ny)); stack.push([nx, ny]); }
+    }
+  }
+  const liberties = [];
+  libs.forEach(i => liberties.push([i % 9, Math.floor(i / 9)]));
+  return { stones, liberties, color: c };
+}
+/* 착수 시도: 결과 { ok, reason, board, captured, koPoint } */
+function bTryPlace(board, x, y, color, koPoint) {
+  if (!bIn(x, y)) return { ok: false, reason: 'outside' };
+  if (board[bIdx(x, y)] !== 0) return { ok: false, reason: 'occupied' };
+  if (koPoint && koPoint[0] === x && koPoint[1] === y) return { ok: false, reason: 'ko' };
+  const nb = Int8Array.from(board);
+  nb[bIdx(x, y)] = color;
+  const opp = color === 1 ? 2 : 1;
+  const captured = new Set();
+  const nbs = bNeighbors(x, y);
+  for (let i = 0; i < nbs.length; i++) {
+    const nx = nbs[i][0], ny = nbs[i][1];
+    if (nb[bIdx(nx, ny)] === opp) {
+      const g = bGroup(nb, nx, ny);
+      if (g.liberties.length === 0) g.stones.forEach(s => captured.add(bIdx(s[0], s[1])));
+    }
+  }
+  captured.forEach(i => { nb[i] = 0; });
+  const mine = bGroup(nb, x, y);
+  if (captured.size === 0 && mine.liberties.length === 0) {
+    return { ok: false, reason: 'suicide' };
+  }
+  let newKo = null;
+  if (captured.size === 1 && mine.stones.length === 1 && mine.liberties.length === 1) {
+    const ci = Array.from(captured)[0];
+    newKo = [ci % 9, Math.floor(ci / 9)];
+  }
+  const cap = [];
+  captured.forEach(i => cap.push([i % 9, Math.floor(i / 9)]));
+  return { ok: true, board: nb, captured: cap, koPoint: newKo };
+}
+function bTerritory(board) {
+  const owner = new Int8Array(81);
+  const seen = new Uint8Array(81);
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+    const i = bIdx(x, y);
+    if (board[i] !== 0 || seen[i]) continue;
+    const region = [];
+    const stack = [i]; seen[i] = 1;
+    let tb = false, tw = false;
+    while (stack.length) {
+      const cur = stack.pop(); region.push(cur);
+      const cx = cur % 9, cy = Math.floor(cur / 9);
+      for (let d = 0; d < 4; d++) {
+        const nx = cx + B_DIRS[d][0], ny = cy + B_DIRS[d][1];
+        if (!bIn(nx, ny)) continue;
+        const ni = bIdx(nx, ny);
+        if (board[ni] === 0) { if (!seen[ni]) { seen[ni] = 1; stack.push(ni); } }
+        else if (board[ni] === 1) tb = true; else tw = true;
+      }
+    }
+    if (tb && !tw) region.forEach(k => { owner[k] = 1; });
+    else if (tw && !tb) region.forEach(k => { owner[k] = 2; });
+  }
+  return owner;
+}
+function bScore(board) {
+  const owner = bTerritory(board);
+  let sb = 0, sw = 0, tb = 0, tw = 0;
+  for (let i = 0; i < 81; i++) {
+    if (board[i] === 1) { sb++; } else if (board[i] === 2) { sw++; }
+    else if (owner[i] === 1) { tb++; sb++; } else if (owner[i] === 2) { tw++; sw++; }
+  }
+  // 영역: 집(빈 점) + 자기 돌
+  return { black: sb, white: sw, terrB: tb, terrW: tw };
+}
+
+/* ---------- 바둑 보드 렌더러 ---------- */
+function badukGeom(canvas) {
+  const S = parseFloat(canvas.style.width) || 0;
+  const m = S * 0.075, g = (S - 2 * m) / 8;
+  return { S, m, g, dpr: S ? canvas.width / S : 1 };
+}
+function drawBadukBoard(canvas, st, now) {
+  const gm = badukGeom(canvas);
+  if (!gm.S) return;
+  const ctx = canvas.getContext('2d');
+  const S = gm.S, m = gm.m, g = gm.g;
+  ctx.setTransform(gm.dpr, 0, 0, gm.dpr, 0, 0);
+  ctx.clearRect(0, 0, S, S);
+  drawWoodBase(ctx, S, S, '#edc581', '#e0aa5c', '#cf9143', 11);
+  const P = (i) => m + i * g;
+
+  // 격자
+  ctx.save();
+  ctx.strokeStyle = 'rgba(48,28,8,0.8)';
+  ctx.lineWidth = Math.max(1, S * 0.0026);
+  for (let i = 0; i < 9; i++) {
+    ctx.beginPath(); ctx.moveTo(m, P(i)); ctx.lineTo(S - m, P(i)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(P(i), m); ctx.lineTo(P(i), S - m); ctx.stroke();
+  }
+  ctx.lineWidth = Math.max(1.7, S * 0.0046);
+  ctx.strokeRect(m, m, 8 * g, 8 * g);
+  ctx.restore();
+  // 화점(별점)
+  ctx.fillStyle = 'rgba(48,28,8,0.88)';
+  [[2, 2], [6, 2], [4, 4], [2, 6], [6, 6]].forEach(sp => {
+    ctx.beginPath(); ctx.arc(P(sp[0]), P(sp[1]), Math.max(2.2, g * 0.085), 0, Math.PI * 2); ctx.fill();
+  });
+
+  const r = g * 0.455;
+  const board = st.board;
+
+  // 영토(집) 표시
+  if (st.territory) {
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+      const o = st.territory[bIdx(x, y)];
+      if (!o) continue;
+      const cx = P(x), cy = P(y), rr = g * 0.3;
+      ctx.save();
+      ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = o === 1 ? 'rgba(25,25,25,0.55)' : 'rgba(255,252,242,0.78)';
+      ctx.strokeStyle = o === 1 ? 'rgba(0,0,0,0.55)' : 'rgba(150,120,80,0.8)';
+      ctx.lineWidth = Math.max(1, g * 0.045);
+      ctx.fillRect(-rr * 0.72, -rr * 0.72, rr * 1.44, rr * 1.44);
+      ctx.strokeRect(-rr * 0.72, -rr * 0.72, rr * 1.44, rr * 1.44);
+      ctx.restore();
+    }
+  }
+
+  // 활로 점 표시 (빈 점 중 돌에 인접한 곳)
+  if (st.showLib) {
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+      if (board[bIdx(x, y)] !== 0) continue;
+      let nb = false, nw = false;
+      for (let d = 0; d < 4; d++) {
+        const nx = x + B_DIRS[d][0], ny = y + B_DIRS[d][1];
+        if (!bIn(nx, ny)) continue;
+        const v = board[bIdx(nx, ny)];
+        if (v === 1) nb = true; else if (v === 2) nw = true;
+      }
+      if (!nb && !nw) continue;
+      const cx = P(x), cy = P(y);
+      const col = nb && nw ? 'rgba(120,90,50,0.65)' : (nb ? 'rgba(20,120,110,0.88)' : 'rgba(214,104,42,0.88)');
+      ctx.beginPath(); ctx.arc(cx, cy, g * 0.115, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+    }
+  }
+
+  // 힌트 칸 (빛나는 금테)
+  if (st.hint) {
+    st.hint.forEach(h => {
+      const cx = P(h[0]), cy = P(h[1]);
+      drawGlowDot(ctx, cx, cy, g * 0.2, 'rgba(255,205,72,0.95)', now, (h[0] + h[1]) * 0.4);
+      drawPulseRing(ctx, cx, cy, g * 0.4, '#ffb81f', Math.max(2.4, g * 0.075), now);
+    });
+  }
+
+  // 패 자리 표시
+  if (st.ko) {
+    ctx.save();
+    ctx.strokeStyle = '#d63a2c'; ctx.lineWidth = Math.max(2, g * 0.06);
+    ctx.setLineDash([g * 0.14, g * 0.1]);
+    ctx.beginPath(); ctx.arc(P(st.ko[0]), P(st.ko[1]), g * 0.34, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 돌
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+    const v = board[bIdx(x, y)];
+    if (v) drawBadukStone(ctx, P(x), P(y), r, v);
+  }
+
+  // 금지/예외 표시
+  if (st.demos) {
+    st.demos.forEach(dm => {
+      const cx = P(dm.x), cy = P(dm.y), s = g * 0.2;
+      ctx.save();
+      ctx.lineCap = 'round';
+      if (dm.kind === 'no') {
+        ctx.strokeStyle = '#d63a2c'; ctx.lineWidth = Math.max(3, g * 0.09);
+        ctx.beginPath(); ctx.moveTo(cx - s, cy - s); ctx.lineTo(cx + s, cy + s); ctx.moveTo(cx + s, cy - s); ctx.lineTo(cx - s, cy + s); ctx.stroke();
+      } else if (dm.kind === 'ok') {
+        drawGlowDot(ctx, cx, cy, g * 0.2, 'rgba(63,160,96,0.95)', now, 1.2);
+        drawPulseRing(ctx, cx, cy, g * 0.4, '#2f9d5c', Math.max(2.4, g * 0.075), now);
+      }
+      ctx.restore();
+    });
+  }
+
+  // 프로브(눌러서 확인한) 돌 테두리
+  if (st.probes && st.probes.stones) {
+    st.probes.stones.forEach(s => {
+      ctx.save();
+      ctx.strokeStyle = '#ffcf4d'; ctx.lineWidth = Math.max(2.2, g * 0.068);
+      ctx.shadowColor = '#ffb81f'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(P(s[0]), P(s[1]), r * 1.02, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    });
+  }
+  // 프로브 활로 반짝
+  if (st.probes && st.probes.liberties) {
+    st.probes.liberties.forEach((l, i) => {
+      const cx = P(l[0]), cy = P(l[1]);
+      drawGlowDot(ctx, cx, cy, g * 0.2, 'rgba(255,214,90,0.98)', now, i * 0.5);
+      drawPulseRing(ctx, cx, cy, g * 0.38, '#ffca3a', Math.max(2.2, g * 0.07), now);
+    });
+  }
+  // 세어 본 집 표시
+  if (st.counted) {
+    st.counted.forEach((c, i) => {
+      const cx = P(c[0]), cy = P(c[1]);
+      ctx.save();
+      ctx.fillStyle = 'rgba(31,122,76,0.88)';
+      ctx.beginPath(); ctx.arc(cx, cy, g * 0.26, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#eafff2'; ctx.lineWidth = Math.max(2, g * 0.07); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - g * 0.12, cy + g * 0.01); ctx.lineTo(cx - g * 0.02, cy + g * 0.11); ctx.lineTo(cx + g * 0.13, cy - g * 0.1); ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  // 마지막 수 표시
+  if (st.last && board[bIdx(st.last[0], st.last[1])] !== 0) {
+    const lx = P(st.last[0]), ly = P(st.last[1]);
+    const col = board[bIdx(st.last[0], st.last[1])];
+    ctx.beginPath();
+    ctx.arc(lx, ly, r * 0.26, 0, Math.PI * 2);
+    ctx.fillStyle = col === 1 ? 'rgba(255,255,255,0.95)' : 'rgba(25,25,25,0.9)';
+    ctx.fill();
+  }
+}
+function drawBadukStone(ctx, cx, cy, r, color) {
+  // 그림자
+  ctx.beginPath(); ctx.arc(cx + r * 0.05, cy + r * 0.14, r * 1.0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(50,26,4,0.3)'; ctx.fill();
+  const gr = ctx.createRadialGradient(cx - r * 0.36, cy - r * 0.4, r * 0.08, cx, cy, r * 1.08);
+  if (color === 1) {
+    gr.addColorStop(0, '#777777'); gr.addColorStop(0.34, '#3a3a3a'); gr.addColorStop(0.8, '#161616'); gr.addColorStop(1, '#050505');
+  } else {
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#f6f1e4'); gr.addColorStop(0.86, '#ddd3be'); gr.addColorStop(1, '#bfb39a');
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = gr; ctx.fill();
+  if (color === 2) {
+    ctx.strokeStyle = 'rgba(110,84,46,0.4)'; ctx.lineWidth = Math.max(1, r * 0.055); ctx.stroke();
+  }
+  // 광택
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(cx - r * 0.3, cy - r * 0.36, r * 0.3, r * 0.16, -0.72, 0, Math.PI * 2);
+  ctx.fillStyle = color === 1 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.95)';
+  ctx.fill();
+  ctx.restore();
+}
+
+/* =====================================================================
+   part3: 바둑 인터랙티브 레슨 6단계 (미션 데이터 + 진행 로직)
+   ===================================================================== */
+const B_SET = {
+  b: (arr) => arr.map(p => [p[0], p[1], 'B']),
+  w: (arr) => arr.map(p => [p[0], p[1], 'W'])
+};
+const B_EMPTY_LIB = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+function bWhiteGroupAtari(board, gx, gy) {
+  // (gx,gy) 흰 돌 그룹이 정확히 1개의 활로를 가지면 그 그룹 반환
+  if (board[bIdx(gx, gy)] !== 2) return null;
+  const g = bGroup(board, gx, gy);
+  return g.liberties.length === 1 ? g : null;
+}
+
+const BADUK_STEPS = [
+  {
+    id: 'b1', num: 1, title: '돌 놓기 & 활로', desc: '돌을 놓고 숨구멍(활로) 보기',
+    missions: [
+      {
+        name: '돌 놓기', kind: 'placeAny', setup: [], hint: [[4, 4]], showLib: true,
+        tip: '돌은 선과 선이 만나는 점 위에 놓아요. 빈 곳을 누르면 그 자리에 놓여요.',
+        prompt: '빛나는 칸에 검은 돌을 하나 놓아 보세요!',
+        okMsg: '짠! 돌 옆의 빛나는 점들이 바로 ‘숨구멍(활로)’이에요. 숨구멍이 0개가 되면 돌이 잡혀요.'
+      },
+      {
+        name: '숨구멍 확인', kind: 'probe', setup: [...B_SET.b([[4, 4]])], targets: [[4, 4]], showLib: false,
+        tip: '돌을 누르면 그 돌(과 이어진 돌)의 숨구멍이 빛나는 점으로 보여요.',
+        prompt: '검은 돌을 눌러 숨구멍(활로)을 확인해 보세요!',
+        okMsg: '활로가 4개! 판 가운데 돌은 사방이 열려 있어 숨구멍이 가장 많아요.'
+      },
+      {
+        name: '숨구멍이 제일 많은 돌', kind: 'quizStone', setup: [...B_SET.b([[1, 1], [7, 0], [0, 8]])], target: [1, 1],
+        tip: '가장자리·귀퉁이로 갈수록 숨구멍이 줄어들어요.',
+        prompt: '숨구멍이 4개로 가장 많은 돌을 눌러 찾아보세요!',
+        wrongHint: '더 많은 돌을 찾아보세요!',
+        okMsg: '정답! (1,1) 돌은 숨구멍이 4개로 가장 많아요. 귀퉁이 (0,8)은 2개뿐!'
+      }
+    ]
+  },
+  {
+    id: 'b2', num: 2, title: '따먹기(포획)', desc: '상대 돌의 마지막 숨구멍 막기',
+    missions: [
+      {
+        name: '한 돌 따먹기', kind: 'goal',
+        setup: [...B_SET.w([[4, 3]]), ...B_SET.b([[3, 3], [5, 3], [4, 2]])], hint: [[4, 4]],
+        tip: '상대 돌의 마지막 숨구멍을 막으면 통째로 잡혀요 — 따먹기!',
+        prompt: '흰 돌의 마지막 숨구멍에 놓아 따먹어 보세요!',
+        wrongMsg: '흰 돌의 숨구멍은 딱 1개! 그 점을 막아야 따먹어요.',
+        goal: (c) => c.res.captured.length >= 1 ? { ok: true } : { ok: false, msg: '흰 돌의 숨구멍은 딱 1개! 그 점을 막아야 따먹어요.' },
+        okMsg: '따먹기 성공! 숨구멍이 0개가 된 흰 돌은 판에서 사라져요.'
+      },
+      {
+        name: '두 돌 한꺼번에', kind: 'goal',
+        setup: [...B_SET.w([[4, 3], [5, 3]]), ...B_SET.b([[3, 3], [4, 2], [5, 2], [6, 3], [4, 4]])], hint: [[5, 4]],
+        tip: '이어진 돌은 한 덩어리 — 숨구멍도 함께 써요.',
+        prompt: '이어진 흰 돌 두 개를 한꺼번에 따먹어 보세요!',
+        goal: (c) => c.res.captured.length >= 2 ? { ok: true } : { ok: false, msg: '흰 돌 두 개가 같이 쓰는 마지막 숨구멍이 어디일까요? 힌트를 눌러 확인!' },
+        okMsg: '한꺼번에 2개 따먹기! 이어진 돌은 한 덩어리라 숨구멍도 함께 써요.'
+      },
+      {
+        name: '귀퉁이 세 돌', kind: 'goal',
+        setup: [...B_SET.w([[0, 0], [1, 0], [0, 1]]), ...B_SET.b([[2, 0], [1, 1]])], hint: [[0, 2]],
+        tip: '귀퉁이 돌은 숨구멍이 적어 특히 잘 잡혀요.',
+        prompt: '귀퉁이의 흰 돌 세 개를 한 번에 따먹어 보세요!',
+        goal: (c) => c.res.captured.length >= 3 ? { ok: true } : { ok: false, msg: '세 돌이 같이 쓰는 마지막 숨구멍은 (0,2)! 빛나는 칸을 노려 보세요.' },
+        okMsg: '세 돌을 한 번에 따먹었어요! 귀퉁이 돌은 숨구멍이 적어 잘 잡혀요.'
+      }
+    ]
+  },
+  {
+    id: 'b3', num: 3, title: '단수', desc: '한 수만 더 두면 잡히는 위기 구하기·공격하기',
+    missions: [
+      {
+        name: '단수 걸기', kind: 'goal',
+        setup: [...B_SET.w([[4, 4]]), ...B_SET.b([[3, 4], [4, 3]])], hint: [[5, 4], [4, 5]],
+        tip: '한 수만 더 두면 잡히는 상태(숨구멍 1개)가 ‘단수’예요.',
+        prompt: '흰 돌의 숨구멍을 2개 → 1개로 줄여 ‘단수’를 걸어 보세요!',
+        goal: (c) => { const g = bGroup(c.post, 4, 4); return (c.post[bIdx(4, 4)] === 2 && g.liberties.length === 1) ? { ok: true, showLib: g.liberties } : { ok: false, msg: '흰 돌 옆 빈 곳에 놓아야 숨구멍이 1개로 줄어요!' }; },
+        okMsg: '단수! 이제 흰 돌은 숨구멍이 1개뿐 — 다음 차례에 잡을 수 있어요.'
+      },
+      {
+        name: '단수에서 탈출', kind: 'goal',
+        setup: [...B_SET.b([[4, 4]]), ...B_SET.w([[3, 4], [4, 3], [4, 5]])], hint: [[5, 4]],
+        tip: '내 돌이 단수에 걸리면, 숨구멍을 늘려 탈출시켜요!',
+        prompt: '검은 돌이 단수에 걸렸어요! 숨구멍을 늘려 탈출시키세요.',
+        goal: (c) => {
+          if (c.post[bIdx(4, 4)] !== 1) return { ok: false, msg: '내 돌을 살려야 해요!' };
+          const g = bGroup(c.post, 4, 4);
+          return g.liberties.length >= 2 ? { ok: true, showLib: g.liberties } : { ok: false, msg: '숨구멍이 늘어나지 않았어요. 검은 돌의 마지막 빈 곳에 이어서 놓아 보세요!' };
+        },
+        okMsg: '탈출 성공! 숨구멍을 3개로 늘렸어요. 단수에 걸리면 이렇게 숨구멍을 늘려요.'
+      },
+      {
+        name: '단수 마무리', kind: 'goal',
+        setup: [...B_SET.w([[4, 4], [7, 7]]), ...B_SET.b([[3, 4], [4, 3], [4, 5]])], hint: [[5, 4]],
+        tip: '단수에 걸린 돌은 놓치지 말고 바로 따먹어요.',
+        prompt: '단수에 빠진 흰 돌을 마무리해 따먹어요!',
+        goal: (c) => c.res.captured.length >= 1 ? { ok: true } : { ok: false, msg: '단수에 빠진 흰 돌의 마지막 숨구멍을 막아야 해요!' },
+        okMsg: '깔끔한 마무리! 단수에 걸린 돌은 놓치지 말고 바로 따먹어요.'
+      }
+    ]
+  },
+  {
+    id: 'b4', num: 4, title: '착수금지 & 예외', desc: '자충수, 그리고 상대를 따내는 예외',
+    missions: [
+      {
+        name: '자충수 체험', kind: 'demoIllegal', setup: [...B_SET.w([[1, 0], [0, 1]])], demo: [0, 0],
+        marks: [{ x: 0, y: 0, kind: 'no' }], hint: [[0, 0]],
+        tip: '내 돌의 숨구멍이 0개가 되는 곳에는 못 둬요 — 착수금지(자충수)!',
+        prompt: '빛나는 곳에 한번 놓아 보세요. 왜 안 되는지 직접 느껴 봐요!',
+        okMsg: '맞아요! 여기 놓으면 내 돌은 숨구멍이 0개인데, 흰 돌은 아직 숨이 붙어 있어서 안 잡혀요. 그래서 못 둬요 — 자충수!'
+      },
+      {
+        name: '따내는 예외', kind: 'goal',
+        setup: [...B_SET.w([[1, 0], [0, 1], [1, 1]]), ...B_SET.b([[2, 0], [1, 2], [2, 1], [0, 2]])], hint: [[0, 0]],
+        marks: [{ x: 0, y: 0, kind: 'ok' }],
+        tip: '숨구멍이 없어 보여도, 그 수로 상대를 따낼 수 있으면 놓을 수 있어요!',
+        prompt: '이번엔 놓아져요! 흰 돌의 마지막 숨구멍을 눌러 통째로 따먹어 보세요!',
+        suicideMsg: '여긴 흰 돌을 따낼 수 있는 자리예요. 흰 돌의 마지막 숨구멍을 다시 찾아보세요!',
+        goal: (c) => c.res.captured.length >= 3 ? { ok: true } : { ok: false, msg: '흰 돌의 마지막 숨구멍은 (0,0)! 그곳에 놓으면 통째로 따낼 수 있어요.' },
+        okMsg: '통째로 따먹기! 자충수처럼 보여도 상대를 따내는 수라면 얼마든지 놓을 수 있어요.'
+      },
+      {
+        name: '놓을 수 있는 곳 찾기', kind: 'goal',
+        setup: [...B_SET.w([[1, 0], [0, 1], [1, 1], [7, 8], [8, 7]]), ...B_SET.b([[2, 0], [1, 2], [2, 1], [0, 2]])],
+        hint: [[0, 0], [8, 8]], marks: [{ x: 0, y: 0, kind: 'ok' }, { x: 8, y: 8, kind: 'no' }],
+        tip: '착수금지의 예외: 상대를 따내는 수라면 놓을 수 있어요.',
+        prompt: '빛나는 두 곳 중, 실제로 놓을 수 있는 곳을 찾아 눌러 보세요!',
+        suicideMsg: '여긴 자충수예요 — 흰 돌이 안 잡히니까 내 돌만 숨구멍이 0개가 돼요. 다른 빛나는 곳을 눌러 보세요.',
+        goal: (c) => c.res.captured.length >= 3 ? { ok: true } : { ok: false, msg: '상대를 따낼 수 있는 곳을 골라야 해요!' },
+        okMsg: '정답! (0,0)은 흰 돌을 따내는 수라서 놓을 수 있고, (8,8)은 자충수라서 못 둬요.'
+      }
+    ]
+  },
+  {
+    id: 'b5', num: 5, title: '집 짓기', desc: '돌로 둘러싸 내 영토 만들기',
+    missions: [
+      {
+        name: '집 완성하기', kind: 'goal',
+        setup: [...B_SET.b([[3, 0], [3, 1], [3, 2], [0, 3], [1, 3], [2, 3]])], hint: [[3, 3]],
+        tip: '내 돌로 빈 곳을 둘러싸면 그 안은 상대가 들어올 수 없는 내 영토(집)가 돼요.',
+        prompt: '벽의 비어 있는 틈에 돌을 놓아, 안쪽 빈 곳을 내 집으로 만들어 보세요!',
+        goal: (c) => {
+          const terr = bTerritory(c.post);
+          let n = 0;
+          for (let i = 0; i < 81; i++) if (terr[i] === 1) n++;
+          if (c.x === 3 && c.y === 3 && n >= 9) return { ok: true, territory: terr };
+          return { ok: false, msg: '벽의 틈은 한 곳뿐이에요. 빛나는 칸에 놓아 벽을 완성해 보세요!' };
+        },
+        okMsg: '집 9개 완성! 안쪽 빈 점들은 이제 흑의 영토예요. 상대가 들어오면 바로 잡혀요.'
+      },
+      {
+        name: '집 세어 보기', kind: 'countTerritory',
+        setup: [...B_SET.b([[2, 0], [2, 1], [2, 2], [1, 2], [0, 2]]), ...B_SET.w([[6, 6], [7, 6]])],
+        cells: [[0, 0], [1, 0], [0, 1], [1, 1]],
+        tip: '상대가 함부로 들어올 수 없는 빈 곳이 바로 내 집이에요.',
+        prompt: '검은 돌이 감싼 빈 점(집)을 모두 눌러 세어 보세요!',
+        wrongMsg: '그곳은 집이 아니에요. 검은 돌 벽 안쪽의 빈 점만 집이에요.',
+        okMsg: '집 4개! 상대가 들어오면 숨구멍이 0개가 되어 바로 잡히니, 들어올 수 없어요.'
+      },
+      {
+        name: '두 집(두 눈)', kind: 'probeEmpty',
+        setup: [...B_SET.b([[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [0, 6], [2, 6], [4, 6], [0, 7], [1, 7], [2, 7], [3, 7], [4, 7]])],
+        targets: [[1, 6], [3, 6]],
+        tip: '집이 두 개(두 집)면 그 돌은 절대 잡히지 않아요!',
+        prompt: '빛나는 두 집을 눌러 확인해 보세요.',
+        okMsg: '두 집 완성! 상대가 한쪽 집에 들어와도 안 잡히고, 두 집을 한꺼번에 막을 수도 없어요. 이 돌은 절대 안 잡혀요.'
+      }
+    ]
+  },
+  {
+    id: 'b6', num: 6, title: '패(Ko) 맛보기', desc: '무한 반복을 막는 규칙',
+    missions: [
+      {
+        name: '바로 되따먹기?', kind: 'koDemo',
+        setup: [...B_SET.w([[2, 3], [1, 2], [3, 2], [2, 1]]), ...B_SET.b([[1, 3], [3, 3], [2, 4]])],
+        ko: [2, 2], hint: [[2, 2]], marks: [{ x: 2, y: 2, kind: 'no' }],
+        tip: '바로 되따먹어 똑같은 판이 반복되면 안 돼요 — 패(Ko) 규칙!',
+        prompt: '방금 흰 돌이 내 돌을 따갔어요. (2,2)에 바로 되따먹기를 해 볼까요? 눌러 보세요!',
+        okMsg: '똑같은 모양이 계속 반복되면 끝이 없겠죠? 그래서 바로 되따먹기는 금지! 다른 곳에 한 수 둔 다음에야 되따먹을 수 있어요.'
+      },
+      {
+        name: '다른 곳에 한 수!', kind: 'koSeq',
+        setup: [...B_SET.w([[2, 3], [1, 2], [3, 2], [2, 1]]), ...B_SET.b([[1, 3], [3, 3], [2, 4]])],
+        ko: [2, 2], away: [7, 7], koPoint: [2, 2], hintElse: [6, 4], marks: [{ x: 2, y: 2, kind: 'no' }],
+        tip: '패는 ‘다른 곳에 한 수’ 둔 다음에야 되따먹을 수 있어요.',
+        prompt: '바로는 안 되니까, 먼저 다른 빈 곳에 한 수 두고 → 그다음 (2,2)로 되따먹어 보세요!',
+        okMsg: '패 성공! 다른 곳에 한 수 둔 뒤에야 똑같은 모양이 반복되지 않으니 되따먹을 수 있어요.'
+      },
+      {
+        name: '패는 양쪽 똑같이', kind: 'quizButtons',
+        setup: [...B_SET.w([[2, 3], [1, 2], [3, 2], [2, 1]]), ...B_SET.b([[1, 3], [3, 3], [2, 4]])],
+        options: ['된다', '안 된다'], answer: 1,
+        tip: '패 규칙은 양쪽 똑같이 적용돼요.',
+        prompt: '방금 내가 (2,2)로 되따먹어 흰 돌을 따냈어요. 이제 흰 차례! 흰 돌도 바로 (2,2)로 되따먹을 수 있을까요?',
+        okMsg: '정답! 패는 양쪽 똑같이 적용돼요. 흰 돌도 다른 곳에 한 수 둔 다음에야 되따먹을 수 있어요.'
+      }
+    ]
+  }
+];
+
+/* ---------- 바둑 레슨 런타임 ---------- */
+let BL = null;
+const badukCanvas = () => $('#baduk-canvas');
+
+function setBadukFeedback(msg, type) {
+  const el = $('#baduk-feedback');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'feedback' + (type ? ' ' + type : '');
+}
+function setBadukPrompt(t) { const el = $('#baduk-prompt'); if (el) el.textContent = t; }
+
+function openBadukLesson(stepIdx, missionIdx) {
+  showSub('baduk', 'lesson');
+  BL = { stepIdx: stepIdx, missionIdx: missionIdx || 0, hintOn: false, solved: false, board: null, last: null, koPoint: null, probe: null, territory: null, counted: [], demos: null, stage: 0, hintTimer: null };
+  loadBadukMission();
+}
+function loadBadukMission() {
+  if (BL.hintTimer) { clearTimeout(BL.hintTimer); BL.hintTimer = null; }
+  const step = BADUK_STEPS[BL.stepIdx];
+  const m = step.missions[BL.missionIdx];
+  BL.mission = m;
+  BL.board = bNewBoard();
+  m.setup.forEach(s => { BL.board[bIdx(s[0], s[1])] = s[2] === 'B' ? 1 : 2; });
+  BL.last = null;
+  BL.koPoint = m.ko || null;
+  BL.probe = null;
+  BL.territory = null;
+  BL.counted = [];
+  BL.countedSet = new Set();
+  BL.probedEmpty = new Set();
+  BL.demos = m.marks ? m.marks.slice() : null;
+  BL.hintOn = !(m.kind === 'quizStone' || m.kind === 'quizButtons' || m.kind === 'countTerritory');
+  BL.solved = false;
+  BL.stage = 0;
+  BL.lastPlaced = null;
+  BL.hintTimer = null;
+  hideSheet();
+  $('#baduk-lesson-title').textContent = step.num + '단계 · ' + step.title;
+  $('#baduk-tip').textContent = m.tip;
+  setBadukPrompt(m.prompt);
+  setBadukFeedback('', '');
+  renderBadukQuiz(m);
+  renderBadukDots();
+  layoutBadukLesson();
+  // 자동 힌트 (9초)
+  BL.hintTimer = setTimeout(() => { if (BL && !BL.solved && route.sub === 'lesson' && BL.mission === m) { BL.hintOn = true; } }, 9000);
+}
+function renderBadukDots() {
+  const step = BADUK_STEPS[BL.stepIdx];
+  const wrap = $('#baduk-dots');
+  wrap.innerHTML = '';
+  const saved = progress.baduk.steps[step.id] || [];
+  step.missions.forEach((_, i) => {
+    const d = document.createElement('i');
+    if (i === BL.missionIdx) d.className = 'cur';
+    else if (saved[i]) d.className = 'done';
+    wrap.appendChild(d);
+  });
+}
+function renderBadukQuiz(m) {
+  const area = $('#baduk-quiz');
+  area.innerHTML = '';
+  if (!m || m.kind !== 'quizButtons') { area.style.display = 'none'; return; }
+  area.style.display = 'flex';
+  m.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn'; b.textContent = opt;
+    b.addEventListener('click', () => {
+      if (!BL || BL.solved) return;
+      Sfx.init();
+      if (i === m.answer) {
+        Sfx.success(); burstConfetti(18); solveBadukMission(m.okMsg);
+      } else {
+        Sfx.illegal(); setBadukFeedback('음, 다시 생각해 볼까요? 방금 내가 되따먹은 직후라면?', 'bad');
+      }
+    });
+    area.appendChild(b);
+  });
+}
+function badukHintPoints() {
+  if (!BL || !BL.mission) return null;
+  const m = BL.mission;
+  if (m.kind === 'koSeq') return BL.stage === 2 ? m.koPoint ? [m.koPoint] : null : [m.hintElse];
+  if (m.hint) return m.hint;
+  if (m.targets) return m.targets;
+  if (m.cells) return m.cells;
+  if (m.target) return [m.target];
+  if (m.demo) return [m.demo];
+  return null;
+}
+function badukLessonDrawState() {
+  const m = BL.mission;
+  let hint = BL.hintOn ? badukHintPoints() : null;
+  return {
+    board: BL.board,
+    last: BL.last,
+    hint: hint,
+    demos: BL.demos,
+    probes: BL.probe,
+    territory: BL.territory,
+    counted: BL.counted,
+    ko: (m.kind === 'koDemo' || m.kind === 'koSeq') ? BL.koPoint : null,
+    showLib: !!m.showLib
+  };
+}
+function layoutBadukLesson() {
+  const c = badukCanvas();
+  if (!c) return;
+  sizeBoardCanvas(c, 'baduk', 150);
+}
+function solveBadukMission(msg) {
+  const step = BADUK_STEPS[BL.stepIdx];
+  const m = BL.mission;
+  if (BL.hintTimer) { clearTimeout(BL.hintTimer); BL.hintTimer = null; }
+  BL.solved = true;
+  BL.hintOn = false;
+  markMission('baduk', step.id, BL.missionIdx, step.missions.length);
+  setBadukFeedback('정답! 👏', 'good');
+  Sfx.success();
+  burstConfetti(22);
+  renderBadukDots();
+  const isLastInStep = BL.missionIdx >= step.missions.length - 1;
+  let badge = '정답! ⭐';
+  let btnLabel = '다음 문제 →';
+  let action;
+  if (!isLastInStep) {
+    action = () => { BL.missionIdx++; loadBadukMission(); };
+  } else {
+    const stepDone = isStepDone('baduk', step);
+    badge = '⭐ ' + step.num + '단계 완료!';
+    if (BL.stepIdx < BADUK_STEPS.length - 1) {
+      btnLabel = '다음 단계 →';
+      action = () => openBadukLesson(BL.stepIdx + 1, 0);
+    } else {
+      badge = '🏅 바둑 입문 완료!';
+      btnLabel = '메뉴로 돌아가기';
+      action = () => { showSub('baduk', 'menu'); updateBadukMenu(); };
+      setTimeout(() => { Sfx.bigWin(); burstConfetti(36); }, 250);
+    }
+    // 단계 완료 보너스
+    if (stepDone) { /* 이미 저장됨 */ }
+  }
+  showSheet(badge, msg, btnLabel, action);
+}
+function badukTapPoint(e, cv) {
+  const canvas = cv || badukCanvas();
+  const rect = canvas.getBoundingClientRect();
+  const S = parseFloat(canvas.style.width) || rect.width;
+  const px = (e.clientX - rect.left) / rect.width * S;
+  const py = (e.clientY - rect.top) / rect.height * S;
+  const m = S * 0.075, g = (S - 2 * m) / 8;
+  const gx = Math.round((px - m) / g), gy = Math.round((py - m) / g);
+  if (gx < 0 || gx > 8 || gy < 0 || gy > 8) return null;
+  const dx = px - (m + gx * g), dy = py - (m + gy * g);
+  if (Math.sqrt(dx * dx + dy * dy) > g * 0.58) return null;
+  return [gx, gy];
+}
+
+function onBadukLessonTap(x, y) {
+  if (!BL || BL.solved) return;
+  const m = BL.mission;
+  const v = BL.board[bIdx(x, y)];
+  Sfx.init();
+
+  if (m.kind === 'probe') {
+    if (v === 0) { setBadukFeedback('빛나는 돌을 눌러 보세요!', ''); return; }
+    const g = bGroup(BL.board, x, y);
+    BL.probe = { stones: g.stones, liberties: g.liberties };
+    Sfx.click();
+    const hit = m.targets.some(t => t[0] === x && t[1] === y);
+    if (hit) {
+      BL.hintOn = false;
+      solveBadukMission(m.okMsg);
+    } else {
+      setBadukFeedback('숨구멍이 ' + g.liberties.length + '개! 다른 돌도 눌러 보세요.', '');
+    }
+    return;
+  }
+  if (m.kind === 'quizStone') {
+    if (v === 0) { setBadukFeedback('돌을 눌러 숨구멍 개수를 확인해 보세요!', ''); return; }
+    const g = bGroup(BL.board, x, y);
+    BL.probe = { stones: g.stones, liberties: g.liberties };
+    if (x === m.target[0] && y === m.target[1]) {
+      Sfx.badukPlace();
+      solveBadukMission(m.okMsg);
+    } else {
+      Sfx.click();
+      setBadukFeedback('이 돌은 숨구멍이 ' + g.liberties.length + '개예요. ' + (m.wrongHint || '더 많은 돌을 찾아보세요!'), 'bad');
+    }
+    return;
+  }
+  if (m.kind === 'countTerritory') {
+    if (v !== 0) { setBadukFeedback('빈 점 중에서 집이 되는 곳을 눌러 보세요.', ''); return; }
+    const isCell = m.cells.some(c => c[0] === x && c[1] === y);
+    if (!isCell) {
+      Sfx.illegal();
+      setBadukFeedback(m.wrongMsg, 'bad');
+      return;
+    }
+    const key = x + ',' + y;
+    if (BL.countedSet.has(key)) {
+      BL.countedSet.delete(key);
+      BL.counted = BL.counted.filter(c => !(c[0] === x && c[1] === y));
+      Sfx.click();
+    } else {
+      BL.countedSet.add(key);
+      BL.counted.push([x, y]);
+      Sfx.badukPlace();
+      if (BL.countedSet.size === m.cells.length) {
+        solveBadukMission(m.okMsg);
+        return;
+      }
+      setBadukFeedback(BL.countedSet.size + '개 셌어요. 남은 집도 눌러 보세요!', '');
+    }
+    return;
+  }
+  if (m.kind === 'probeEmpty') {
+    const hit = m.targets.find(t => t[0] === x && t[1] === y);
+    if (!hit) { setBadukFeedback('빛나는 두 집을 눌러 보세요!', ''); return; }
+    Sfx.click();
+    if (!BL.probedEmpty) BL.probedEmpty = new Set();
+    BL.probedEmpty.add(x + ',' + y);
+    BL.probe = { stones: [], liberties: Array.from(BL.probedEmpty).map(s => s.split(',').map(Number)) };
+    if (BL.probedEmpty.size === m.targets.length) {
+      BL.probedEmpty = null;
+      solveBadukMission(m.okMsg);
+    } else {
+      setBadukFeedback('집이에요! 다른 집도 눌러 보세요.', '');
+    }
+    return;
+  }
+
+  // ---- 착수 계열 ----
+  if (v !== 0) {
+    // 돌을 누르면 그 그룹의 숨구멍을 보여 줌 (학습 도우미)
+    const g = bGroup(BL.board, x, y);
+    BL.probe = { stones: g.stones, liberties: g.liberties };
+    Sfx.click();
+    setBadukFeedback((v === 1 ? '내 돌' : '상대 돌') + '의 숨구멍은 ' + g.liberties.length + '개예요.', '');
+    return;
+  }
+  // koSeq: stage 2 에서는 (2,2)만 허용
+  const res = bTryPlace(BL.board, x, y, 1, BL.koPoint);
+  if (!res.ok) {
+    if (res.reason === 'ko') {
+      if (m.kind === 'koDemo') {
+        Sfx.illegal();
+        BL.koPoint = m.ko;
+        BL.last = null;
+        BL.probe = null;
+        solveBadukMission(m.okMsg);
+      } else if (m.kind === 'koSeq' && BL.stage === 0) {
+        Sfx.illegal();
+        setBadukFeedback('바로 되따먹기는 안 돼요! 먼저 다른 빈 곳에 한 수 둬 보세요.', 'bad');
+      } else {
+        Sfx.illegal();
+        setBadukFeedback('패 자리에는 바로 못 둬요. 다른 곳에 한 수 두세요.', 'bad');
+      }
+      return;
+    }
+    if (res.reason === 'suicide') {
+      Sfx.illegal();
+      if (m.kind === 'demoIllegal' && x === m.demo[0] && y === m.demo[1]) {
+        solveBadukMission(m.okMsg);
+      } else if (m.kind === 'goal' && m.suicideMsg) {
+        setBadukFeedback(m.suicideMsg, 'bad');
+      } else {
+        setBadukFeedback('여긴 내 돌이 숨 쉴 곳이 없어서 못 둬요(자충수). 다른 곳을 노려 보세요!', 'bad');
+      }
+      return;
+    }
+    setBadukFeedback('놓을 수 없는 곳이에요.', 'bad');
+    return;
+  }
+
+  // placeAny
+  if (m.kind === 'placeAny') {
+    BL.board = res.board; BL.last = [x, y]; BL.koPoint = res.koPoint; BL.probe = null;
+    Sfx.badukPlace();
+    const gg = bGroup(BL.board, x, y);
+    BL.probe = { stones: [], liberties: gg.liberties };
+    solveBadukMission(m.okMsg);
+    return;
+  }
+  // goal
+  if (m.kind === 'goal') {
+    const out = m.goal({ pre: BL.board, post: res.board, x, y, res });
+    if (!out.ok) {
+      Sfx.illegal();
+      setBadukFeedback(out.msg || m.wrongMsg || '음, 다시 생각해 볼까요? 힌트를 눌러 빛나는 곳을 확인해 보세요.', 'bad');
+      return;
+    }
+    BL.board = res.board; BL.last = [x, y]; BL.koPoint = res.koPoint;
+    BL.hintOn = false;
+    BL.territory = out.territory || null;
+    BL.probe = out.showLib ? { stones: [], liberties: out.showLib } : null;
+    if (res.captured.length > 0) Sfx.badukCapture(); else Sfx.badukPlace();
+    solveBadukMission(out.msg || m.okMsg);
+    return;
+  }
+  // koSeq
+  if (m.kind === 'koSeq') {
+    if (BL.stage === 0) {
+      BL.board = res.board; BL.last = [x, y]; BL.koPoint = res.koPoint;
+      Sfx.badukPlace();
+      BL.stage = 1;
+      BL.hintOn = false;
+      setBadukFeedback('좋아요! 다른 곳에 한 수 뒀어요. 이제 흰 차례...', 'good');
+      setBadukPrompt('흰 돌이 다른 곳에 뒀어요! 이제 (2,2)로 되따먹을 수 있어요. 눌러 보세요!');
+      setTimeout(() => {
+        if (!BL || BL.mission !== m) return;
+        // 흰 돌 한 수 (멀리)
+        const wr = bTryPlace(BL.board, m.away[0], m.away[1], 2, null);
+        if (wr.ok) { BL.board = wr.board; BL.koPoint = null; }
+        BL.stage = 2;
+        BL.demos = null;
+        BL.koPoint = null;
+        setBadukFeedback('이제 (2,2)가 빛나요! 되따먹어 보세요.', 'good');
+        Sfx.badukPlace();
+      }, 850);
+      return;
+    }
+    if (BL.stage === 2 && x === m.koPoint[0] && y === m.koPoint[1]) {
+      BL.board = res.board; BL.last = [x, y]; BL.koPoint = res.koPoint;
+      Sfx.badukCapture();
+      solveBadukMission(m.okMsg);
+      return;
+    }
+    if (BL.stage === 2) {
+      Sfx.illegal();
+      setBadukFeedback('이제 (2,2)로 되따먹을 차례예요!', 'bad');
+      return;
+    }
+    return;
+  }
+}
+
+/* ---------- 이벤트 바인딩 (바둑 레슨) ---------- */
+function initBadukLessonEvents() {
+  const c = badukCanvas();
+  c.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (route.screen !== 'baduk' || route.sub !== 'lesson' || !BL) return;
+    if (BL.solved) return;
+    const pt = badukTapPoint(e);
+    if (!pt) return;
+    onBadukLessonTap(pt[0], pt[1]);
+  }, { passive: false });
+  $('#baduk-hintbtn').addEventListener('click', () => {
+    if (!BL || BL.solved) return;
+    Sfx.init(); Sfx.click();
+    BL.hintOn = true;
+    if (BL.mission.kind === 'quizButtons') setBadukFeedback('위의 두 버튼 중에서 골라 보세요!', '');
+  });
+  $('#baduk-resetbtn').addEventListener('click', () => {
+    if (!BL || BL.solved) return;
+    Sfx.init(); Sfx.click();
+    const si = BL.stepIdx, mi = BL.missionIdx;
+    loadBadukMission();
+    void si; void mi;
+  });
+  $('#baduk-lesson-back').addEventListener('click', () => {
+    Sfx.init(); Sfx.click();
+    if (BL && BL.hintTimer) clearTimeout(BL.hintTimer);
+    BL = null;
+    hideSheet();
+    showSub('baduk', 'menu'); updateBadukMenu();
+  });
+}
+
+/* =====================================================================
+   part4: 바둑 실전 입문 AI 대국 (9×9)
+   ===================================================================== */
+function badukIsEye(board, x, y, color) {
+  for (let d = 0; d < 4; d++) {
+    const nx = x + B_DIRS[d][0], ny = y + B_DIRS[d][1];
+    if (!bIn(nx, ny)) continue;
+    if (board[bIdx(nx, ny)] !== color) return false;
+  }
+  return true;
+}
+/* 공용 수 선택: color 돌을 둘 자리 추천 (AI & 힌트) */
+function badukPickMove(board, koPoint, color, lastOpp, opt) {
+  opt = opt || {};
+  const opp = color === 1 ? 2 : 1;
+  const cands = [];
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+    if (board[bIdx(x, y)] !== 0) continue;
+    const res = bTryPlace(board, x, y, color, koPoint);
+    if (res.ok) cands.push({ x, y, res });
+  }
+  if (!cands.length) return null;
+  let playable = cands.filter(m => m.res.captured.length > 0 || !badukIsEye(board, m.x, m.y, color));
+  if (!playable.length) playable = cands;
+
+  const blunder = opt.blunder ? (Math.random() < opt.blunder) : false;
+
+  if (!blunder) {
+    // 1) 따먹기 (가장 많이 잡는 수)
+    const caps = playable.filter(m => m.res.captured.length > 0)
+      .sort((a, b) => b.res.captured.length - a.res.captured.length);
+    if (caps.length) return [caps[0].x, caps[0].y];
+    // 2) 내 단수 그룹 구하기
+    let bestSave = null, bestSize = -1;
+    for (let k = 0; k < playable.length; k++) {
+      const m = playable[k];
+      const nbs = bNeighbors(m.x, m.y);
+      for (let i = 0; i < nbs.length; i++) {
+        const nx = nbs[i][0], ny = nbs[i][1];
+        if (board[bIdx(nx, ny)] === color) {
+          const pre = bGroup(board, nx, ny);
+          if (pre.liberties.length === 1) {
+            const post = bGroup(m.res.board, m.x, m.y);
+            if (post.liberties.length >= 2 && pre.stones.length > bestSize) { bestSize = pre.stones.length; bestSave = m; }
+          }
+        }
+      }
+    }
+    if (bestSave && Math.random() > 0.25) return [bestSave.x, bestSave.y];
+  }
+
+  // 3) 위치·활로·주변 응답 휴리스틱
+  const scored = playable.map(m => {
+    const g = bGroup(m.res.board, m.x, m.y);
+    let s = Math.min(g.liberties.length, 4) * 0.75;
+    if (g.liberties.length === 1) s -= 3.2;
+    if (lastOpp) {
+      const d = Math.max(Math.abs(m.x - lastOpp[0]), Math.abs(m.y - lastOpp[1]));
+      if (d === 1) s += 1.1; else if (d === 2) s += 1.9; else if (d === 3) s += 1.1; else s -= 0.4;
+    } else {
+      const dc = Math.abs(m.x - 4) + Math.abs(m.y - 4);
+      s += (6 - dc) * 0.45;
+    }
+    const edge = Math.min(m.x, 8 - m.x, m.y, 8 - m.y);
+    if (edge === 0) s -= 0.9; else if (edge === 2) s += 0.45; else if (edge === 1) s += 0.1;
+    // 상대 돌에 붙는 수 보너스
+    let adjOpp = 0;
+    for (let d = 0; d < 4; d++) {
+      const nx = m.x + B_DIRS[d][0], ny = m.y + B_DIRS[d][1];
+      if (bIn(nx, ny) && board[bIdx(nx, ny)] === opp) adjOpp++;
+    }
+    s += adjOpp * 0.35;
+    s += Math.random() * 1.5;
+    return { m, s };
+  });
+  scored.sort((a, b) => b.s - a.s);
+  if (blunder && scored.length > 4) {
+    const idx = 2 + Math.floor(Math.random() * Math.min(5, scored.length - 2));
+    return [scored[idx].m.x, scored[idx].m.y];
+  }
+  return [scored[0].m.x, scored[0].m.y];
+}
+
+/* ---------- 대국 상태 ---------- */
+let BG = null;
+let bgHintTimer = null;
+const badukGameCanvas = () => $('#baduk-game-canvas');
+function setBgFeedback(msg, type) {
+  const el = $('#baduk-game-feedback');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'feedback' + (type ? ' ' + type : '');
+}
+function startBadukGame() {
+  showSub('baduk', 'game');
+  if (bgHintTimer) { clearTimeout(bgHintTimer); bgHintTimer = null; }
+  BG = { board: bNewBoard(), toMove: 1, koPoint: null, last: null, capsB: 0, capsW: 0, hist: [], over: false, thinking: false, hint: null, showLib: true, passes: 0 };
+  setBgFeedback('빈 곳을 눌러 검은 돌을 놓아 보세요!', '');
+  updateBadukGameUI();
+  layoutBadukGame();
+}
+function badukGameDrawState() {
+  return {
+    board: BG.board, last: BG.last,
+    hint: BG.hint ? [BG.hint] : null,
+    showLib: BG.showLib,
+    ko: BG.koPoint,
+    demos: null, probes: null, territory: null, counted: null
+  };
+}
+function layoutBadukGame() {
+  const c = badukGameCanvas();
+  if (!c) return;
+  sizeBoardCanvas(c, 'baduk', 148);
+}
+function updateBadukGameUI() {
+  const turn = $('#baduk-turn'), caps = $('#baduk-caps');
+  if (!turn || !caps) return;
+  if (BG.over) turn.innerHTML = '<span class="dot black"></span>대국 종료';
+  else if (BG.thinking) turn.innerHTML = '<span class="dot white"></span>AI 생각 중…';
+  else turn.innerHTML = '<span class="dot black"></span>내 차례 (흑)';
+  caps.innerHTML = '<span class="lab">따낸 돌</span><span class="cp c">●</span><b>' + BG.capsB + '</b> <span class="lab">AI</span><span class="cp h">○</span><b>' + BG.capsW + '</b>';
+  const libBtn = $('#bg-lib');
+  if (libBtn) { libBtn.classList.toggle('on', BG.showLib); libBtn.innerHTML = '<span class="gi">👁</span>활로 ' + (BG.showLib ? 'ON' : 'OFF'); }
+  const undoBtn = $('#bg-undo');
+  if (undoBtn) undoBtn.disabled = BG.hist.length === 0 || BG.thinking;
+}
+function onBadukGameTap(x, y) {
+  if (!BG || BG.over || BG.thinking || BG.toMove !== 1) return;
+  if (BG.board[bIdx(x, y)] !== 0) { setBgFeedback('이미 돌이 있는 곳이에요.', ''); return; }
+  const res = bTryPlace(BG.board, x, y, 1, BG.koPoint);
+  if (!res.ok) {
+    Sfx.illegal();
+    setBgFeedback(res.reason === 'ko' ? '패! 바로 되따먹기는 안 돼요. 다른 곳에 두세요.' : '숨구멍이 0개가 되는 곳엔 못 둬요(자충수).', 'bad');
+    return;
+  }
+  BG.hist.push({ board: Int8Array.from(BG.board), koPoint: BG.koPoint, last: BG.last, capsB: BG.capsB, capsW: BG.capsW, passes: BG.passes });
+  BG.board = res.board; BG.last = [x, y]; BG.koPoint = res.koPoint; BG.capsB += res.captured.length; BG.passes = 0; BG.hint = null;
+  if (res.captured.length) { Sfx.badukCapture(); setBgFeedback(res.captured.length + '개 따먹었어요! 👏', 'good'); }
+  else { Sfx.badukPlace(); setBgFeedback('', ''); }
+  BG.toMove = 2; BG.thinking = true;
+  updateBadukGameUI();
+  setTimeout(badukAITurn, 460);
+}
+function badukAITurn() {
+  if (!BG || BG.over) return;
+  const mv = badukPickMove(BG.board, BG.koPoint, 2, BG.last, { blunder: 0.3 });
+  if (!mv) {
+    BG.passes++;
+    if (BG.passes >= 2) { BG.thinking = false; finishBadukGame(); return; }
+    BG.thinking = false; BG.toMove = 1; setBgFeedback('AI가 한 수 쉬었어요(패스). 이어서 두세요!', '');
+    updateBadukGameUI(); return;
+  }
+  const res = bTryPlace(BG.board, mv[0], mv[1], 2, BG.koPoint);
+  if (!res.ok) { BG.thinking = false; BG.toMove = 1; updateBadukGameUI(); return; }
+  BG.board = res.board; BG.last = [mv[0], mv[1]]; BG.koPoint = res.koPoint; BG.capsW += res.captured.length; BG.passes = 0;
+  if (res.captured.length) { Sfx.badukCapture(); setBgFeedback('AI가 ' + res.captured.length + '개 따갔어요. 다시 가져오면 돼요!', ''); }
+  else Sfx.badukPlace();
+  BG.thinking = false; BG.toMove = 1;
+  updateBadukGameUI();
+}
+function finishBadukGame() {
+  if (!BG) return;
+  BG.over = true; BG.thinking = false; BG.hint = null;
+  const sc = bScore(BG.board);
+  // 덤 없음(왕초보 배려)
+  const black = sc.black, white = sc.white;
+  const won = black > white, tie = black === white;
+  progress.stats.bg++;
+  if (won) progress.stats.bw++;
+  saveProgress();
+  updateBadukGameUI();
+  if (won) { Sfx.bigWin(); burstConfetti(34); } else if (tie) Sfx.success(); else Sfx.fail();
+  const title = won ? '흑 승! 🎉' : (tie ? '무승부!' : '백 승 — 아쉬워요!');
+  const html =
+    '<h2>' + title + '</h2>' +
+    '<p>흑(나) <b>' + black + '집</b> &nbsp;:&nbsp; 백(AI) <b>' + white + '집</b></p>' +
+    '<p style="font-size:12.5px;color:#8a7354">돌+집 합계 · 덤 없음<br>흑: 돌 ' + (black - sc.terrB) + ' + 집 ' + sc.terrB + ' · 백: 돌 ' + (white - sc.terrW) + ' + 집 ' + sc.terrW + '</p>' +
+    (won ? '<p>첫 승리 기록! 🏆</p>' : '<p>집은 상대가 못 들어오는 빈 곳이에요. 한 판 더 해 볼까요?</p>');
+  showModal(html, [
+    { label: '계속 두기', fn: () => { closeModal(); if (BG) { BG.over = false; updateBadukGameUI(); } } },
+    { label: '다시 두기', primary: true, fn: () => { closeModal(); startBadukGame(); } }
+  ]);
+}
+function initBadukGameEvents() {
+  const c = badukGameCanvas();
+  c.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (route.screen !== 'baduk' || route.sub !== 'game' || !BG) return;
+    const pt = badukTapPoint(e, c);
+    if (!pt) return;
+    onBadukGameTap(pt[0], pt[1]);
+  }, { passive: false });
+  $('#bg-hint').addEventListener('click', () => {
+    if (!BG || BG.over || BG.thinking) return;
+    Sfx.init(); Sfx.click();
+    if (bgHintTimer) clearTimeout(bgHintTimer);
+    BG.hint = badukPickMove(BG.board, BG.koPoint, 1, BG.last, {});
+    if (BG.hint) setBgFeedback('빛나는 칸이 추천 수예요!', 'good');
+    bgHintTimer = setTimeout(() => { if (BG) BG.hint = null; }, 6000);
+  });
+  $('#bg-undo').addEventListener('click', () => {
+    if (!BG || !BG.hist.length || BG.thinking || BG.over) return;
+    Sfx.init(); Sfx.click();
+    const h = BG.hist.pop();
+    BG.board = h.board; BG.koPoint = h.koPoint; BG.last = h.last; BG.capsB = h.capsB; BG.capsW = h.capsW; BG.passes = h.passes;
+    BG.toMove = 1; BG.hint = null; BG.over = false;
+    setBgFeedback('방금 판으로 되돌렸어요. 다시 생각해 보세요!', '');
+    updateBadukGameUI();
+  });
+  $('#bg-lib').addEventListener('click', () => {
+    if (!BG) return;
+    Sfx.init(); Sfx.click();
+    BG.showLib = !BG.showLib;
+    updateBadukGameUI();
+  });
+  $('#bg-count').addEventListener('click', () => {
+    if (!BG || BG.over || BG.thinking) return;
+    Sfx.init(); Sfx.click();
+    finishBadukGame();
+  });
+  $('#baduk-game-back').addEventListener('click', () => {
+    Sfx.init(); Sfx.click();
+    BG = null;
+    closeModal();
+    showSub('baduk', 'menu'); updateBadukMenu();
+  });
+}
+
+/* =====================================================================
+   part5: 장기 규칙 엔진 (9×10) + 보드 렌더러
+   좌표: x 0..8 (왼→오), y 0..9 (위→아래)
+   초(楚, 초록) = 아래쪽(y 6..9), 위로 전진(dy=-1) · 먼저 둠
+   한(漢, 빨강) = 위쪽(y 0..3), 아래로 전진(dy=+1)
+   ===================================================================== */
+const JVAL = { K: 1000, R: 13, C: 7, H: 5, E: 3, G: 3, S: 2 };
+const jIdx = (x, y) => y * 9 + x;
+const jOther = (side) => side === 'c' ? 'h' : 'c';
+const jPiece = (side, type) => ({ side: side, type: type });
+const jCharC = { K: '楚', G: '士', R: '車', C: '包', H: '馬', E: '象', S: '卒' };
+const jCharH = { K: '漢', G: '士', R: '車', C: '包', H: '馬', E: '象', S: '兵' };
+const jChar = (p) => p.side === 'c' ? jCharC[p.type] : jCharH[p.type];
+const jColor = { c: '#166b43', h: '#b0282a' };
+const jColorBg = { c: '#e6f4ea', h: '#fbeae8' };
+
+function jPalace(side, x, y) {
+  if (x < 3 || x > 5) return false;
+  return side === 'c' ? (y >= 7 && y <= 9) : (y >= 0 && y <= 2);
+}
+function jPalaceOf(x, y) {
+  if (x < 3 || x > 5) return null;
+  if (y >= 0 && y <= 2) return 'h';
+  if (y >= 7 && y <= 9) return 'c';
+  return null;
+}
+/* 궁성 X선 대각 이웃 (중심 ↔ 네 모서리) */
+function jDiagNeighbors(x, y) {
+  const pal = jPalaceOf(x, y);
+  if (!pal) return [];
+  const cy = pal === 'h' ? 1 : 8;
+  const out = [];
+  if (x === 4 && y === cy) { out.push([3, cy - 1], [5, cy - 1], [3, cy + 1], [5, cy + 1]); }
+  else if ((y === cy - 1 || y === cy + 1) && (x === 3 || x === 5)) { out.push([4, cy]); }
+  return out;
+}
+function jOrthoRays(x, y) {
+  const rays = [];
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let k = 0; k < 4; k++) {
+    const dx = dirs[k][0], dy = dirs[k][1];
+    const ray = [];
+    let cx = x + dx, cy = y + dy;
+    while (cx >= 0 && cx < 9 && cy >= 0 && cy < 10) { ray.push([cx, cy]); cx += dx; cy += dy; }
+    if (ray.length) rays.push(ray);
+  }
+  return rays;
+}
+function jDiagRays(x, y) {
+  if (!jPalaceOf(x, y)) return [];
+  const rays = [];
+  const dirs = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (let k = 0; k < 4; k++) {
+    const dx = dirs[k][0], dy = dirs[k][1];
+    const ray = [];
+    let cx = x, cy = y;
+    while (true) {
+      const nx = cx + dx, ny = cy + dy;
+      if (!jPalaceOf(nx, ny)) break;
+      const nb = jDiagNeighbors(cx, cy);
+      let ok = false;
+      for (let i = 0; i < nb.length; i++) if (nb[i][0] === nx && nb[i][1] === ny) ok = true;
+      if (!ok) break;
+      ray.push([nx, ny]); cx = nx; cy = ny;
+    }
+    if (ray.length) rays.push(ray);
+  }
+  return rays;
+}
+function jStraightRays(x, y) { return jOrthoRays(x, y).concat(jDiagRays(x, y)); }
+
+/* 행마(이동 규칙)만 적용한 가짜 합법수 */
+function jPseudoMoves(board, x, y) {
+  const p = board[jIdx(x, y)];
+  if (!p) return [];
+  const out = [];
+  const side = p.side;
+  const inB = (tx, ty) => tx >= 0 && tx < 9 && ty >= 0 && ty < 10;
+  const canLand = (tx, ty) => inB(tx, ty) && (!board[jIdx(tx, ty)] || board[jIdx(tx, ty)].side !== side);
+
+  if (p.type === 'K' || p.type === 'G') {
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (let k = 0; k < 4; k++) {
+      const tx = x + dirs[k][0], ty = y + dirs[k][1];
+      if (jPalace(side, tx, ty) && canLand(tx, ty)) out.push([tx, ty]);
+    }
+    const dg = jDiagNeighbors(x, y);
+    for (let k = 0; k < dg.length; k++) {
+      const tx = dg[k][0], ty = dg[k][1];
+      if (jPalace(side, tx, ty) && canLand(tx, ty)) out.push([tx, ty]);
+    }
+    return out;
+  }
+  if (p.type === 'R') {
+    const rays = jStraightRays(x, y);
+    for (let r = 0; r < rays.length; r++) {
+      const ray = rays[r];
+      for (let i = 0; i < ray.length; i++) {
+        const sq = ray[i];
+        const q = board[jIdx(sq[0], sq[1])];
+        if (!q) out.push(sq);
+        else { if (q.side !== side) out.push(sq); break; }
+      }
+    }
+    return out;
+  }
+  if (p.type === 'C') {
+    const rays = jStraightRays(x, y);
+    for (let r = 0; r < rays.length; r++) {
+      const ray = rays[r];
+      let screen = false;
+      for (let i = 0; i < ray.length; i++) {
+        const sq = ray[i];
+        const q = board[jIdx(sq[0], sq[1])];
+        if (!screen) {
+          if (q) { if (q.type === 'C') break; screen = true; }
+        } else {
+          if (!q) out.push(sq);
+          else { if (q.side !== side && q.type !== 'C') out.push(sq); break; }
+        }
+      }
+    }
+    return out;
+  }
+  if (p.type === 'H') {
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (let k = 0; k < 4; k++) {
+      const dx = dirs[k][0], dy = dirs[k][1];
+      const lx = x + dx, ly = y + dy;
+      if (!inB(lx, ly) || board[jIdx(lx, ly)]) continue;
+      const perp = dx !== 0 ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
+      for (let i = 0; i < 2; i++) {
+        const tx = lx + dx + perp[i][0], ty = ly + dy + perp[i][1];
+        if (!inB(tx, ty)) continue;
+        const q = board[jIdx(tx, ty)];
+        if (!q || q.side !== side) out.push([tx, ty]);
+      }
+    }
+    return out;
+  }
+  if (p.type === 'E') {
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (let k = 0; k < 4; k++) {
+      const dx = dirs[k][0], dy = dirs[k][1];
+      const s1x = x + dx, s1y = y + dy;
+      if (!inB(s1x, s1y) || board[jIdx(s1x, s1y)]) continue;
+      const perp = dx !== 0 ? [[0, 1], [0, -1]] : [[1, 0], [-1, 0]];
+      for (let i = 0; i < 2; i++) {
+        const ddx = dx + perp[i][0], ddy = dy + perp[i][1];
+        const p1x = s1x + ddx, p1y = s1y + ddy;
+        const tx = s1x + 2 * ddx, ty = s1y + 2 * ddy;
+        if (!inB(tx, ty) || !inB(p1x, p1y)) continue;
+        if (board[jIdx(p1x, p1y)]) continue;
+        const q = board[jIdx(tx, ty)];
+        if (!q || q.side !== side) out.push([tx, ty]);
+      }
+    }
+    return out;
+  }
+  if (p.type === 'S') {
+    const fwd = side === 'c' ? -1 : 1;
+    const cands = [[x, y + fwd], [x - 1, y], [x + 1, y]];
+    for (let k = 0; k < 3; k++) {
+      const tx = cands[k][0], ty = cands[k][1];
+      if (!inB(tx, ty)) continue;
+      const q = board[jIdx(tx, ty)];
+      if (q && q.side === side) continue;
+      out.push([tx, ty]);
+    }
+    const opp = jOther(side);
+    if (jPalace(opp, x, y)) {
+      for (let s = -1; s <= 1; s += 2) {
+        const tx = x + s, ty = y + fwd;
+        if (!jPalace(opp, tx, ty)) continue;
+        const dg = jDiagNeighbors(x, y);
+        let ok = false;
+        for (let i = 0; i < dg.length; i++) if (dg[i][0] === tx && dg[i][1] === ty) ok = true;
+        if (!ok) continue;
+        const q = board[jIdx(tx, ty)];
+        if (q && q.side === side) continue;
+        out.push([tx, ty]);
+      }
+    }
+    return out;
+  }
+  return out;
+}
+
+function jFindKing(board, side) {
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 9; x++) {
+    const p = board[jIdx(x, y)];
+    if (p && p.side === side && p.type === 'K') return [x, y];
+  }
+  return null;
+}
+function jAttacked(board, x, y, bySide) {
+  for (let yy = 0; yy < 10; yy++) for (let xx = 0; xx < 9; xx++) {
+    const p = board[jIdx(xx, yy)];
+    if (!p || p.side !== bySide) continue;
+    const mvs = jPseudoMoves(board, xx, yy);
+    for (let i = 0; i < mvs.length; i++) if (mvs[i][0] === x && mvs[i][1] === y) return true;
+  }
+  return false;
+}
+function jFacing(board) {
+  const kc = jFindKing(board, 'c'), kh = jFindKing(board, 'h');
+  if (!kc || !kh || kc[0] !== kh[0]) return false;
+  const x = kc[0], y1 = Math.min(kc[1], kh[1]), y2 = Math.max(kc[1], kh[1]);
+  for (let y = y1 + 1; y < y2; y++) if (board[jIdx(x, y)]) return false;
+  return true;
+}
+/* 합법수 목록: { fx, fy, tx, ty, piece, cap } */
+function jLegalMoves(board, side) {
+  const out = [];
+  const opp = jOther(side);
+  const ownKing = jFindKing(board, side);
+  const oppKing = jFindKing(board, opp);
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 9; x++) {
+    const p = board[jIdx(x, y)];
+    if (!p || p.side !== side) continue;
+    const dests = jPseudoMoves(board, x, y);
+    for (let i = 0; i < dests.length; i++) {
+      const tx = dests[i][0], ty = dests[i][1];
+      const cap = board[jIdx(tx, ty)] || null;
+      const nb = board.slice();
+      nb[jIdx(tx, ty)] = p; nb[jIdx(x, y)] = null;
+      if (cap && cap.type === 'K') { out.push({ fx: x, fy: y, tx: tx, ty: ty, piece: p, cap: cap }); continue; }
+      if (ownKing) {
+        if (oppKing && jFacing(nb)) continue;
+        const k = jFindKing(nb, side);
+        if (!k) continue;
+        if (jAttacked(nb, k[0], k[1], opp)) continue;
+      }
+      out.push({ fx: x, fy: y, tx: tx, ty: ty, piece: p, cap: cap });
+    }
+  }
+  return out;
+}
+function jApplyMove(board, mv) {
+  const nb = board.slice();
+  nb[jIdx(mv.tx, mv.ty)] = mv.piece;
+  nb[jIdx(mv.fx, mv.fy)] = null;
+  return nb;
+}
+function jInCheck(board, side) {
+  const k = jFindKing(board, side);
+  if (!k) return false;
+  return jAttacked(board, k[0], k[1], jOther(side));
+}
+/* 시작 배치 (楚 아래쪽 y6..9, 漢 위쪽 y0..3) */
+function jInitialBoard() {
+  const b = new Array(90).fill(null);
+  // 맨 뒷줄: 차 마 상 사 · 사 상 마 차 · 궁은 궁성 한가운데
+  const back = ['R', 'H', 'E', 'G', null, 'G', 'E', 'H', 'R'];
+  for (let x = 0; x < 9; x++) {
+    if (!back[x]) continue;
+    b[jIdx(x, 0)] = jPiece('h', back[x]);
+    b[jIdx(x, 9)] = jPiece('c', back[x]);
+  }
+  b[jIdx(4, 1)] = jPiece('h', 'K');
+  b[jIdx(4, 8)] = jPiece('c', 'K');
+  b[jIdx(1, 2)] = jPiece('h', 'C'); b[jIdx(7, 2)] = jPiece('h', 'C');
+  b[jIdx(1, 7)] = jPiece('c', 'C'); b[jIdx(7, 7)] = jPiece('c', 'C');
+  [0, 2, 4, 6, 8].forEach(x => {
+    b[jIdx(x, 3)] = jPiece('h', 'S');
+    b[jIdx(x, 6)] = jPiece('c', 'S');
+  });
+  return b;
+}
+function jCloneBoard(board) { return board.slice(); }
+function jSetupBoard(pieces) {
+  const b = new Array(90).fill(null);
+  (pieces || []).forEach(a => { b[jIdx(a[0], a[1])] = jPiece(a[2], a[3]); });
+  return b;
+}
+
+/* ---------- 장기 보드 렌더러 ---------- */
+function janggiGeom(canvas) {
+  const S = parseFloat(canvas.style.width) || 0;
+  const m = S * 0.066;
+  const g = (S - 2 * m) / 8;
+  return { S: S, H: parseFloat(canvas.style.height) || 0, m: m, g: g, dpr: S ? canvas.width / S : 1 };
+}
+function drawJanggiBoard(canvas, st, now) {
+  const gm = janggiGeom(canvas);
+  if (!gm.S) return;
+  const ctx = canvas.getContext('2d');
+  const S = gm.S, H = gm.H, m = gm.m, g = gm.g;
+  ctx.setTransform(gm.dpr, 0, 0, gm.dpr, 0, 0);
+  ctx.clearRect(0, 0, S, H);
+  drawWoodBase(ctx, S, H, '#f0c886', '#e2ad60', '#d09346', 23);
+  const PX = (i) => m + i * g, PY = (j) => m + j * g;
+
+  // 격자
+  ctx.save();
+  ctx.strokeStyle = 'rgba(48,28,8,0.82)';
+  ctx.lineWidth = Math.max(1, S * 0.0027);
+  for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(PX(i), PY(0)); ctx.lineTo(PX(i), PY(9)); ctx.stroke(); }
+  for (let j = 0; j < 10; j++) { ctx.beginPath(); ctx.moveTo(PX(0), PY(j)); ctx.lineTo(PX(8), PY(j)); ctx.stroke(); }
+  // 궁성 대각선
+  ctx.lineWidth = Math.max(1.1, S * 0.0034);
+  const dg = [[3, 0, 5, 2], [5, 0, 3, 2], [3, 7, 5, 9], [5, 7, 3, 9]];
+  for (let k = 0; k < dg.length; k++) {
+    ctx.beginPath(); ctx.moveTo(PX(dg[k][0]), PY(dg[k][1])); ctx.lineTo(PX(dg[k][2]), PY(dg[k][3])); ctx.stroke();
+  }
+  // 바깥 테두리
+  ctx.lineWidth = Math.max(1.8, S * 0.0052);
+  ctx.strokeRect(PX(0), PY(0), 8 * g, 9 * g);
+  ctx.restore();
+
+  const r = g * 0.46;
+  const board = st.board;
+
+  // 마지막 수: 출발점 표시 (점선 원)
+  if (st.last && st.last.from) {
+    const fx = PX(st.last.from[0]), fy = PY(st.last.from[1]);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,245,210,0.9)'; ctx.lineWidth = Math.max(2, g * 0.055);
+    ctx.setLineDash([g * 0.12, g * 0.1]);
+    ctx.beginPath(); ctx.arc(fx, fy, r * 0.82, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 장군 표시 (궁 붉은 발광)
+  if (st.checkPos) {
+    const cx = PX(st.checkPos[0]), cy = PY(st.checkPos[1]);
+    drawPulseRing(ctx, cx, cy, r * 1.22, '#ff3b2f', Math.max(3, g * 0.085), now, 6.5);
+  }
+
+  // 합법 이동 칸
+  if (st.legal) {
+    st.legal.forEach(mv => {
+      const cx = PX(mv[0]), cy = PY(mv[1]);
+      if (board[jIdx(mv[0], mv[1])]) {
+        drawPulseRing(ctx, cx, cy, r * 1.1, '#ffb81f', Math.max(2.6, g * 0.07), now, 5);
+      } else {
+        const p = pulse(now, 5, (mv[0] + mv[1]) * 0.6);
+        ctx.save();
+        ctx.globalAlpha = 0.62 + 0.28 * p;
+        ctx.fillStyle = '#1c6b45';
+        ctx.shadowColor = '#1c6b45'; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.arc(cx, cy, g * 0.17, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    });
+  }
+
+  // 힌트 (출발 → 도착)
+  if (st.hint) {
+    if (st.hint.from) drawPulseRing(ctx, PX(st.hint.from[0]), PY(st.hint.from[1]), r * 1.15, '#ffb81f', Math.max(3, g * 0.085), now, 4.4);
+    if (st.hint.to) {
+      const cx = PX(st.hint.to[0]), cy = PY(st.hint.to[1]);
+      drawGlowDot(ctx, cx, cy, g * 0.2, 'rgba(255,205,72,0.95)', now, 0.6);
+      drawPulseRing(ctx, cx, cy, r * 1.18, '#ff9d1c', Math.max(3, g * 0.085), now, 4.4);
+    }
+  }
+
+  // 기물
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 9; x++) {
+    const p = board[jIdx(x, y)];
+    if (p) drawJanggiPiece(ctx, PX(x), PY(y), r, p, st.selected && st.selected[0] === x && st.selected[1] === y);
+  }
+
+  // 금지/막힘 데모 (힌트 시 빨간 X — 기물 위에 그려 잘 보이게)
+  if (st.demos) {
+    st.demos.forEach(dm => {
+      const cx = PX(dm.x), cy = PY(dm.y), s = g * 0.24;
+      ctx.save();
+      ctx.strokeStyle = '#ff2f1f'; ctx.lineWidth = Math.max(3, g * 0.095); ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(255,255,255,0.95)'; ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.moveTo(cx - s, cy - s); ctx.lineTo(cx + s, cy + s); ctx.moveTo(cx + s, cy - s); ctx.lineTo(cx - s, cy + s); ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  // 마지막 도착점 점 표시
+  if (st.last && st.last.to) {
+    const tx = PX(st.last.to[0]), ty = PY(st.last.to[1]);
+    const p = board[jIdx(st.last.to[0], st.last.to[1])];
+    ctx.beginPath(); ctx.arc(tx, ty, r * 0.16, 0, Math.PI * 2);
+    ctx.fillStyle = p && p.side === 'c' ? 'rgba(255,255,255,0.95)' : 'rgba(255,246,214,0.95)';
+    ctx.fill();
+  }
+}
+function drawJanggiPiece(ctx, cx, cy, r, p, selected) {
+  const col = jColor[p.side];
+  // 그림자
+  ctx.beginPath(); ctx.arc(cx + r * 0.05, cy + r * 0.15, r * 0.98, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(50,26,4,0.32)'; ctx.fill();
+  // 원목 알
+  const gr = ctx.createRadialGradient(cx - r * 0.34, cy - r * 0.4, r * 0.1, cx, cy, r * 1.05);
+  gr.addColorStop(0, '#fffdf4'); gr.addColorStop(0.55, '#f6e8c6'); gr.addColorStop(0.9, '#e2c792'); gr.addColorStop(1, '#c7a469');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = gr; ctx.fill();
+  // 진영 색 테두리
+  ctx.lineWidth = Math.max(2, r * 0.14);
+  ctx.strokeStyle = col; ctx.stroke();
+  // 안쪽 얇은 원
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(0.8, r * 0.035);
+  ctx.strokeStyle = p.side === 'c' ? 'rgba(22,107,67,0.45)' : 'rgba(176,40,42,0.42)';
+  ctx.stroke();
+  // 글자
+  const ch = jChar(p);
+  const fs = Math.round(r * (ch.length > 1 ? 1.0 : 1.12));
+  ctx.font = '900 ' + fs + 'px "Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",Batang,"Malgun Gothic",serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = col;
+  ctx.fillText(ch, cx, cy + r * 0.06);
+  // 선택 테두리
+  if (selected) {
+    ctx.save();
+    ctx.shadowColor = '#ffb81f'; ctx.shadowBlur = 14;
+    ctx.strokeStyle = '#ffb81f'; ctx.lineWidth = Math.max(3, r * 0.13);
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.12, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* =====================================================================
+   part6: 장기 인터랙티브 레슨 7단계 (미션 데이터 + 진행 로직)
+   ===================================================================== */
+const JANGGI_STEPS = [
+  {
+    id: 'j1', num: 1, title: '궁(楚/漢) & 사(士)', desc: 'X자 궁성 안에서만 한 칸씩',
+    missions: [
+      {
+        name: '궁 움직이기', kind: 'moveTo', pieces: [[4, 8, 'c', 'K']], targets: [[4, 7]], hint: { from: [4, 8], to: [4, 7] },
+        tip: '궁은 X자 궁성이 그어진 3×3 안에서만 움직여요. 한 칸씩, 대각선으로도 OK!',
+        prompt: '궁(楚)을 눌러 빛나는 칸으로 옮겨 보세요!',
+        okMsg: '잘했어요! 궁은 궁성 안에서 한 칸씩 — 대각선으로도 움직여요.'
+      },
+      {
+        name: '사 움직이기', kind: 'moveTo', pieces: [[3, 9, 'c', 'G'], [4, 9, 'c', 'K']], targets: [[4, 8]], hint: { from: [3, 9], to: [4, 8] },
+        tip: '사(士)는 궁과 똑같이 움직여요. 궁을 지키는 호위무사!',
+        prompt: '사(士)를 눌러 대각선 빛나는 칸으로 옮겨 보세요!',
+        okMsg: '정답! 사는 궁과 똑같이 궁성 안에서 한 칸씩 움직여요.'
+      },
+      {
+        name: '궁성 밖은 못 가요', kind: 'moveTo', pieces: [[4, 7, 'c', 'K']], targets: [[3, 7], [5, 7]],
+        demos: [{ x: 4, y: 6, msg: '궁성 밖으로는 못 나가요! 궁과 사는 자기 X자 궁성 3×3 안에만 있을 수 있어요.' }],
+        hint: { from: [4, 7], to: [3, 7] },
+        tip: '궁성 밖으로는 절대 못 나가요!',
+        prompt: '궁성 밖 (4,6)은 못 가요. 궁을 눌러 궁성 안쪽 빛나는 칸으로 옮겨 보세요!',
+        okMsg: '맞아요! 아무리 급해도 궁과 사는 궁성 밖으로 한 발짝도 못 나가요.'
+      }
+    ]
+  },
+  {
+    id: 'j2', num: 2, title: '차(車)', desc: '직선 무적 이동 & 기물 잡기',
+    missions: [
+      {
+        name: '직선으로 쭉', kind: 'moveTo', pieces: [[0, 9, 'c', 'R']], targets: [[0, 6]], hint: { from: [0, 9], to: [0, 6] },
+        tip: '차(車)는 가로·세로로 막는 기물이 없으면 어디든 쭉 갑니다.',
+        prompt: '차(車)를 눌러 빛나는 칸까지 직선으로 이동해 보세요!',
+        okMsg: '차는 장기에서 가장 센 기물(13점)! 가로·세로를 자유롭게 달려요.'
+      },
+      {
+        name: '적 잡기', kind: 'moveTo', pieces: [[0, 9, 'c', 'R'], [5, 9, 'h', 'S']], targets: [[5, 9]], hint: { from: [0, 9], to: [5, 9] },
+        tip: '차는 처음 만나는 상대 기물을 잡을 수 있어요.',
+        prompt: '차로 상대 병(兵)을 잡아 보세요!',
+        okMsg: '잡았다! 차는 길이 비어 있으면 멀리 있는 적도 한 번에 잡아요.'
+      },
+      {
+        name: '넘지 못해요', kind: 'moveTo', pieces: [[0, 9, 'c', 'R'], [0, 7, 'c', 'S'], [0, 5, 'h', 'S'], [6, 9, 'h', 'S']], targets: [[6, 9]],
+        demos: [{ x: 0, y: 5, msg: '차는 기물을 뛰어넘을 수 없어요! (0,7)의 내 졸이 길을 막고 있죠.' }],
+        hint: { from: [0, 9], to: [6, 9] },
+        tip: '차는 아군이든 적군이든 기물을 뛰어넘지 못해요.',
+        prompt: '내 졸에 막혀 (0,5)는 못 잡아요. 대신 잡을 수 있는 상대 병을 잡아 보세요!',
+        okMsg: '정답! 차는 길을 막는 기물을 넘지 못해요. 잡을 수 있는 쪽을 골라야 해요.'
+      }
+    ]
+  },
+  {
+    id: 'j3', num: 3, title: '졸(卒) · 병(兵)', desc: '앞·옆으로 한 칸, 뒤로는 못 감',
+    missions: [
+      {
+        name: '앞으로 한 칸', kind: 'moveTo', pieces: [[4, 6, 'c', 'S']], targets: [[4, 5]],
+        demos: [{ x: 4, y: 7, msg: '졸(卒)은 뒤로는 절대 못 가요!' }], hint: { from: [4, 6], to: [4, 5] },
+        tip: '졸(卒)은 앞으로 한 칸! 뒤로는 절대 못 가요.',
+        prompt: '졸(卒)을 눌러 앞으로 한 칸 이동해 보세요. 뒤로는 못 가요!',
+        okMsg: '앞으로 한 칸! 졸은 뒤로는 절대 돌아가지 못해요.'
+      },
+      {
+        name: '강 건너면 옆으로도', kind: 'moveTo', pieces: [[4, 4, 'c', 'S']], targets: [[3, 4]],
+        demos: [{ x: 4, y: 5, msg: '뒤로는 못 가요! 강을 건넌 졸도 뒤로는 돌아가지 못해요.' }],
+        hint: { from: [4, 4], to: [3, 4] }, wrongMoveMsg: '옆으로도 갈 수 있어요! 빛나는 옆 칸으로 가 볼까요?',
+        tip: '강을 건너면(초는 4번 줄 위) 옆으로도 한 칸 움직일 수 있어요.',
+        prompt: '강을 건넌 졸은 옆으로도 갈 수 있어요! 빛나는 옆 칸으로 이동해 보세요.',
+        okMsg: '정답! 강을 건넌 졸은 앞이나 옆으로 한 칸씩 움직여요. 뒤로는 여전히 못 가요.'
+      },
+      {
+        name: '적 잡기', kind: 'moveTo', pieces: [[4, 4, 'c', 'S'], [4, 3, 'h', 'S'], [5, 4, 'h', 'S']], targets: [[4, 3], [5, 4]],
+        hint: { from: [4, 4], to: [4, 3] },
+        tip: '졸은 적도 앞이나 옆으로 잡아요.',
+        prompt: '앞이나 옆에 있는 상대 병(兵)을 잡아 보세요!',
+        okMsg: '잡았다! 졸·병은 앞이나 옆으로 한 칸 — 적을 잡을 때도 똑같아요.'
+      }
+    ]
+  },
+  {
+    id: 'j4', num: 4, title: '포(包)', desc: '다리 하나 넘어 이동·잡기',
+    missions: [
+      {
+        name: '다리 넘어 이동', kind: 'moveTo', pieces: [[1, 7, 'c', 'C'], [1, 5, 'c', 'S']], targets: [[1, 3]],
+        demos: [{ x: 1, y: 6, msg: '포는 다리(기물) 하나를 넘어야만 움직여요! 바로 앞 빈 칸엔 못 가요.' }],
+        hint: { from: [1, 7], to: [1, 3] },
+        tip: '포(包)는 기물 하나(다리)를 넘어야만 움직여요.',
+        prompt: '포(包)를 눌러 보세요. 다리(내 졸)를 하나 넘어 빛나는 칸으로!',
+        okMsg: '정답! 포는 다리를 하나 넘은 뒤, 그 너머 빈 칸 아무 데나 갈 수 있어요.'
+      },
+      {
+        name: '다리 넘어 잡기', kind: 'moveTo', pieces: [[1, 7, 'c', 'C'], [1, 5, 'h', 'S'], [1, 3, 'h', 'H']], targets: [[1, 3]],
+        hint: { from: [1, 7], to: [1, 3] },
+        tip: '다리는 내 기물이든 적 기물이든 하나면 돼요. 넘은 다음 처음 만나는 적을 잡아요.',
+        prompt: '다리 하나를 넘어 상대 마(馬)를 잡아 보세요!',
+        okMsg: '포로 마 잡기 성공! 다리만 있으면 멀리 있는 적도 한 번에 잡아요.'
+      },
+      {
+        name: '포는 포를 못 넘어요', kind: 'moveTo',
+        pieces: [[1, 7, 'c', 'C'], [1, 5, 'h', 'C'], [1, 3, 'h', 'S'], [4, 7, 'c', 'S'], [6, 7, 'h', 'H']], targets: [[6, 7]],
+        demos: [
+          { x: 1, y: 3, msg: '포는 포를 다리로 쓸 수 없어요! (1,5)가 포라서 넘을 수 없죠.' },
+          { x: 1, y: 5, msg: '포로 포를 잡을 수도 없어요! 포는 포를 넘지도, 잡지도 못해요.' }
+        ],
+        hint: { from: [1, 7], to: [6, 7] },
+        tip: '포는 포를 넘을 수도, 포를 잡을 수도 없어요.',
+        prompt: '포는 포를 못 넘어요! 다른 다리(내 졸)를 찾아 상대 마를 잡아 보세요!',
+        okMsg: '정답! 포는 포를 넘을 수도, 포를 잡을 수도 없어요. 다른 다리를 찾으면 돼요!'
+      }
+    ]
+  },
+  {
+    id: 'j5', num: 5, title: '마(馬)', desc: '日자 이동 & 멱 막힘',
+    missions: [
+      {
+        name: '日자로 이동', kind: 'moveTo', pieces: [[4, 7, 'c', 'H']], targets: [[5, 5]], hint: { from: [4, 7], to: [5, 5] },
+        tip: '마(馬)는 직선 한 칸 + 대각선 한 칸, ‘日’자 모양으로 움직여요.',
+        prompt: '마(馬)를 눌러 ‘日’자 모양 빛나는 칸으로 이동해 보세요!',
+        okMsg: '정답! 마는 직선 한 칸 + 대각선 한 칸, 날 일(日)자로 움직여요.'
+      },
+      {
+        name: '멱 막힘 체험', kind: 'moveTo', pieces: [[4, 7, 'c', 'H'], [4, 6, 'c', 'S']], targets: [[2, 6]],
+        demos: [
+          { x: 5, y: 5, msg: '멱이 막혔어요! 바로 앞 칸(4,6)에 돌이 있으면 그쪽 대각선 두 곳으로는 못 가요.' },
+          { x: 3, y: 5, msg: '멱이 막혔어요! (4,6)의 졸 때문에 못 가요.' }
+        ],
+        hint: { from: [4, 7], to: [2, 6] }, wrongMoveMsg: '막힌 쪽 말고 다른 곳도 갈 수 있어요. 빛나는 칸(2,6)으로 가 볼까요?',
+        tip: '마는 첫 칸(멱)이 막히면 그쪽 대각선 두 곳으로 못 가요.',
+        prompt: '앞 칸(4,6)이 내 졸로 막혀 있어요 — ‘멱 막힘’! 다른 곳으로 이동해 보세요.',
+        okMsg: '정답! 마는 첫 칸이 비어 있어야 대각선으로 꺾을 수 있어요. 이게 ‘멱 막힘’이에요.'
+      },
+      {
+        name: '마로 잡기', kind: 'moveTo', pieces: [[4, 7, 'c', 'H'], [5, 5, 'h', 'S']], targets: [[5, 5]], hint: { from: [4, 7], to: [5, 5] },
+        tip: '마도 멱만 비어 있으면 적을 잡을 수 있어요.',
+        prompt: '마로 상대 병(兵)을 잡아 보세요!',
+        okMsg: '잡았다! 마는 멱만 비어 있으면 적을 ‘日’자로 덮쳐요.'
+      }
+    ]
+  },
+  {
+    id: 'j6', num: 6, title: '상(象)', desc: '직선 1 + 대각 2 & 멱 막힘',
+    missions: [
+      {
+        name: '멀리까지 슝', kind: 'moveTo', pieces: [[2, 9, 'c', 'E']], targets: [[4, 6]], hint: { from: [2, 9], to: [4, 6] },
+        tip: '상(象)은 직선 한 칸 + 대각선 두 칸 — 멀리까지 슝~',
+        prompt: '상(象)을 눌러 빛나는 칸으로 이동해 보세요!',
+        okMsg: '정답! 상은 직선 한 칸 + 대각선 두 칸, 판을 크게 넘나들어요.'
+      },
+      {
+        name: '상의 멱 막힘', kind: 'moveTo', pieces: [[4, 7, 'c', 'E'], [4, 6, 'c', 'S']], targets: [[1, 5]],
+        demos: [
+          { x: 6, y: 4, msg: '상도 멱이 막혔어요! 첫 칸 (4,6)이 비어 있어야 그쪽으로 갈 수 있어요.' },
+          { x: 2, y: 4, msg: '상도 멱이 막혔어요! (4,6)의 졸 때문에 못 가요.' }
+        ],
+        hint: { from: [4, 7], to: [1, 5] }, wrongMoveMsg: '막힌 쪽 말고 다른 곳으로 가 볼까요? 빛나는 칸(1,5)으로!',
+        tip: '상도 지나는 길이 막히면 못 가요(멱 막힘).',
+        prompt: '멱이 막힌 쪽은 못 가요. 다른 곳으로 이동해 보세요!',
+        okMsg: '정답! 상도 첫 칸이 막히면 그쪽으로는 못 가요. 가는 길 두 칸이 모두 비어 있어야 해요.'
+      },
+      {
+        name: '상으로 잡기', kind: 'moveTo', pieces: [[2, 9, 'c', 'E'], [4, 6, 'h', 'H']], targets: [[4, 6]], hint: { from: [2, 9], to: [4, 6] },
+        tip: '상은 판을 크게 넘나들며 적을 잡아요.',
+        prompt: '상으로 상대 마(馬)를 잡아 보세요!',
+        okMsg: '잡았다! 상의 길이 비어 있으면 멀리 있는 적도 한 번에 잡아요.'
+      }
+    ]
+  },
+  {
+    id: 'j7', num: 7, title: '장군 · 멍군 · 외통수', desc: '장군 부르기 & 외통수 퍼즐 3문제',
+    missions: [
+      {
+        name: '장군 부르기', kind: 'check',
+        pieces: [[0, 3, 'c', 'R'], [3, 9, 'c', 'K'], [4, 1, 'h', 'K'], [3, 0, 'h', 'G'], [5, 0, 'h', 'G']],
+        hint: { from: [0, 3], to: [4, 3] },
+        tip: '상대 궁을 공격하면 ‘장군!’ — 상대는 반드시 궁을 지켜야 해요.',
+        prompt: '상대 궁(漢)을 공격하는 수 — ‘장군!’을 불러 보세요!',
+        okMsg: '장군! 이제 상대는 궁을 지켜야 해요 — 피하거나(멍군), 막거나, 공격 기물을 잡아야 해요.'
+      },
+      {
+        name: '멍군(피하기)', kind: 'escape',
+        pieces: [[4, 8, 'c', 'K'], [3, 9, 'c', 'G'], [5, 9, 'c', 'G'], [4, 3, 'h', 'R']],
+        hint: { from: [4, 8], to: [3, 8] },
+        tip: '장군을 받으면 궁을 피하거나(멍군), 막거나, 상대 공격 기물을 잡아요.',
+        prompt: '장군! 내 궁(楚)이 위험해요. 궁을 안전한 곳으로 옮겨 ‘멍군’하세요!',
+        okMsg: '멍군 성공! 장군을 받으면 궁을 안전한 곳으로 피하거나 공격을 막아요.'
+      },
+      {
+        name: '외통수 ①', kind: 'mate',
+        pieces: [[7, 1, 'c', 'R'], [6, 2, 'c', 'H'], [3, 1, 'c', 'S'], [3, 9, 'c', 'K'], [4, 0, 'h', 'K']],
+        hint: { from: [7, 1], to: [4, 1] },
+        tip: '어떤 수를 써도 장군을 피할 수 없게 만드는 한 수 — 외통수!',
+        prompt: '외통수 퍼즐 1: 차를 움직여 한 수로 끝내 보세요!',
+        okMsg: '외통수 성공! 차가 (4,1)로 파고들며 장군 — 궁이 피할 곳도, 막을 방법도 없어요!'
+      },
+      {
+        name: '외통수 ②', kind: 'mate',
+        pieces: [[0, 1, 'c', 'R'], [5, 1, 'c', 'S'], [2, 2, 'c', 'H'], [3, 9, 'c', 'K'], [4, 0, 'h', 'K']],
+        hint: { from: [0, 1], to: [4, 1] },
+        tip: '외통수는 장군을 부르면서 상대의 모든 피할 길을 막는 것이에요.',
+        prompt: '외통수 퍼즐 2: 차·마·졸이 힘을 합치면?',
+        okMsg: '외통수 성공! 차가 (4,1)을 막고, 졸과 마가 도망길을 모두 덮었어요!'
+      },
+      {
+        name: '외통수 ③', kind: 'mate',
+        pieces: [[4, 4, 'c', 'E'], [5, 1, 'c', 'S'], [3, 3, 'c', 'R'], [3, 9, 'c', 'K'], [4, 0, 'h', 'K'], [5, 0, 'h', 'G']],
+        hint: { from: [4, 4], to: [1, 2] },
+        tip: '상을 움직여 멀리서 궁을 겨냥하는 수 — 상의 길은 비어 있어야 해요.',
+        prompt: '외통수 퍼즐 3: 상(象)의 멀리서 찌르는 한 수를 찾아보세요!',
+        okMsg: '외통수 성공! 상이 멀리서 궁을 겨누고, 차와 졸이 도망길을 모두 막았어요!'
+      }
+    ]
+  }
+];
+
+/* ---------- 장기 레슨 런타임 ---------- */
+let JL = null;
+const janggiCanvas = () => $('#janggi-canvas');
+function setJanggiFeedback(msg, type) {
+  const el = $('#janggi-feedback');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'feedback' + (type ? ' ' + type : '');
+}
+function setJanggiPrompt(t) { const el = $('#janggi-prompt'); if (el) el.textContent = t; }
+
+function openJanggiLesson(stepIdx, missionIdx) {
+  showSub('janggi', 'lesson');
+  JL = { stepIdx: stepIdx, missionIdx: missionIdx || 0, board: null, selected: null, legal: [], last: null, hintOn: false, solved: false, hintTimer: null };
+  loadJanggiMission();
+}
+function loadJanggiMission() {
+  if (JL.hintTimer) { clearTimeout(JL.hintTimer); JL.hintTimer = null; }
+  const step = JANGGI_STEPS[JL.stepIdx];
+  const m = step.missions[JL.missionIdx];
+  JL.mission = m;
+  JL.board = jSetupBoard(m.pieces);
+  JL.selected = null; JL.legal = []; JL.last = null; JL.hintOn = true; JL.solved = false;
+  hideSheet();
+  $('#janggi-lesson-title').textContent = step.num + '단계 · ' + step.title;
+  $('#janggi-tip').textContent = m.tip;
+  setJanggiPrompt(m.prompt);
+  setJanggiFeedback('', '');
+  renderJanggiDots();
+  layoutJanggiLesson();
+  JL.hintTimer = setTimeout(() => { if (JL && !JL.solved && route.sub === 'lesson' && JL.mission === m) JL.hintOn = true; }, 9000);
+}
+function renderJanggiDots() {
+  const step = JANGGI_STEPS[JL.stepIdx];
+  const wrap = $('#janggi-dots');
+  wrap.innerHTML = '';
+  const saved = progress.janggi.steps[step.id] || [];
+  step.missions.forEach((_, i) => {
+    const d = document.createElement('i');
+    if (i === JL.missionIdx) d.className = 'cur';
+    else if (saved[i]) d.className = 'done';
+    wrap.appendChild(d);
+  });
+}
+function layoutJanggiLesson() {
+  const c = janggiCanvas();
+  if (!c) return;
+  sizeBoardCanvas(c, 'janggi', 150);
+}
+function janggiLessonDrawState() {
+  const m = JL.mission;
+  const st = {
+    board: JL.board, selected: JL.selected, legal: JL.legal, last: JL.last,
+    hint: JL.hintOn ? (m.hint || null) : null,
+    demos: JL.hintOn && m.demos ? m.demos.map(d => ({ x: d.x, y: d.y })) : null,
+    checkPos: null
+  };
+  if (jInCheck(JL.board, 'c')) st.checkPos = jFindKing(JL.board, 'c');
+  else if (jInCheck(JL.board, 'h')) st.checkPos = jFindKing(JL.board, 'h');
+  return st;
+}
+function solveJanggiMission(msg) {
+  const step = JANGGI_STEPS[JL.stepIdx];
+  if (JL.hintTimer) { clearTimeout(JL.hintTimer); JL.hintTimer = null; }
+  JL.solved = true; JL.hintOn = false; JL.selected = null; JL.legal = [];
+  markMission('janggi', step.id, JL.missionIdx, step.missions.length);
+  setJanggiFeedback('정답! 👏', 'good');
+  Sfx.success(); burstConfetti(22);
+  renderJanggiDots();
+  const isLast = JL.missionIdx >= step.missions.length - 1;
+  let badge = '정답! ⭐', btnLabel = '다음 문제 →', action;
+  if (!isLast) {
+    action = () => { JL.missionIdx++; loadJanggiMission(); };
+  } else {
+    badge = '⭐ ' + step.num + '단계 완료!';
+    if (JL.stepIdx < JANGGI_STEPS.length - 1) {
+      btnLabel = '다음 단계 →';
+      action = () => openJanggiLesson(JL.stepIdx + 1, 0);
+    } else {
+      badge = '🏅 장기 입문 완료!';
+      btnLabel = '메뉴로 돌아가기';
+      action = () => { showSub('janggi', 'menu'); updateJanggiMenu(); };
+      setTimeout(() => { Sfx.bigWin(); burstConfetti(36); }, 250);
+    }
+  }
+  showSheet(badge, msg, btnLabel, action);
+}
+function janggiTapPoint(e, cv) {
+  const canvas = cv || janggiCanvas();
+  const rect = canvas.getBoundingClientRect();
+  const S = parseFloat(canvas.style.width) || rect.width;
+  const px = (e.clientX - rect.left) / rect.width * S;
+  const py = (e.clientY - rect.top) / rect.height * (parseFloat(canvas.style.height) || rect.height);
+  const m = S * 0.066, g = (S - 2 * m) / 8;
+  const gx = Math.round((px - m) / g), gy = Math.round((py - m) / g);
+  if (gx < 0 || gx > 8 || gy < 0 || gy > 9) return null;
+  const dx = px - (m + gx * g), dy = py - (m + gy * g);
+  if (Math.sqrt(dx * dx + dy * dy) > g * 0.6) return null;
+  return [gx, gy];
+}
+function janggiSelectPiece(x, y) {
+  const p = JL.board[jIdx(x, y)];
+  if (!p || p.side !== 'c') return;
+  JL.selected = [x, y];
+  JL.legal = jLegalMoves(JL.board, 'c').filter(mv => mv.fx === x && mv.fy === y).map(mv => [mv.tx, mv.ty]);
+  Sfx.click();
+  if (!JL.legal.length) setJanggiFeedback('이 기물은 지금 움직일 수 있는 곳이 없어요.', '');
+  else setJanggiFeedback('빛나는 칸으로 움직여 보세요!', '');
+}
+function attemptJanggiLessonMove(sx, sy, tx, ty) {
+  const m = JL.mission;
+  const mv = jLegalMoves(JL.board, 'c').find(v => v.fx === sx && v.fy === sy && v.tx === tx && v.ty === ty);
+  if (!mv) {
+    Sfx.illegal();
+    setJanggiFeedback('그 칸으로는 갈 수 없어요.', 'bad');
+    return;
+  }
+  const nb = jApplyMove(JL.board, mv);
+  let ok = false, msg = '';
+  if (m.kind === 'moveTo') {
+    ok = m.targets.some(t => t[0] === tx && t[1] === ty);
+    if (!ok) msg = m.wrongMoveMsg || '빛나는 칸으로 가 볼까요?';
+  } else if (m.kind === 'check') {
+    ok = jInCheck(nb, 'h');
+    if (!ok) msg = m.wrongCheckMsg || '장군이 아니에요! 상대 궁(漢)을 직접 노려 보세요.';
+  } else if (m.kind === 'escape') {
+    ok = true;
+  } else if (m.kind === 'mate') {
+    ok = jLegalMoves(nb, 'h').length === 0;
+    if (!ok) msg = jInCheck(nb, 'h') ? '장군은 됐지만 상대가 피할 수 있어요! 모든 도망길을 막아야 외통수예요.' : '아직 외통수가 아니에요. 장군부터 불러 보세요!';
+  }
+  if (!ok) {
+    Sfx.illegal();
+    setJanggiFeedback(msg, 'bad');
+    return;
+  }
+  JL.board = nb;
+  JL.last = { from: [sx, sy], to: [tx, ty] };
+  JL.selected = null; JL.legal = []; JL.hintOn = false;
+  if (mv.cap) Sfx.woodCapture(); else Sfx.wood();
+  if (jInCheck(nb, 'h')) setTimeout(() => Sfx.check(), 140);
+  solveJanggiMission(m.okMsg);
+}
+function onJanggiLessonTap(x, y) {
+  if (!JL || JL.solved) return;
+  const m = JL.mission;
+  const p = JL.board[jIdx(x, y)];
+  Sfx.init();
+  if (JL.selected) {
+    const sx = JL.selected[0], sy = JL.selected[1];
+    if (JL.legal.some(t => t[0] === x && t[1] === y)) { attemptJanggiLessonMove(sx, sy, x, y); return; }
+    const dm = (m.demos || []).find(d => d.x === x && d.y === y);
+    if (dm) { Sfx.illegal(); setJanggiFeedback(dm.msg, 'bad'); return; }
+    if (p && p.side === 'c') {
+      if (x === sx && y === sy) { JL.selected = null; JL.legal = []; Sfx.click(); setJanggiFeedback('', ''); return; }
+      janggiSelectPiece(x, y); return;
+    }
+    Sfx.illegal();
+    setJanggiFeedback('그 칸으로는 갈 수 없어요. 빛나는 칸을 확인해 보세요.', 'bad');
+    return;
+  }
+  if (p && p.side === 'c') { janggiSelectPiece(x, y); return; }
+  const dm = (m.demos || []).find(d => d.x === x && d.y === y);
+  if (dm) { Sfx.illegal(); setJanggiFeedback(dm.msg, 'bad'); return; }
+  setJanggiFeedback('내 기물(초록)을 먼저 눌러 보세요!', '');
+}
+function initJanggiLessonEvents() {
+  const c = janggiCanvas();
+  c.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (route.screen !== 'janggi' || route.sub !== 'lesson' || !JL) return;
+    if (JL.solved) return;
+    const pt = janggiTapPoint(e);
+    if (!pt) return;
+    onJanggiLessonTap(pt[0], pt[1]);
+  }, { passive: false });
+  $('#janggi-hintbtn').addEventListener('click', () => {
+    if (!JL || JL.solved) return;
+    Sfx.init(); Sfx.click();
+    JL.hintOn = true;
+    if (JL.mission.demos && JL.mission.demos.length) setJanggiFeedback('빨간 X는 막힌 곳, 금색 고리는 정답 칸이에요!', '');
+  });
+  $('#janggi-resetbtn').addEventListener('click', () => {
+    if (!JL || JL.solved) return;
+    Sfx.init(); Sfx.click();
+    loadJanggiMission();
+  });
+  $('#janggi-lesson-back').addEventListener('click', () => {
+    Sfx.init(); Sfx.click();
+    if (JL && JL.hintTimer) clearTimeout(JL.hintTimer);
+    JL = null;
+    hideSheet();
+    showSub('janggi', 'menu'); updateJanggiMenu();
+  });
+}
+
+/* =====================================================================
+   part7: 장기 실전 입문 AI 대국 (9×10)
+   ===================================================================== */
+function setJgFeedback(msg, type) {
+  const el = $('#janggi-game-feedback');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'feedback' + (type ? ' ' + type : '');
+}
+/* AI 수 선택 (힌트에도 재사용) */
+function jPickMove(board, side, opt) {
+  opt = opt || {};
+  const moves = jLegalMoves(board, side);
+  if (!moves.length) return null;
+  const opp = jOther(side);
+  const scored = [];
+  for (let i = 0; i < moves.length; i++) {
+    const mv = moves[i];
+    const nb = jApplyMove(board, mv);
+    let s = 0;
+    if (mv.cap) s += JVAL[mv.cap.type] * 2.1 + 1.2;
+    const oppMoves = jLegalMoves(nb, opp);
+    if (oppMoves.length === 0) { return mv; }
+    if (jInCheck(nb, opp)) s += 2.2;
+    let worst = 0;
+    for (let k = 0; k < oppMoves.length; k++) {
+      const om = oppMoves[k];
+      if (om.cap && om.cap.side === side) worst = Math.max(worst, JVAL[om.cap.type]);
+    }
+    s -= worst * 1.2;
+    const adv = side === 'h' ? (mv.ty - mv.fy) : (mv.fy - mv.ty);
+    s += adv * 0.1;
+    const ok = jFindKing(nb, opp);
+    if (ok) { const d = Math.abs(mv.tx - ok[0]) + Math.abs(mv.ty - ok[1]); if (d <= 4) s += 0.25; }
+    if (!opt.noRandom) s += Math.random() * 1.4;
+    scored.push({ mv: mv, s: s });
+  }
+  scored.sort((a, b) => b.s - a.s);
+  if (!opt.noRandom && scored.length > 3 && Math.random() < 0.28) {
+    const k = 1 + Math.floor(Math.random() * Math.min(4, scored.length - 1));
+    return scored[k].mv;
+  }
+  return scored[0].mv;
+}
+
+let JG = null;
+let jgHintTimer = null;
+let jgCheckTimer = null;
+const janggiGameCanvas = () => $('#janggi-game-canvas');
+
+function startJanggiGame() {
+  showSub('janggi', 'game');
+  if (jgHintTimer) { clearTimeout(jgHintTimer); jgHintTimer = null; }
+  JG = { board: jInitialBoard(), toMove: 'c', selected: null, legal: [], last: null, hist: [], capsC: [], capsH: [], over: false, thinking: false, hint: null };
+  setJgFeedback('초(楚·초록)가 먼저 둡니다. 내 기물을 눌러 보세요!', '');
+  hideCheckBanner();
+  updateJanggiGameUI();
+  layoutJanggiGame();
+}
+function layoutJanggiGame() {
+  const c = janggiGameCanvas();
+  if (!c) return;
+  sizeBoardCanvas(c, 'janggi', 150);
+}
+function janggiGameDrawState() {
+  const st = {
+    board: JG.board, selected: JG.selected, legal: JG.legal, last: JG.last,
+    hint: JG.hint, demos: null, checkPos: null
+  };
+  if (jInCheck(JG.board, 'c')) st.checkPos = jFindKing(JG.board, 'c');
+  else if (jInCheck(JG.board, 'h')) st.checkPos = jFindKing(JG.board, 'h');
+  return st;
+}
+function showCheckBanner() {
+  const el = $('#janggi-check');
+  if (!el) return;
+  el.classList.add('show');
+  if (jgCheckTimer) clearTimeout(jgCheckTimer);
+  jgCheckTimer = setTimeout(() => { el.classList.remove('show'); }, 950);
+}
+function hideCheckBanner() {
+  const el = $('#janggi-check');
+  if (el) el.classList.remove('show');
+  if (jgCheckTimer) { clearTimeout(jgCheckTimer); jgCheckTimer = null; }
+}
+function updateJanggiGameUI() {
+  const turn = $('#janggi-turn'), caps = $('#janggi-caps');
+  if (!turn || !caps) return;
+  if (JG.over) turn.innerHTML = '<span class="dot green"></span>대국 종료';
+  else if (JG.thinking) turn.innerHTML = '<span class="dot red"></span>한(漢) 생각 중…';
+  else if (JG.toMove === 'c') turn.innerHTML = '<span class="dot green"></span>내 차례 (초·楚)';
+  else turn.innerHTML = '<span class="dot red"></span>한(漢) 차례';
+  let h = '<span class="lab">잡음</span>';
+  JG.capsC.forEach(p => { h += '<span class="cp h">' + jChar(p) + '</span>'; });
+  h += '<span class="lab">잃음</span>';
+  JG.capsH.forEach(p => { h += '<span class="cp c">' + jChar(p) + '</span>'; });
+  caps.innerHTML = h;
+  const ub = $('#jg-undo');
+  if (ub) ub.disabled = JG.hist.length === 0 || JG.thinking;
+}
+function selectJanggiGamePiece(x, y) {
+  const p = JG.board[jIdx(x, y)];
+  if (!p || p.side !== 'c') return;
+  JG.selected = [x, y];
+  JG.legal = jLegalMoves(JG.board, 'c').filter(mv => mv.fx === x && mv.fy === y).map(mv => [mv.tx, mv.ty]);
+  Sfx.click();
+  if (!JG.legal.length) setJgFeedback('이 기물은 지금 움직일 수 있는 곳이 없어요.', '');
+  else setJgFeedback('빛나는 칸으로 움직여 보세요!', '');
+}
+function applyJanggiGameMove(mv, isPlayer) {
+  const nb = jApplyMove(JG.board, mv);
+  JG.board = nb;
+  const side = mv.piece.side;
+  if (mv.cap) {
+    if (side === 'c') JG.capsC.push(mv.cap); else JG.capsH.push(mv.cap);
+    Sfx.woodCapture();
+  } else Sfx.wood();
+  JG.last = { from: [mv.fx, mv.fy], to: [mv.tx, mv.ty] };
+  JG.selected = null; JG.legal = []; JG.hint = null;
+  const opp = jOther(side);
+  const oppMoves = jLegalMoves(nb, opp);
+  const checked = jInCheck(nb, opp);
+  if (oppMoves.length === 0) {
+    JG.over = true; JG.thinking = false; JG.toMove = side;
+    updateJanggiGameUI();
+    setTimeout(() => finishJanggiGame(side === 'c'), 380);
+    return;
+  }
+  if (checked) {
+    showCheckBanner();
+    setTimeout(() => Sfx.check(), 120);
+  }
+  JG.toMove = opp;
+  if (opp === 'h') {
+    JG.thinking = true;
+    if (mv.cap && side === 'c') setJgFeedback(mv.cap.type === 'R' ? '차를 잡았어요! 최고의 기물을 뺏었어요 🎉' : '상대 기물을 잡았어요! 👏', 'good');
+    else if (checked) setJgFeedback('장군! 상대가 지켜야 해요.', 'good');
+    else if (isPlayer) setJgFeedback('', '');
+    updateJanggiGameUI();
+    setTimeout(janggiAITurn, 560);
+  } else {
+    JG.thinking = false;
+    if (checked) setJgFeedback('장군! 내 궁(楚)이 공격받았어요. 피하거나(멍군), 막거나, 상대 기물을 잡으세요!', 'bad');
+    else if (mv.cap) setJgFeedback('아이고, ' + jChar(mv.cap) + '을(를) 잃었어요. 되갚아 주세요!', 'bad');
+    else setJgFeedback('', '');
+    updateJanggiGameUI();
+  }
+}
+function onJanggiGameTap(x, y) {
+  if (!JG || JG.over || JG.thinking || JG.toMove !== 'c') return;
+  const p = JG.board[jIdx(x, y)];
+  if (JG.selected) {
+    const sx = JG.selected[0], sy = JG.selected[1];
+    if (JG.legal.some(t => t[0] === x && t[1] === y)) {
+      const mv = jLegalMoves(JG.board, 'c').find(v => v.fx === sx && v.fy === sy && v.tx === x && v.ty === y);
+      if (!mv) { Sfx.illegal(); return; }
+      JG.hist.push({ board: JG.board.slice(), capsC: JG.capsC.slice(), capsH: JG.capsH.slice(), last: JG.last });
+      applyJanggiGameMove(mv, true);
+      return;
+    }
+    if (p && p.side === 'c') {
+      if (x === sx && y === sy) { JG.selected = null; JG.legal = []; Sfx.click(); setJgFeedback('', ''); return; }
+      selectJanggiGamePiece(x, y); return;
+    }
+    Sfx.illegal();
+    setJgFeedback('그 칸으로는 갈 수 없어요.', 'bad');
+    return;
+  }
+  if (p && p.side === 'c') { selectJanggiGamePiece(x, y); return; }
+  if (p && p.side === 'h') { setJgFeedback('상대 기물(빨강)이에요. 내 기물(초록)을 먼저 눌러 보세요.', ''); return; }
+  setJgFeedback('내 기물(초록)을 눌러 보세요.', '');
+}
+function janggiAITurn() {
+  if (!JG || JG.over) return;
+  const mv = jPickMove(JG.board, 'h', {});
+  if (!mv) { JG.over = true; JG.thinking = false; finishJanggiGame(true); return; }
+  JG.thinking = false;
+  applyJanggiGameMove(mv, false);
+}
+function finishJanggiGame(playerWon) {
+  if (!JG) return;
+  JG.over = true; JG.thinking = false;
+  progress.stats.jg++;
+  if (playerWon) progress.stats.jw++;
+  saveProgress();
+  updateJanggiGameUI();
+  if (playerWon) { Sfx.bigWin(); burstConfetti(34); } else Sfx.fail();
+  const title = playerWon ? '외통수 승리! 🎉' : '패배 — 아쉬워요!';
+  const msg = playerWon
+    ? '상대 궁(漢)이 어떤 수를 써도 피할 수 없는 상태 — 완벽한 외통수예요!'
+    : '상대가 외통수를 걸었어요. 무르기로 그 전으로 돌아가 다시 도전해 볼 수 있어요!';
+  showModal('<h2>' + title + '</h2><p>' + msg + '</p>', [
+    { label: '무르기', fn: () => { closeModal(); janggiUndo(); } },
+    { label: '새 대국', primary: true, fn: () => { closeModal(); startJanggiGame(); } }
+  ]);
+}
+function janggiUndo() {
+  if (!JG || !JG.hist.length || JG.thinking) return;
+  const h = JG.hist.pop();
+  JG.board = h.board; JG.capsC = h.capsC; JG.capsH = h.capsH; JG.last = h.last;
+  JG.selected = null; JG.legal = []; JG.hint = null; JG.toMove = 'c'; JG.over = false; JG.thinking = false;
+  hideCheckBanner();
+  setJgFeedback('한 수 되돌렸어요. 다시 생각해 보세요!', '');
+  updateJanggiGameUI();
+}
+function initJanggiGameEvents() {
+  const c = janggiGameCanvas();
+  c.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (route.screen !== 'janggi' || route.sub !== 'game' || !JG) return;
+    const pt = janggiTapPoint(e, c);
+    if (!pt) return;
+    onJanggiGameTap(pt[0], pt[1]);
+  }, { passive: false });
+  $('#jg-hint').addEventListener('click', () => {
+    if (!JG || JG.over || JG.thinking) return;
+    Sfx.init(); Sfx.click();
+    if (jgHintTimer) clearTimeout(jgHintTimer);
+    const mv = jPickMove(JG.board, 'c', { noRandom: true });
+    if (mv) {
+      JG.hint = { from: [mv.fx, mv.fy], to: [mv.tx, mv.ty] };
+      setJgFeedback('금색 고리 기물을 눌러 빛나는 칸으로! (추천 수)', 'good');
+    }
+    jgHintTimer = setTimeout(() => { if (JG) JG.hint = null; }, 6500);
+  });
+  $('#jg-undo').addEventListener('click', () => {
+    if (!JG || !JG.hist.length || JG.thinking) return;
+    Sfx.init(); Sfx.click();
+    janggiUndo();
+  });
+  $('#jg-new').addEventListener('click', () => {
+    if (!JG) return;
+    Sfx.init(); Sfx.click();
+    startJanggiGame();
+  });
+  $('#janggi-game-back').addEventListener('click', () => {
+    Sfx.init(); Sfx.click();
+    hideCheckBanner();
+    JG = null;
+    closeModal();
+    showSub('janggi', 'menu'); updateJanggiMenu();
+  });
+}
+
+/* =====================================================================
+   part8: 홈 · 메뉴 · 레이아웃 · 애니메이션 루프 · 초기화
+   ===================================================================== */
+function starsHtml(n, total) {
+  let s = '';
+  for (let i = 0; i < total; i++) s += i < n ? '★' : '<span class="off">★</span>';
+  return '<span class="stars">' + s + '</span>';
+}
+function updateHome() {
+  const b = totalStars('baduk', BADUK_STEPS);
+  const bEl = $('#home-baduk-prog');
+  if (bEl) {
+    let extra = '';
+    if (b.done >= b.steps) extra += '<span class="badge">🎓 입문 완료</span>';
+    if (progress.stats.bw > 0) extra += '<span class="badge">🏆 대국 승리 ' + progress.stats.bw + '</span>';
+    bEl.innerHTML = starsHtml(b.done, b.steps) + '<span>' + b.done + '/' + b.steps + ' 단계</span>' + extra;
+  }
+  const j = totalStars('janggi', JANGGI_STEPS);
+  const jEl = $('#home-janggi-prog');
+  if (jEl) {
+    let extra = '';
+    if (j.done >= j.steps) extra += '<span class="badge">🎓 입문 완료</span>';
+    if (progress.stats.jw > 0) extra += '<span class="badge">🏆 대국 승리 ' + progress.stats.jw + '</span>';
+    jEl.innerHTML = starsHtml(j.done, j.steps) + '<span>' + j.done + '/' + j.steps + ' 단계</span>' + extra;
+  }
+}
+function renderStepList(game, steps, containerSel) {
+  const el = $(containerSel);
+  if (!el) return;
+  el.innerHTML = '';
+  steps.forEach((step, idx) => {
+    const dc = stepDoneCount(game, step);
+    const total = step.missions.length;
+    const done = dc >= total;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'step-card' + (done ? ' done' : '');
+    let st = '';
+    for (let i = 0; i < total; i++) st += i < dc ? '★' : '<span style="color:#d8c7a3">★</span>';
+    btn.innerHTML =
+      '<div class="step-num">' + (done ? '✓' : step.num) + '</div>' +
+      '<div class="step-body"><div class="step-name">' + step.title + '</div><div class="step-desc">' + step.desc + '</div></div>' +
+      '<div class="step-status">' + st + '<small>' + (done ? '완료' : dc + '/' + total) + '</small></div>';
+    btn.addEventListener('click', () => {
+      Sfx.init(); Sfx.click();
+      if (game === 'baduk') openBadukLesson(idx, 0); else openJanggiLesson(idx, 0);
+    });
+    el.appendChild(btn);
+  });
+}
+function updateBadukMenu() {
+  const b = totalStars('baduk', BADUK_STEPS);
+  const lab = $('#baduk-prog-label');
+  if (lab) lab.textContent = '⭐ ' + b.done + '/' + b.steps + ' 단계 · 미션 ' + b.md + '/' + b.missions;
+  renderStepList('baduk', BADUK_STEPS, '#baduk-step-list');
+}
+function updateJanggiMenu() {
+  const j = totalStars('janggi', JANGGI_STEPS);
+  const lab = $('#janggi-prog-label');
+  if (lab) lab.textContent = '⭐ ' + j.done + '/' + j.steps + ' 단계 · 미션 ' + j.md + '/' + j.missions;
+  renderStepList('janggi', JANGGI_STEPS, '#janggi-step-list');
+}
+function stopLevels() {
+  if (BL && BL.hintTimer) clearTimeout(BL.hintTimer);
+  if (JL && JL.hintTimer) clearTimeout(JL.hintTimer);
+  if (bgHintTimer) { clearTimeout(bgHintTimer); bgHintTimer = null; }
+  if (jgHintTimer) { clearTimeout(jgHintTimer); jgHintTimer = null; }
+  BL = null; JL = null; BG = null; JG = null;
+  hideCheckBanner(); hideSheet(); closeModal();
+}
+function layoutCurrent() {
+  if (route.screen === 'baduk') {
+    if (route.sub === 'lesson' && BL) layoutBadukLesson();
+    else if (route.sub === 'game' && BG) layoutBadukGame();
+  } else if (route.screen === 'janggi') {
+    if (route.sub === 'lesson' && JL) layoutJanggiLesson();
+    else if (route.sub === 'game' && JG) layoutJanggiGame();
+  }
+}
+let lastDrawTs = 0;
+let renderDirty = true;
+function drawNow(now) {
+  if (route.screen === 'baduk') {
+    if (route.sub === 'lesson' && BL) { const c = badukCanvas(); if (c && c.width) drawBadukBoard(c, badukLessonDrawState(), now); }
+    else if (route.sub === 'game' && BG) { const c = badukGameCanvas(); if (c && c.width) drawBadukBoard(c, badukGameDrawState(), now); }
+  } else if (route.screen === 'janggi') {
+    if (route.sub === 'lesson' && JL) { const c = janggiCanvas(); if (c && c.width) drawJanggiBoard(c, janggiLessonDrawState(), now); }
+    else if (route.sub === 'game' && JG) { const c = janggiGameCanvas(); if (c && c.width) drawJanggiBoard(c, janggiGameDrawState(), now); }
+  }
+}
+function currentNeedsAnim() {
+  if (route.screen === 'baduk') {
+    if (route.sub === 'lesson' && BL) { const st = badukLessonDrawState(); return !!(st.hint || st.probes || (st.demos && st.demos.length)); }
+    if (route.sub === 'game' && BG) return !!BG.hint;
+  } else if (route.screen === 'janggi') {
+    if (route.sub === 'lesson' && JL) { const st = janggiLessonDrawState(); return !!(st.hint || st.demos || (st.legal && st.legal.length) || st.checkPos); }
+    if (route.sub === 'game' && JG) { const st = janggiGameDrawState(); return !!(st.hint || (st.legal && st.legal.length) || st.checkPos); }
+  }
+  return false;
+}
+function animFrame(ts) {
+  const dt = ts - lastDrawTs;
+  const anim = currentNeedsAnim();
+  if ((anim && dt >= 32) || (!anim && (renderDirty || dt >= 260))) {
+    lastDrawTs = ts;
+    renderDirty = false;
+    drawNow(ts / 1000);
+  }
+  requestAnimationFrame(animFrame);
+}
+
+function initAll() {
+  // 홈 → 모드
+  $('#go-baduk').addEventListener('click', () => { Sfx.init(); Sfx.click(); stopLevels(); showScreen('baduk'); });
+  $('#go-janggi').addEventListener('click', () => { Sfx.init(); Sfx.click(); stopLevels(); showScreen('janggi'); });
+  $$('[data-nav="home"]').forEach(b => b.addEventListener('click', () => { Sfx.init(); Sfx.click(); stopLevels(); showScreen('home'); }));
+  // 사운드 토글
+  $('#home-sound').addEventListener('click', () => { Sfx.toggle(); });
+  $$('.snd-toggle').forEach(b => b.addEventListener('click', () => { Sfx.toggle(); }));
+  // 바둑 메뉴
+  $('#baduk-start-game').addEventListener('click', () => { Sfx.init(); Sfx.click(); startBadukGame(); });
+  // 장기 메뉴
+  $('#janggi-start-game').addEventListener('click', () => { Sfx.init(); Sfx.click(); startJanggiGame(); });
+  // 시트 버튼
+  $('#sheet-btn').addEventListener('click', () => {
+    const fn = sheetAction; sheetAction = null; hideSheet();
+    if (fn) { Sfx.init(); Sfx.click(); fn(); }
+  });
+  // 하위 이벤트
+  initBadukLessonEvents();
+  initBadukGameEvents();
+  initJanggiLessonEvents();
+  initJanggiGameEvents();
+  // 리사이즈
+  let rzTimer = null;
+  window.addEventListener('resize', () => {
+    if (rzTimer) clearTimeout(rzTimer);
+    rzTimer = setTimeout(() => { layoutCurrent(); }, 80);
+  });
+  window.addEventListener('orientationchange', () => { setTimeout(() => layoutCurrent(), 250); });
+
+  // 어떤 터치/클릭에도 다시 그리도록
+  document.addEventListener('pointerdown', () => { renderDirty = true; }, true);
+  document.addEventListener('click', () => { renderDirty = true; }, true);
+  document.addEventListener('keydown', () => { renderDirty = true; }, true);
+
+  Sfx.syncSoundBtns();
+  updateHome();
+  requestAnimationFrame(animFrame);
+}
+
+/* 테스트/디버그 훅 */
+window.__bjl = {
+  route: route,
+  progress: () => progress,
+  BL: () => BL, BG: () => BG, JL: () => JL, JG: () => JG,
+  BADUK_STEPS: BADUK_STEPS, JANGGI_STEPS: JANGGI_STEPS,
+  bIdx: bIdx, bTryPlace: bTryPlace, bGroup: bGroup, bTerritory: bTerritory, bScore: bScore,
+  jIdx: jIdx, jLegalMoves: jLegalMoves, jApplyMove: jApplyMove, jInCheck: jInCheck,
+  jFindKing: jFindKing, jSetupBoard: jSetupBoard, jPseudoMoves: jPseudoMoves,
+  openBadukLesson: openBadukLesson, openJanggiLesson: openJanggiLesson,
+  startBadukGame: startBadukGame, startJanggiGame: startJanggiGame,
+  badukTapPoint: badukTapPoint, janggiTapPoint: janggiTapPoint,
+  showScreen: showScreen
+};
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
+else initAll();
+
+</script>
+</body>
+</html>
