@@ -2675,9 +2675,12 @@ function updateJanggiGameUI() {
   else if (JG.thinking) turn.innerHTML = '<span class="dot red"></span>한(漢) 생각 중…';
   else if (JG.toMove === 'c') turn.innerHTML = '<span class="dot green"></span>내 차례 (초·楚)';
   else turn.innerHTML = '<span class="dot red"></span>한(漢) 차례';
-  let h = '<span class="lab">잡음</span>';
+  let scC = 0, scH = 0;
+  JG.capsC.forEach(p => { scC += (JVAL[p.type] || 0); });
+  JG.capsH.forEach(p => { scH += (JVAL[p.type] || 0); });
+  let h = '<span class="lab">잡음 +' + scC + '점</span>';
   JG.capsC.forEach(p => { h += '<span class="cp h">' + jChar(p) + '</span>'; });
-  h += '<span class="lab">잃음</span>';
+  h += '<span class="lab">잃음 −' + scH + '점</span>';
   JG.capsH.forEach(p => { h += '<span class="cp c">' + jChar(p) + '</span>'; });
   caps.innerHTML = h;
   const ub = $('#jg-undo');
