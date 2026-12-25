@@ -93,6 +93,18 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 }
 #hint.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #hint.warn{color:#ffd0c2;border-color:rgba(226,85,47,.6)}
+#pullCancel{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:5;
+  width:54px;height:54px;border-radius:50%;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;
+  background:radial-gradient(circle at 35% 28%, rgba(255,110,90,.95), rgba(150,30,22,.95));
+  border:2px solid rgba(255,226,210,.85);color:#fff;font-weight:900;font-size:18px;
+  box-shadow:0 6px 18px rgba(0,0,0,.55), 0 0 18px rgba(226,85,47,.45), inset 0 2px 4px rgba(255,255,255,.35);
+  touch-action:none;
+}
+#pullCancel small{font-size:9px;font-weight:900;letter-spacing:.04em;margin-top:2px;opacity:.92}
+#pullCancel.show{display:flex}
+#pullCancel:active{transform:translateY(-50%) scale(.92)}
 #turnBanner{
   position:absolute;left:50%;top:12px;transform:translateX(-50%);
   padding:6px 16px;border-radius:999px;font-size:13px;font-weight:900;letter-spacing:.02em;
@@ -336,6 +348,7 @@ body.desktop #shootBtn small{font-size:11px}
       <canvas id="cv"></canvas>
       <div id="turnBanner"></div>
       <div id="hint"></div>
+      <button id="pullCancel" aria-label="당기기 취소"><span>✕</span><small>취소</small></button>
     </div>
 
     <aside id="panel" aria-label="샷 컨트롤">
@@ -448,7 +461,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 /* ── Table geometry (cm) ── */
-const TABLE = { W: 254, H: 127, R: 3.0, RAIL: 12 };
+// v2: 공 반지름 3.0 → 4.5 (1.5× 확대, 물리 반경도 동일) · 프레임 12 → 8 슬림화로 화면을 더 꽉 채움
+const TABLE = { W: 254, H: 127, R: 4.5, RAIL: 8 };
 const PHYS = {
   SUB: 1 / 240,        // fixed physics substep
   DECEL: 138,          // rolling friction (cm/s^2)
@@ -462,15 +476,16 @@ const PHYS = {
   STOP: 1.25,          // stop speed (cm/s)
   MAXV: 590            // max shot speed (cm/s)
 };
+// 포켓·포켓 입구 반경도 공 비율(1.45×)에 맞춰 함께 키워 포켓 난이도와 끼임 없이 유지
 const POCKETS = [
-  { x: 0, y: 0, r: 5.7, cr: 5.25, type: 'c' },
-  { x: TABLE.W / 2, y: 0, r: 5.25, cr: 4.75, type: 's' },
-  { x: TABLE.W, y: 0, r: 5.7, cr: 5.25, type: 'c' },
-  { x: 0, y: TABLE.H, r: 5.7, cr: 5.25, type: 'c' },
-  { x: TABLE.W / 2, y: TABLE.H, r: 5.25, cr: 4.75, type: 's' },
-  { x: TABLE.W, y: TABLE.H, r: 5.7, cr: 5.25, type: 'c' }
+  { x: 0, y: 0, r: 8.3, cr: 7.6, type: 'c' },
+  { x: TABLE.W / 2, y: 0, r: 7.6, cr: 6.9, type: 's' },
+  { x: TABLE.W, y: 0, r: 8.3, cr: 7.6, type: 'c' },
+  { x: 0, y: TABLE.H, r: 8.3, cr: 7.6, type: 'c' },
+  { x: TABLE.W / 2, y: TABLE.H, r: 7.6, cr: 6.9, type: 's' },
+  { x: TABLE.W, y: TABLE.H, r: 8.3, cr: 7.6, type: 'c' }
 ];
-const MOUTH = { CR: 7.8, SIDE: 6.4 };
+const MOUTH = { CR: 11.3, SIDE: 9.3 };
 
 const NUM_COLOR = {
   1: '#f2c318', 2: '#1f5fd1', 3: '#d63030', 4: '#7430b0', 5: '#f07f18', 6: '#0f8f45', 7: '#8e2535', 8: '#17171b',
@@ -491,9 +506,9 @@ const THEMES = {
 };
 
 const RULES_TEXT = {
-  '3c': '🎯 3구 (3쿠션)\n• 흰공(P1)·노란공(P2)이 각자의 수구, 빨간공이 목적구입니다.\n• 내 수구가 쿠션을 3회 이상 터치한 뒤 목적구(상대 수구·빨간공) 두 개를 모두 맞히면 +1점 · 턴을 이어갑니다.\n• 못 맞히거나 쿠션이 모자라면 턴이 넘어갑니다.\n• 먼저 5점을 내면 승리!\n\n💡 당점 패드로 밀어치기(위)·끌어치기(아래)·좌우 회전을 주면 쿠션 반사각과 충돌 후 수구 궤적이 실제로 달라집니다.\n💡 테이블을 드래그해 조준 → 파워 게이지 조절 → 샷! 버튼(또는 Space).',
+  '3c': '🎯 3구 (3쿠션)\n• 흰공(P1)·노란공(P2)이 각자의 수구, 빨간공이 목적구입니다.\n• 내 수구가 쿠션을 3회 이상 터치한 뒤 목적구(상대 수구·빨간공) 두 개를 모두 맞히면 +1점 · 턴을 이어갑니다.\n• 못 맞히거나 쿠션이 모자라면 턴이 넘어갑니다.\n• 먼저 5점을 내면 승리!\n\n💡 당점 패드로 밀어치기(위)·끌어치기(아래)·좌우 회전을 주면 쿠션 반사각과 충돌 후 수구 궤적이 실제로 달라집니다.\n💡 테이블을 드래그해 조준 → 큐대·수구 뒤쪽을 뒤로 쭉 당겼다 떼면 발사! (파워 게이지 드래그 후 떼기·샷! 버튼·Space도 가능 · 당기다 취소: 원위치로 되돌리거나 ✕ 버튼)',
   '4b': '🔴 4구 (4-Ball)\n• 흰공(P1)·노란공(P2)이 각자의 수구, 빨간공 2개가 목적구입니다.\n• 내 수구로 빨간공을 먼저 맞힌 뒤 빨간공 2개를 모두 맞히면 +1점 · 턴을 이어갑니다.\n• 상대 수구를 먼저 맞히면 파울 → 턴이 넘어가고 상대가 수구를 원하는 곳에 놓고 시작합니다.\n• 아무것도 못 맞혀도 턴이 넘어갑니다.\n• 먼저 5점을 내면 승리!\n\n💡 뱅크샷·뒤돌려치기·당점을 활용해 빨간공 두 개를 이어 맞혀 보세요.',
-  '8b': '🎱 포켓볼 (8-Ball)\n• 첫 포켓으로 솔리드(1~7) 또는 스트라이프(9~15) 그룹이 정해집니다.\n• 내 그룹 공을 모두 넣은 뒤 마지막에 8번 공을 넣으면 승리!\n• 내 공을 넣으면 계속 치고, 못 넣거나 상대 공을 먼저 맞히면 턴이 넘어갑니다.\n• 수구 포켓·상대 그룹 선접촉·노컨택트·쿠션 미터치(공도 안 들어감)는 파울 → 상대가 수구를 자유롭게 놓고 시작합니다.\n• 8번 공을 그룹 클리어 전에 넣으면 패배! (브레이크에서 8번이 들어가면 다시 세팅)\n\n💡 조준선의 고스트볼·목적구 진행선·수구 꺾임선을 보고 두께를 맞추세요.'
+  '8b': '🎱 포켓볼 (8-Ball)\n• 첫 포켓으로 솔리드(1~7) 또는 스트라이프(9~15) 그룹이 정해집니다.\n• 내 그룹 공을 모두 넣은 뒤 마지막에 8번 공을 넣으면 승리!\n• 내 공을 넣으면 계속 치고, 못 넣거나 상대 공을 먼저 맞히면 턴이 넘어갑니다.\n• 수구 포켓·상대 그룹 선접촉·노컨택트·쿠션 미터치(공도 안 들어감)는 파울 → 상대가 수구를 자유롭게 놓고 시작합니다.\n• 8번 공을 그룹 클리어 전에 넣으면 패배! (브레이크에서 8번이 들어가면 다시 세팅)\n\n💡 조준선의 고스트볼·목적구 진행선·수구 꺾임선을 보고 두께를 맞추세요.\n💡 큐대·수구 뒤쪽을 뒤로 쭉 당겼다 떼면 발사! (파워 게이지 드래그 후 떼기·샷! 버튼도 가능)'
 };
 
 /* ══════════════ GAME STATE ══════════════ */
@@ -529,6 +544,10 @@ const G = {
   showGuide: true,
   ballInHandPreview: null,
   over: false,
+  pullCm: 0,            // 직접 큐대 당긴 거리(cm)
+  pullActive: false,    // 손가락으로 큐대를 당기고 있는 중
+  hitStop: 0,           // 타격 순간 미세 히트스톱(s)
+  shakeT: 0, shakeDur: 0.22, shakeMag: 0,
   stats: { shots: 0, scores: 0 }
 };
 
@@ -585,32 +604,46 @@ const Sfx = (() => {
   }
   return {
     unlock,
-    tick(p) { // cue tip tick
-      const v = 0.22 + (p / 100) * 0.42;
-      noise(0.045, v * 0.85, 1500, 0, 0.9);
-      tone(240 + p * 1.5, 0.075, 'triangle', v * 0.5, 0, 110);
+    tick(p) { this.strike(p); },
+    strike(p) { // v2: 큐팁 타격 '톡!/탁!' — 파워별 어택·저음·나무 울림
+      const k = clamp(p / 100, 0, 1);
+      const v = 0.28 + Math.pow(k, 0.85) * 0.62;
+      noise(0.024, v * 0.95, 2500 + k * 900, 0, 1.4, 'bandpass'); // 가죽 팁 어택
+      noise(0.055, v * 0.36, 980, 0.003, 0.8, 'bandpass');      // 쨍한 몸통
+      tone(330 + k * 190, 0.08, 'triangle', v * 0.68, 0, 112 + k * 30); // '탁'
+      tone(118 + k * 42, 0.11 + k * 0.05, 'sine', 0.20 + k * 0.48, 0, 50); // 묵직한 펀치
+      tone(1250 + k * 420, 0.022, 'sawtooth', 0.07 + k * 0.09);  // 크리스프한 귀
     },
-    hit(speed) { // ball-ball clack, volume & pitch scale with impact speed
-      const v = clamp(speed / 420, 0.07, 1);
-      const f = 1450 + Math.random() * 650 + v * 500;
-      tone(f, 0.065, 'sine', 0.30 * v, 0, f * 0.72);
-      tone(f * 2.03, 0.028, 'triangle', 0.11 * v);
-      noise(0.024, 0.32 * v, 4000, 0, 2.2);
+    hit(speed) { // v2: 공끼리 '딱!' — 속도 비례 페놀릭 클랙
+      const v = clamp(speed / 420, 0.06, 1);
+      const f = 1620 + Math.random() * 460 + v * 460;
+      tone(f, 0.05, 'sine', 0.46 * v, 0, f * 0.62);            // 딱!
+      tone(f * 1.47, 0.028, 'triangle', 0.20 * v, 0, f * 0.92);
+      tone(f * 2.36, 0.018, 'sine', 0.11 * v);
+      noise(0.015, 0.46 * v, 5200, 0, 2.5, 'bandpass');        // 클릭 트랜션트
+      noise(0.032, 0.17 * v, 1400, 0.002, 0.9, 'bandpass');
+      tone(148, 0.05, 'sine', 0.16 * v, 0, 78);                // 테이블 바디감
     },
-    cushion(speed) { // dull rail thud
+    cushion(speed) { // v2: 쿠션 '둔!'
       const v = clamp(speed / 380, 0.06, 1);
-      tone(102, 0.12, 'sine', 0.36 * v, 0, 58);
-      noise(0.06, 0.17 * v, 300, 0, 0.8, 'lowpass');
+      tone(128, 0.11, 'sine', 0.46 * v, 0, 60);
+      tone(215, 0.04, 'triangle', 0.16 * v, 0, 138);
+      noise(0.055, 0.24 * v, 420, 0, 0.8, 'lowpass');
     },
-    pocket() { // ball dropping in pocket
-      tone(200, 0.16, 'sine', 0.32, 0, 64);
-      noise(0.16, 0.25, 650, 0.02, 0.6, 'lowpass');
-      tone(430, 0.055, 'triangle', 0.13, 0.055, 190);
-      tone(310, 0.07, 'sine', 0.10, 0.09, 140);
+    pocket() { // v2: 포켓 '또르르~ 툭!'
+      tone(560, 0.032, 'triangle', 0.17, 0, 390);
+      tone(450, 0.034, 'triangle', 0.14, 0.045, 300);
+      tone(370, 0.03, 'triangle', 0.11, 0.09, 250);
+      tone(185, 0.21, 'sine', 0.40, 0.11, 56);
+      noise(0.2, 0.27, 600, 0.11, 0.6, 'lowpass');
     },
-    score() { // bright chime
-      [784, 988, 1175, 1568].forEach((n, i) => tone(n, 0.24, 'triangle', 0.22, i * 0.062));
-      tone(392, 0.32, 'sine', 0.12, 0);
+    score() { // v2: 득점 팡파레
+      [784, 988, 1175, 1568, 1976].forEach((n, i) => {
+        tone(n, 0.26, 'triangle', 0.24, i * 0.055);
+        tone(n * 2, 0.11, 'sine', 0.07, i * 0.055);
+      });
+      tone(392, 0.36, 'sine', 0.14, 0);
+      noise(0.16, 0.05, 4200, 0.06, 0.7);
     },
     foul() {
       tone(196, 0.26, 'sawtooth', 0.14, 0, 120);
@@ -623,7 +656,7 @@ const Sfx = (() => {
       });
       noise(0.6, 0.1, 3200, 0, 0.5);
     },
-    lose() { [392, 349, 294, 220].forEach((n, i) => tone(n, 0.3, 'triangle', 0.19, i * 0.14)); },
+    lose() { [392, 349, 294, 220].forEach((n, i) => tone(n, 0.3, 'triangle', 0.19, i * 140 / 1000)); },
     ui() { tone(880, 0.05, 'triangle', 0.10); tone(1320, 0.04, 'sine', 0.07, 0.02); }
   };
 })();
@@ -649,7 +682,7 @@ function unmp(sx, sy) {
 
 /* ══════════════ BALLS ══════════════ */
 function mkBall(num, kind, x, y) {
-  return { id: 0, num, kind, x, y, vx: 0, vy: 0, spinTop: 0, spinSide: 0, active: true, pocketX: 0, pocketY: 0 };
+  return { id: 0, num, kind, x, y, vx: 0, vy: 0, spinTop: 0, spinSide: 0, active: true, pocketX: 0, pocketY: 0, roll: 0 };
 }
 function setupBalls(mode) {
   const T = TABLE, R = T.R, W = T.W, H = T.H;
@@ -716,6 +749,11 @@ function physStep(bs, dt, pocketsOn, ev) {
     }
     b.x += b.vx * dt;
     b.y += b.vy * dt;
+    // 구르는 회전(렌더링 전용): 이동 속도에 비례해 구면 무늬가 회전
+    if (sp > 1) {
+      b.roll = (b.roll || 0) + (sp / R) * dt * 0.72;
+      if (b.roll > 1000) b.roll -= 1000;
+    }
     if (b.spinTop) {
       b.spinTop *= Math.exp(-dt / P.T_TOP);
       if (Math.abs(b.spinTop) < 0.003) b.spinTop = 0;
@@ -1329,15 +1367,16 @@ function buildStatic() {
   c.fillStyle = g; c.fillRect(fx + fw - ew, fy, ew, fh);
   c.restore();
 
-  /* pockets */
+  /* pockets (슬림 프레임 실루엣 안쪽으로 클립해 밖으로 새지 않게) */
   if (G.pockets) {
+    c.save(); rr(c, ox0, oy0, ow, oh, rad); c.clip();
     for (const p of POCKETS) {
       const [px, py] = mp(p.x, p.y);
       const pr = p.r * s;
       // leather collar
-      let pg = c.createRadialGradient(px, py, pr * 0.55, px, py, pr * 1.42);
+      let pg = c.createRadialGradient(px, py, pr * 0.55, px, py, pr * 1.34);
       pg.addColorStop(0, '#0a0503'); pg.addColorStop(0.66, '#22130b'); pg.addColorStop(0.82, '#4c2f1a'); pg.addColorStop(0.92, '#1a0e07'); pg.addColorStop(1, 'rgba(12,7,4,0)');
-      c.beginPath(); c.arc(px, py, pr * 1.42, 0, TAU); c.fillStyle = pg; c.fill();
+      c.beginPath(); c.arc(px, py, pr * 1.34, 0, TAU); c.fillStyle = pg; c.fill();
       // brass ring inset
       c.beginPath(); c.arc(px, py, pr * 1.05, 0, TAU);
       c.lineWidth = Math.max(1.4, 0.9 * s);
@@ -1352,6 +1391,7 @@ function buildStatic() {
       c.beginPath(); c.arc(px, py, pr * 0.9, Math.PI * 0.95, Math.PI * 1.72);
       c.lineWidth = Math.max(1, 0.34 * s); c.strokeStyle = 'rgba(255,230,180,.22)'; c.stroke();
     }
+    c.restore();
   }
 
   /* diamonds (sights) */
@@ -1389,7 +1429,7 @@ function buildStatic() {
   c.fillStyle = g; c.fillRect(0, 0, w, h);
 }
 
-/* ══════════════ BALL RENDER ══════════════ */
+/* ══════════════ BALL RENDER (v2: 큼직한 3D 구체 · 레이어드 스프라이트 · 구르는 회전) ══════════════ */
 function ballPalette(b) {
   switch (b.kind) {
     case 'cue': case 'white': return { base: '#f1ecdf', stripe: false, num: 0 };
@@ -1398,110 +1438,184 @@ function ballPalette(b) {
     default: return { base: NUM_COLOR[b.num] || '#cccccc', stripe: b.kind === 'stripe', num: b.num };
   }
 }
-function drawBall(c, b, sx, sy, rpx, opts) {
-  opts = opts || {};
-  const baseR = TABLE.R * view.s;
-  if (Math.abs(rpx - baseR) < 0.02 && baseR > 1) {
-    const sp = getBallSprite(b);
-    c.save();
-    if (opts.alpha !== undefined) c.globalAlpha = opts.alpha;
-    c.drawImage(sp.cv, sx - sp.pad, sy - sp.pad, sp.pad * 2, sp.pad * 2);
+
+/* ── 구체 본체(색·스트라이프·번호판·회전 무늬) ── */
+function drawBallBody(c, pal, sx, sy, rpx) {
+  c.save();
+  c.beginPath(); c.arc(sx, sy, rpx, 0, TAU); c.clip();
+  if (pal.stripe) {
+    let g = c.createRadialGradient(sx - rpx * 0.36, sy - rpx * 0.42, rpx * 0.06, sx + rpx * 0.08, sy + rpx * 0.1, rpx * 1.22);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#f5f1e8'); g.addColorStop(0.8, '#cbc6b8'); g.addColorStop(1, '#7a756d');
+    c.fillStyle = g; c.fillRect(sx - rpx, sy - rpx, rpx * 2, rpx * 2);
+    c.save(); c.translate(sx, sy); c.rotate(-0.62);
+    const bw = rpx * 0.54;
+    const bg = c.createLinearGradient(0, -bw, 0, bw);
+    bg.addColorStop(0, shade(pal.base, -0.34)); bg.addColorStop(0.30, shade(pal.base, 0.20));
+    bg.addColorStop(0.58, pal.base); bg.addColorStop(0.86, shade(pal.base, -0.14)); bg.addColorStop(1, shade(pal.base, -0.52));
+    c.fillStyle = bg; c.fillRect(-rpx * 1.4, -bw, rpx * 2.8, bw * 2);
+    c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = Math.max(0.7, rpx * 0.045);
+    c.beginPath(); c.moveTo(-rpx * 1.4, -bw * 0.86); c.lineTo(rpx * 1.4, -bw * 0.86); c.stroke();
     c.restore();
-    if (opts.spinDot) {
-      const dx = opts.spinDot.x * rpx * 0.46, dy = -opts.spinDot.y * rpx * 0.46;
-      c.beginPath(); c.arc(sx + dx, sy + dy, Math.max(1.2, rpx * 0.19), 0, TAU);
-      c.fillStyle = 'rgba(228,66,56,.95)'; c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(0.7, rpx * 0.06); c.stroke();
-    }
-    return;
+  } else {
+    let g = c.createRadialGradient(sx - rpx * 0.38, sy - rpx * 0.44, rpx * 0.06, sx + rpx * 0.12, sy + rpx * 0.14, rpx * 1.24);
+    g.addColorStop(0, shade(pal.base, 0.72)); g.addColorStop(0.26, shade(pal.base, 0.28));
+    g.addColorStop(0.64, pal.base); g.addColorStop(1, shade(pal.base, -0.62));
+    c.fillStyle = g; c.fillRect(sx - rpx, sy - rpx, rpx * 2, rpx * 2);
   }
-  drawBallRaw(c, b, sx, sy, rpx, opts);
+  // 구르는 회전 질감 — 희미한 경선 무늬(공이 구르면 함께 회전)
+  const seam = pal.stripe ? 'rgba(0,0,0,.10)' : (pal.base === '#f1ecdf' ? 'rgba(150,130,100,.16)' : shade(pal.base, -0.30));
+  c.save(); c.globalAlpha = 0.8;
+  c.strokeStyle = seam; c.lineWidth = Math.max(0.7, rpx * 0.075); c.lineCap = 'round';
+  c.beginPath(); c.ellipse(sx - rpx * 0.12, sy + rpx * 0.10, rpx * 0.96, rpx * 0.33, -0.62, 0, TAU); c.stroke();
+  c.beginPath(); c.ellipse(sx + rpx * 0.34, sy - rpx * 0.16, rpx * 0.30, rpx * 0.92, 0.30, 0, TAU); c.stroke();
+  c.restore();
+  // number disc
+  if (pal.num > 0) {
+    const nr = rpx * 0.42;
+    c.beginPath(); c.arc(sx, sy, nr, 0, TAU);
+    let ng = c.createRadialGradient(sx - nr * 0.32, sy - nr * 0.36, nr * 0.08, sx, sy, nr * 1.12);
+    ng.addColorStop(0, '#ffffff'); ng.addColorStop(0.68, '#f3eee3'); ng.addColorStop(1, '#b8b2a4');
+    c.fillStyle = ng; c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = Math.max(0.6, rpx * 0.035); c.stroke();
+    if (rpx >= 4.5) {
+      c.fillStyle = '#15161a';
+      c.font = `900 ${Math.max(4, Math.round(nr * 1.08))}px Arial, "Helvetica Neue", sans-serif`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(String(pal.num), sx, sy + nr * 0.08);
+    }
+  }
+  c.restore();
 }
+
+/* ── 바닥 입체 그림자(넓은 반투영 + 접지 그림자) ── */
+function drawBallShadow(c, sx, sy, rpx) {
+  const shx = sx + rpx * 0.20, shy = sy + rpx * 0.38;
+  const sg = c.createRadialGradient(shx, shy, rpx * 0.12, shx, shy, rpx * 1.46);
+  sg.addColorStop(0, 'rgba(0,0,0,.62)'); sg.addColorStop(0.48, 'rgba(0,0,0,.36)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+  c.save(); c.translate(shx, shy); c.scale(1.12, 0.84); c.translate(-shx, -shy);
+  c.fillStyle = sg; c.beginPath(); c.arc(shx, shy, rpx * 1.46, 0, TAU); c.fill(); c.restore();
+  const cg = c.createRadialGradient(sx + rpx * 0.06, sy + rpx * 0.18, rpx * 0.42, sx + rpx * 0.06, sy + rpx * 0.18, rpx * 1.08);
+  cg.addColorStop(0, 'rgba(0,0,0,.42)'); cg.addColorStop(0.72, 'rgba(0,0,0,.18)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = cg; c.beginPath(); c.ellipse(sx + rpx * 0.06, sy + rpx * 0.18, rpx * 1.08, rpx * 0.86, 0, 0, TAU); c.fill();
+}
+
+/* ── 고정 광원 3D 라이팅(구면 명암·반사광·하이라이트·림라이트) ── */
+function drawBallLighting(c, sx, sy, rpx) {
+  c.save();
+  c.beginPath(); c.arc(sx, sy, rpx, 0, TAU); c.clip();
+  let sh = c.createRadialGradient(sx - rpx * 0.36, sy - rpx * 0.42, rpx * 0.06, sx + rpx * 0.14, sy + rpx * 0.16, rpx * 1.30);
+  sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(0.32, 'rgba(255,255,255,0)');
+  sh.addColorStop(0.66, 'rgba(0,0,0,.10)'); sh.addColorStop(0.88, 'rgba(0,0,0,.42)'); sh.addColorStop(1, 'rgba(0,0,0,.68)');
+  c.fillStyle = sh; c.fillRect(sx - rpx, sy - rpx, rpx * 2, rpx * 2);
+  // 바닥 펠트 반사광(우하단 림)
+  c.beginPath(); c.arc(sx, sy, rpx * 0.955, 0.26, 1.18);
+  c.strokeStyle = 'rgba(255,240,205,.26)'; c.lineWidth = Math.max(1, rpx * 0.085); c.lineCap = 'round'; c.stroke();
+  // 상단 윤곽 림라이트
+  c.beginPath(); c.arc(sx, sy, rpx * 0.92, Math.PI * 1.08, Math.PI * 1.56);
+  c.strokeStyle = 'rgba(255,255,255,.26)'; c.lineWidth = Math.max(0.8, rpx * 0.07); c.stroke();
+  // 큼직하고 선명한 메인 스페큘러 하이라이트
+  c.save(); c.translate(sx - rpx * 0.37, sy - rpx * 0.41); c.rotate(-0.52);
+  const hg = c.createRadialGradient(0, 0, 0, 0, 0, rpx * 0.50);
+  hg.addColorStop(0, 'rgba(255,255,255,.98)'); hg.addColorStop(0.36, 'rgba(255,255,255,.62)');
+  hg.addColorStop(0.72, 'rgba(255,255,255,.16)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = hg; c.beginPath(); c.ellipse(0, 0, rpx * 0.50, rpx * 0.29, 0, 0, TAU); c.fill();
+  c.restore();
+  // 작은 점광 반사
+  c.beginPath(); c.arc(sx - rpx * 0.06, sy - rpx * 0.60, rpx * 0.095, 0, TAU);
+  c.fillStyle = 'rgba(255,255,255,.94)'; c.fill();
+  // 보조 반사광
+  c.beginPath(); c.arc(sx + rpx * 0.48, sy + rpx * 0.36, rpx * 0.055, 0, TAU);
+  c.fillStyle = 'rgba(255,246,225,.32)'; c.fill();
+  c.restore();
+  c.beginPath(); c.arc(sx, sy, rpx * 0.985, 0, TAU);
+  c.strokeStyle = 'rgba(0,0,0,.38)'; c.lineWidth = Math.max(0.8, rpx * 0.045); c.stroke();
+}
+
 const ballSpriteCache = new Map();
-function clearBallSprites() { ballSpriteCache.clear(); }
-function getBallSprite(b) {
+let ballLightSprite = null, ballShadowSprite = null, ballMetricsR = -1;
+function clearBallSprites() { ballSpriteCache.clear(); ballLightSprite = null; ballShadowSprite = null; ballMetricsR = -1; }
+function ensureBallMetrics() {
+  const rpx = TABLE.R * view.s;
+  if (Math.abs(rpx - ballMetricsR) < 0.01) return;
+  ballMetricsR = rpx; ballSpriteCache.clear(); ballLightSprite = null; ballShadowSprite = null;
+}
+function makeSprite(pad, drawFn) {
+  const dpr = view.dpr;
+  const size = Math.max(2, Math.ceil(pad * 2 * dpr));
+  const tc = document.createElement('canvas'); tc.width = size; tc.height = size;
+  const c2 = tc.getContext('2d'); c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawFn(c2, pad);
+  return { cv: tc, pad };
+}
+function getBaseSprite(b) {
+  ensureBallMetrics();
   const key = b.kind + ':' + (b.num || 0);
   let sp = ballSpriteCache.get(key);
   if (sp) return sp;
-  const rpx = TABLE.R * view.s, dpr = view.dpr;
-  const pad = rpx * 1.96;
-  const tc = document.createElement('canvas');
-  tc.width = Math.ceil(pad * 2 * dpr); tc.height = Math.ceil(pad * 2 * dpr);
-  const c2 = tc.getContext('2d');
-  c2.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawBallRaw(c2, b, pad, pad, rpx, {});
-  sp = { cv: tc, pad };
+  const rpx = TABLE.R * view.s, pad = rpx * 1.03;
+  sp = makeSprite(pad, (c2, p) => drawBallBody(c2, ballPalette(b), p, p, rpx));
   ballSpriteCache.set(key, sp);
   return sp;
 }
+function getLightSprite() {
+  ensureBallMetrics();
+  if (ballLightSprite) return ballLightSprite;
+  const rpx = TABLE.R * view.s, pad = rpx * 1.03;
+  ballLightSprite = makeSprite(pad, (c2, p) => drawBallLighting(c2, p, p, rpx));
+  return ballLightSprite;
+}
+function getShadowSprite() {
+  ensureBallMetrics();
+  if (ballShadowSprite) return ballShadowSprite;
+  const rpx = TABLE.R * view.s, pad = rpx * 1.95;
+  ballShadowSprite = makeSprite(pad, (c2, p) => drawBallShadow(c2, p, p, rpx));
+  return ballShadowSprite;
+}
+
+function drawSpinDot(c, sx, sy, rpx, spinDot) {
+  const dx = spinDot.x * rpx * 0.46, dy = -spinDot.y * rpx * 0.46;
+  c.beginPath(); c.arc(sx + dx, sy + dy, Math.max(1.4, rpx * 0.20), 0, TAU);
+  c.fillStyle = 'rgba(228,66,56,.95)'; c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(0.8, rpx * 0.065); c.stroke();
+}
+
+function drawBall(c, b, sx, sy, rpx, opts) {
+  opts = opts || {};
+  const baseR = TABLE.R * view.s;
+  const layered = Math.abs(rpx - baseR) < 0.02 && baseR > 1;
+  if (!layered) { drawBallRaw(c, b, sx, sy, rpx, opts); return; }
+  const alpha = opts.alpha === undefined ? 1 : opts.alpha;
+  c.save();
+  if (alpha < 1) c.globalAlpha = alpha;
+  const sh = getShadowSprite();
+  c.drawImage(sh.cv, sx - sh.pad, sy - sh.pad, sh.pad * 2, sh.pad * 2);
+  const base = getBaseSprite(b);
+  const spd = Math.hypot(b.vx || 0, b.vy || 0);
+  const roll = (spd > 18 && b.roll) ? (b.roll % TAU) : 0;
+  if (roll !== 0) {
+    c.save(); c.translate(sx, sy); c.rotate(roll); c.translate(-sx, -sy);
+    c.drawImage(base.cv, sx - base.pad, sy - base.pad, base.pad * 2, base.pad * 2);
+    c.restore();
+  } else {
+    c.drawImage(base.cv, sx - base.pad, sy - base.pad, base.pad * 2, base.pad * 2);
+  }
+  const li = getLightSprite();
+  c.drawImage(li.cv, sx - li.pad, sy - li.pad, li.pad * 2, li.pad * 2);
+  c.restore();
+  if (opts.spinDot) drawSpinDot(c, sx, sy, rpx, opts.spinDot);
+}
+
 function drawBallRaw(c, b, sx, sy, rpx, opts) {
   opts = opts || {};
   const pal = ballPalette(b);
   const alpha = opts.alpha === undefined ? 1 : opts.alpha;
-  if (alpha < 1) c.globalAlpha = alpha;
-  // soft shadow
-  const shx = sx + rpx * 0.26, shy = sy + rpx * 0.44;
-  const sg = c.createRadialGradient(shx, shy, rpx * 0.2, shx, shy, rpx * 1.28);
-  sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(0.55, 'rgba(0,0,0,.28)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = sg;
-  c.beginPath(); c.ellipse(shx, shy, rpx * 1.28, rpx * 1.02, 0, 0, TAU); c.fill();
-
   c.save();
-  c.beginPath(); c.arc(sx, sy, rpx, 0, TAU); c.clip();
-  if (pal.stripe) {
-    let g = c.createRadialGradient(sx - rpx * 0.36, sy - rpx * 0.42, rpx * 0.06, sx, sy, rpx * 1.15);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#f4f0e6'); g.addColorStop(0.8, '#c7c2b4'); g.addColorStop(1, '#77726a');
-    c.fillStyle = g; c.fillRect(sx - rpx, sy - rpx, rpx * 2, rpx * 2);
-    c.save(); c.translate(sx, sy); c.rotate(-0.62);
-    const bw = rpx * 0.56;
-    const bg = c.createLinearGradient(0, -bw, 0, bw);
-    bg.addColorStop(0, shade(pal.base, -0.38)); bg.addColorStop(0.42, shade(pal.base, 0.16)); bg.addColorStop(0.62, pal.base); bg.addColorStop(1, shade(pal.base, -0.5));
-    c.fillStyle = bg; c.fillRect(-rpx * 1.4, -bw, rpx * 2.8, bw * 2);
-    c.restore();
-  } else {
-    let g = c.createRadialGradient(sx - rpx * 0.36, sy - rpx * 0.42, rpx * 0.06, sx, sy, rpx * 1.15);
-    g.addColorStop(0, shade(pal.base, 0.72)); g.addColorStop(0.28, shade(pal.base, 0.24)); g.addColorStop(0.68, pal.base); g.addColorStop(1, shade(pal.base, -0.64));
-    c.fillStyle = g; c.fillRect(sx - rpx, sy - rpx, rpx * 2, rpx * 2);
-  }
-  // sphere shading
-  let sh = c.createRadialGradient(sx - rpx * 0.34, sy - rpx * 0.40, rpx * 0.1, sx, sy, rpx);
-  sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(0.36, 'rgba(255,255,255,0)');
-  sh.addColorStop(0.76, 'rgba(0,0,0,.14)'); sh.addColorStop(1, 'rgba(0,0,0,.62)');
-  c.fillStyle = sh; c.fillRect(sx - rpx, sy - rpx, rpx * 2, rpx * 2);
-  // number disc
-  if (pal.num > 0) {
-    const nr = rpx * 0.40;
-    c.beginPath(); c.arc(sx, sy, nr, 0, TAU);
-    let ng = c.createRadialGradient(sx - nr * 0.3, sy - nr * 0.35, nr * 0.1, sx, sy, nr * 1.1);
-    ng.addColorStop(0, '#ffffff'); ng.addColorStop(0.72, '#f1ece0'); ng.addColorStop(1, '#b6b0a2');
-    c.fillStyle = ng; c.fill();
-    if (rpx >= 5.0) {
-      c.fillStyle = '#15161a';
-      c.font = `900 ${Math.max(4, Math.round(nr * 1.12))}px Arial, "Helvetica Neue", sans-serif`;
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(String(pal.num), sx, sy + nr * 0.10);
-    }
-  }
-  // rim light
-  c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = Math.max(0.8, rpx * 0.08);
-  c.beginPath(); c.arc(sx, sy, rpx * 0.92, 0.22, 1.12); c.stroke();
-  // glossy highlight
-  c.save(); c.translate(sx - rpx * 0.36, sy - rpx * 0.42); c.rotate(-0.5);
-  let hg = c.createRadialGradient(0, 0, 0, 0, 0, rpx * 0.44);
-  hg.addColorStop(0, 'rgba(255,255,255,.96)'); hg.addColorStop(0.45, 'rgba(255,255,255,.42)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = hg; c.beginPath(); c.ellipse(0, 0, rpx * 0.44, rpx * 0.27, 0, 0, TAU); c.fill();
+  if (alpha < 1) c.globalAlpha = alpha;
+  drawBallShadow(c, sx, sy, rpx);
+  drawBallBody(c, pal, sx, sy, rpx);
+  drawBallLighting(c, sx, sy, rpx);
   c.restore();
-  c.beginPath(); c.arc(sx - rpx * 0.04, sy - rpx * 0.57, rpx * 0.085, 0, TAU); c.fillStyle = 'rgba(255,255,255,.8)'; c.fill();
-  c.restore();
-
-  // cue tip indicator dot (aim state)
-  if (opts.spinDot) {
-    const dx = opts.spinDot.x * rpx * 0.46, dy = -opts.spinDot.y * rpx * 0.46;
-    c.beginPath(); c.arc(sx + dx, sy + dy, Math.max(1.2, rpx * 0.19), 0, TAU);
-    c.fillStyle = 'rgba(228,66,56,.95)'; c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(0.7, rpx * 0.06); c.stroke();
-  }
-  if (alpha < 1) c.globalAlpha = 1;
+  if (opts.spinDot) drawSpinDot(c, sx, sy, rpx, opts.spinDot);
 }
 
 /* ══════════════ AIM GUIDE ══════════════ */
@@ -1568,12 +1682,14 @@ function drawAim(c) {
   const sx1 = ax + nx0 * rpx, sy1 = ay + ny0 * rpx;
 
   c.save();
-  // main aim line
+  // main aim line (v2: 파워에 따라 선 굵기·광택이 실시간 연동)
+  const pwG = clamp(G.power / 100, 0, 1);
   c.lineCap = 'round';
   c.setLineDash([Math.max(4, 1.6 * s), Math.max(3, 1.1 * s)]);
-  c.strokeStyle = 'rgba(255,246,225,.88)';
-  c.lineWidth = Math.max(1.4, 0.30 * s);
-  c.shadowColor = 'rgba(255,240,200,.5)'; c.shadowBlur = 6;
+  c.strokeStyle = `rgba(255,246,225,${(0.62 + pwG * 0.34).toFixed(2)})`;
+  c.lineWidth = Math.max(1.4, 0.30 * s) * (1 + pwG * 0.10 + (G.pullActive ? pwG * 0.30 : 0));
+  c.shadowColor = pwG > 0.65 ? 'rgba(255,196,110,.85)' : 'rgba(255,240,200,.5)';
+  c.shadowBlur = 6 + pwG * 8 + (G.pullActive ? pwG * 8 : 0);
   c.beginPath(); c.moveTo(sx1, sy1); c.lineTo(bx, by); c.stroke();
   c.setLineDash([]);
   c.restore();
@@ -1642,6 +1758,35 @@ function oLenCap(sol, nx, ny) {
   return Math.max(8, Math.min(62, sol.t));
 }
 
+/* v2: 큐대를 직접 당기는 동안 수구 주위에 파워 충전 링(초록→빨강) 표시 */
+function drawPullCharge(c) {
+  if (G.state !== 'aim' || !G.pullActive) return;
+  if (G.playMode === 'ai' && G.turn === 1) return;
+  const cue = G.balls[G.cueId]; if (!cue || !cue.active) return;
+  const [sx, sy] = mp(cue.x, cue.y);
+  const rpx = TABLE.R * view.s;
+  const pw = clamp(G.power / 100, 0, 1);
+  const r = rpx * 1.78;
+  c.save();
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = Math.max(3, rpx * 0.32);
+  c.beginPath(); c.arc(sx, sy, r, 0, TAU); c.stroke();
+  const hue = 145 - pw * 145; // 초록 → 주황 → 빨강
+  const col = `hsl(${hue}, 94%, 58%)`;
+  c.strokeStyle = col; c.lineWidth = Math.max(2.4, rpx * 0.25);
+  c.shadowColor = col; c.shadowBlur = 12;
+  if (pw > 0.004) { c.beginPath(); c.arc(sx, sy, r, -Math.PI / 2, -Math.PI / 2 + TAU * pw); c.stroke(); }
+  c.shadowBlur = 0;
+  // 당기는 방향 작은 화살표(뒤쪽)
+  const dx = Math.cos(G.aimAngle), dy = Math.sin(G.aimAngle);
+  const sdx = view.rot === 0 ? dx : dy, sdy = view.rot === 0 ? dy : dx;
+  const back = r + 5 * view.s;
+  const ax = sx - sdx * back, ay = sy - sdy * back;
+  const len = Math.max(8, Math.min(rpx * 1.1, (4 + G.pullCm * 0.35) * view.s));
+  drawArrow(c, ax, ay, ax - sdx * len, ay - sdy * len, `hsla(${hue}, 94%, 64%, .9)`, Math.max(1.8, rpx * 0.14));
+  c.restore();
+}
+
 /* ══════════════ CUE STICK ══════════════ */
 function drawCue(c) {
   if (!(G.state === 'aim' || G.state === 'striking')) return;
@@ -1651,6 +1796,7 @@ function drawCue(c) {
   const ang = G.aimAngle, dx = Math.cos(ang), dy = Math.sin(ang);
   const s = view.s;
   let pull = 1.6 + (G.power / 100) * 11.5; // cm behind ball
+  if (G.state === 'aim' && G.pullActive) pull = 1.8 + G.pullCm; // v2: 손가락 거리만큼 실제로 뒤로 당김
   if (G.state === 'striking') {
     const k = clamp(G.strikeT / 0.07, 0, 1);
     pull = lerp(G.strikePull, -0.6, k * k);
@@ -1715,14 +1861,37 @@ function drawCue(c) {
 
 /* ══════════════ FX ══════════════ */
 function pushHitFx(x, y, speed) {
-  if (speed < 14) return;
-  G.fx.push({ type: 'ring', x, y, r0: TABLE.R * 0.5, r1: TABLE.R * (1.6 + Math.min(1.4, speed / 300)), t: 0, life: 0.22, color: 'rgba(255,242,205,.9)', lw: 1.6 });
-  if (speed > 120) {
-    const n = Math.min(7, Math.floor(speed / 60));
+  if (speed < 12) return;
+  const k = clamp(speed / 420, 0, 1);
+  // v2: 공끼리 충돌 임팩트 링(이중) + 섬광 + 스파크
+  G.fx.push({ type: 'ring', x, y, r0: TABLE.R * 0.45, r1: TABLE.R * (1.5 + Math.min(1.5, speed / 280)), t: 0, life: 0.24, color: 'rgba(255,246,214,.95)', lw: 1.8 + k * 1.4 });
+  G.fx.push({ type: 'ring', x, y, r0: TABLE.R * 0.25, r1: TABLE.R * (1.0 + Math.min(1.0, speed / 400)), t: 0, life: 0.16, color: 'rgba(255,210,120,.8)', lw: 1.2 });
+  if (speed > 70) G.fx.push({ type: 'flash', x, y, r: TABLE.R * (1.1 + k * 1.0), t: 0, life: 0.11 });
+  if (speed > 110) {
+    const n = Math.min(11, 5 + Math.floor(speed / 55));
     for (let i = 0; i < n; i++) {
-      const a = rand(0, TAU), sp = rand(12, 55) * (speed / 300);
-      G.fx.push({ type: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rand(0.18, 0.4), color: '#ffe8b0', size: rand(0.5, 1.2) });
+      const a = rand(0, TAU), sp = rand(14, 62) * (0.5 + k);
+      G.fx.push({ type: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: rand(0.18, 0.42), color: i % 3 ? '#ffe8b0' : '#ffffff', size: rand(0.5, 1.3) });
     }
+  }
+}
+
+/* v2: 큐팁 타격 순간 — 초크 가루 버스트 + 섬광 + 충격 링 */
+function pushCueStrikeFx(x, y, power, ang) {
+  const k = clamp(power / 100, 0, 1);
+  G.fx.push({ type: 'ring', x, y, r0: TABLE.R * 0.35, r1: TABLE.R * (1.5 + k * 1.4), t: 0, life: 0.2, color: 'rgba(255,240,205,.92)', lw: 1.6 + k * 1.6 });
+  G.fx.push({ type: 'flash', x, y, r: TABLE.R * (1.2 + k * 1.1), t: 0, life: 0.10 });
+  const n = 7 + Math.round(k * 11);
+  for (let i = 0; i < n; i++) {
+    // 대부분 큐 방향 반대로 초크가 날리고 일부는 사방으로
+    const back = ang + Math.PI + rand(-0.85, 0.85);
+    const a = i < n * 0.7 ? back : rand(0, TAU);
+    const sp = rand(10, 55) * (0.45 + k * 0.85);
+    G.fx.push({
+      type: 'chalk', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0,
+      life: rand(0.28, 0.6), size: rand(0.55, 1.5),
+      color: i % 4 === 0 ? '#f4f9ff' : (i % 3 === 0 ? '#7fc3ff' : '#a9d6ff')
+    });
   }
 }
 function pushCushionFx(x, y, nx, ny, speed) {
@@ -1753,6 +1922,7 @@ function updateFx(dt) {
     const f = G.fx[i];
     f.t += dt;
     if (f.type === 'spark') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; }
+    if (f.type === 'chalk') { f.x += f.vx * dt; f.y += f.vy * dt; const dm = Math.exp(-4.6 * dt); f.vx *= dm; f.vy *= dm; }
     if (f.type === 'confetti') { f.vy += 130 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; }
     if (f.t >= f.life) G.fx.splice(i, 1);
   }
@@ -1779,6 +1949,25 @@ function renderFx(c) {
       c.globalAlpha = (1 - k);
       c.fillStyle = f.color;
       c.beginPath(); c.arc(sx, sy, Math.max(0.6, f.size * view.s * 0.5 * (1 - k * 0.6)), 0, TAU); c.fill();
+      c.restore();
+    } else if (f.type === 'flash') {
+      const [sx, sy] = mp(f.x, f.y);
+      const fr = Math.max(4, f.r * view.s * (0.55 + k * 0.7));
+      c.save();
+      const fg = c.createRadialGradient(sx, sy, 0, sx, sy, fr);
+      fg.addColorStop(0, `rgba(255,252,240,${(0.9 * (1 - k)).toFixed(3)})`);
+      fg.addColorStop(0.45, `rgba(255,220,150,${(0.42 * (1 - k)).toFixed(3)})`);
+      fg.addColorStop(1, 'rgba(255,200,120,0)');
+      c.fillStyle = fg; c.beginPath(); c.arc(sx, sy, fr, 0, TAU); c.fill();
+      c.restore();
+    } else if (f.type === 'chalk') {
+      const [sx, sy] = mp(f.x, f.y);
+      c.save();
+      const ca = Math.pow(1 - k, 1.4) * 0.82;
+      const cr = Math.max(0.8, f.size * view.s * 0.62 * (0.55 + k * 0.9));
+      c.globalAlpha = ca;
+      c.fillStyle = f.color;
+      c.beginPath(); c.arc(sx, sy, cr, 0, TAU); c.fill();
       c.restore();
     } else if (f.type === 'drop') {
       if (f.ball) {
@@ -1824,6 +2013,13 @@ function render() {
   const w = view.cw, h = view.ch;
   if (w < 2 || h < 2) return;
   c.clearRect(0, 0, w, h);
+  // v2: 강타 시 미세 화면 진동
+  c.save();
+  if (G.shakeT > 0 && G.shakeMag > 0) {
+    const kSh = G.shakeT / G.shakeDur;
+    const m = G.shakeMag * kSh;
+    c.translate((Math.random() * 2 - 1) * m, (Math.random() * 2 - 1) * m);
+  }
   if (staticLayer.width > 0) c.drawImage(staticLayer, 0, 0, w, h);
   const s = view.s, rpx = TABLE.R * s;
 
@@ -1855,8 +2051,10 @@ function render() {
     }
   }
 
+  drawPullCharge(c);
   drawCue(c);
   renderFx(c);
+  c.restore();
 }
 /* ══════════════ SPIN PAD ══════════════ */
 const spinCv = $('#spinPad');
@@ -1941,7 +2139,7 @@ spinCv.addEventListener('pointercancel', endSpin);
 
 /* ══════════════ POWER GAUGE ══════════════ */
 const gauge = $('#powerGauge');
-let powerDrag = false;
+let powerDrag = false, powerDragId = null, powerStartX = 0, powerStartY = 0, powerMoved = false;
 function setPower(v) { G.power = clamp(v, 0, 100); updatePowerUI(); }
 function updatePowerUI() {
   const p = Math.round(G.power);
@@ -1950,25 +2148,44 @@ function updatePowerUI() {
   $('#powerVal').textContent = p + '%';
   gauge.setAttribute('aria-valuenow', p);
   const st = $('#powerState');
-  st.textContent = p < 20 ? '약' : (p < 42 ? '부드럽게' : (p < 68 ? '중간' : (p < 88 ? '강하게' : '풀 파워!')));
+  st.textContent = G.pullActive ? '큐 당기는 중' : (p < 20 ? '약' : (p < 42 ? '부드럽게' : (p < 68 ? '중간' : (p < 88 ? '강하게' : '풀 파워!'))));
 }
 function powerFromPointer(e) {
   const rect = gauge.getBoundingClientRect();
   const v = clamp((e.clientX - rect.left) / rect.width, 0, 1) * 100;
   setPower(Math.round(v));
 }
+// v2: 파워 게이지 슬링샷 — 누르고 드래그해 조절한 뒤 손을 떼면 바로 발사 (탭만 하면 파워 설정만)
 gauge.addEventListener('pointerdown', e => {
-  if (isAITurn() && G.playMode === 'ai') return;
-  Sfx.unlock(); powerDrag = true;
+  if (G.state !== 'aim') return;
+  if (isAITurn()) return;
+  Sfx.unlock();
+  powerDrag = true; powerDragId = e.pointerId;
+  powerStartX = e.clientX; powerStartY = e.clientY; powerMoved = false;
   try { gauge.setPointerCapture(e.pointerId); } catch (_) {}
   powerFromPointer(e); e.preventDefault();
 }, { passive: false });
-gauge.addEventListener('pointermove', e => { if (!powerDrag) return; powerFromPointer(e); e.preventDefault(); }, { passive: false });
-gauge.addEventListener('pointerup', () => { powerDrag = false; });
-gauge.addEventListener('pointercancel', () => { powerDrag = false; });
+gauge.addEventListener('pointermove', e => {
+  if (!powerDrag || e.pointerId !== powerDragId) return;
+  if (Math.abs(e.clientX - powerStartX) > 10 || Math.abs(e.clientY - powerStartY) > 10) powerMoved = true;
+  powerFromPointer(e); e.preventDefault();
+}, { passive: false });
+function endGaugeDrag(e, cancelled) {
+  if (!powerDrag) return;
+  if (e && e.pointerId !== undefined && powerDragId !== null && e.pointerId !== powerDragId) return;
+  powerDrag = false; powerDragId = null;
+  if (!cancelled && powerMoved && G.state === 'aim' && !isAITurn()) {
+    G.pullCm = 0;
+    requestShoot();
+  }
+}
+gauge.addEventListener('pointerup', e => endGaugeDrag(e, false));
+gauge.addEventListener('pointercancel', e => endGaugeDrag(e, true));
 
-/* ══════════════ CANVAS AIM / BALL-IN-HAND INPUT ══════════════ */
+/* ══════════════ CANVAS AIM / CUE PULL-BACK / BALL-IN-HAND INPUT ══════════════ */
 let aimPointer = null;
+let pullPtr = null, pullStartU = 0, pullPrePower = 50;
+const PULL_MAX_CM = 34; // 최대 파워(100%)까지 당기는 거리(cm)
 function isAITurn() { return G.playMode === 'ai' && G.turn === 1; }
 function canvasPos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function aimToward(tx, ty) {
@@ -1977,6 +2194,79 @@ function aimToward(tx, ty) {
   if (Math.hypot(dx, dy) < TABLE.R * 1.25) return;
   G.aimAngle = Math.atan2(dy, dx);
 }
+function showPullCancel(on) {
+  const el = $('#pullCancel'); if (!el) return;
+  el.classList.toggle('show', !!on);
+}
+function cuePullVisual() {
+  if (G.pullActive || G.pullCm > 0) return 1.8 + G.pullCm;
+  return 1.6 + (G.power / 100) * 11.5;
+}
+// v2: 큐대(공 뒤쪽 라인) 또는 수구 근처를 터치하면 '큐 당기기' 모드
+function isCueGrab(tx, ty) {
+  const cue = G.balls[G.cueId]; if (!cue || !cue.active) return false;
+  const rx = tx - cue.x, ry = ty - cue.y;
+  const dist = Math.hypot(rx, ry);
+  if (dist < TABLE.R * 2.4) return true; // 수구·큐팁 바로 옆
+  const dx = Math.cos(G.aimAngle), dy = Math.sin(G.aimAngle);
+  const u = rx * dx + ry * dy;             // 조준 방향(+)
+  const v = Math.abs(rx * dy - ry * dx);   // 조준선에서 벗어난 거리
+  if (u > TABLE.R * 1.2) return false;    // 공 앞쪽은 조준 드래그
+  if (u < -150) return false;
+  const halfW = 9 + Math.min(11, Math.max(0, -u) * 0.09);
+  return v <= halfW;
+}
+function startPull(e, tx, ty) {
+  const cue = G.balls[G.cueId]; if (!cue) return;
+  G.pullActive = true; G.pullCm = 0;
+  pullPrePower = G.power;
+  pullPtr = e.pointerId;
+  const dx = Math.cos(G.aimAngle), dy = Math.sin(G.aimAngle);
+  pullStartU = (tx - cue.x) * dx + (ty - cue.y) * dy;
+  setPower(0);
+  showPullCancel(true);
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  e.preventDefault();
+}
+function movePull(tx, ty) {
+  const cue = G.balls[G.cueId]; if (!cue) return;
+  const dx = Math.cos(G.aimAngle), dy = Math.sin(G.aimAngle);
+  const u = (tx - cue.x) * dx + (ty - cue.y) * dy;
+  let cm = pullStartU - u; // 뒤로 당긴 거리
+  if (cm < 0) cm = 0;
+  cm = Math.min(cm, PULL_MAX_CM * 1.2);
+  G.pullCm = cm;
+  setPower(clamp((cm / PULL_MAX_CM) * 100, 0, 100));
+}
+function cancelPull(fromBtn) {
+  if (!G.pullActive && G.pullCm <= 0) return;
+  G.pullActive = false; G.pullCm = 0; pullPtr = null;
+  showPullCancel(false);
+  setPower(pullPrePower);
+  if (fromBtn) { Sfx.ui(); showHint('당기기 취소', 900); }
+}
+function releasePull(e) {
+  const cm = G.pullCm;
+  pullPtr = null;
+  G.pullActive = false;
+  showPullCancel(false);
+  if ((cm / PULL_MAX_CM) * 100 < 10) { // 원래 위치 가까이 되돌리면 취소
+    G.pullCm = 0;
+    setPower(pullPrePower);
+    if (cm > 0.5) showHint('당기기 취소', 800);
+    return;
+  }
+  if (G.power < 2) setPower(2);
+  requestShoot();
+  try { e.preventDefault(); } catch (_) {}
+}
+const cancelBtn = $('#pullCancel');
+cancelBtn.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  cancelPull(true);
+}, { passive: false });
+cancelBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+
 function canPlaceCue(x, y) {
   if (x < TABLE.R + 0.6 || x > TABLE.W - TABLE.R - 0.6 || y < TABLE.R + 0.6 || y > TABLE.H - TABLE.R - 0.6) return false;
   for (const b of G.balls) {
@@ -2003,6 +2293,8 @@ cv.addEventListener('pointerdown', e => {
     return;
   }
   if (G.state !== 'aim' || isAITurn()) return;
+  if (pullPtr === null && aimPointer === null && isCueGrab(tx, ty)) { startPull(e, tx, ty); return; }
+  if (pullPtr !== null) return;
   aimToward(tx, ty);
   aimPointer = e.pointerId;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2018,22 +2310,31 @@ cv.addEventListener('pointermove', e => {
   }
   if (G.state !== 'aim' || isAITurn()) return;
   const [x, y] = canvasPos(e); const [tx, ty] = unmp(x, y);
-  if (aimPointer === e.pointerId) { aimToward(tx, ty); e.preventDefault(); }
-  else if (e.pointerType === 'mouse' && aimPointer === null) { aimToward(tx, ty); }
+  if (pullPtr === e.pointerId) { movePull(tx, ty); e.preventDefault(); }
+  else if (aimPointer === e.pointerId) { aimToward(tx, ty); e.preventDefault(); }
+  else if (e.pointerType === 'mouse' && aimPointer === null && pullPtr === null && !isCueGrab(tx, ty)) { aimToward(tx, ty); }
 }, { passive: false });
-const endAim = e => { if (aimPointer === e.pointerId) aimPointer = null; };
-cv.addEventListener('pointerup', endAim);
-cv.addEventListener('pointercancel', endAim);
+cv.addEventListener('pointerup', e => {
+  if (pullPtr === e.pointerId) { releasePull(e); return; }
+  if (aimPointer === e.pointerId) aimPointer = null;
+});
+cv.addEventListener('pointercancel', e => {
+  if (pullPtr === e.pointerId) { cancelPull(false); return; }
+  if (aimPointer === e.pointerId) aimPointer = null;
+});
 
 /* ══════════════ SHOOT ══════════════ */
 function requestShoot(force) {
   if (G.state !== 'aim') return;
   if (!force && isAITurn()) return;
   if (G.power < 2) G.power = 2;
-  G.strikePull = 1.6 + (G.power / 100) * 11.5;
+  G.strikePull = cuePullVisual();
+  G.pullActive = false;
+  showPullCancel(false);
   G.strikeT = 0;
   G.state = 'striking';
   Sfx.unlock();
+  updatePowerUI();
   syncHUD();
 }
 $('#shootBtn').addEventListener('click', e => { e.preventDefault(); requestShoot(); });
@@ -2162,6 +2463,8 @@ function startGame() {
   G.over = false; G.shot = null; G.aiPlan = null; G.aiAiming = false; G.aiPhase = 0; G.aiTimer = 0;
   G.stats = { shots: 0, scores: 0 };
   G.paused = false;
+  G.pullCm = 0; G.pullActive = false; G.hitStop = 0; G.shakeT = 0; G.shakeMag = 0;
+  aimPointer = null; pullPtr = null; showPullCancel(false);
   setupBalls(G.mode);
   aimAtNearest();
   G.state = 'aim';
@@ -2171,7 +2474,7 @@ function startGame() {
   buildStatic();
   updatePowerUI(); drawSpinPad(); updateSpinLabel(); syncHUD();
   showBanner(G.playMode === 'ai' ? 'P1 차례 — 당신의 샷!' : (G.playMode === 'practice' ? '연습 모드' : 'P1 차례'), 1700);
-  showHint(G.mode === '8b' ? '브레이크 샷! 테이블을 드래그해 조준하고 샷!' : (G.mode === '3c' ? '쿠션 3회 이상 후 두 목적구를 맞히세요!' : '빨간공 두 개를 이어 맞히세요!'), 3000);
+  showHint(G.mode === '8b' ? '브레이크 샷! 큐대를 뒤로 당겼다 떼면 발사' : (G.mode === '3c' ? '큐대를 뒤로 당겨 떼면 샷! · 쿠션 3회 후 2목적구' : '큐대를 뒤로 당겨 떼면 샷! · 빨간공 2개 적중'), 3200);
 }
 function showMenu() {
   G.paused = true;
@@ -2195,6 +2498,8 @@ function toTitle() {
   setupBalls(G.mode);
   aimAtNearest();
   G.fx.length = 0; G.floats.length = 0;
+  G.pullCm = 0; G.pullActive = false; G.hitStop = 0; G.shakeT = 0; G.shakeMag = 0;
+  aimPointer = null; pullPtr = null; showPullCancel(false);
   buildStatic();
   syncHUD();
 }
@@ -2235,7 +2540,7 @@ $('#btnResultTitle').addEventListener('click', () => { Sfx.ui(); toTitle(); });
 
 /* ══════════════ AI ══════════════ */
 function snapshotBalls() {
-  return G.balls.map(b => ({ id: b.id, num: b.num, kind: b.kind, x: b.x, y: b.y, vx: 0, vy: 0, spinTop: 0, spinSide: 0, active: b.active, pocketX: 0, pocketY: 0 }));
+  return G.balls.map(b => ({ id: b.id, num: b.num, kind: b.kind, x: b.x, y: b.y, vx: 0, vy: 0, spinTop: 0, spinSide: 0, active: b.active, pocketX: 0, pocketY: 0, roll: 0 }));
 }
 function simulateShot(snap, angle, power, spinX, spinY, objIds) {
   const bs = snap.map(b => ({ ...b }));
@@ -2517,15 +2822,31 @@ function updateAI(dt) {
 function update(dt) {
   G.t += dt;
   updateFx(dt);
+  if (G.shakeT > 0) { G.shakeT -= dt; if (G.shakeT <= 0) { G.shakeT = 0; G.shakeMag = 0; } }
   if (G.paused) return;
+  if (G.hitStop > 0) { G.hitStop -= dt; if (G.hitStop < 0) G.hitStop = 0; return; }
   if (G.state === 'striking') {
     G.strikeT += dt;
     if (G.strikeT >= 0.07) {
       const cue = G.balls[G.cueId];
       const sp = 55 + Math.pow(G.power / 100, 1.12) * (PHYS.MAXV - 55);
-      cue.vx = Math.cos(G.aimAngle) * sp; cue.vy = Math.sin(G.aimAngle) * sp;
+      const ang = G.aimAngle;
+      cue.vx = Math.cos(ang) * sp; cue.vy = Math.sin(ang) * sp;
       cue.spinTop = G.spinY; cue.spinSide = G.spinX;
-      Sfx.tick(G.power);
+      // v2: 찰진 타격 순간 — 묵직한 '탁!' + 초크 가루 버스트 + 미세 히트스톱 + 강타 진동
+      Sfx.strike(G.power);
+      const hitX = cue.x - Math.cos(ang) * TABLE.R, hitY = cue.y - Math.sin(ang) * TABLE.R;
+      pushCueStrikeFx(hitX, hitY, G.power);
+      const kP = clamp(G.power / 100, 0, 1);
+      G.hitStop = 0.022 + kP * 0.012; // 22~34ms
+      if (G.power >= 68) {
+        const kk = clamp((G.power - 60) / 40, 0, 1);
+        G.shakeMag = 1.0 + kk * 2.6;
+        G.shakeDur = 0.18 + kk * 0.08;
+        G.shakeT = G.shakeDur;
+      }
+      G.pullCm = 0;
+      G.pullActive = false;
       beginShot();
       G.acc = 0;
       syncHUD();
@@ -2581,7 +2902,7 @@ function resize() {
   const T = TABLE;
   const tw = T.W + T.RAIL * 2, th = T.H + T.RAIL * 2;
   view.rot = (w / h < 1.06) ? 1 : 0;
-  const pad = 10;
+  const pad = 6; // v2: 여백을 줄여 테이블을 화면에 더 꽉 채움
   view.s = view.rot === 0
     ? Math.min((w - pad * 2) / tw, (h - pad * 2) / th)
     : Math.min((w - pad * 2) / th, (h - pad * 2) / tw);
