@@ -13,7 +13,15 @@
 <meta name="format-detection" content="telephone=no">
 <style>
 /* ==========================================================================
-   🌿 숲속 동물 윷놀이 v5 — 빽도 버그 수정 + 말판·말·윷 대폭 확대
+   🌿 숲속 동물 윷놀이 v6 — 지름길 룰 표준화(역행 분기 제거) + AI 대전 승리/패배 표시
+   v6 변경
+   - 왼쪽 아래 모서리(o15)에서 대각선 위로 되돌아가는 역행 지름길(Ar) 분기 제거 — 표준 윷놀이 룰에 없는 차선.
+     o15는 지름길이 합류하는 단방향 출구 모서리 → 바깥길(o16→o17…) 한 길로만 이동.
+   - 한가운데(방, c)에 멈추면 다음 이동은 출발점(o0) 쪽 가장 빠른 출구(b4→b5→o0) 한 길로(선택 없음).
+     지나가는 말은 가던 차선 그대로(A→a4→a5→o15 / B→b4→b5→o0).
+   - 오른쪽 위(o5)·왼쪽 위(o10) 모서리에서만 직진 vs 대각선 분기(표준). 지름길 입구 별·화살표도 두 모서리에만.
+   - AI 대전 종료 모달: 나(P1) 기준 승리(🎉 승리!)/패배(😢 패배!) 표시 + 서브 문구. 2인 대전은 기존처럼 승자 이름 표시.
+   (v5는 archive/forest-yut-v5 백업)
    v5 변경
    - 빽도 버그 수정: 도(o1) 자리 말의 빽도 이동이 type 'back-off'로만 만들어져
      하이라이트·선택 대상에서 빠지던 문제 → 모든 빽도 이동을 type 'stack'(to 'OFF' 가능)으로 통일.
@@ -310,6 +318,12 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 .winBurst{font-size:40px;position:relative;animation:winBounce 1s ease-in-out infinite}
 @keyframes winBounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7px) rotate(6deg)}}
 #winTitle{position:relative;margin:0 0 8px;font-family:var(--font-head);font-weight:400;font-size:34px;color:#FF3A1E;-webkit-text-stroke:4px #fff;paint-order:stroke fill;text-shadow:0 3px 0 rgba(140,60,0,.25)}
+.winSub{position:relative;margin:-2px 0 12px;font-family:var(--font-title);font-size:15px;line-height:1.4;color:#7A4A12}
+.winSub:empty{display:none}
+.winCard.lose{background:linear-gradient(180deg,#FFFFFF,#DCEBFF);box-shadow:0 8px 0 #7FA6D8, 0 20px 40px rgba(40,70,120,.3)}
+.winCard.lose::before{background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(120,170,255,.22) 0deg 12deg, transparent 12deg 24deg)}
+.winCard.lose #winTitle{color:#3D6FB5}
+.winCard.lose .winSub{color:#3A5E8C}
 .wNames{position:relative;display:flex;justify-content:center;gap:12px;margin-bottom:14px}
 .wAv{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--font-title);font-size:17px;color:#4A2A06}
 .wAv .bub{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid var(--pc,#FF2E43);display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 0 rgba(150,100,20,.3), inset 0 0 0 2px rgba(0,0,0,.06);animation:winAvIn .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -551,6 +565,7 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
     <div class="winCard" id="winCard">
       <div class="winBurst">🏆</div>
       <h2 id="winTitle">승리!</h2>
+      <p id="winSub" class="winSub"></p>
       <div class="wNames" id="winNames"></div>
       <div class="winBtns">
         <button type="button" id="btnWinAgain" class="bigBtn">🔁 한 판 더!</button>
@@ -615,24 +630,30 @@ const ALL_NODES = ['o0','o1','o2','o3','o4','o5','o6','o7','o8','o9','o10','o11'
 const NODE_R = { corner: 33, center: 34, outer: 22, diag: 19 };
 /* v4: 윷판 칸 한글 라벨 제거 — 별·꽃·점 기하학 엠블렘만 사용 */
 
-/* ══════════════════════════ 2. 규칙 엔진 (app.py와 같은 규칙) ══════════════════════════ */
+/* ══════════════════════════ 2. 규칙 엔진 (표준 한국 윷놀이 규칙) ══════════════════════════
+   v6 지름길 표준화 — 오른쪽 위(o5)·왼쪽 위(o10) 모서리에서만 대각선 입구 분기.
+   · o5에 멈춘 말: 바깥 직진(O: o6…) 또는 대각선(A: a1→a2→c→a4→a5→o15→o16…)
+   · o10에 멈춘 말: 바깥 직진(O: o11…) 또는 대각선(B: b1→b2→c→b4→b5→o0)
+   · 한가운데(c)에 멈춘 말: 다음 이동은 출발점(참먹이 o0) 쪽 가장 빠른 출구(b4→b5→o0) 한 길
+     (지나가기만 하면 A는 a4→a5→o15로, B는 b4→b5→o0으로 가던 방향 그대로)
+   · 왼쪽 아래 모서리(o15): 지름길이 합류하는 단방향 출구 — 분기 없음, o16→o17… 바깥길 한 길뿐
+     (v5의 역행 지름길 Ar 차선은 표준 룰에 없어 완전히 제거) */
 function stepForward(pos, lane) {
   if (pos === 'FINISHED') return { pos: 'FINISHED', lane: 'O' };
   if (pos.charAt(0) === 'o') {
     const i = +pos.slice(1);
     if (i === 5 && lane === 'A') return { pos: 'a1', lane: 'A' };
     if (i === 10 && lane === 'B') return { pos: 'b1', lane: 'B' };
-    if (i === 15 && lane === 'Ar') return { pos: 'a5', lane: 'Ar' };
     if (i === 0) return { pos: 'FINISHED', lane: 'O' };
     if (i === 19) return { pos: 'o0', lane: 'O' };
     return { pos: 'o' + (i + 1), lane: 'O' };
   }
   switch (pos) {
-    case 'c': return lane === 'A' ? { pos: 'a4', lane: 'A' } : lane === 'Ar' ? { pos: 'a2', lane: 'Ar' } : { pos: 'b4', lane: 'B' };
-    case 'a1': return lane === 'A' ? { pos: 'a2', lane: 'A' } : { pos: 'o5', lane: 'O' };
-    case 'a2': return lane === 'A' ? { pos: 'c', lane: 'A' } : { pos: 'a1', lane: 'Ar' };
-    case 'a4': return lane === 'A' ? { pos: 'a5', lane: 'A' } : { pos: 'c', lane: 'Ar' };
-    case 'a5': return lane === 'A' ? { pos: 'o15', lane: 'O' } : { pos: 'a4', lane: 'Ar' };
+    case 'c': return lane === 'A' ? { pos: 'a4', lane: 'A' } : { pos: 'b4', lane: 'B' };
+    case 'a1': return { pos: 'a2', lane: 'A' };
+    case 'a2': return { pos: 'c', lane: 'A' };
+    case 'a4': return { pos: 'a5', lane: 'A' };
+    case 'a5': return { pos: 'o15', lane: 'O' };
     case 'b1': return { pos: 'b2', lane: 'B' };
     case 'b2': return { pos: 'c', lane: 'B' };
     case 'b4': return { pos: 'b5', lane: 'B' };
@@ -648,11 +669,11 @@ function stepBack(pos, lane) {
     return { pos: 'o' + (i - 1), lane: 'O' };
   }
   switch (pos) {
-    case 'c': return lane === 'A' ? { pos: 'a2', lane: 'A' } : lane === 'B' ? { pos: 'b2', lane: 'B' } : { pos: 'a4', lane: 'Ar' };
-    case 'a1': return lane === 'A' ? { pos: 'o5', lane: 'O' } : { pos: 'a2', lane: 'Ar' };
-    case 'a2': return lane === 'A' ? { pos: 'a1', lane: 'A' } : { pos: 'c', lane: 'Ar' };
-    case 'a4': return lane === 'A' ? { pos: 'c', lane: 'A' } : { pos: 'a5', lane: 'Ar' };
-    case 'a5': return lane === 'A' ? { pos: 'a4', lane: 'A' } : { pos: 'o15', lane: 'O' };
+    case 'c': return lane === 'A' ? { pos: 'a2', lane: 'A' } : { pos: 'b2', lane: 'B' };
+    case 'a1': return { pos: 'o5', lane: 'O' };
+    case 'a2': return { pos: 'a1', lane: 'A' };
+    case 'a4': return { pos: 'c', lane: 'A' };
+    case 'a5': return { pos: 'a4', lane: 'A' };
     case 'b1': return { pos: 'o10', lane: 'O' };
     case 'b2': return { pos: 'b1', lane: 'B' };
     case 'b4': return { pos: 'c', lane: 'B' };
@@ -661,11 +682,10 @@ function stepBack(pos, lane) {
   return { pos: null, lane: 'O', off: true };
 }
 function laneChoicesAt(pos, lane) {
-  if (pos === 'o5') return ['O', 'A'];
-  if (pos === 'o10') return ['O', 'B'];
-  if (pos === 'o15') return ['O', 'Ar'];
-  if (pos === 'c') return lane === 'Ar' ? ['Ar', 'B'] : ['A', 'B'];
-  return [lane];
+  if (pos === 'o5') return ['O', 'A'];      /* 오른쪽 위 모서리: 바깥 직진 또는 대각선 지름길 */
+  if (pos === 'o10') return ['O', 'B'];     /* 왼쪽 위 모서리: 바깥 직진 또는 대각선 지름길 */
+  if (pos === 'c') return ['B'];            /* 한가운데(방): 출발점 쪽 가장 빠른 출구 한 길 */
+  return [lane];                            /* o15 포함 — 역행 분기 없음 */
 }
 function allowedLanes(state, pos, lane) {
   if (!state.config.rules.shortcut) return [lane];
@@ -799,7 +819,9 @@ function legalMoves(state) {
   onBoard.forEach((st) => {
     allowedLanes(state, st.pos, st.lane).forEach((ch) => {
       const r = simulateForward(st.pos, st.lane, ch, steps);
-      moves.push({ type: 'stack', stackId: st.id, laneChoice: ch, to: r.pos, lane: r.lane, path: r.path, steps: steps });
+      /* 방(c)에 멈추면 다음 이동은 출발점 쪽(B) — 도착 칸의 차선도 B로 정규화 */
+      const endLane = r.pos === 'c' ? 'B' : r.lane;
+      moves.push({ type: 'stack', stackId: st.id, laneChoice: ch, to: r.pos, lane: endLane, path: r.path, steps: steps });
     });
   });
   if (waiting > 0) {
@@ -836,6 +858,7 @@ function applyMove(state, move) {
       st = null;
     } else {
       st.pos = move.to; st.lane = move.lane || st.lane;
+      if (st.pos === 'c') st.lane = 'B'; /* 방에 멈추면 다음 이동은 출발점(참먹이) 쪽 가장 빠른 출구로 */
       info.path = move.path.slice();
     }
   }
@@ -905,9 +928,9 @@ function buildDist() {
   const keys = [];
   const edges = {};
   for (let i = 0; i < 20; i++) keys.push('o' + i + '|O');
-  ['a1', 'a2', 'a4', 'a5'].forEach((p) => { keys.push(p + '|A'); keys.push(p + '|Ar'); });
+  ['a1', 'a2', 'a4', 'a5'].forEach((p) => keys.push(p + '|A'));
   ['b1', 'b2', 'b4', 'b5'].forEach((p) => keys.push(p + '|B'));
-  keys.push('c|A', 'c|Ar', 'c|B');
+  keys.push('c|A', 'c|B');
   keys.forEach((k) => {
     const [pos, lane] = k.split('|');
     const outs = [];
@@ -1275,9 +1298,10 @@ function boardFrameSVG() {
   s += `<rect x="80" y="114" width="400" height="400" rx="20" ${white}/>`;
   s += `<line x1="80" y1="114" x2="480" y2="514" ${white}/>`;
   s += `<line x1="480" y1="114" x2="80" y2="514" ${white}/>`;
-  // 지름길 방향 표시 — 별(지름길 입구) 모서리에서 대각선 안쪽으로 향하는 작은 화살표 첨
+  // 지름길 방향 표시 — 입구 모서리(오른쪽 위 o5·왼쪽 위 o10)에서 대각선 안쪽으로 향하는 작은 화살표 첨
+  // v6: 왼쪽 아래(o15)는 지름길 출구(합류) 모서리라 입구 화살표를 두지 않는다.
   const chev = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-7 -5 L0 4 L7 -5" stroke="#FFFFFF" stroke-width="8"/><path d="M-7 -5 L0 4 L7 -5" stroke="#FF8A1F" stroke-width="3.8"/></g>`;
-  s += chev(446.7, 147.3, 45) + chev(113.3, 147.3, -45) + chev(113.3, 480.7, -135);
+  s += chev(446.7, 147.3, 45) + chev(113.3, 147.3, -45);
   // 상단 명패
   s += '<rect x="198" y="28" width="164" height="32" rx="16" fill="url(#g-plaque)" stroke="#FFFFFF" stroke-width="3.5"/>';
   s += '<text x="280" y="44" dy=".36em" text-anchor="middle" font-family="Jua, Pretendard, sans-serif" font-size="17" fill="#FFFFFF" letter-spacing="1.2">숲속 윷놀이</text>';
@@ -1315,8 +1339,8 @@ function nodeSVG(id) {
   } else if (id === 'c') {
     // 한가운데 — 꽃별 포인트 (지름길 교차점)
     s += `<g transform="translate(${n.x} ${n.y})"><path d="${star4Path(19)}" fill="#FF4A1F" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/><circle r="5" fill="#FFE066" stroke="#FFFFFF" stroke-width="1.8"/></g>`;
-  } else if (id === 'o5' || id === 'o10' || id === 'o15') {
-    // 지름길 입구 모서리 — 별 포인트
+  } else if (id === 'o5' || id === 'o10') {
+    // 지름길 입구 모서리 — 별 포인트 (v6: 왼쪽 아래 o15는 출구라 별 없음)
     s += `<g transform="translate(${n.x} ${n.y})"><path d="${star4Path(15)}" fill="#FF7A1F" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/><circle r="3.6" fill="#FFE066"/></g>`;
   } else if (n.kind === 'diag') {
     // 대각선 지름길 칸 — 점 포인트
@@ -2355,25 +2379,47 @@ function scheduleWin(st) {
 function showWin(st) {
   const w = st.winner;
   if (!w) return;
-  Sound.win();
+  /* v6: AI 대전은 나(P1) 기준으로 승리/패배를 크게 표시. 일반 2인·온라인은 승자 이름 그대로. */
+  const isAI = S.mode === 'ai';
+  const meWon = isAI && w.players.indexOf(0) >= 0;
+  const didLose = isAI && !meWon;
+  const card = $('#winCard');
+  card.classList.toggle('lose', didLose);
+  if (didLose) Sound.fail(); else Sound.win();
   $('#winNames').innerHTML = w.players.map((i) => {
     const p = st.players[i];
     return `<div class="wAv" style="--pc:${PLAYER_COLORS[i] || PLAYER_COLORS[0]}"><div class="bub">${animalBust(p.animal)}</div>${esc(p.name)}</div>`;
   }).join('');
+  const burst = card.querySelector('.winBurst');
   const title = $('#winTitle');
-  if (st.teamsActive) title.textContent = (w.team === 0 ? 'A팀' : 'B팀') + ' 승리!';
-  else title.textContent = st.players[w.players[0]].name + ' 승리!';
-  const card = $('#winCard');
+  const sub = $('#winSub');
+  if (isAI) {
+    if (meWon) {
+      burst.textContent = '🏆';
+      title.textContent = '🎉 승리!';
+      sub.textContent = '상대를 꺾고 먼저 완주했어요!';
+    } else {
+      burst.textContent = '💧';
+      title.textContent = '😢 패배!';
+      sub.textContent = '아쉬워요, 다음 판에 다시 도전해 보세요!';
+    }
+  } else {
+    burst.textContent = '🏆';
+    if (st.teamsActive) { title.textContent = (w.team === 0 ? 'A팀' : 'B팀') + ' 승리!'; sub.textContent = ''; }
+    else { title.textContent = st.players[w.players[0]].name + ' 승리!'; sub.textContent = '먼저 완주했어요!'; }
+  }
   card.querySelectorAll('.conf').forEach((c) => c.remove());
-  const cols = ['#ffd94a', '#ff6a3d', '#8ce04f', '#5ec8ff', '#ff9db5'];
-  for (let i = 0; i < 18; i++) {
-    const c = document.createElement('span');
-    c.className = 'conf';
-    c.style.left = (Math.random() * 94) + '%';
-    c.style.background = cols[i % cols.length];
-    c.style.animationDuration = (1.5 + Math.random() * 1.6) + 's';
-    c.style.animationDelay = (Math.random() * 0.9) + 's';
-    card.appendChild(c);
+  if (!didLose) {
+    const cols = ['#ffd94a', '#ff6a3d', '#8ce04f', '#5ec8ff', '#ff9db5'];
+    for (let i = 0; i < 18; i++) {
+      const c = document.createElement('span');
+      c.className = 'conf';
+      c.style.left = (Math.random() * 94) + '%';
+      c.style.background = cols[i % cols.length];
+      c.style.animationDuration = (1.5 + Math.random() * 1.6) + 's';
+      c.style.animationDelay = (Math.random() * 0.9) + 's';
+      card.appendChild(c);
+    }
   }
   $('#overlay-win').classList.remove('hidden');
 }
@@ -2723,7 +2769,10 @@ async function onCopyCode() {
 function rulesHelpHTML() {
   return '<b>기본기</b><br>· 윷가락 4개: 도(1칸), 개(2칸), 걸(3칸), 윷(4칸 · 한 번 더), 모(5칸 · 한 번 더), 빽도(뒤로 1칸 — 빨간 표시가 있는 윷가락만 배로 나오면)<br>' +
     '· 출발점에서 시계 반대 방향으로 돌아 출발점을 지나면 완주!<br><br>' +
-    '<b>지름길</b><br>· 별·꽃 표시가 있는 모서리(오른쪽 위·왼쪽 위·왼쪽 아래)와 한가운데에 <b>정확히 멈추면</b> 대각선 지름길로 꺾을 수 있어요.<br><br>' +
+    '<b>지름길</b><br>· 별 표시가 있는 두 윗모서리와 꽃 표시 한가운데(방)에 <b>정확히 멈추면</b> 대각선 지름길을 탈 수 있어요.<br>' +
+    '· 오른쪽 위 모서리: 바깥 직진 대신 대각선(a1→a2→방)으로 — 방에 멈추면 출발점 쪽으로 내려가고, 지나가면 왼쪽 아래 모서리로 이어져요.<br>' +
+    '· 왼쪽 위 모서리: 바깥 직진 대신 대각선(b1→b2→방→b4→b5)으로 출발점까지 곧장 내려가요.<br>' +
+    '· 한가운데(방)에 멈추면 다음 이동은 출발점으로 가는 가장 짧은 길(b4→b5→출발점)로 한 줄이에요. 왼쪽 아래 모서리에서는 대각선으로 되돌아가지 않아요.<br><br>' +
     '<b>잡기 · 업기</b><br>· 상대 말이 있는 칸에 멈추면 잡고(상대 말은 출발 대기로) <b>한 번 더</b> 던져요.<br>' +
     '· 내 말이 있는 칸에 멈추면 업고 함께 이동해요.<br><br>' +
     '<b>승리</b><br>· 말 4개를 모두 완주시키면 승리!';
