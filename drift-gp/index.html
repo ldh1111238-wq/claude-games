@@ -2550,7 +2550,7 @@ const CURVE_FORCE = 2450;
 const DRIFT_SLIDE = 3500;
 const DRIFT_VX_MAX = 5000;
 const DRIFT_ANGLE = 0.44;
-const TIER_T = [0, 0.55, 1.35, 2.35];
+const TIER_T = [0, 0.45, 0.95, 1.5];
 const TIER_BOOST = [0, 0.6, 1.0, 1.55];
 const TIER_POW = [1, 1.24, 1.33, 1.44];
 const WALL_X = ROAD_W * 1.58;
@@ -2835,7 +2835,7 @@ function stepKart(race, r, ctrl, dt) {
   if (r.drifting) {
     r.driftAngle += (r.driftDir * DRIFT_ANGLE - r.driftAngle) * Math.min(1, dt * 11);
     const inward = steer * r.driftDir;
-    r.driftCharge += dt * (inward > 0.15 ? 1 : 0.8);
+    r.driftCharge += dt * (inward > 0.15 ? 1.25 : 0.9);
     const t = tierOf(r.driftCharge);
     if (t > r.driftTier) {
       r.driftTier = t;
@@ -3135,7 +3135,7 @@ function autopilotControl(race, r, dt) {
   let drift = r.drifting;
   if (!r.drifting) {
     if (Math.abs(segAhead.curve) > 1.05 && sp > 0.5) drift = true;
-  } else if (Math.abs(seg.curve) < 0.5 || r.driftCharge > 2.55) drift = false;
+  } else if (Math.abs(seg.curve) < 0.5 || r.driftCharge > 2.45) drift = false;
   const slow = r.finished ? 0.55 : 1;
   const accel = r.speed < MAX_SPEED * 0.98 * slow;
   const brake = r.finished && r.speed > MAX_SPEED * 0.5;
