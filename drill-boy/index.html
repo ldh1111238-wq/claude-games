@@ -782,7 +782,7 @@ function genRow(gy){
       if (zone === 3 && tiles[x] !== T.BOULDER && ores[x] < 0 && Math.random() < 0.035) tiles[x] = T.LAVA;
     }
     // guaranteed early ore clusters for a satisfying first dig (rows 3..16)
-    if (gy >= 3 && gy <= 16 && Math.random() < 0.45){
+    if (gy >= 3 && gy <= 16 && Math.random() < 0.5){
       const cx = ri(12, 17);
       const id = gy < 8 ? 0 : (gy < 14 ? (Math.random() < 0.5 ? 0 : 1) : 1);
       const n = ri(2, 3);
@@ -790,6 +790,11 @@ function genRow(gy){
         if (tiles[cx + k] !== T.BOULDER){ ores[cx + k] = id; }
       }
     }
+    // starter vein right under the base shaft — the first straight-down dig always strikes treasure
+    if (gy === 4){ ores[14] = 0; ores[15] = 0; }
+    else if (gy === 8){ ores[15] = 0; ores[16] = 0; }
+    else if (gy === 13){ ores[14] = 1; ores[15] = 1; ores[16] = 1; }
+    else if (gy === 19){ ores[15] = 1; ores[16] = 1; }
   }
   grid[gy] = tiles; ore[gy] = ores;
 
