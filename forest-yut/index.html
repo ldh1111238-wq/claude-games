@@ -5,7 +5,7 @@
 <title>🌿 숲속 동물 윷놀이</title>
 <meta name="description" content="밝고 선명한 숲속 동물 윷놀이 — 댕구·율무·토수 등 동물 말 7종, 윷판 한가운데에서 파워 게이지를 조절해 윷 던지기(약 20%~강 100%), 온라인 1:1 대전·AI 대전·같은 기기 2인 플레이.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#5ac4ff">
+<meta name="theme-color" content="#E8F4DC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,8 +13,16 @@
 <meta name="format-detection" content="telephone=no">
 <style>
 /* ==========================================================================
-   🌿 숲속 동물 윷놀이 v4 — 밝고 선명한 개편
-   - 햇살 가득한 크림/아이보리 우드 프레임 + 산뜻한 연두 잔디 필드 + 화이트/골드 라인
+   🌿 숲속 동물 윷놀이 v5 — 빽도 버그 수정 + 말판·말·윷 대폭 확대
+   v5 변경
+   - 빽도 버그 수정: 도(o1) 자리 말의 빽도 이동이 type 'back-off'로만 만들어져
+     하이라이트·선택 대상에서 빠지던 문제 → 모든 빽도 이동을 type 'stack'(to 'OFF' 가능)으로 통일.
+     판 위에 내 말이 없을 때만 빽도 무효 → 자동으로 차례 넘김(교착 없음).
+   - 지름길 Ar 차선이 한가운데(c)에서 직진(a2)할 수 없던 문제 수정(laneChoicesAt 'c'|'Ar' → ['Ar','B']).
+   - 배경 장면(하늘·해·구름·초원·나무) 제거 → 깔끔한 단색 톤 배경.
+   - 윷판 viewBox 크롭(22 24 516 560) + 모바일 컴팩트 상·하단 UI → 윷판이 화면 가로 폭을 거의 꽉 채움.
+   - 말 캐릭터 1.18배 확대, 윷가락 64×15 → 92×22 (약 1.45배) 확대.
+   v4 유지 사항 — 밝고 선명한 크림/아이보리 우드 프레임 + 산뜻한 연두 잔디 필드 + 화이트/골드 라인
    - 말은 두꺼운 원형 칩/테두리 없이 동물 캐릭터만 큼직하게 · 발밑 코랄레드/로열블루 소프트 패드로 구분
    - 출발 대기 칸: 대기 중인 말 캐릭터만큼만 보이고 출발하면 그만큼 줄어듦(완주는 🏁 카운터)
    - 윷 결과 → 움직일 말 선택 → 그 말의 도착 칸만 표시(선택 전 도착 칸 숨김)
@@ -39,7 +47,9 @@ html,body{margin:0;padding:0}
 body{
   font-family:var(--font-body);
   color:var(--ink);
-  background:#8FE156;
+  /* v5: 하늘·구름·나무 배경 제거 — 윷판에 시선이 집중되는 깔끔한 단색 톤 */
+  background:linear-gradient(180deg,#F2F8EA 0%,#E4F1D4 100%);
+  background-color:#EAF4DE;
   min-height:100vh; min-height:100dvh;
   line-height:1.4; word-break:keep-all;
   -webkit-font-smoothing:antialiased;
@@ -50,16 +60,7 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;pad
 input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 .hidden{display:none !important}
 
-/* ── 배경 장면 (하늘·해·구름·초원·나무) ─────────────────────────── */
-#pageBg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-#pageBg svg{width:100%;height:100%;display:block}
-.sunRays{transform-box:fill-box;transform-origin:center;animation:sunSpin 46s linear infinite}
-@keyframes sunSpin{to{transform:rotate(360deg)}}
-.cloud.c1{animation:cloudDrift 26s ease-in-out infinite alternate}
-.cloud.c2{animation:cloudDrift 34s ease-in-out -8s infinite alternate-reverse}
-.cloud.c3{animation:cloudDrift 30s ease-in-out -15s infinite alternate}
-@keyframes cloudDrift{0%{transform:translateX(-26px)}100%{transform:translateX(30px)}}
-
+/* v5: 배경 장면(하늘·해·구름·초원·나무) 제거 — 단색 톤 배경만 남긴다 */
 #app{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
 .screen{display:none;min-height:100vh;min-height:100dvh}
 .screen.active{display:block}
@@ -322,48 +323,110 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 .toast.in-game{bottom:calc(238px + var(--safe-b))}
 @media (min-width: 900px){ .toast.in-game{bottom:calc(36px + var(--safe-b))} }
 
+/* ══════════════════════════════════════════════════════════════
+   v5 모바일(세로) 컴팩트 게임 레이아웃 — 상단·하단 UI를 슬림하게 줄여
+   확보한 세로 공간을 전부 윷판에 몰아준다 (윷판은 좌우 4px 여백까지 꽉 차게)
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 899px){
+  .gameWrap{padding:calc(3px + var(--safe-t)) calc(4px + var(--safe-r)) calc(4px + var(--safe-b)) calc(4px + var(--safe-l));gap:3px}
+  .topbar{gap:5px;min-height:30px}
+  .iconBtn{width:30px;height:30px;border-radius:10px;font-size:15px;border-width:2px;box-shadow:0 2px 0 #DDA02A}
+  .turnChip{height:30px;padding:0 8px;border-radius:11px;font-size:12.5px;border-width:2px;box-shadow:0 2px 0 #DDA02A;gap:5px}
+  .turnChip i{width:10px;height:10px;border-width:2px;box-shadow:0 0 0 1.5px var(--pc,#FF2E43)}
+  .turnChip b{font-size:13.5px}
+  .players{gap:5px}
+  .pCard{gap:5px;padding:3px 6px 3px 4px;border-radius:12px;border-width:2.5px;box-shadow:0 2px 0 rgba(170,120,40,.45)}
+  .pCard.active{box-shadow:0 2px 0 var(--pc),0 0 0 3px rgba(255,222,60,.85);transform:translateY(-1px) scale(1.01)}
+  .pAv{width:30px;height:30px;border-width:3px}
+  .pAv svg{width:26px;height:26px}
+  .pName{font-size:13px;gap:3px}
+  .pTag{font-size:8.5px;padding:1px 4px;border-radius:6px;border-width:1px}
+  .pMeta{margin-top:0;font-size:9.5px}
+  .pArrow{top:-10px;font-size:10px}
+  .waitTray{gap:5px;padding:0}
+  .waitSide{height:26px;padding:2px 5px 2px 7px;border-radius:10px;border-width:2px;box-shadow:0 2px 0 rgba(150,100,30,.32);gap:4px}
+  .wtName{font-size:11px}
+  .wtTokRow{height:22px}
+  .wtTok{width:16px;height:20px}
+  .wtTok svg{width:17px;height:17px}
+  .wtZero{font-size:10px}
+  .wtDone{height:17px;padding:0 4px;font-size:9.5px;border-width:1.5px;border-radius:7px}
+  .wtGo{top:-8px;right:5px;font-size:9px;padding:0 5px 1px;border-width:1.5px}
+  .boardWrap{gap:2px;margin:0}
+  #boardSvg{filter:drop-shadow(0 4px 6px rgba(30,90,10,.18))}
+  .ctlPanel{gap:2px;padding:4px 7px 5px;border-radius:16px;border-width:2.5px;box-shadow:0 3px 0 #E39A1E,0 5px 8px rgba(90,70,0,.14)}
+  .hintBar{min-height:22px;gap:5px}
+  .rollChip{height:22px;padding:0 7px;border-radius:8px;font-size:11.5px;border-width:2px;box-shadow:0 1.5px 0 #D9861A;gap:3px}
+  .rollChip b{font-size:13.5px}
+  .hintTxt{font-size:11.5px}
+  .pwHead{height:14px;gap:6px;padding:0 1px}
+  .pwLabel{font-size:11px}
+  .powerTxt{font-size:11px}
+  .pwSlider{height:28px}
+  .pwWrap{margin:0 14px}
+  .pwTrack{height:16px;border-radius:8px;border-width:1.5px;box-shadow:0 0 0 1.5px #D29A2E,inset 0 1px 3px rgba(120,80,10,.22)}
+  .pwTrack i{top:3px;bottom:3px;width:2px}
+  .pwThumb{width:24px;height:26px;border-radius:9px;border-width:2px;box-shadow:0 2px 0 #B86A08,0 3px 6px rgba(90,50,0,.25)}
+  .pwThumb::after{width:8px;height:11px;border-left-width:2px;border-right-width:2px}
+  .pwScale{height:11px;margin:0 14px;font-size:9px}
+  .throwBtn{min-height:44px;border-radius:13px;border-width:2.5px;box-shadow:0 3px 0 #D07800,0 4px 8px rgba(110,55,0,.18),inset 0 1.5px 0 rgba(255,255,255,.65)}
+  .throwBtn .tbMain{font-size:19px}
+  .throwBtn .tbSub{font-size:9.5px}
+  .stamp{top:50%}
+  .stamp small{padding:4px 12px 3px}
+  .toast.in-game{bottom:calc(150px + var(--safe-b))}
+}
+@media (max-width: 899px) and (max-height: 700px){
+  .gameWrap{padding-top:calc(2px + var(--safe-t));padding-bottom:calc(2px + var(--safe-b));gap:2px}
+  .waitSide{height:23px}
+  .wtTokRow{height:20px}
+  .ctlPanel{padding:3px 7px 4px;gap:1px}
+  .pwScale{display:none}
+  .throwBtn{min-height:40px}
+  .throwBtn .tbMain{font-size:17px}
+  .throwBtn .tbSub{display:none}
+}
+/* 세로가 긴 폰(390×844 등) — 남는 세로 공간은 상·하단 UI를 조금 키워 채우고 윷판은 그대로 꽉 차게 */
+@media (max-width: 899px) and (min-height: 780px){
+  .topbar{min-height:36px}
+  .iconBtn{width:36px;height:36px;font-size:17px}
+  .turnChip{height:36px;font-size:14px}
+  .turnChip b{font-size:15px}
+  .turnChip i{width:12px;height:12px}
+  .players{gap:6px}
+  .pCard{gap:6px;padding:5px 8px 5px 6px}
+  .pAv{width:38px;height:38px}
+  .pAv svg{width:33px;height:33px}
+  .pName{font-size:15px}
+  .pTag{font-size:9.5px;padding:1.5px 5px}
+  .pMeta{font-size:11px}
+  .waitSide{height:32px}
+  .wtName{font-size:12.5px}
+  .wtTokRow{height:26px}
+  .wtTok{width:20px;height:24px}
+  .wtTok svg{width:21px;height:21px}
+  .wtDone{height:20px;font-size:10.5px}
+  .ctlPanel{gap:4px;padding:7px 10px 8px}
+  .hintBar{min-height:26px}
+  .rollChip{height:26px;font-size:13px}
+  .rollChip b{font-size:15px}
+  .hintTxt{font-size:13px}
+  .pwHead{height:17px}
+  .pwLabel{font-size:12.5px}
+  .powerTxt{font-size:12.5px}
+  .pwSlider{height:34px}
+  .pwTrack{height:20px}
+  .pwThumb{width:30px;height:32px}
+  .pwScale{height:13px;font-size:10.5px}
+  .throwBtn{min-height:52px}
+  .throwBtn .tbMain{font-size:22px}
+  .throwBtn .tbSub{font-size:10.5px}
+  .toast.in-game{bottom:calc(178px + var(--safe-b))}
+}
+
 </style>
 </head>
 <body>
-<div id="pageBg" aria-hidden="true">
-<svg viewBox="0 0 560 900" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <linearGradient id="pb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#49bcff"/><stop offset=".55" stop-color="#a9e9ff"/><stop offset="1" stop-color="#e9fcff"/></linearGradient>
-    <linearGradient id="pb-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F690"/><stop offset=".55" stop-color="#8FE156"/><stop offset="1" stop-color="#63C934"/></linearGradient>
-    <radialGradient id="pb-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff9c0"/><stop offset=".55" stop-color="#ffe886" stop-opacity=".85"/><stop offset="1" stop-color="#ffe886" stop-opacity="0"/></radialGradient>
-    <g id="pbTree">
-      <rect x="-8" y="-10" width="16" height="48" rx="6" fill="#7a4e22"/><rect x="-3" y="-10" width="6" height="48" rx="3" fill="#a06c38" opacity=".65"/>
-      <circle cx="-27" cy="-28" r="29" fill="#48B432"/><circle cx="27" cy="-26" r="28" fill="#48B432"/>
-      <circle cx="0" cy="-50" r="34" fill="#6BD244"/>
-      <circle cx="-15" cy="-58" r="15" fill="#B4F284" opacity=".85"/><circle cx="17" cy="-44" r="14" fill="#B4F284" opacity=".55"/>
-    </g>
-  </defs>
-  <rect width="560" height="900" fill="url(#pb-sky)"/>
-  <circle cx="452" cy="96" r="118" fill="url(#pb-sun)"/>
-  <g class="sunRays"><g stroke="#fff3a0" stroke-width="7" stroke-linecap="round" opacity=".75">
-    <line x1="452" y1="12" x2="452" y2="30"/><line x1="452" y1="162" x2="452" y2="180"/>
-    <line x1="368" y1="96" x2="386" y2="96"/><line x1="518" y1="96" x2="536" y2="96"/>
-    <line x1="393" y1="37" x2="406" y2="50"/><line x1="498" y1="142" x2="511" y2="155"/>
-    <line x1="511" y1="37" x2="498" y2="50"/><line x1="406" y1="142" x2="393" y2="155"/>
-  </g></g>
-  <circle cx="452" cy="96" r="44" fill="#fff6b0" stroke="#ffe066" stroke-width="5"/>
-  <g class="cloud c1" fill="#fff" opacity=".92"><ellipse cx="120" cy="122" rx="56" ry="22"/><ellipse cx="158" cy="106" rx="34" ry="20"/><ellipse cx="82" cy="110" rx="28" ry="16"/></g>
-  <g class="cloud c2" fill="#fff" opacity=".85"><ellipse cx="330" cy="192" rx="46" ry="17"/><ellipse cx="360" cy="179" rx="26" ry="15"/></g>
-  <g class="cloud c3" fill="#fff" opacity=".8"><ellipse cx="84" cy="272" rx="40" ry="15"/><ellipse cx="112" cy="260" rx="24" ry="13"/></g>
-  <path d="M0 520 Q140 430 280 500 T560 470 L560 900 L0 900 Z" fill="#B8F27E"/>
-  <path d="M0 600 Q170 505 360 575 T560 560 L560 900 L0 900 Z" fill="#9BE864"/>
-  <rect x="0" y="640" width="560" height="260" fill="url(#pb-grass)"/>
-  <g transform="translate(52 600) scale(1.15)"><use href="#pbTree"/></g>
-  <g transform="translate(512 620) scale(1.05)"><use href="#pbTree"/></g>
-  <g fill="#48B432"><ellipse cx="20" cy="660" rx="34" ry="20"/><ellipse cx="545" cy="680" rx="36" ry="22"/><ellipse cx="120" cy="700" rx="26" ry="15"/><ellipse cx="430" cy="715" rx="30" ry="17"/></g>
-  <g fill="#ff9db5"><circle cx="60" cy="760" r="6"/><circle cx="66" cy="752" r="6"/><circle cx="54" cy="752" r="6"/><circle cx="60" cy="746" r="6"/></g><circle cx="60" cy="754" r="4" fill="#ffd94a"/>
-  <g fill="#fff6c0"><circle cx="160" cy="820" r="6"/><circle cx="166" cy="812" r="6"/><circle cx="154" cy="812" r="6"/><circle cx="160" cy="806" r="6"/></g><circle cx="160" cy="814" r="4" fill="#ffb52e"/>
-  <g fill="#c7a6ff"><circle cx="300" cy="780" r="6"/><circle cx="306" cy="772" r="6"/><circle cx="294" cy="772" r="6"/><circle cx="300" cy="766" r="6"/></g><circle cx="300" cy="774" r="4" fill="#ffd94a"/>
-  <g fill="#ff9db5"><circle cx="420" cy="830" r="6"/><circle cx="426" cy="822" r="6"/><circle cx="414" cy="822" r="6"/><circle cx="420" cy="816" r="6"/></g><circle cx="420" cy="824" r="4" fill="#ffd94a"/>
-  <g fill="#fff6c0"><circle cx="510" cy="780" r="6"/><circle cx="516" cy="772" r="6"/><circle cx="504" cy="772" r="6"/><circle cx="510" cy="766" r="6"/></g><circle cx="510" cy="774" r="4" fill="#ffb52e"/>
-</svg>
-</div>
-
 <div id="app">
   <!-- ── 홈 ── -->
   <section id="scr-home" class="screen active">
@@ -434,7 +497,7 @@ input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
       <div class="boardWrap" id="boardWrap">
         <div id="waitTray" class="waitTray" aria-label="출발 대기 칸"></div>
         <div id="boardStage" class="boardStage">
-          <svg id="boardSvg" viewBox="0 0 560 584" preserveAspectRatio="xMidYMid meet" role="img" aria-label="숲속 동물 윷판">
+          <svg id="boardSvg" viewBox="22 24 516 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="숲속 동물 윷판">
             <defs id="svgDefs"></defs>
             <g id="lyBack"></g>
             <g id="lyBoard"></g>
@@ -601,7 +664,7 @@ function laneChoicesAt(pos, lane) {
   if (pos === 'o5') return ['O', 'A'];
   if (pos === 'o10') return ['O', 'B'];
   if (pos === 'o15') return ['O', 'Ar'];
-  if (pos === 'c') return ['A', 'B'];
+  if (pos === 'c') return lane === 'Ar' ? ['Ar', 'B'] : ['A', 'B'];
   return [lane];
 }
 function allowedLanes(state, pos, lane) {
@@ -685,8 +748,9 @@ function rollSticks(cfg, rnd) {
 }
 function throwYut(state, rnd) {
   const res = rollSticks(state.config, rnd);
+  const owner = state.turn;
   state.seq++;
-  state.lastRoll = { seq: state.seq, player: state.turn, result: res.result, sticks: res.sticks, steps: res.steps };
+  state.lastRoll = { seq: state.seq, player: owner, result: res.result, sticks: res.sticks, steps: res.steps };
   state.lastMove = null;
   if (res.result === 'nak') {
     state.roll = null;
@@ -695,6 +759,18 @@ function throwYut(state, rnd) {
   } else {
     state.roll = res;
     state.phase = 'move';
+    /* 빽도인데 판 위에 움직일 말이 하나도 없으면(대기 말만 있음) 이동 기회를 잃고 차례를 넘긴다.
+       판 위에 말이 1개라도 있으면 legalMoves가 반드시 그 말의 빽도 이동을 만들어 준다. */
+    if (legalMoves(state).length === 0) {
+      state.roll = null;
+      state.phase = 'roll';
+      state.turn = nextTurn(state);
+      state.seq++;
+      state.lastMove = {
+        seq: state.seq, player: owner, result: res.result, type: 'pass', stackId: null, laneChoice: null,
+        to: null, path: [], events: [], captured: [], finished: false, merged: false, extra: false, win: false, new: false, backoff: false,
+      };
+    }
   }
   return state;
 }
@@ -707,13 +783,13 @@ function legalMoves(state) {
   const waiting = pl.pieces.filter((pc) => pc.status === 'wait').length;
   const moves = [];
   if (res === 'back') {
-    if (!onBoard.length) {
-      if (waiting > 0) moves.push({ type: 'new', stackId: null, laneChoice: 'O', to: 'o1', lane: 'O', path: ['o1'], steps: -1 });
-      return moves;
-    }
+    /* 판 위에 내 말이 없으면 빽도로 옮길 말이 없다 → 이동 없음(throwYut에서 차례 넘김 처리).
+       판 위에 말이 있으면 모든 말에 대해 빽도 이동을 만든다. 도(o1) 자리의 말은 출발 대기로 돌아간다(OFF).
+       v4 버그: 도 자리 말의 빽도 이동이 type 'back-off'로만 만들어져 하이라이트·선택 대상에서 빠졌다.
+       이제 모든 빽도 이동은 다른 말 이동과 같은 type 'stack'으로 통일한다. */
     onBoard.forEach((st) => {
       const r = stepBack(st.pos, st.lane);
-      if (r.off) moves.push({ type: 'back-off', stackId: st.id, laneChoice: st.lane, to: 'OFF', lane: 'O', path: ['OFF'], steps: -1 });
+      if (r.off) moves.push({ type: 'stack', stackId: st.id, laneChoice: st.lane, to: 'OFF', lane: 'O', path: ['OFF'], steps: -1 });
       else moves.push({ type: 'stack', stackId: st.id, laneChoice: st.lane, to: r.pos, lane: r.lane, path: [r.pos], steps: -1 });
     });
     return moves;
@@ -740,7 +816,7 @@ function applyMove(state, move) {
   state.seq++;
   const info = {
     seq: state.seq, player: owner, result: state.roll ? state.roll.result : null,
-    type: move.type, stackId: move.stackId || null, laneChoice: move.laneChoice || null,
+    type: move.type, stackId: move.stackId || null, laneChoice: move.laneChoice || null, to: move.to || null,
     path: [], events: [], captured: [], finished: false, merged: false, extra: false, win: false, new: false, backoff: false,
   };
   let st = null;
@@ -752,7 +828,8 @@ function applyMove(state, move) {
     info.stackId = st.id; info.new = true; info.path = move.path.slice();
   } else {
     st = state.stacks.find((s) => s.id === move.stackId && s.owner === owner);
-    if (move.type === 'back-off') {
+    if (!st) return state;
+    if (move.type === 'back-off' || move.to === 'OFF') {
       info.backoff = true; info.path = ['OFF'];
       st.pids.forEach((pid) => { const pc = pl.pieces[pid]; pc.status = 'wait'; delete pc.stackId; });
       state.stacks.splice(state.stacks.indexOf(st), 1);
@@ -870,7 +947,7 @@ function chooseAIMove(state) {
     const stack = mv.type === 'new' ? null : state.stacks.find((s) => s.id === mv.stackId);
     const before = stack ? distOf(stack.pos, stack.lane) : 21;
     let after, fin = false;
-    if (mv.type === 'back-off') after = 21;
+    if (mv.type === 'back-off' || mv.to === 'OFF') after = 21;
     else if (mv.to === 'FINISHED') { after = 0; fin = true; }
     else after = distOf(mv.to, mv.lane);
     let captured = 0;
@@ -1269,8 +1346,8 @@ function buildBoard() {
 const Mat = (() => {
   const canvas = document.getElementById('throwCanvas');
   const ctx = canvas ? canvas.getContext('2d') : null;
-  const VW = 560, VH = 584, CX = 280, CY = 314;
-  const STICK_L = 64, STICK_T = 15;
+  const VW = 516, VH = 560, CX = 258, CY = 290;
+  const STICK_L = 92, STICK_T = 22;
   const FADE_MS = 420;
   let CW = 320, CH = 334, dpr = 1, scale = 1, ox = 0, oy = 0;
   let rest = null, restAlpha = 1;
@@ -1291,7 +1368,7 @@ const Mat = (() => {
   }
   function layoutRest(faces) {
     const f = faces || (rest ? rest.map((r) => r.face) : [1, 0, 1, 0]);
-    const gap = 60;
+    const gap = 74;
     const baseRot = -6 * Math.PI / 180;
     const cos = Math.cos(baseRot), sin = Math.sin(baseRot);
     rest = [0, 1, 2, 3].map((i) => {
@@ -1338,7 +1415,7 @@ const Mat = (() => {
     ctx.save();
     ctx.globalAlpha = clamp(a, 0, 1) * 0.26 * clamp(alpha == null ? 1 : alpha, 0, 1);
     ctx.fillStyle = '#1E4A08';
-    ctx.beginPath(); ctx.ellipse(x, y + 9, L * 0.52, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, y + 12, L * 0.52, 5.4, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   function renderRest() {
@@ -1497,11 +1574,11 @@ const Mat = (() => {
     lastPower = clamp(power == null ? 0.55 : power, 0.15, 1);
     const p = lastPower;
     parts = [0, 1, 2, 3].map((i) => {
-      const jx = Math.random() * 10 - 5;
-      const x1 = clamp(CX + (i - 1.5) * 44 * (0.82 + p * 0.18) + jx, CX - 110, CX + 110);
-      const y1 = clamp(CY + (i % 2 ? 7 : -7) + (Math.random() * 8 - 4), CY - 40, CY + 44);
+      const jx = Math.random() * 12 - 6;
+      const x1 = clamp(CX + (i - 1.5) * 62 * (0.82 + p * 0.18) + jx, CX - 130, CX + 130);
+      const y1 = clamp(CY + (i % 2 ? 9 : -9) + (Math.random() * 10 - 5), CY - 46, CY + 50);
       return {
-        i, x0: CX + (i - 1.5) * 20 + (Math.random() * 10 - 5), y0: VH + 26 + i * 4, x1, y1,
+        i, x0: CX + (i - 1.5) * 26 + (Math.random() * 10 - 5), y0: VH + 34 + i * 4, x1, y1,
         rot0: -Math.PI / 2 + (Math.random() * 0.5 - 0.25), rot1: Math.random() * 0.5 - 0.25,
         spins: (Math.random() < 0.5 ? -1 : 1) * (1 + Math.round(p * 2) + Math.floor(Math.random() * 2)),
         tL: 0.4 + p * 0.16 + i * 0.025 + Math.random() * 0.03,
@@ -1571,7 +1648,9 @@ function shakeTick(now) {
   shakeRaf = requestAnimationFrame(shakeTick);
 }
 function pieceScaleFor(kind) {
-  return kind === 'corner' ? 1.0 : kind === 'center' ? 1.05 : kind === 'diag' ? 0.86 : 0.94;
+  /* v5: 말을 더 크고 또렷하게 */
+  const base = kind === 'corner' ? 1.0 : kind === 'center' ? 1.05 : kind === 'diag' ? 0.86 : 0.94;
+  return base * 1.18;
 }
 function pieceBadge(st, owner) {
   const withMe = (S.mode === 'ai') || (S.mode === 'online' && S.remote);
@@ -1598,7 +1677,7 @@ function stackHTML(st, s, x, y, sc, hideMine) {
     <g class="bob">
       <ellipse class="pPad" cx="0" cy="36.5" rx="${padRx}" ry="7.4" fill="${color}" stroke="#FFFFFF" stroke-width="${selected ? 3.6 : 2.6}"/>
       <g class="char" transform="translate(0 4) scale(1.7)">${animalArt(p.animal)}</g>
-      <ellipse class="pHit" cx="0" cy="-4" rx="30" ry="42" fill="#FFFFFF" fill-opacity="0.001"/>
+      <ellipse class="pHit" cx="0" cy="-4" rx="34" ry="46" fill="#FFFFFF" fill-opacity="0.001"/>
       ${movable ? `<g transform="translate(${selected ? 27 : 24} -39)"><path class="pickSpark" d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z" fill="#FFE600" stroke="#FFFFFF" stroke-width="1.8"/></g>` : ''}
       ${n > 1 ? `<g transform="translate(${cw / 2 + 10} -36)"><rect x="${-cw / 2}" y="-10" width="${cw}" height="20" rx="10" fill="${color}" stroke="#FFFFFF" stroke-width="2.6"/><text x="0" y="0" dy=".37em" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF" font-family="Pretendard, sans-serif">×${n}</text></g>` : ''}
       <g transform="translate(0 49)">
@@ -1765,7 +1844,7 @@ async function animateMove(st, lm) {
     el = layer.querySelector('[data-stack="' + safeId + '"]');
     await sleep(80);
   }
-  if (lm.type === 'back-off') {
+  if (lm.type === 'back-off' || lm.to === 'OFF' || lm.backoff) {
     if (el) {
       const from = parseXY(el);
       Sound.fail();
@@ -2029,12 +2108,15 @@ async function applyStateToUI(st) {
     renderPieces(st);
     await animateThrowUI(st, st.lastRoll);
   }
+  let passNote = false;
   if (st.lastMove && st.lastMove.seq > S.seenMove) {
     S.seenMove = st.lastMove.seq;
     await animateMove(st, st.lastMove);
+    if (st.lastMove.type === 'pass') passNote = true;
   }
   renderAll(st, true);
   maybeTurnToast(st);
+  if (passNote) toast('↩️ 빽도 — 판 위에 옮길 말이 없어 차례를 넘겼어요', 1900);
 }
 async function processState(st) {
   S.pending = st;
