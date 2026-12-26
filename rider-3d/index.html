@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>🏍️ 라이더 3D — 서울·부산 배달 대작전</title>
-<meta name="description" content="서울 강남역·홍대·종로3가·부산 광안리를 무대로 오토바이 배달 라이더가 되는 고퀄리티 3D 오픈월드 배달 시뮬레이션. 교통신호, 경찰 추격, 배달 미션, 업그레이드!">
-<!-- v3: realistic remake — no floating arrow, relaxed police, PBR materials & bevelled vehicles -->
+<meta name="description" content="서울 강남역·홍대·종로3가·부산 광안리 대형 4개 맵을 무대로 오토바이 배달 라이더가 되는 고퀄리티 3D 오픈월드 배달 시뮬레이션. 턴바이트턴 내비(유턴 안내), 교통신호, 경찰 추격, 배달 미션, 업그레이드!">
+<!-- v4: big maps (1.6~1.8× per axis, ring boulevard + city-edge skyline/barricades), heading-aware turn-by-turn (직진/좌회전/우회전/유턴), instant re-route; v3: realistic remake, relaxed police, PBR materials -->
 <meta name="theme-color" content="#070b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -44,8 +44,9 @@
   .starRow{border-radius:14px;padding:4px 12px;font-size:19px;letter-spacing:2px;line-height:1}
   .star{color:rgba(255,255,255,.16);text-shadow:none;transition:all .2s}
   .star.on{color:#ffd23a;text-shadow:0 0 14px rgba(255,200,50,.9)}
-  #chaseText{font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  #chaseText.hot{background:rgba(255,50,70,.28);color:#ffb0b8;animation:pulse 0.9s infinite}
+  /* status badge: dark translucent pill so 평온 / 수배 stays legible on day·dusk·night skies */
+  #chaseText{font-size:11px;font-weight:800;padding:3px 11px;border-radius:99px;background:rgba(7,12,24,.74);border:1px solid rgba(140,190,255,.26);box-shadow:0 2px 10px rgba(0,0,0,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#e6f1ff;text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #chaseText.hot{background:rgba(150,18,34,.82);border-color:rgba(255,110,125,.6);color:#ffd7dc;animation:pulse 0.9s infinite}
   @keyframes pulse{50%{opacity:.55}}
   #escapeWrap{width:110px;height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;opacity:0;transition:opacity .2s}
   #escapeWrap.show{opacity:1}
@@ -65,6 +66,14 @@
   #turnDist{font-size:23px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:#fff;min-width:56px;text-align:right;text-shadow:0 1px 6px rgba(0,0,0,.6)}
   #turnText{font-size:17px;font-weight:900;color:#fff;white-space:nowrap;letter-spacing:-.2px}
   #turnBanner.now #turnText{color:#ffe066;animation:pulse .6s infinite}
+  /* wrong-way warning: big pulsing red-orange U-turn banner */
+  #turnBanner.uturn{border-color:rgba(255,96,64,.95);background:rgba(38,10,8,.82);box-shadow:0 6px 24px rgba(0,0,0,.5),0 0 26px rgba(255,80,50,.55);animation:uturnPulse .75s ease-in-out infinite}
+  #turnBanner.uturn #turnIcon{color:#ff6a3d;text-shadow:0 0 20px rgba(255,96,60,.95)}
+  #turnBanner.uturn #turnIcon svg{width:.98em;height:.98em}
+  #turnBanner.uturn #turnText{color:#ffd9cb}
+  #turnBanner.uturn #turnBarWrap{background:rgba(255,110,80,.18)}
+  #turnBanner.uturn #turnBar{background:linear-gradient(90deg,#ff5a3a,#ffc23a)}
+  @keyframes uturnPulse{50%{border-color:rgba(255,150,110,.75);box-shadow:0 6px 24px rgba(0,0,0,.5),0 0 8px rgba(255,80,50,.22)}}
   #turnBanner.arrive #turnIcon{animation:pulse .5s infinite}
   #turnBarWrap{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.1)}
   #turnBar{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc23a,#fff2b0);transition:width .25s linear}
@@ -1532,30 +1541,36 @@ function tentCanvas(base, stripe) { // pojangmacha tarp with folds
   });
 }
 
-function boxSideCanvas(back) { // delivery box laminate with seams, reflective tape, logo
+function boxSideCanvas(back) { // delivery box laminate with seams, reflective tape, logo (512px for crisp Korean lettering)
   return canv('delivBox:' + (back ? 'b' : 's'), () => {
     const rng = mulberry32(back ? 211 : 199);
-    const c = C(256, 256), x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#11825a'); g.addColorStop(1, '#0a6243');
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 2400; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.04)'; x.fillRect(rng() * 256, rng() * 256, 2, 2); }
-    x.strokeStyle = 'rgba(5,46,32,0.85)'; x.lineWidth = 3; x.strokeRect(9, 9, 238, 238);
-    x.strokeStyle = 'rgba(206,255,234,0.32)'; x.lineWidth = 1.4; x.setLineDash([6, 5]); x.strokeRect(15, 15, 226, 226); x.setLineDash([]);
-    x.fillStyle = 'rgba(0,0,0,0.24)'; x.fillRect(16, 46, 224, 5);
-    x.fillStyle = '#c8d2d0'; x.fillRect(16, 182, 224, 22);
-    x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(16, 186, 224, 4);
-    for (let k = 0; k < 9; k++) { x.fillStyle = 'rgba(118,138,136,0.55)'; x.beginPath(); x.moveTo(34 + k * 24, 204); x.lineTo(46 + k * 24, 182); x.lineTo(56 + k * 24, 182); x.lineTo(44 + k * 24, 204); x.fill(); }
-    x.fillStyle = 'rgba(255,255,255,0.94)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const c = C(512, 512), x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#128a60'); g.addColorStop(1, '#0a6243');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 4800; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.04)'; x.fillRect(rng() * 512, rng() * 512, 3, 3); }
+    x.strokeStyle = 'rgba(5,46,32,0.85)'; x.lineWidth = 6; x.strokeRect(18, 18, 476, 476);
+    x.strokeStyle = 'rgba(206,255,234,0.32)'; x.lineWidth = 2.6; x.setLineDash([12, 10]); x.strokeRect(30, 30, 452, 452); x.setLineDash([]);
+    // top seam + reflective tape band
+    x.fillStyle = 'rgba(0,0,0,0.24)'; x.fillRect(32, 92, 448, 10);
+    x.fillStyle = '#c8d2d0'; x.fillRect(32, 372, 448, 44);
+    x.fillStyle = 'rgba(255,255,255,0.5)'; x.fillRect(32, 380, 448, 8);
+    for (let k = 0; k < 9; k++) { x.fillStyle = 'rgba(118,138,136,0.55)'; x.beginPath(); x.moveTo(68 + k * 48, 416); x.lineTo(92 + k * 48, 372); x.lineTo(112 + k * 48, 372); x.lineTo(88 + k * 48, 416); x.fill(); }
+    x.fillStyle = 'rgba(255,255,255,0.97)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const FONT = '900 116px "Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     if (back) {
-      x.font = `400 62px ${KFONT}`;
-      x.fillText('빠른', 128, 92); x.fillText('배달', 128, 146);
-      x.fillStyle = '#ffd84a'; x.fillRect(70, 163, 116, 6);
+      x.font = FONT;
+      if ('letterSpacing' in x) x.letterSpacing = '8px';
+      x.fillText('빠른', 256, 178);
+      x.fillText('배달', 256, 292);
+      if ('letterSpacing' in x) x.letterSpacing = '0px';
+      x.fillStyle = '#ffd84a'; x.fillRect(140, 336, 232, 12);
     } else {
-      x.font = `400 30px ${KFONT}`; x.fillText('빠른배달', 128, 116);
+      x.font = '900 88px "Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+      x.fillText('빠른배달', 256, 232);
     }
-    for (const [cx, cy] of [[9, 9], [247, 9], [9, 247], [247, 247]]) {
-      const rg = x.createRadialGradient(cx, cy, 2, cx, cy, 46); rg.addColorStop(0, 'rgba(0,0,0,0.3)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = rg; x.fillRect(cx - 46, cy - 46, 92, 92);
+    for (const [cx, cy] of [[18, 18], [494, 18], [18, 494], [494, 494]]) {
+      const rg = x.createRadialGradient(cx, cy, 4, cx, cy, 92); rg.addColorStop(0, 'rgba(0,0,0,0.3)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = rg; x.fillRect(cx - 92, cy - 92, 184, 184);
     }
     return c;
   });
@@ -1910,8 +1925,16 @@ function makeHipRoof(Lr, Dr, eaveY, roofH, hipInset, steps) {
   g.computeVertexNormals();
   return g;
 }
+/* Merges static geometry per material bucket, and (v4) splits each bucket into a
+   grid of sectors so the camera frustum / shadow box can cull the far half of the
+   bigger city — far fewer triangles per frame for the same visuals. */
 class Merger {
-  constructor() { this.buckets = new Map(); }
+  constructor(bounds, nSec) {
+    this.buckets = new Map();
+    this.b = bounds || { x1: -200, x2: 200, z1: -200, z2: 200 };
+    this.n = nSec || 0;
+    this.sec = this.n ? Math.max(60, (this.b.x2 - this.b.x1) / this.n) : 1;
+  }
   add(key, geo, matrix, uvScale) {
     let g = geo.index ? geo.toNonIndexed() : geo.clone();
     if (uvScale && g.attributes.uv) {
@@ -1919,13 +1942,31 @@ class Merger {
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uvScale[0], uv.getY(i) * uvScale[1]);
     }
     if (matrix) g.applyMatrix4(matrix);
-    let arr = this.buckets.get(key);
-    if (!arr) { arr = []; this.buckets.set(key, arr); }
+    let bkey = key;
+    if (this.n) {
+      g.computeBoundingBox();
+      const bb = g.boundingBox;
+      let sec = 'g';
+      if (bb) {
+        const sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z;
+        if (sx < this.sec * 1.7 && sz < this.sec * 1.7) {
+          const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+          const ix = clamp(Math.floor((cx - this.b.x1) / this.sec), 0, this.n - 1);
+          const iz = clamp(Math.floor((cz - this.b.z1) / this.sec), 0, this.n - 1);
+          sec = ix + iz * this.n;
+        }
+      }
+      bkey = key + '|' + sec;
+    }
+    let arr = this.buckets.get(bkey);
+    if (!arr) { arr = []; this.buckets.set(bkey, arr); }
     arr.push(g);
   }
   build(mats, parent, opt) {
     const o = opt || {};
-    for (const [key, arr] of this.buckets) {
+    for (const [bkey, arr] of this.buckets) {
+      const bar = bkey.indexOf('|');
+      const key = bar < 0 ? bkey : bkey.slice(0, bar);
       let total = 0;
       for (const g of arr) total += g.attributes.position.count;
       const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
@@ -1945,14 +1986,61 @@ class Merger {
       const mat = mats[key];
       if (!mat) { console.warn('missing material', key); continue; }
       const mesh = new T.Mesh(geo, mat);
+      mesh.name = bkey;
       const isLeaf = key === 'leaf' || key === 'leafDark' || key === 'palmLeaf';
       mesh.castShadow = key.indexOf('fac:') === 0 || key === 'roof' || key === 'hanokRoof' || key === 'plaster' || key === 'hanokTrim' || key === 'stoneBase' || isLeaf;
-      mesh.receiveShadow = key.indexOf('fac:') === 0 || key === 'roof' || key === 'ground' || key === 'walk' || key === 'walkTop' || key === 'hanokRoof' || key === 'stoneBase' || key === 'plaster';
+      mesh.receiveShadow = key.indexOf('fac:') === 0 || key === 'roof' || key === 'ground' || key === 'walk' || key === 'walkTop' || key === 'hanokRoof' || key === 'stoneBase' || key === 'plaster' || key === 'hazard' || key === 'metal' || key === 'metalLight';
       if (isLeaf && mat.map) mesh.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: mat.map, alphaTest: mat.alphaTest || 0.42 });
       mesh.matrixAutoUpdate = false;
       parent.add(mesh);
     }
     this.buckets.clear();
+  }
+}
+
+/* hazard-stripe (yellow/black diagonal) canvas for edge barricades */
+function hazardCanvas() {
+  return canv('hazardT', () => {
+    const c = C(256, 64), x = c.getContext('2d');
+    x.fillStyle = '#f2c21a'; x.fillRect(0, 0, 256, 64);
+    x.fillStyle = '#15161a';
+    for (let k = -2; k < 6; k++) {
+      x.beginPath();
+      x.moveTo(k * 56, 64); x.lineTo(k * 56 + 28, 64); x.lineTo(k * 56 + 28 + 52, 0); x.lineTo(k * 56 + 52, 0); x.closePath(); x.fill();
+    }
+    x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(0, 0, 256, 5); x.fillRect(0, 59, 256, 5);
+    x.fillStyle = 'rgba(255,255,255,0.16)'; x.fillRect(0, 6, 256, 3);
+    return c;
+  });
+}
+
+/* traffic-signal head lens texture: 3 lenses, one lit (red → yellow → green) */
+const SIG_HEAD_MAT = {};
+function signalHeadCanvas(state) {
+  return canv('sigHead:' + state, () => {
+    const c = C(160, 56), x = c.getContext('2d');
+    x.fillStyle = '#12161a'; x.fillRect(0, 0, 160, 56);
+    x.strokeStyle = '#05070a'; x.lineWidth = 4; x.strokeRect(2, 2, 156, 52);
+    const cols = { red: ['#ff2a1c', '#3a0e0a'], yellow: ['#ffc21a', '#3a2c08'], green: ['#22ff6a', '#0a3218'] };
+    const states = ['red', 'yellow', 'green'];
+    for (let i = 0; i < 3; i++) {
+      const cx = 28 + i * 52, cy = 28, on = states[i] === state;
+      x.beginPath(); x.arc(cx, cy, 17, 0, Math.PI * 2);
+      x.fillStyle = on ? cols[states[i]][0] : cols[states[i]][1]; x.fill();
+      if (on) { x.shadowColor = cols[states[i]][0]; x.shadowBlur = 16; x.fill(); x.shadowBlur = 0; }
+      x.fillStyle = on ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.08)';
+      x.beginPath(); x.arc(cx - 5, cy - 6, 5, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#05070a'; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, 17, 0, Math.PI * 2); x.stroke();
+    }
+    return c;
+  });
+}
+function initSignalHeadMats() {
+  if (SIG_HEAD_MAT.red) return;
+  for (const st of ['red', 'yellow', 'green']) {
+    const tex = new T.CanvasTexture(signalHeadCanvas(st));
+    tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+    SIG_HEAD_MAT[st] = new T.MeshBasicMaterial({ map: tex, toneMapped: false, transparent: true, alphaTest: 0.02 });
   }
 }
 
@@ -2036,7 +2124,8 @@ function buildWorld(def, todKey) {
   const signMats = [];
   const facMats = [];
   const mats = {};
-  const merger = new Merger();
+  const merger = new Merger(def.bounds, 3);
+  initSignalHeadMats();
   const lampPositions = [];
   const pedestrians = [];
   const ledTextures = [];
@@ -2221,13 +2310,13 @@ function buildWorld(def, todKey) {
         vx: rv.x, vz: rh.z, hwX: rv.w / 2, hwZ: rh.w / 2, vRoad: rv, hRoad: rh,
         sig: { ns: 'green', ew: 'red' }, t: -(interIdx * 2.7) % 26, phase: interIdx * 3.1, heads: [], entered: false
       };
-      // intersection patch
+      // intersection patch (one shared material for every crossing — keeps draw calls low on the bigger maps)
       {
         const g = makePlane(rv.w, rh.w);
         const uv = g.attributes.uv;
         for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rv.w / 16, uv.getY(i) * rh.w / 16);
-        const im = new T.MeshStandardMaterial({ map: texOf('TasphI', () => asphaltCanvas(9, '#2f3339')), roughness: 1.0, metalness: 0.06, envMapIntensity: 1.35, roughnessMap: wetRough(rv.w / 16, rh.w / 16), bumpMap: bumpTex(rv.w / 16, rh.w / 16), bumpScale: 0.07, color: 0xdde1e7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-        const m = new T.Mesh(g, im);
+        if (!mats['asphI']) mkMat('asphI', new T.MeshStandardMaterial({ map: texOf('TasphI', () => asphaltCanvas(9, '#2f3339')), roughness: 1.0, metalness: 0.06, envMapIntensity: 1.35, roughnessMap: wetRough(2, 2), bumpMap: bumpTex(2, 2), bumpScale: 0.07, color: 0xdde1e7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+        const m = new T.Mesh(g, mats['asphI']);
         m.position.set(rv.x, 0.036, rh.z); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
         root.add(m);
       }
@@ -2248,16 +2337,15 @@ function buildWorld(def, todKey) {
       addStopGeo(sl((rh.w - 1.2) / 2 - 0.5, 0.55), rv.x - rv.w / 2 - 5.4, rh.z + rh.w / 4 + 0.3, Math.PI / 2);
       addStopGeo(sl((rh.w - 1.2) / 2 - 0.5, 0.55), rv.x + rv.w / 2 + 5.4, rh.z - rh.w / 4 - 0.3, Math.PI / 2);
 
-      // signal heads (4 approaches)
+      // signal heads (4 approaches): housing + pole merged statically, one textured lens plane per head
+      const headLensGeo = new T.PlaneGeometry(1.25, 0.42);
       const mkHead = (hx, hz, ry, axis, armFromX, armFromZ) => {
-        const g = new T.Group(); g.position.set(hx, 5.9, hz); g.rotation.y = ry;
-        const housing = new T.Mesh(housingGeo, housingMat); housing.castShadow = true; g.add(housing);
-        const lamps = [];
-        for (let i = 0; i < 3; i++) {
-          const lm = new T.Mesh(lampGeo, SIG_OFF[i]); lm.position.set(-0.4 + i * 0.4, 0, 0.17); g.add(lm); lamps.push(lm);
-        }
-        interGroup.add(g);
-        inter.heads.push({ axis, lamps, group: g });
+        merger.add('metal', housingGeo, m4(hx, 5.9, hz, ry));
+        const lens = new T.Mesh(headLensGeo, SIG_HEAD_MAT.green);
+        lens.position.set(hx + Math.sin(ry) * 0.14, 5.9, hz + Math.cos(ry) * 0.14);
+        lens.rotation.y = ry;
+        interGroup.add(lens);
+        inter.heads.push({ axis, mesh: lens });
         // pole + arm merged to metal
         const poleH = 6.6;
         merger.add('metal', new T.CylinderGeometry(0.13, 0.17, poleH, 8), m4(armFromX, poleH / 2, armFromZ, 0));
@@ -2505,8 +2593,10 @@ function buildWorld(def, todKey) {
     const m = blockMargin;
     const ax1 = bx1 + m, ax2 = bx2 - m, az1 = bz1 + m, az2 = bz2 - m;
     if (ax2 - ax1 < 8 || az2 - az1 < 8) continue;
-    const cols = splitRange(ax1, ax2, 15, 27, rng);
-    const rows = splitRange(az1, az2, 15, 29, rng);
+    // bigger outer blocks get bigger tower footprints instead of many tiny ones (keeps triangle count in check)
+    const bigF = clamp(Math.sqrt((ax2 - ax1) * (az2 - az1)) / 72, 1, 2.5);
+    const cols = splitRange(ax1, ax2, 15 * bigF, 27 * bigF, rng);
+    const rows = splitRange(az1, az2, 15 * bigF, 29 * bigF, rng);
     for (let i = 0; i < cols.length - 1; i++) for (let j = 0; j < rows.length - 1; j++) {
       if (rng() < (def.holeProb !== undefined ? def.holeProb : 0.05)) continue;
       const gap = 0.7 + rng() * 1.6;
@@ -2692,6 +2782,75 @@ function buildWorld(def, todKey) {
   if (lmCtx.onTOD) W.onTOD = lmCtx.onTOD;
   W.water = lmCtx.water || null;
 
+  /* ---- city edge (v4): skyline backdrop beyond the boundary + hazard barricade / guardrail line ---- */
+  {
+    const B = def.bounds;
+    const seaSide = def.id === 'gwanganri';
+    mkMat('hazard', new T.MeshStandardMaterial({ map: texOf('Thazard', hazardCanvas, { repeat: false }), roughness: 0.6, metalness: 0.1, emissive: 0x2a1e00, emissiveIntensity: 0.4, side: T.DoubleSide }));
+    const addBarricade = (x, z, ry) => {
+      merger.add('hazard', new T.BoxGeometry(2.6, 0.42, 0.09), m4(x, 0.88, z, ry));
+      merger.add('hazard', new T.BoxGeometry(2.6, 0.28, 0.09), m4(x, 0.36, z, ry));
+      const ox = Math.cos(ry) * 1.05, oz = -Math.sin(ry) * 1.05;
+      merger.add('metal', new T.BoxGeometry(0.09, 1.14, 0.09), m4(x + ox, 0.57, z + oz, ry));
+      merger.add('metal', new T.BoxGeometry(0.09, 1.14, 0.09), m4(x - ox, 0.57, z - oz, ry));
+      merger.add('metal', new T.BoxGeometry(0.16, 0.08, 0.72), m4(x + ox, 0.04, z + oz, ry));
+      merger.add('metal', new T.BoxGeometry(0.16, 0.08, 0.72), m4(x - ox, 0.04, z - oz, ry));
+      merger.add('avlight', new T.SphereGeometry(0.11, 6, 5), m4(x + ox * 0.7, 1.22, z + oz * 0.7));
+      merger.add('avlight', new T.SphereGeometry(0.11, 6, 5), m4(x - ox * 0.7, 1.22, z - oz * 0.7));
+    };
+    const addRail = (x, z, ry) => {
+      merger.add('metalLight', new T.BoxGeometry(2.6, 0.09, 0.06), m4(x, 0.78, z, ry));
+      merger.add('metalLight', new T.BoxGeometry(2.6, 0.07, 0.05), m4(x, 0.48, z, ry));
+      const ox = Math.cos(ry) * 0.85, oz = -Math.sin(ry) * 0.85;
+      merger.add('metal', new T.BoxGeometry(0.09, 0.86, 0.09), m4(x + ox, 0.43, z + oz, ry));
+      merger.add('metal', new T.BoxGeometry(0.09, 0.86, 0.09), m4(x - ox, 0.43, z - oz, ry));
+    };
+    const edgeLine = (ax, az, bx, bz) => {
+      const len = Math.hypot(bx - ax, bz - az);
+      const n = Math.max(1, Math.round(len / 2.7));
+      const alongX = Math.abs(bx - ax) > Math.abs(bz - az);
+      const ry = alongX ? 0 : Math.PI / 2;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n;
+        const x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+        if (i % 3 === 0) addBarricade(x, z, ry); else addRail(x, z, ry);
+      }
+    };
+    edgeLine(B.x1, B.z1, B.x2, B.z1);                       // north edge
+    if (!seaSide) edgeLine(B.x1, B.z2, B.x2, B.z2);         // south edge (sea side has the beach instead)
+    edgeLine(B.x1, B.z1, B.x1, seaSide ? 128 : B.z2);       // west edge
+    edgeLine(B.x2, B.z1, B.x2, seaSide ? 128 : B.z2);       // east edge
+
+    // distant skyline towers outside the boundary: the city visibly continues instead of ending in a bare wall
+    const skyline = (sideAt, dir, from, to, axis) => {
+      for (let row = 0; row < 2; row++) {
+        let t = from;
+        while (t < to - 16) {
+          const w = 16 + rng() * 24, d = 15 + rng() * 22;
+          const h = row === 0 ? 24 + rng() * 58 : 30 + rng() * 52;
+          const gap = 4 + rng() * 10;
+          const c = t + w / 2;
+          const off = 13 + row * 34 + rng() * 7 + d / 2;
+          const p = sideAt + dir * off;
+          const rr = rng();
+          const st = rr < 0.45 ? { kind: 'glass', variant: Math.floor(rng() * 5) } : (rr < 0.75 ? { kind: 'hotel', variant: Math.floor(rng() * 3) } : { kind: 'concrete', variant: Math.floor(rng() * 3) });
+          const f = facadeCanvas(st.kind, st.variant); facMat(st.kind, st.variant);
+          const cx = axis === 'z' ? c : p, cz = axis === 'z' ? p : c;
+          merger.add('fac:' + st.kind + ':' + st.variant, makeWalls(w, h, d, f.tileW, f.tileH), m4(cx, h / 2, cz));
+          merger.add('trim', new T.BoxGeometry(w + 0.5, 0.5, d + 0.5), m4(cx, h + 0.2, cz));
+          merger.add('roof', makeRoofTop(w, d, 8), m4(cx, h + 0.5, cz));
+          if (h > 48 && rng() < 0.6) { merger.add('metal', new T.CylinderGeometry(0.1, 0.16, 9, 6), m4(cx, h + 5, cz)); merger.add('avlight', new T.SphereGeometry(0.3, 6, 5), m4(cx, h + 9.6, cz)); }
+          t += w + gap;
+        }
+      }
+    };
+    skyline(B.z1, -1, B.x1 - 40, B.x2 + 40, 'z');           // north
+    if (!seaSide) skyline(B.z2, 1, B.x1 - 40, B.x2 + 40, 'z'); // south
+    const zEnd = seaSide ? 94 : B.z2 + 40;
+    skyline(B.x1, -1, B.z1 - 40, zEnd, 'x');                // west
+    skyline(B.x2, 1, B.z1 - 40, zEnd, 'x');                 // east
+  }
+
   /* ---- build merged meshes ---- */
   merger.build(mats, root, {});
 
@@ -2723,7 +2882,7 @@ function buildWorld(def, todKey) {
   W.decalMat = decalMat;
 
   /* ---- pedestrians ---- */
-  const pedBlocks = blockList.filter(b => !def.isSeaBlock || !def.isSeaBlock((b[0] + b[2]) / 2, (b[1] + b[3]) / 2));
+  const pedBlocks = blockList.filter(b => (b[2] - b[0] > 14 && b[3] - b[1] > 14) && (!def.isSeaBlock || !def.isSeaBlock((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)));
   const nPed = def.pedCount !== undefined ? def.pedCount : 22;
   let tries = 0;
   while (pedestrians.length < nPed && pedBlocks.length && tries < nPed * 10) {
@@ -2859,17 +3018,20 @@ const MAPS = {
     id: 'gangnam', name: '서울 강남역', hanzi: '江南', emoji: '🏙️', defaultTOD: 'night',
     tagline: '강남대로·테헤란로 · 유리 타워와 LED 전광판의 네온 도심',
     seed: 101, speedLimit: 60,
-    bounds: { x1: -190, x2: 190, z1: -190, z2: 190 },
-    roadsV: [{ x: -105, w: 14, lanes: 2 }, { x: 0, w: 28, lanes: 3, bus: true }, { x: 105, w: 14, lanes: 2 }],
-    roadsH: [{ z: -125, w: 14, lanes: 2 }, { z: -45, w: 26, lanes: 3 }, { z: 45, w: 14, lanes: 2 }, { z: 125, w: 14, lanes: 2 }],
+    // v4: 636×636 m (v3 380×380) — inner grid unchanged, outer ring boulevard (순환대로) encloses the new districts
+    bounds: { x1: -318, x2: 318, z1: -318, z2: 318 },
+    roadsV: [{ x: -300, w: 16, lanes: 3, z1: -300, z2: 300 }, { x: -105, w: 14, lanes: 2, z1: -300, z2: 300 }, { x: 0, w: 28, lanes: 3, bus: true, z1: -300, z2: 300 }, { x: 105, w: 14, lanes: 2, z1: -300, z2: 300 }, { x: 300, w: 16, lanes: 3, z1: -300, z2: 300 }],
+    roadsH: [{ z: -300, w: 16, lanes: 3, x1: -300, x2: 300 }, { z: -125, w: 14, lanes: 2, x1: -300, x2: 300 }, { z: -45, w: 26, lanes: 3, x1: -300, x2: 300 }, { z: 45, w: 14, lanes: 2, x1: -300, x2: 300 }, { z: 125, w: 14, lanes: 2, x1: -300, x2: 300 }, { z: 300, w: 16, lanes: 3, x1: -300, x2: 300 }],
+    trafficCount: 20,
     walkStyle: 'granite', leaf: 0x4e7d33, blockMargin: 3.4, holeProb: 0.03, signProb: 0.55,
     signs: ['강남', 'COFFEE', 'K-POP', '24H', '약국', '카페', 'SEOUL', 'BEAUTY', 'PC방', '치킨', 'PLAZA', 'CLINIC'],
     signColors: [['#22d3ee', '#e6fbff'], ['#ff2d7a', '#ffe3f0'], ['#ffd23a', '#fff6d0'], ['#a78bfa', '#f3efff'], ['#38f2c0', '#e8fff9']],
-    lampStep: 36, treeStep: 24, pedCount: 24,
+    lampStep: 36, treeStep: 24, pedCount: 32,
     pickStyle(rng, x, z, def) {
       const dMain = Math.min(Math.abs(x), Math.abs(z + 45) * 1.2);
+      const core = Math.hypot(x, z + 45) < 185;
       const r = rng();
-      if (dMain < 55) {
+      if (dMain < 60 || core) {
         if (r < 0.72) return { kind: 'glass', variant: Math.floor(rng() * 5), h: 34 + rng() * 62 };
         if (r < 0.9) return { kind: 'hotel', variant: Math.floor(rng() * 3), h: 24 + rng() * 30 };
         return { kind: 'concrete', variant: Math.floor(rng() * 3), h: 16 + rng() * 16 };
@@ -2882,12 +3044,20 @@ const MAPS = {
     anchorsPickup: [
       { x: -15.8, z: -70, name: '강남 불백' }, { x: 15.8, z: -82, name: '테헤란 카페' }, { x: -46, z: -30, name: '역삼 치킨' },
       { x: 44, z: -60, name: '선릉 분식' }, { x: -15.8, z: 28, name: '강남 약국 앞' }, { x: 16, z: 60, name: '테헤란 김밥' },
-      { x: -70, z: -43, name: '역삼 포차' }, { x: 72, z: -47, name: '선릉 호프' }, { x: 15.8, z: -30, name: '강남역 치킨' }
+      { x: -70, z: -43, name: '역삼 포차' }, { x: 72, z: -47, name: '선릉 호프' }, { x: 15.8, z: -30, name: '강남역 치킨' },
+      { x: -118, z: -200, name: '삼성역 카페' }, { x: 118, z: -210, name: '코엑스 분식' }, { x: 118, z: 205, name: '삼성 치킨' },
+      { x: -118, z: 190, name: '역삼 국밥' }, { x: 200, z: 138, name: '대치 떡볶이' }, { x: -205, z: -140, name: '도곡 카페' },
+      { x: 285, z: -85, name: '순환로 약국' }, { x: 285, z: 150, name: '강남 순환 분식' }, { x: -36, z: -286, name: '논현 호프' },
+      { x: 46, z: 288, name: '양재 카페' }, { x: -160, z: 138, name: '포이 치킨' }, { x: 190, z: -290, name: '학동 포차' }
     ],
     anchorsDrop: [
       { x: -19, z: -96, name: '테헤란 타워' }, { x: 21, z: -108, name: '강남 파이낸스' }, { x: -54, z: 20, name: '역삼 래미안' },
       { x: 58, z: -86, name: '선릉 오피스' }, { x: -16, z: 92, name: '강남 더샵' }, { x: 20, z: 100, name: '테헤란 아파트' },
-      { x: -90, z: -30, name: '역삼 센트럴' }, { x: 92, z: -52, name: '선릉 힐스' }, { x: 18, z: 20, name: '강남역 오피스텔' }
+      { x: -90, z: -30, name: '역삼 센트럴' }, { x: 92, z: -52, name: '선릉 힐스' }, { x: 18, z: 20, name: '강남역 오피스텔' },
+      { x: -140, z: -270, name: '논현 타워' }, { x: 140, z: -270, name: '코엑스 오피스' }, { x: 140, z: 270, name: '대치 래미안' },
+      { x: -140, z: 270, name: '도곡 타워' }, { x: -275, z: -160, name: '역삼 힐스' }, { x: 275, z: -160, name: '삼성 센트럴' },
+      { x: 275, z: 90, name: '선릉 파크뷰' }, { x: -275, z: 90, name: '도곡 아파트' }, { x: -56, z: -285, name: '논현 더샵' },
+      { x: 70, z: -285, name: '학동 파크' }, { x: -56, z: 285, name: '양재 오피스' }, { x: 70, z: 285, name: '양재 아파트' }
     ],
     // plaza block SW of the main intersection (station plaza) + two LED towers flanking 강남대로
     specialBlock(b, h) {
@@ -2970,13 +3140,15 @@ const MAPS = {
     id: 'hongdae', name: '서울 홍대', emoji: '🎸', defaultTOD: 'night',
     tagline: '홍대입구역·걷고싶은거리 · 벽돌 상가와 네온 간판의 거리',
     seed: 202, speedLimit: 50,
-    bounds: { x1: -160, x2: 160, z1: -150, z2: 150 },
-    roadsV: [{ x: -72, w: 12, lanes: 2 }, { x: 0, w: 17, lanes: 2 }, { x: 72, w: 12, lanes: 2 }],
-    roadsH: [{ z: -92, w: 12, lanes: 2 }, { z: -18, w: 14, lanes: 2 }, { z: 54, w: 12, lanes: 2 }, { z: 112, w: 12, lanes: 2 }],
+    // v4: 526×506 m (v3 320×300) — ring boulevard at ±245/±235 around the original streets
+    bounds: { x1: -263, x2: 263, z1: -253, z2: 253 },
+    roadsV: [{ x: -245, w: 12, lanes: 2, z1: -235, z2: 235 }, { x: -72, w: 12, lanes: 2, z1: -235, z2: 235 }, { x: 0, w: 17, lanes: 2, z1: -235, z2: 235 }, { x: 72, w: 12, lanes: 2, z1: -235, z2: 235 }, { x: 245, w: 12, lanes: 2, z1: -235, z2: 235 }],
+    roadsH: [{ z: -235, w: 12, lanes: 2, x1: -245, x2: 245 }, { z: -92, w: 12, lanes: 2, x1: -245, x2: 245 }, { z: -18, w: 14, lanes: 2, x1: -245, x2: 245 }, { z: 54, w: 12, lanes: 2, x1: -245, x2: 245 }, { z: 112, w: 12, lanes: 2, x1: -245, x2: 245 }, { z: 235, w: 12, lanes: 2, x1: -245, x2: 245 }],
+    trafficCount: 20,
     walkStyle: 'brickpave', leaf: 0x3d7a3a, blockMargin: 3.0, holeProb: 0.04, signProb: 0.85, verticalSigns: true,
     signs: ['홍대 클럽', '노래방', '카페', '치킨 호프', '포차', 'LIVE', '홍대입구', '커피', '소품샵', '네일', '스트리트', 'PUB', 'DANCE', '홍대'],
     signColors: [['#ff2d7a', '#ffe3f0'], ['#22d3ee', '#e6fbff'], ['#ffd23a', '#fff6d0'], ['#7cff5a', '#e9ffe2'], ['#ff5a2a', '#ffe2d2'], ['#c084fc', '#f5ecff']],
-    lampStep: 30, treeStep: 30, pedCount: 30,
+    lampStep: 32, treeStep: 34, pedCount: 36,
     pedColors: [0xd94a6a, 0x2a6ad9, 0xe0a02a, 0x2f8a6a, 0x8a3ad9, 0x333340],
     pickStyle(rng, x, z, def) {
       const r = rng();
@@ -2987,11 +3159,19 @@ const MAPS = {
     },
     anchorsPickup: [
       { x: -10.5, z: -34, name: '홍대 떡볶이' }, { x: 10.5, z: -6, name: '상상마당 카페' }, { x: -30, z: 46, name: '걷고싶은거리 분식' },
-      { x: 22, z: 60, name: '홍대 치킨' }, { x: -12, z: -104, name: '합정 호프' }, { x: 12, z: 100, name: '상수 커피' }, { x: -58, z: -20, name: '서교 포차' }
+      { x: 22, z: 60, name: '홍대 치킨' }, { x: -12, z: -104, name: '합정 호프' }, { x: 12, z: 100, name: '상수 커피' }, { x: -58, z: -20, name: '서교 포차' },
+      { x: 80, z: -160, name: '연남 분식' }, { x: -80, z: -180, name: '망원 떡볶이' }, { x: 82, z: 160, name: '합정 치킨' },
+      { x: -80, z: 180, name: '상수 카페' }, { x: -180, z: -96, name: '연희 포차' }, { x: 180, z: -100, name: '연남 호프' },
+      { x: 180, z: 50, name: '합정 커피' }, { x: -180, z: 60, name: '서교 소품샵' }, { x: -240, z: 160, name: '망원 라멘' },
+      { x: 240, z: 160, name: '합정 타코' }, { x: 36, z: -238, name: '연신내 국밥' }, { x: 36, z: 238, name: '상수 분식' }
     ],
     anchorsDrop: [
       { x: -26, z: 26, name: '홍대 어반하우스' }, { x: 26, z: -60, name: '연남 빌라' }, { x: -14, z: 130, name: '상수 아파트' },
-      { x: 30, z: 20, name: '서교 오피스텔' }, { x: -50, z: -70, name: '망원 주택' }, { x: 14, z: -70, name: '홍대 스튜디오' }, { x: 44, z: 74, name: '합정 리버뷰' }
+      { x: 30, z: 20, name: '서교 오피스텔' }, { x: -50, z: -70, name: '망원 주택' }, { x: 14, z: -70, name: '홍대 스튜디오' }, { x: 44, z: 74, name: '합정 리버뷰' },
+      { x: 110, z: -150, name: '연남 빌라' }, { x: -120, z: -170, name: '망원 주택가' }, { x: 120, z: 170, name: '합정 오피스' },
+      { x: -120, z: 170, name: '상수 아파트' }, { x: -170, z: -140, name: '연희 빌라' }, { x: 170, z: -140, name: '연남 오피스텔' },
+      { x: 170, z: 90, name: '합정 리버뷰' }, { x: -170, z: 90, name: '서교 빌라' }, { x: 0, z: -225, name: '망원 센트럴' },
+      { x: 0, z: 225, name: '상수 리버뷰' }, { x: -225, z: -30, name: '연희 주택' }, { x: 225, z: 120, name: '합정 자이' }
     ],
     specialBlock(b, h) {
       // 상상마당 block (x -66..-8.5, z -86..-25)
@@ -3051,13 +3231,15 @@ const MAPS = {
     id: 'jongno', name: '서울 종로3가', emoji: '🏮', defaultTOD: 'dusk',
     tagline: '종로 대로·익선동 한옥골목 · 포장마차와 귀금속 상가의 정취',
     seed: 303, speedLimit: 50,
-    bounds: { x1: -170, x2: 170, z1: -160, z2: 160 },
-    roadsV: [{ x: -84, w: 11, lanes: 2 }, { x: 0, w: 22, lanes: 3 }, { x: 84, w: 11, lanes: 2 }],
-    roadsH: [{ z: -104, w: 11, lanes: 2 }, { z: 0, w: 13, lanes: 2 }, { z: 104, w: 11, lanes: 2 }],
+    // v4: 560×540 m (v3 340×320) — ring road at ±265/±255 around the original 종로 grid
+    bounds: { x1: -280, x2: 280, z1: -270, z2: 270 },
+    roadsV: [{ x: -265, w: 12, lanes: 2, z1: -255, z2: 255 }, { x: -84, w: 11, lanes: 2, z1: -255, z2: 255 }, { x: 0, w: 22, lanes: 3, z1: -255, z2: 255 }, { x: 84, w: 11, lanes: 2, z1: -255, z2: 255 }, { x: 265, w: 12, lanes: 2, z1: -255, z2: 255 }],
+    roadsH: [{ z: -255, w: 12, lanes: 2, x1: -265, x2: 265 }, { z: -104, w: 11, lanes: 2, x1: -265, x2: 265 }, { z: 0, w: 13, lanes: 2, x1: -265, x2: 265 }, { z: 104, w: 11, lanes: 2, x1: -265, x2: 265 }, { z: 255, w: 12, lanes: 2, x1: -265, x2: 265 }],
+    trafficCount: 18,
     walkStyle: 'cobble', leaf: 0x487a3a, blockMargin: 2.8, holeProb: 0.03, signProb: 0.8, verticalSigns: true,
     signs: ['귀금속', '금은방', '종로3가', '포장마차', '익선동', '시계', '한복', '국수', '생맥주', '전통찻집', '인사동', '종로'],
     signColors: [['#ffb62a', '#fff4d8'], ['#ff4a2a', '#ffe4d8'], ['#ffd23a', '#fffbe0'], ['#22d3ee', '#e6fbff'], ['#ff7a2a', '#ffeee0'], ['#ff2d7a', '#ffe3f0']],
-    lampStep: 28, treeStep: 32, pedCount: 26,
+    lampStep: 30, treeStep: 34, pedCount: 32,
     pedColors: [0x3a3a44, 0x5a4a3a, 0x7a2e3a, 0x2f3b52, 0x8a6a3a, 0x4a3a5a],
     pickStyle(rng, x, z, def) {
       const r = rng();
@@ -3084,11 +3266,19 @@ const MAPS = {
     },
     anchorsPickup: [
       { x: -13, z: 16, name: '종로 포차' }, { x: 13, z: -14, name: '익선동 국수' }, { x: -30, z: 108, name: '종로 귀금속' },
-      { x: 13, z: -108, name: '종로3가 분식' }, { x: -13, z: -60, name: '낙원 떡볶이' }, { x: -46, z: -2, name: '종로 생맥주' }, { x: 13, z: 62, name: '익선동 찻집' }
+      { x: 13, z: -108, name: '종로3가 분식' }, { x: -13, z: -60, name: '낙원 떡볶이' }, { x: -46, z: -2, name: '종로 생맥주' }, { x: 13, z: 62, name: '익선동 찻집' },
+      { x: 94, z: -160, name: '종로5가 국수' }, { x: -94, z: -170, name: '광장시장 빈대떡' }, { x: 94, z: 170, name: '동대문 분식' },
+      { x: -94, z: 170, name: '종묘 국밥' }, { x: -170, z: -112, name: '종로 귀금속' }, { x: 170, z: -112, name: '동대문 떡볶이' },
+      { x: 170, z: 10, name: '광장시장 육회' }, { x: -170, z: 10, name: '세운상가 카페' }, { x: -260, z: -150, name: '종로 순환 국수' },
+      { x: 260, z: 150, name: '동대문 순환 호프' }, { x: 36, z: -260, name: '혜화 카페' }, { x: -36, z: 260, name: '충무로 분식' }
     ],
     anchorsDrop: [
       { x: -20, z: 60, name: '익선동 한옥' }, { x: 24, z: -40, name: '종로 오피스' }, { x: -28, z: -120, name: '종로 귀금속 상가' },
-      { x: 26, z: 30, name: '익선동 게스트하우스' }, { x: -56, z: -60, name: '낙원 상가' }, { x: 16, z: -80, name: '종로3가 역' }, { x: -30, z: 130, name: '종묘 앞' }
+      { x: 26, z: 30, name: '익선동 게스트하우스' }, { x: -56, z: -60, name: '낙원 상가' }, { x: 16, z: -80, name: '종로3가 역' }, { x: -30, z: 130, name: '종묘 앞' },
+      { x: 120, z: -160, name: '종로5가 오피스' }, { x: -120, z: -180, name: '광장시장 상가' }, { x: 120, z: 180, name: '동대문 타워' },
+      { x: -120, z: 180, name: '종묘 옆 한옥' }, { x: -190, z: -130, name: '세운 오피스' }, { x: 190, z: -130, name: '동대문 패션타운' },
+      { x: 190, z: 30, name: '광장시장 아파트' }, { x: -190, z: 30, name: '인사동 게스트하우스' }, { x: 0, z: -230, name: '혜화 아파트' },
+      { x: 0, z: 230, name: '충무로 오피스' }, { x: -240, z: 140, name: '종로 서측 빌라' }, { x: 240, z: -160, name: '동대문 센트럴' }
     ],
     landmarks(ctx) {
       const { root, addNeonSign, rng, preset, merger } = ctx;
@@ -3186,13 +3376,15 @@ const MAPS = {
     id: 'gwanganri', name: '부산 광안리', emoji: '🌉', defaultTOD: 'dusk',
     tagline: '광안해변로·광안리 해변 · 광안대교 야경과 바다가 있는 해안 도로',
     seed: 404, speedLimit: 60,
-    bounds: { x1: -160, x2: 160, z1: -160, z2: 134 },
-    roadsV: [{ x: -98, w: 13, lanes: 2, z1: -160, z2: 99 }, { x: 0, w: 18, lanes: 2, z1: -160, z2: 99 }, { x: 98, w: 13, lanes: 2, z1: -160, z2: 99 }],
-    roadsH: [{ z: -110, w: 13, lanes: 2 }, { z: -30, w: 14, lanes: 2 }, { z: 40, w: 12, lanes: 2 }, { z: 88, w: 22, lanes: 3, bus: false }],
+    // v4: 568×520 m (v3 320×294) — 광안해변로(z 88)는 그대로 두고 북쪽·동서쪽으로 도시를 넓힘, 남쪽은 바다
+    bounds: { x1: -284, x2: 284, z1: -386, z2: 134 },
+    roadsV: [{ x: -270, w: 13, lanes: 2, z1: -370, z2: 88 }, { x: -98, w: 13, lanes: 2, z1: -370, z2: 88 }, { x: 0, w: 18, lanes: 2, z1: -370, z2: 88 }, { x: 98, w: 13, lanes: 2, z1: -370, z2: 88 }, { x: 270, w: 13, lanes: 2, z1: -370, z2: 88 }],
+    roadsH: [{ z: -370, w: 13, lanes: 2, x1: -270, x2: 270 }, { z: -220, w: 13, lanes: 2, x1: -270, x2: 270 }, { z: -110, w: 13, lanes: 2, x1: -270, x2: 270 }, { z: -30, w: 14, lanes: 2, x1: -270, x2: 270 }, { z: 40, w: 12, lanes: 2, x1: -270, x2: 270 }, { z: 88, w: 22, lanes: 3, bus: false, x1: -270, x2: 270 }],
+    trafficCount: 20,
     walkStyle: 'beachpave', leaf: 0x3d8a3a, blockMargin: 3.0, holeProb: 0.04, signProb: 0.75, verticalSigns: true,
     signs: ['광안리', '카페', '횟집', '호텔', '생맥주', '서핑', '조개구이', '오션뷰', 'PUB', '해변', '커피', '민락회타운'],
     signColors: [['#22d3ee', '#e6fbff'], ['#ff2d7a', '#ffe3f0'], ['#ffd23a', '#fff6d0'], ['#5ad1ff', '#eefaff'], ['#ff8a2a', '#fff0e0']],
-    lampStep: 32, treeStep: 40, trees: false, pedCount: 30,
+    lampStep: 34, treeStep: 40, trees: false, pedCount: 36,
     pedColors: [0xff8a5a, 0x2ab8d9, 0xffd23a, 0x3a8a6a, 0xd94a6a, 0xf0f0e8],
     isSeaBlock(cx, cz) { return cz > 76; },
     pickStyle(rng, x, z, def) {
@@ -3211,27 +3403,35 @@ const MAPS = {
     anchorsPickup: [
       { x: -11, z: 34, name: '광안리 횟집' }, { x: 11, z: 46, name: '해변 카페' }, { x: -11, z: -34, name: '광안 조개구이' },
       { x: 11, z: -24, name: '수변 치킨' }, { x: -11, z: 78.6, name: '광안 펍' }, { x: 11, z: 78.6, name: '광안 커피' },
-      { x: -60, z: 78.6, name: '민락 생맥주' }, { x: 60, z: 78.6, name: '광안 서핑샵' }
+      { x: -60, z: 78.6, name: '민락 생맥주' }, { x: 60, z: 78.6, name: '광안 서핑샵' },
+      { x: -108, z: -60, name: '수영 조개구이' }, { x: 108, z: -70, name: '광안 횟집' }, { x: -108, z: -170, name: '수영 국밥' },
+      { x: 108, z: -180, name: '광안 치킨' }, { x: -108, z: -280, name: '수영 카페' }, { x: 108, z: -290, name: '재송 분식' },
+      { x: -180, z: 78.6, name: '민락 회타운' }, { x: 180, z: 78.6, name: '광안 바다 카페' }, { x: 265, z: 20, name: '광안 순환 카페' },
+      { x: -265, z: -100, name: '수영 순환 호프' }, { x: -36, z: -360, name: '재송 떡볶이' }, { x: 36, z: -360, name: '수영 카페' }
     ],
     anchorsDrop: [
       { x: -24, z: 103, name: '광안리 해변 카페' }, { x: 30, z: 70, name: '오션뷰 호텔' }, { x: -11, z: -72, name: '광안 아파트' },
-      { x: 26, z: 20, name: '수영 오피스' }, { x: 48, z: 102, name: '광안 비치하우스' }, { x: -50, z: 30, name: '광안 마린타워' }, { x: 11, z: -130, name: '광안 스카이뷰' }
+      { x: 26, z: 20, name: '수영 오피스' }, { x: 48, z: 102, name: '광안 비치하우스' }, { x: -50, z: 30, name: '광안 마린타워' }, { x: 11, z: -130, name: '광안 스카이뷰' },
+      { x: -120, z: -60, name: '수영 아파트' }, { x: 120, z: -60, name: '광안 오션뷰' }, { x: -120, z: -170, name: '수영 센트럴' },
+      { x: 120, z: -170, name: '광안 스카이뷰' }, { x: -140, z: -280, name: '재송 자이' }, { x: 140, z: -280, name: '수영 래미안' },
+      { x: -240, z: 78.6, name: '민락 타워' }, { x: 240, z: 78.6, name: '광안 비치타워' }, { x: 240, z: -110, name: '수영 힐스테이트' },
+      { x: -240, z: -110, name: '광안 파크뷰' }, { x: -36, z: -350, name: '재송 오피스' }, { x: 36, z: -350, name: '수영 센트럴' }
     ],
     landmarks(ctx) {
       const { root, addNeonSign, rng, preset, merger, addPalm, mats, texOf, colliders } = ctx;
       /* --- beach sand --- */
       const sandMat = new T.MeshStandardMaterial({ map: texOf('Tsand', sandCanvas), roughness: 0.95 });
-      const sandGeo = new T.PlaneGeometry(760, 33);
+      const sandGeo = new T.PlaneGeometry(1100, 33);
       sandGeo.rotateX(-Math.PI / 2);
-      const suv = sandGeo.attributes.uv; for (let i = 0; i < suv.count; i++) suv.setXY(i, suv.getX(i) * 76, suv.getY(i) * 3.6);
+      const suv = sandGeo.attributes.uv; for (let i = 0; i < suv.count; i++) suv.setXY(i, suv.getX(i) * 110, suv.getY(i) * 3.6);
       const sand = new T.Mesh(sandGeo, sandMat); sand.position.set(0, 0.05, 119.5); sand.receiveShadow = true; sand.matrixAutoUpdate = false; sand.updateMatrix(); root.add(sand);
-      const sandEdge = new T.Mesh(new T.PlaneGeometry(760, 8), sandMat); sandEdge.rotation.x = -Math.PI / 2; sandEdge.position.set(0, 0.07, 103); root.add(sandEdge);
+      const sandEdge = new T.Mesh(new T.PlaneGeometry(1100, 8), sandMat); sandEdge.rotation.x = -Math.PI / 2; sandEdge.position.set(0, 0.07, 103); root.add(sandEdge);
       // promenade strip along beach road south side
       const promMat = new T.MeshStandardMaterial({ map: texOf('Twalk:beachpave', () => sidewalkCanvas('beachpave')), roughness: 0.9 });
-      const ptex = promMat.map.clone(); ptex.needsUpdate = true; ptex.repeat.set(160, 1); promMat.map = ptex;
-      const prom = new T.Mesh(new T.PlaneGeometry(700, 4.2), promMat); prom.rotation.x = -Math.PI / 2; prom.position.set(0, 0.14, 101.2); prom.receiveShadow = true; root.add(prom);
+      const ptex = promMat.map.clone(); ptex.needsUpdate = true; ptex.repeat.set(230, 1); promMat.map = ptex;
+      const prom = new T.Mesh(new T.PlaneGeometry(1020, 4.2), promMat); prom.rotation.x = -Math.PI / 2; prom.position.set(0, 0.14, 101.2); prom.receiveShadow = true; root.add(prom);
       // sea wall low barrier
-      merger.add('walkSide', new T.BoxGeometry(700, 0.55, 0.5), m4(0, 0.28, 103.6));
+      merger.add('walkSide', new T.BoxGeometry(1020, 0.55, 0.5), m4(0, 0.28, 103.6));
 
       /* --- water shader --- */
       const uni = {
@@ -3347,14 +3547,14 @@ const MAPS = {
       }
 
       /* --- palms & beach props --- */
-      for (let x = -150; x <= 150; x += 12.5) { if (Math.abs(x % 25) < 3 && rng() < 0.35) continue; addPalm(x + (rng() - .5) * 3, 106 + rng() * 2.5, rng); }
-      for (let x = -140; x <= 140; x += 17) { addPalm(x + (rng() - .5) * 4, 122 + rng() * 3, rng); }
+      for (let x = -272; x <= 272; x += 12.5) { if (Math.abs(x % 25) < 3 && rng() < 0.35) continue; addPalm(x + (rng() - .5) * 3, 106 + rng() * 2.5, rng); }
+      for (let x = -262; x <= 262; x += 18) { addPalm(x + (rng() - .5) * 4, 122 + rng() * 3, rng); }
       // street palms along beach road north side
-      for (let x = -146; x <= 146; x += 21) addPalm(x + (rng() - .5) * 3, 75.2, rng);
+      for (let x = -262; x <= 262; x += 22) addPalm(x + (rng() - .5) * 3, 75.2, rng);
       // beach parasols
       const paraCols = [0xff5a5a, 0xffd23a, 0x2ab8d9, 0xff8a2a, 0x5ad17a, 0xff4fa0];
-      for (let i = 0; i < 14; i++) {
-        const px = -135 + i * 21 + (rng() - .5) * 6, pz = 112 + (rng() - .5) * 8;
+      for (let i = 0; i < 22; i++) {
+        const px = -250 + i * 23.5 + (rng() - .5) * 6, pz = 112 + (rng() - .5) * 8;
         const cm = new T.MeshStandardMaterial({ color: paraCols[i % paraCols.length], roughness: 0.8, side: T.DoubleSide });
         const cone = new T.Mesh(new T.ConeGeometry(1.9, 0.9, 10, 1, true), cm); cone.position.set(px, 2.45, pz); root.add(cone);
         const pole = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.4, 5), mats['metalLight']); pole.position.set(px, 1.2, pz); root.add(pole);
@@ -4481,11 +4681,13 @@ function spawnPeds() {
     G.peds.push({ data: d, ...pm, phase: rng() * 6, dir: d.dir });
   }
   // crosswalk pedestrians: walk across the road on zebra crossings and back
-  const ints = G.world.intersections.filter(it => !(G.def.id === 'gwanganri' && it.vz > 70));
+  const allInts = G.world.intersections.filter(it => !(G.def.id === 'gwanganri' && it.vz > 76));
+  const ints = [];
+  { const stride = Math.max(1, Math.floor(allInts.length / 12)); for (let i = 0; i < allInts.length && ints.length < 12; i += stride) ints.push(allInts[i]); }
   let cwN = 0;
-  for (let i = 0; i < ints.length && cwN < 10; i++) {
+  for (let i = 0; i < ints.length && cwN < 15; i++) {
     const it = ints[i];
-    const nCross = (i < 3) ? 2 : 1;
+    const nCross = (cwN < 4) ? 2 : 1;
     for (let k = 0; k < nCross; k++) {
       const north = (i + k) % 2 === 0;
       let data;
@@ -4505,8 +4707,8 @@ function spawnPeds() {
   }
   // gwanganri: extra strollers on the beach promenade
   if (G.def.id === 'gwanganri') {
-    for (let i = 0; i < 16; i++) {
-      const data = { rect: { x1: -140, z1: 100.2, x2: 140, z2: 102.4 }, per: 2 * (280 + 2.2), speed: 1.1 + rng() * 0.6, dir: rng() < 0.5 ? 1 : -1, color: pickOne([0xff8a5a, 0x2ab8d9, 0xffd23a, 0xd94a6a, 0xf0f0e8]), t: rng() * 560, pause: 0, x: 0, z: 0, yaw: 0 };
+    for (let i = 0; i < 22; i++) {
+      const data = { rect: { x1: -266, z1: 100.2, x2: 266, z2: 102.4 }, per: 2 * (532 + 2.2), speed: 1.1 + rng() * 0.6, dir: rng() < 0.5 ? 1 : -1, color: pickOne([0xff8a5a, 0x2ab8d9, 0xffd23a, 0xd94a6a, 0xf0f0e8]), t: rng() * 1060, pause: 0, x: 0, z: 0, yaw: 0 };
       const q = pedPosOnRect(data); data.x = q.x; data.z = q.z; data.yaw = q.yaw;
       const pm = createPed(data.color); G.dynGroup.add(pm.group);
       pm.group.position.set(data.x, 0.16, data.z);
@@ -4556,8 +4758,8 @@ function updateSignals(dt) {
     it.sig.ns = ns; it.sig.ew = ew;
     for (const h of it.heads) {
       const st = h.axis === 'ns' ? ns : ew;
-      const onIdx = st === 'red' ? 0 : (st === 'yellow' ? 1 : 2);
-      for (let i = 0; i < 3; i++) { const want = i === onIdx ? SIG_ON[i] : SIG_OFF[i]; if (h.lamps[i].material !== want) h.lamps[i].material = want; }
+      const want = SIG_HEAD_MAT[st];
+      if (h.mesh && h.mesh.material !== want) h.mesh.material = want;
     }
   }
 }
@@ -4662,7 +4864,7 @@ function computeRoute() {
   const pos = gn.map(n => ({ x: n.x, z: n.z })); pos.push({ x: S.x, z: S.z }); pos.push({ x: Tt.x, z: Tt.z });
   const adj = gn.map(n => n.adj.map(e => ({ to: e.to, d: e.d })));
   adj.push([]); adj.push([]);
-  const link = (a, b) => { const d = Math.hypot(pos[a].x - pos[b].x, pos[a].z - pos[b].z); if (d < 1e-6) return; adj[a].push({ to: b, d }); adj[b].push({ to: a, d }); };
+  const link = (a, b) => { const raw = Math.hypot(pos[a].x - pos[b].x, pos[a].z - pos[b].z); const d = Math.max(raw, 0.01); adj[a].push({ to: b, d }); adj[b].push({ to: a, d }); };
   const onRoad = (n, r) => r.axis === 'v' ? (Math.abs(n.x - r.c) < 0.6 && n.z >= r.a - 0.6 && n.z <= r.b + 0.6) : (Math.abs(n.z - r.c) < 0.6 && n.x >= r.a - 0.6 && n.x <= r.b + 0.6);
   for (let i = 0; i < N; i++) {
     if (onRoad(gn[i], S.road)) link(SI, i);
@@ -4722,52 +4924,72 @@ function projectOnRoute(x, z) {
   }
   return { dist: bd, s: bs, seg: bi };
 }
+/* Heading-aware turn-by-turn (v4).
+   Coordinate contract (must stay identical to the minimap + camera):
+     forward = (sin yaw, cos yaw)  → yaw 0 faces +Z (south on the minimap, north = -Z is up)
+     yaw grows when steering LEFT  → rel = wrap(routeHeading - playerYaw) > 0 means the route
+     lies to the rider's LEFT, rel < 0 means RIGHT.
+     |rel| ≤ 35° = straight · 35..135° = turn left/right now · > 135° = U-turn. */
+const NAV_STRAIGHT = 35 * Math.PI / 180, NAV_UTURN = 135 * Math.PI / 180;
 function routeNav() {
   const pts = ROUTE.pts;
   if (!ROUTE.active || !pts || pts.length < 2) return null;
-  const proj = projectOnRoute(G.P.x, G.P.z);
+  const P = G.P;
+  const proj = projectOnRoute(P.x, P.z);
   const sP = proj ? proj.s : 0;
   const remain = Math.max(0, ROUTE.total - sP);
-  const segs = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const dx = pts[i + 1].x - pts[i].x, dz = pts[i + 1].z - pts[i].z;
-    const len = Math.hypot(dx, dz);
-    if (len < 0.4) continue;
-    segs.push({ i, h: Math.atan2(dx, dz), len, start: ROUTE.cum[i], end: ROUTE.cum[i + 1] });
-  }
-  // maneuvers only at road-graph intersections (pts[2 .. len-3]); the first hop off the player and the last hop to the door are not turns
+  // direction the route wants the rider to travel at their current position
+  let seg = 0;
+  for (let i = 0; i < pts.length - 1; i++) { seg = i; if (ROUTE.cum[i + 1] > sP + 0.05) break; }
+  if (seg === 0 && pts.length > 2 && (ROUTE.cum[1] || 0) < 9) seg = 1; // skip the short hop from the sidewalk onto the road
+  const hRoute = Math.atan2(pts[seg + 1].x - pts[seg].x, pts[seg + 1].z - pts[seg].z);
+  const rel = wrapAngle(hRoute - P.yaw);
+  const arel = Math.abs(rel);
+  const relDeg = Math.round(rel * 180 / Math.PI);
+  // upcoming maneuver along the route (expressed in the route's own heading).
+  // Every interior vertex that sits on a road-graph node counts (the player's own projection
+  // onto the road and the short door-hop are not intersections and are skipped).
+  const gn = G.graph ? G.graph.nodes : [];
+  const onNode = (i) => {
+    const p = pts[i]; let best = 1e9;
+    for (let k = 0; k < gn.length; k++) { const d = Math.abs(gn[k].x - p.x) + Math.abs(gn[k].z - p.z); if (d < best) best = d; }
+    return best < 1.2;
+  };
   let nextTurn = null;
-  for (let i = 2; i <= pts.length - 3; i++) {
+  for (let i = 1; i <= pts.length - 2; i++) {
     const sV = ROUTE.cum[i];
     if (sV < sP - 0.5) continue;
+    const isMergeHop = (i === 1 && !onNode(1));
+    if (isMergeHop) continue;
+    const outLen = ROUTE.cum[i + 1] - sV;
+    const isDoorHop = (i === pts.length - 2 && !onNode(i));
+    if (isDoorHop && outLen <= 6) continue;
     const h1 = Math.atan2(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
     const h2 = Math.atan2(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
     const turn = wrapAngle(h2 - h1);
-    if (Math.abs(turn) > 0.42) { nextTurn = { s: sV, turn }; break; }
+    if (Math.abs(turn) > (isDoorHop ? 0.5 : 0.42)) { nextTurn = { s: sV, turn }; break; }
   }
-  // final hop off the road to the shop door / building entrance (only if it is a real turn and longer than 6 m)
-  if (!nextTurn && pts.length >= 4) {
-    const i = pts.length - 2;
-    const sV = ROUTE.cum[i];
-    const lastLen = ROUTE.total - sV;
-    if (sV >= sP - 0.5 && lastLen > 6) {
-      const h1 = Math.atan2(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
-      const h2 = Math.atan2(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
-      const turn = wrapAngle(h2 - h1);
-      if (Math.abs(turn) > 0.5) nextTurn = { s: sV, turn };
-    }
-  }
-  // upcoming route vertex (intersection) for the straight-ahead readout
+  // next route vertex ahead (straight-ahead readout), never farther than what is left on the route
   let nodeD = remain;
   for (let i = 2; i <= pts.length - 2; i++) { const dd = ROUTE.cum[i] - sP; if (dd > 10) { nodeD = dd; break; } }
-  let icon = '↑', label = '직진', dist = Math.max(0, nodeD);
-  if (remain < 11) { icon = '●'; label = '도착'; dist = remain; }
-  else if (nextTurn && (nextTurn.s - sP) < 150) {
-    dist = Math.max(0, nextTurn.s - sP);
-    if (nextTurn.turn > 0) { icon = '↰'; label = dist < 9 ? '지금 좌회전' : '좌회전'; }
-    else { icon = '↱'; label = dist < 9 ? '지금 우회전' : '우회전'; }
+  nodeD = Math.min(nodeD, remain);
+
+  let icon = '↑', label = '직진', dist = remain, uturn = false, mode = 'straight';
+  if (remain < 11) {
+    icon = '●'; label = '도착'; dist = remain; mode = 'arrive';
+  } else if (arel > NAV_UTURN) {
+    icon = '↺'; label = '유턴하세요'; dist = remain; uturn = true; mode = 'uturn';
+  } else if (arel > NAV_STRAIGHT) {
+    const left = rel > 0;
+    icon = left ? '↰' : '↱'; label = left ? '지금 좌회전' : '지금 우회전'; dist = 0; mode = left ? 'left-now' : 'right-now';
+  } else if (nextTurn && (nextTurn.s - sP) < 150) {
+    dist = Math.min(Math.max(0, nextTurn.s - sP), remain);
+    if (nextTurn.turn > 0) { icon = '↰'; label = dist < 9 ? '지금 좌회전' : '좌회전'; mode = 'left'; }
+    else { icon = '↱'; label = dist < 9 ? '지금 우회전' : '우회전'; mode = 'right'; }
+  } else {
+    dist = nodeD; mode = 'straight';
   }
-  return { icon, label, dist: Math.round(dist), remain: Math.round(remain), turn: nextTurn ? nextTurn.turn : 0, kind: ROUTE.kind };
+  return { icon, label, dist: Math.round(dist), remain: Math.round(remain), turn: nextTurn ? nextTurn.turn : 0, kind: ROUTE.kind, rel: relDeg, uturn, mode };
 }
 function updateRoute(dt) {
   if (!ROUTE.mesh) return;
@@ -4780,11 +5002,14 @@ function updateRoute(dt) {
   if (!ROUTE.target) return;
   ROUTE.checkT -= dt;
   if (ROUTE.checkT <= 0) {
-    ROUTE.checkT = 0.3;
+    ROUTE.checkT = 0.2;
     const proj = projectOnRoute(G.P.x, G.P.z);
     const road = roadAt(G.P.x, G.P.z);
     const allow = road ? road.r.w * 0.5 + 4.5 : 8;
-    if (!proj || proj.dist > allow) computeRoute();
+    const first = ROUTE.pts[0];
+    const startD = first ? Math.hypot(first.x - G.P.x, first.z - G.P.z) : 1e9;
+    // re-plan as soon as the rider leaves the route, rides the wrong way, or moves away from its start
+    if (!proj || proj.dist > allow || startD > 4.0) computeRoute();
   }
 }
 function routeInfo() {
@@ -4809,8 +5034,10 @@ const SPAWNS = {
   gwanganri: { x: -6.75, z: -140, yaw: 0 }
 };
 function computePlayBounds(def) {
-  if (def.id === 'gwanganri') return { x1: -150, x2: 150, z1: -156, z2: 129 };
-  return { x1: def.bounds.x1 + 3, x2: def.bounds.x2 - 3, z1: def.bounds.z1 + 3, z2: def.bounds.z2 - 3 };
+  const B = def.bounds;
+  // v4: the play boundary IS the barricade / guardrail line on the map edge (no invisible wall 3 m short of it)
+  if (def.id === 'gwanganri') return { x1: B.x1, x2: B.x2, z1: B.z1, z2: B.z2 - 3 };
+  return { x1: B.x1, x2: B.x2, z1: B.z1, z2: B.z2 };
 }
 function resetPlayer(x, z, yaw) {
   const P = G.P;
@@ -5213,15 +5440,15 @@ function resumeFromReset() {
 function startOrder() {
   const anchorsP = (G.world && G.world.anchorsPickup) || G.def.anchorsPickup, anchorsD = (G.world && G.world.anchorsDrop) || G.def.anchorsDrop, P = G.P;
   let pk = anchorsP[0], bestScore = -1;
-  for (let k = 0; k < 14; k++) {
+  for (let k = 0; k < 18; k++) {
     const a = pickOne(anchorsP); const d = Math.hypot(a.x - P.x, a.z - P.z);
-    const score = (d > 22 && d < 175) ? 100 - Math.abs(d - 70) * 0.5 + Math.random() * 20 : Math.random() * 8;
+    const score = (d > 24 && d < 220) ? 100 - Math.abs(d - 85) * 0.4 + Math.random() * 20 : Math.random() * 8;
     if (score > bestScore) { bestScore = score; pk = a; }
   }
   let dr = anchorsD[0]; let bs = -1;
-  for (let k = 0; k < 16; k++) {
+  for (let k = 0; k < 22; k++) {
     const a = pickOne(anchorsD); const d = Math.hypot(a.x - pk.x, a.z - pk.z);
-    const score = (d > 45 && d < 215 && a !== pk) ? 100 - Math.abs(d - 110) * 0.4 + Math.random() * 20 : Math.random() * 8;
+    const score = (d > 55 && d < 320 && a !== pk) ? 100 - Math.abs(d - 140) * 0.3 + Math.random() * 20 : Math.random() * 8;
     if (score > bs) { bs = score; dr = a; }
   }
   const dist = Math.hypot(dr.x - pk.x, dr.z - pk.z) + Math.hypot(pk.x - P.x, pk.z - P.z) * 0.5;
@@ -5250,7 +5477,7 @@ function updateMission(dt) {
     const d = Math.hypot(P.x - M.pickup.x, P.z - M.pickup.z);
     if (d < 5.2) {
       M.state = 'toDrop'; M.fresh = 100;
-      M.timeTotal = clamp(Math.hypot(M.drop.x - M.pickup.x, M.drop.z - M.pickup.z) / 7.2 + 20, 26, 100);
+      M.timeTotal = clamp(Math.hypot(M.drop.x - M.pickup.x, M.drop.z - M.pickup.z) / 6.6 + 22, 26, 130);
       M.timeLeft = M.timeTotal;
       G.pickupMarker.group.visible = false;
       G.dropMarker.group.position.set(M.drop.x, 0.12, M.drop.z); G.dropMarker.group.visible = true;
@@ -5386,9 +5613,10 @@ const TURN_SVG = {
   '↑': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V5"/><path d="M6 11l6-6 6 6"/></svg>',
   '↰': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21v-9a5 5 0 0 0-5-5H7"/><path d="M11 3L7 7l4 4"/></svg>',
   '↱': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21v-9a5 5 0 0 1 5-5h6"/><path d="M13 3l4 4-4 4"/></svg>',
+  '↺': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V10a5 5 0 0 1 10 0v9"/><path d="M13 19l4 4 4-4"/></svg>',
   '●': '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>'
 };
-const TURN_NAME = { '↑': '직진', '↰': '좌회전', '↱': '우회전', '●': '도착' };
+const TURN_NAME = { '↑': '직진', '↰': '좌회전', '↱': '우회전', '↺': '유턴', '●': '도착' };
 
 function updateHUD(force) {
   if (!G.world || !G.bike) return;
@@ -5417,7 +5645,10 @@ function updateHUD(force) {
   // order HUD
   if (M.state === 'toPickup' || M.state === 'toDrop') {
     const tgt = M.state === 'toPickup' ? M.pickup : M.drop;
-    const dist = Math.round(Math.hypot(tgt.x - P.x, tgt.z - P.z));
+    const straight = Math.round(Math.hypot(tgt.x - P.x, tgt.z - P.z));
+    const nav0 = routeNav();
+    // every distance on the HUD is the remaining GPS-route distance (same basis as the turn banner)
+    const dist = nav0 ? nav0.remain : straight;
     setCls('orderBox', 'pickup', M.state === 'toPickup');
     setCls('orderBox', 'drop', M.state === 'toDrop');
     setTxt('orderPhase', M.state === 'toPickup' ? '🍱 픽업지' : '🏠 배달지');
@@ -5434,18 +5665,19 @@ function updateHUD(force) {
       setTxt('orderTime', '—'); setW('timeFill', 100); setW('freshFill', 100); setTxt('freshVal', '100%');
     }
     // turn-by-turn banner (from the GPS route)
-    const nav = routeNav();
+    const nav = nav0;
     if (nav) {
       setCls('turnBanner', 'show', true);
       setCls('turnBanner', 'pickup', nav.kind === 'pickup');
       setCls('turnBanner', 'drop', nav.kind === 'drop');
       setCls('turnBanner', 'now', nav.label.indexOf('지금') === 0);
+      setCls('turnBanner', 'uturn', !!nav.uturn);
       setCls('turnBanner', 'arrive', nav.icon === '●');
       setHTML('turnIcon', TURN_SVG[nav.icon] || nav.icon);
       const ti = document.getElementById('turnIcon'); if (ti) ti.setAttribute('aria-label', TURN_NAME[nav.icon] || '');
       setTxt('turnDist', nav.dist + 'm');
       setTxt('turnText', nav.label);
-      setW('turnBar', (1 - clamp(nav.dist / 150, 0, 1)) * 100);
+      setW('turnBar', nav.uturn ? 100 : (1 - clamp(nav.dist / 150, 0, 1)) * 100);
     } else setCls('turnBanner', 'show', false);
     // direction readout in HUD cache (no floating 3D arrow any more — the on-road chevrons, banner, minimap and light pillar guide the way)
     const ang = Math.atan2(tgt.x - P.x, tgt.z - P.z);
@@ -5466,11 +5698,26 @@ function drawMinimap() {
   if (!cv || !G.world) return;
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, R = W / 2 - 3;
-  const P = G.P, range = 105, sc = (R - 2) / range;
+  const P = G.P, range = 112, sc = (R - 2) / range;
+  const MB = G.def.bounds;
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
-  ctx.fillStyle = 'rgba(8,13,25,0.9)'; ctx.fillRect(0, 0, W, H);
+  // beyond the barricade line the city keeps going (hazy blocks + scattered lights) — never an empty black void
+  ctx.fillStyle = 'rgba(23,34,58,0.95)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(130,170,235,0.20)';
+  const gStep = 28;
+  for (let gx = Math.floor((P.x - range) / gStep) * gStep; gx <= P.x + range; gx += gStep) {
+    for (let gz = Math.floor((P.z - range) / gStep) * gStep; gz <= P.z + range; gz += gStep) {
+      const h = Math.abs(Math.sin(gx * 12.9898 + gz * 78.233) * 43758.5453) % 1;
+      if (h < 0.42) continue;
+      const x = cx + (gx - P.x) * sc, z = cy + (gz - P.z) * sc;
+      ctx.fillRect(x, z, 3 + h * 5, 3 + h * 5);
+    }
+  }
+  // inside the city boundary: dark ground
+  const mbx = cx + (MB.x1 - P.x) * sc, mbz = cy + (MB.z1 - P.z) * sc, mbw = (MB.x2 - MB.x1) * sc, mbh = (MB.z2 - MB.z1) * sc;
+  ctx.fillStyle = 'rgba(8,13,25,0.94)'; ctx.fillRect(mbx, mbz, mbw, mbh);
   ctx.fillStyle = 'rgba(30,42,64,0.92)';
   for (const b of G.world.blocks) {
     const x = cx + (b[0] - P.x) * sc, z = cy + (b[1] - P.z) * sc;
@@ -5495,6 +5742,11 @@ function drawMinimap() {
     ctx.fillStyle = (it.sig.ns === 'green' || it.sig.ew === 'green') ? 'rgba(70,240,140,0.95)' : 'rgba(255,80,70,0.95)';
     ctx.beginPath(); ctx.arc(x, z, 2.4, 0, TAU); ctx.fill();
   }
+  // --- city boundary (barricade / guardrail line) ---
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,206,104,0.8)'; ctx.lineWidth = 3.2; ctx.setLineDash([12, 8]);
+  ctx.strokeRect(mbx, mbz, mbw, mbh);
+  ctx.restore();
   // --- GPS route: thick glowing polyline with marching dashed core ---
   if (ROUTE.active && ROUTE.pts.length > 1) {
     const col = ROUTE.kind === 'drop' ? '#2ff08a' : '#ffb020';
