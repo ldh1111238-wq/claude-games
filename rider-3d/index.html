@@ -2867,6 +2867,29 @@ function spawnPeds() {
     pm.group.position.set(d.x, 0.16, d.z); pm.group.rotation.y = d.yaw;
     G.peds.push({ data: d, ...pm, phase: rng() * 6, dir: d.dir });
   }
+  // crosswalk pedestrians: walk across the road on zebra crossings and back
+  const ints = G.world.intersections.filter(it => !(G.def.id === 'gwanganri' && it.vz > 70));
+  let cwN = 0;
+  for (let i = 0; i < ints.length && cwN < 10; i++) {
+    const it = ints[i];
+    const nCross = (i < 3) ? 2 : 1;
+    for (let k = 0; k < nCross; k++) {
+      const north = (i + k) % 2 === 0;
+      let data;
+      if (north) {
+        const cz = it.vz - it.hwZ - 2.6 + (k ? 1.6 : -1.2);
+        data = { rect: { x1: it.vx - it.hwX - 2.2, z1: cz - 0.6, x2: it.vx + it.hwX + 2.2, z2: cz + 0.6 }, per: 2 * ((it.hwX + 2.2) * 2 + 1.2), speed: 1.15 + rng() * 0.5, dir: rng() < 0.5 ? 1 : -1, color: pickOne([0x2f3b52, 0x7a2e3a, 0x2f5a4a, 0x6b5a3a, 0xb04a5a, 0xe0a02a]), t: 0, pause: 0, x: 0, z: 0, yaw: 0, cross: true };
+      } else {
+        const cx = it.vx - it.hwX - 2.6 + (k ? 1.6 : -1.2);
+        data = { rect: { x1: cx - 0.6, z1: it.vz - it.hwZ - 2.2, x2: cx + 0.6, z2: it.vz + it.hwZ + 2.2 }, per: 2 * ((it.hwZ + 2.2) * 2 + 1.2), speed: 1.15 + rng() * 0.5, dir: rng() < 0.5 ? 1 : -1, color: pickOne([0x2f3b52, 0x7a2e3a, 0x2f5a4a, 0x6b5a3a, 0xb04a5a, 0xe0a02a]), t: rng() * 20, pause: 0, x: 0, z: 0, yaw: 0, cross: true };
+      }
+      const q = pedPosOnRect(data); data.x = q.x; data.z = q.z; data.yaw = q.yaw;
+      const pm = createPed(data.color); G.dynGroup.add(pm.group);
+      pm.group.position.set(data.x, 0.02, data.z);
+      G.peds.push({ data, ...pm, phase: rng() * 6, dir: data.dir });
+      cwN++;
+    }
+  }
   // gwanganri: extra strollers on the beach promenade
   if (G.def.id === 'gwanganri') {
     for (let i = 0; i < 16; i++) {
@@ -2896,7 +2919,8 @@ function updatePeds(dt) {
     }
     d.t += d.speed * d.dir * dt;
     const q = pedPosOnRect(d); d.x = q.x; d.z = q.z; d.yaw = q.yaw;
-    p.group.position.set(d.x, 0.16 + Math.abs(Math.sin(G.clock * 6 * d.speed + p.phase)) * 0.05, d.z);
+    const baseY = d.cross ? 0.06 : 0.16;
+    p.group.position.set(d.x, baseY + Math.abs(Math.sin(G.clock * 6 * d.speed + p.phase)) * 0.05, d.z);
     p.group.rotation.y = d.yaw + (d.dir < 0 ? Math.PI : 0);
     const sw = Math.sin(G.clock * 6.5 * d.speed + p.phase) * 0.55;
     p.l1.rotation.x = sw; p.l2.rotation.x = -sw;
