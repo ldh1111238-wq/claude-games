@@ -171,6 +171,30 @@ em{font-style:normal}
 .icon-btn:hover{background:rgba(255,255,255,.15)}
 .icon-btn:active{transform:scale(.92)}
 .icon-btn.off{opacity:.55}
+/* 1·2·3 step guide */
+.step-guide{display:flex;align-items:center;gap:3px;align-self:flex-start;max-width:100%}
+.sg-step{
+  display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px 0 5px;border-radius:999px;
+  background:rgba(10,24,40,.46);border:1px solid rgba(255,238,210,.14);color:rgba(255,240,220,.58);
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:background .25s ease,color .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+.sg-num{
+  width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  background:rgba(255,255,255,.13);color:rgba(255,255,255,.72);font-size:11px;font-weight:900;line-height:1;
+  transition:background .25s ease,color .25s ease;
+}
+.sg-arrow{font-size:13px;font-weight:900;color:rgba(255,235,205,.34);line-height:1;margin:0 -1px}
+.sg-step.active{
+  background:linear-gradient(135deg,#ffe6a8 0%,#ffb25c 55%,#ff8b5c 100%);color:#2b1408;border-color:transparent;
+  box-shadow:0 5px 20px rgba(255,150,70,.5), inset 0 1px 0 rgba(255,255,255,.6);transform:scale(1.05);
+}
+.sg-step.active .sg-num{background:#2b1408;color:#ffe3a3}
+.sg-step.active .sg-txt{font-weight:900}
+.sg-step.done{color:#c4f7ec;border-color:rgba(126,224,208,.42);background:rgba(16,58,56,.52)}
+.sg-step.done .sg-num{background:rgba(126,224,208,.3);color:#eafffb}
+.sg-step.bite{animation:sgBite .32s ease-in-out infinite alternate}
 .hud-status{display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%}
 .status-chip{
   display:inline-flex;align-items:center;gap:6px;height:31px;padding:0 12px;border-radius:999px;
@@ -207,30 +231,93 @@ em{font-style:normal}
 .prompt-pill.dim{opacity:.72}
 .prompt-pill.hidden{display:none}
 
-/* cast gauge */
-.gauge-wrap{width:min(360px,84vw);padding:11px 14px 11px;border-radius:18px;display:flex;flex-direction:column;gap:6px}
-.gauge-wrap.hidden{display:none}
-.gauge-label{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#ffe8c4;letter-spacing:.01em}
-.gauge-label b{color:var(--gold)}
-.gauge-track{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 2px 5px rgba(0,0,0,.25)}
-.gauge-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg, rgba(126,224,208,.55), rgba(255,210,120,.85));opacity:.5}
-.gauge-gold{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#fff2b8,#ffc24a);box-shadow:0 0 16px rgba(255,198,80,.85);border-radius:3px;opacity:.96}
-.gauge-needle{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 9px #fff, 0 0 18px rgba(255,206,120,.9);will-change:left}
-.gauge-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg, transparent 0 19%, rgba(255,255,255,.16) 19% 20%)}
+/* cast power ring */
+.power-ring{
+  position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);width:176px;height:176px;z-index:24;
+  pointer-events:none;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 12px 28px rgba(0,0,0,.42));
+  --pdeg:0deg;--lo:212deg;--hi:306deg;
+}
+.power-ring.hidden{display:none}
+.pr-ring{position:absolute;inset:0;transition:filter .15s ease}
+.pr-track,.pr-zone,.pr-fill{
+  position:absolute;inset:0;border-radius:50%;
+  -webkit-mask:radial-gradient(closest-side, transparent 77%, #000 78%);
+  mask:radial-gradient(closest-side, transparent 77%, #000 78%);
+}
+.pr-track{background:conic-gradient(from -90deg, rgba(255,255,255,.2) 0deg, rgba(255,255,255,.2) 360deg);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.pr-zone{
+  background:conic-gradient(from -90deg, transparent 0deg, transparent var(--lo), #ffe9a8 var(--lo), #ffc24a var(--hi), transparent var(--hi), transparent 360deg);
+  filter:drop-shadow(0 0 7px rgba(255,206,90,.95));
+}
+.pr-fill{
+  background:conic-gradient(from -90deg, rgba(126,224,208,.95) 0deg, rgba(255,214,120,.95) var(--pdeg), transparent var(--pdeg), transparent 360deg);
+  opacity:.92;
+}
+.pr-needle{
+  position:absolute;left:50%;top:50%;width:5px;height:50%;margin-left:-2.5px;border-radius:3px;
+  transform-origin:50% 100%;transform:rotate(var(--pdeg));
+  background:linear-gradient(to top, transparent 0 40%, #ffffff 42% 100%);
+  filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px rgba(255,206,120,.95));
+  will-change:transform;
+}
+.pr-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;width:112px;text-align:center}
+.pr-label{font-size:9.5px;font-weight:800;letter-spacing:.14em;color:rgba(255,240,220,.74);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.pr-msg{font-size:13px;font-weight:900;line-height:1.18;letter-spacing:-.02em;color:#fff1d6;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.power-ring.in-zone .pr-ring{filter:drop-shadow(0 0 14px rgba(255,214,110,.95))}
+.power-ring.in-zone .pr-msg{color:#ffe27a;font-size:15px}
+.power-ring.in-zone .pr-center{animation:prPop .34s ease-in-out infinite alternate}
+
+/* bite call */
+.bite-call{
+  position:fixed;left:50%;top:41%;transform:translate(-50%,-50%);z-index:26;pointer-events:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  width:min(74vw,300px);padding:16px 18px 18px;border-radius:28px;
+  background:radial-gradient(circle at 50% 22%, #fff6c4 0%, #ffcf5c 40%, #ff7d45 100%);
+  color:#3a1706;border:3px solid rgba(255,246,220,.9);
+  box-shadow:0 18px 52px rgba(255,120,50,.55), 0 0 0 6px rgba(255,230,160,.2), inset 0 3px 0 rgba(255,255,255,.6), inset 0 -4px 0 rgba(150,50,10,.22);
+  animation:bitePop .38s cubic-bezier(.2,1.8,.35,1) both, bitePulse .46s ease-in-out .38s infinite alternate;
+  touch-action:none;-webkit-touch-callout:none;user-select:none;
+}
+.bite-call.hidden{display:none}
+.bite-call .bc-ico{font-size:30px;line-height:1}
+.bite-call .bc-txt{font-size:clamp(25px,7.4vw,36px);font-weight:900;letter-spacing:-.045em;line-height:1.05;white-space:nowrap}
+.bite-call .bc-txt b{color:#b3260d}
+.bite-call .bc-wave{position:absolute;inset:-10px;border-radius:38px;border:3px solid rgba(255,228,150,.9);pointer-events:none;animation:bcWave 1s ease-out infinite}
+.bite-call .bc-wave.w2{animation-delay:.5s}
+.bite-call .bc-time{position:absolute;left:18px;right:18px;bottom:8px;height:5px;border-radius:999px;background:rgba(80,25,0,.22);overflow:hidden;pointer-events:none}
+.bite-call .bc-time i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#fff6d0,#ff6a3d);transition:width .06s linear}
 
 /* fight panel */
-.fight-panel{width:min(440px,92vw);border-radius:20px;padding:11px 14px 12px;display:flex;flex-direction:column;gap:7px}
+.fight-panel{width:min(440px,94vw);border-radius:22px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px}
 .fight-panel.hidden{display:none}
 .fight-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .state-pill{
   display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;
-  font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+  font-size:12px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;
   background:rgba(255,164,84,.18);color:#ffe0bd;border:1px solid rgba(255,170,90,.4);
   transition:background .15s ease,color .15s ease,border-color .15s ease;
 }
 .state-pill.tired{background:rgba(110,230,180,.2);color:#d1ffe9;border-color:rgba(110,230,180,.45)}
-.state-pill.jump,.state-pill.danger{background:rgba(255,78,66,.3);color:#ffe0da;border-color:rgba(255,128,108,.65);animation:pulseAlert .4s ease-in-out infinite alternate}
-.fight-step{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;letter-spacing:.01em}
+.state-pill.jump,.state-pill.danger{background:rgba(255,78,66,.32);color:#ffe6df;border-color:rgba(255,128,108,.7);animation:pulseAlert .36s ease-in-out infinite alternate}
+.reel-cue{
+  display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;white-space:nowrap;
+  font-size:14.5px;font-weight:900;letter-spacing:-.02em;
+  background:rgba(18,74,68,.72);color:#dcfff8;border:1px solid rgba(126,224,208,.55);
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
+}
+.reel-cue.hold{background:rgba(120,74,16,.78);color:#fff0c9;border-color:rgba(255,216,140,.68)}
+.reel-cue.danger{background:rgba(128,30,24,.86);color:#ffe6df;border-color:rgba(255,140,120,.75);animation:pulseAlert .3s ease-in-out infinite alternate}
+.big-meter{display:flex;flex-direction:column;gap:3px}
+.bm-head{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;font-weight:800;color:#e9f0f6;letter-spacing:.01em}
+.bm-head b{font-size:14.5px;font-weight:900;font-variant-numeric:tabular-nums;color:#fff3df}
+.big-track{position:relative;height:20px;border-radius:999px;background:rgba(255,255,255,.13);overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 2px 5px rgba(0,0,0,.26)}
+.big-track .fill{height:100%;width:0%;border-radius:999px;transition:width .06s linear}
+.big-track.tension .fill{background:linear-gradient(90deg,#71dccb 0%,#ffd36e 44%,#ff9a5c 70%,#ff3d3d 100%)}
+.big-track.tension .danger-mark{position:absolute;top:0;bottom:0;left:80%;width:2px;background:rgba(255,255,255,.6);box-shadow:0 0 6px rgba(255,255,255,.8)}
+.big-track.tension.danger{animation:meterShake .16s linear infinite;box-shadow:0 0 18px rgba(255,70,55,.92);border-color:rgba(255,150,130,.72)}
+.big-track.fish .fill{background:linear-gradient(90deg,#5fb1ff,#9ee9ff 60%,#d3f7ff);box-shadow:0 0 12px rgba(120,200,255,.5)}
+.big-track.fish.danger{box-shadow:0 0 14px rgba(120,200,255,.35)}
 .meter-row{display:grid;grid-template-columns:50px 1fr 38px;align-items:center;gap:8px;font-size:10.5px;font-weight:800;color:#e9f0f6}
 .meter{position:relative;height:12px;border-radius:999px;background:rgba(255,255,255,.13);overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 2px 4px rgba(0,0,0,.24)}
 .meter .fill{height:100%;width:0%;border-radius:999px;transition:width .05s linear}
@@ -239,23 +326,30 @@ em{font-style:normal}
 .progress .fill{background:linear-gradient(90deg,#5fb1ff,#9ee9ff)}
 .meter-val{text-align:right;font-variant-numeric:tabular-nums;color:#fff3df}
 
-/* big action hint */
-.action-hint{
-  position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));z-index:19;
-  width:88px;height:88px;border-radius:50%;pointer-events:none;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  background:radial-gradient(circle at 34% 28%, rgba(255,244,215,.36), rgba(20,40,62,.55) 62%, rgba(8,20,34,.62));
-  border:1.5px solid rgba(255,240,215,.45);
-  box-shadow:0 10px 30px rgba(0,0,0,.34), inset 0 0 22px rgba(255,210,140,.22);
-  transition:opacity .25s ease,transform .25s ease;
+/* big main action button (primary control, distinct from the menu dock) */
+.main-action{
+  position:relative;flex:0 0 auto;width:94px;height:94px;border-radius:50%;pointer-events:auto;z-index:22;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:radial-gradient(circle at 36% 26%, #ffe9b0 0%, #ffb45a 46%, #f0723f 100%);
+  color:#36170a;border:3px solid rgba(255,246,220,.88);
+  box-shadow:0 12px 30px rgba(0,0,0,.45), 0 0 0 6px rgba(255,190,110,.2), inset 0 3px 0 rgba(255,255,255,.52), inset 0 -5px 0 rgba(120,40,10,.26);
+  transition:transform .12s ease, filter .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, opacity .2s ease;
+  touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
 }
-.action-hint .a-ico{font-size:24px;line-height:1}
-.action-hint .a-txt{font-size:10.5px;font-weight:900;letter-spacing:.02em;color:#fff2da;line-height:1.1;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.action-hint.pulse{animation:actionPulse 1.2s ease-in-out infinite}
-.action-hint.hidden{opacity:0;transform:scale(.84)}
-.action-hint.hold{background:radial-gradient(circle at 34% 28%, rgba(255,232,170,.52), rgba(255,160,80,.18) 62%, rgba(8,20,34,.25));border-color:rgba(255,222,160,.8)}
+.main-action .ma-glow{position:absolute;inset:-10px;border-radius:50%;pointer-events:none;border:2px solid rgba(255,226,160,.4);opacity:.7}
+.main-action .ma-ico{font-size:25px;line-height:1;pointer-events:none}
+.main-action .ma-txt{font-size:15px;font-weight:900;letter-spacing:-.03em;line-height:1.12;pointer-events:none}
+.main-action .ma-sub{font-size:9.5px;font-weight:800;letter-spacing:.01em;opacity:.78;pointer-events:none;line-height:1.2}
+.main-action:active,.main-action.pressed{transform:scale(.94);filter:brightness(1.08)}
+.main-action.pulse{animation:maPulse 1.25s ease-in-out infinite}
+.main-action.bite{background:radial-gradient(circle at 36% 26%, #fff8cc 0%, #ffd257 40%, #ff6a3d 100%);color:#3a1706;animation:maPulse .42s ease-in-out infinite}
+.main-action.danger{background:radial-gradient(circle at 36% 26%, #ffdccb 0%, #ff7b5e 45%, #d7261d 100%);color:#fff6f0;border-color:rgba(255,226,208,.92);animation:maPulse .32s ease-in-out infinite}
+.main-action.muted{filter:grayscale(.55) brightness(.68);box-shadow:0 8px 20px rgba(0,0,0,.35);animation:none}
+.main-action.hidden{opacity:0;pointer-events:none;transform:scale(.86)}
 
-/* dock */
+/* dock (menu, secondary) */
+.dock-label{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:9.5px;font-weight:800;letter-spacing:.22em;color:rgba(255,235,205,.5);line-height:1}
+.dock-label::before,.dock-label::after{content:"";height:1px;width:28px;background:rgba(255,235,205,.22)}
 .dock{
   display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(100%,470px);padding:6px;border-radius:22px;
   pointer-events:auto;z-index:21;
@@ -528,7 +622,12 @@ em{font-style:normal}
 @keyframes startBreath{0%,100%{box-shadow:0 12px 30px rgba(255,132,72,.38), inset 0 1px 0 rgba(255,255,255,.6), 0 0 0 0 rgba(255,190,110,.38)}50%{box-shadow:0 16px 34px rgba(255,132,72,.46), inset 0 1px 0 rgba(255,255,255,.65), 0 0 0 13px rgba(255,190,110,0)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulseAlert{from{filter:brightness(1)}to{filter:brightness(1.18)}}
-@keyframes actionPulse{0%,100%{transform:scale(1);box-shadow:0 10px 30px rgba(0,0,0,.32), 0 0 0 0 rgba(255,210,140,.4), inset 0 0 22px rgba(255,210,140,.22)}50%{transform:scale(1.055);box-shadow:0 12px 32px rgba(0,0,0,.36), 0 0 0 15px rgba(255,210,140,0), inset 0 0 26px rgba(255,210,140,.3)}}
+@keyframes sgBite{from{transform:scale(1.03);filter:brightness(1)}to{transform:scale(1.1);filter:brightness(1.25)}}
+@keyframes prPop{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes bitePop{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes bitePulse{from{transform:translate(-50%,-50%) scale(1);filter:brightness(1)}to{transform:translate(-50%,-50%) scale(1.06);filter:brightness(1.14)}}
+@keyframes bcWave{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.3);opacity:0}}
+@keyframes maPulse{0%,100%{transform:scale(1);box-shadow:0 12px 30px rgba(0,0,0,.45), 0 0 0 6px rgba(255,190,110,.2), 0 0 0 0 rgba(255,214,140,.5), inset 0 3px 0 rgba(255,255,255,.52), inset 0 -5px 0 rgba(120,40,10,.26)}50%{transform:scale(1.05);box-shadow:0 14px 32px rgba(0,0,0,.48), 0 0 0 6px rgba(255,190,110,.24), 0 0 0 16px rgba(255,214,140,0), inset 0 3px 0 rgba(255,255,255,.56), inset 0 -5px 0 rgba(120,40,10,.26)}}
 @keyframes meterShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,0)}75%{transform:translate(1px,0)}}
 @keyframes coinBump{0%{transform:scale(1)}45%{transform:scale(1.17)}100%{transform:scale(1)}}
 @keyframes comboPop{0%{transform:scale(.6)}100%{transform:scale(1)}}
@@ -547,8 +646,19 @@ em{font-style:normal}
   .dex-card{min-height:138px;padding:7px 7px 9px}
   .dex-art{height:72px}
   .dc-name{font-size:12.5px}
-  .action-hint{width:72px;height:72px;right:14px;bottom:calc(132px + env(safe-area-inset-bottom))}
-  .action-hint .a-ico{font-size:24px}
+  .main-action{width:86px;height:86px}
+  .main-action .ma-ico{font-size:23px}
+  .main-action .ma-txt{font-size:14px}
+  .power-ring{width:158px;height:158px;top:26%}
+  .sg-step{height:30px;font-size:10.5px;padding:0 9px 0 4px;gap:4px}
+  .sg-num{width:20px;height:20px;font-size:10px}
+  .sg-arrow{font-size:11px}
+  .reel-cue{font-size:13px;padding:4px 10px}
+  .state-pill{font-size:11px;padding:4px 9px}
+  .fight-panel{padding:8px 11px 10px;gap:6px;border-radius:18px}
+  .big-track{height:18px}
+  .bm-head b{font-size:13px}
+  .bite-call{top:38%}
   .spot-card{grid-template-columns:88px 1fr;gap:10px;padding:9px}
   .spot-art{height:78px}
   .spot-info h4{font-size:14px}
@@ -573,7 +683,21 @@ em{font-style:normal}
   .title-screen .btn-primary{margin-top:14px;min-height:48px}
   .title-hint{margin-top:8px}
   .title-wave{display:none}
-  .action-hint{display:none}
+  .main-action{width:66px;height:66px}
+  .main-action .ma-ico{font-size:18px}
+  .main-action .ma-txt{font-size:12px}
+  .main-action .ma-sub{display:none}
+  .dock-label{display:none}
+  .power-ring{width:132px;height:132px;top:34%}
+  .step-guide{display:none}
+  .hud-bottom{gap:4px}
+  .dock button{min-height:40px;font-size:10px}
+  .dock{padding:4px;border-radius:16px}
+  .prompt-pill{min-height:30px;padding:4px 12px;font-size:11.5px}
+  .fight-panel{padding:6px 10px;gap:4px;border-radius:16px}
+  .big-track{height:14px}
+  .bm-head b{font-size:12px}
+  .bite-call{top:40%;width:min(52vw,260px);padding:8px 14px 14px}
   .catch-art{height:96px}
   .catch-desc{display:none}
   .catch-card{max-width:560px;display:grid;grid-template-columns:1fr 1.1fr;column-gap:14px;text-align:left;align-items:center}
@@ -586,15 +710,34 @@ em{font-style:normal}
   .catch-actions{grid-template-columns:1fr 1fr}
 }
 @media (max-width:370px){
-  .brand small{display:none}
-  .coin-pill{padding:0 9px 0 7px}
+  .brand small{display:none}  .coin-pill{padding:0 9px 0 7px}
   .hud-status{gap:5px}
   .status-chip{font-size:10.5px;padding:0 10px}
   .meter-row{grid-template-columns:44px 1fr 34px;gap:6px}
   .prompt-pill{font-size:12.5px;padding:8px 14px}
+  .sg-step{font-size:9.5px;padding:0 7px 0 3px}
+  .sg-txt{letter-spacing:-.03em}
+}
+@media (max-height:700px) and (orientation:portrait){
+  .dock-label{display:none}
+  .main-action{width:74px;height:74px}
+  .main-action .ma-ico{font-size:20px}
+  .main-action .ma-txt{font-size:13px}
+  .main-action .ma-sub{font-size:8.5px}
+  .dock button{min-height:46px}
+  .dock{padding:4px;border-radius:18px}
+  .dock button .d-ico{font-size:17px}
+  .prompt-pill{min-height:36px;font-size:12.5px;padding:6px 14px}
+  .hud-bottom{gap:6px}
+  .fight-panel{padding:7px 10px 9px;gap:5px}
+  .big-track{height:16px}
+  .power-ring{width:140px;height:140px;top:25%}
+  .sg-step{height:27px;font-size:10px}
+  .sg-num{width:18px;height:18px;font-size:9.5px}
+  .hud-header{gap:6px}
 }
 @media (prefers-reduced-motion:reduce){
-  .title-content,.title-screen .btn-primary,.action-hint.pulse,.catch-art,.catch-rays{animation:none!important}
+  .title-content,.title-screen .btn-primary,.main-action.pulse,.main-action.bite,.main-action.danger,.sg-step.bite,.catch-art,.catch-rays,.bite-call,.bite-call .bc-wave{animation:none!important}
 }
 
 </style>
@@ -623,6 +766,14 @@ em{font-style:normal}
     </div>
   </div>
 
+  <div class="step-guide" id="stepGuide" role="list" aria-label="낚시 순서 1·2·3">
+    <div class="sg-step active" id="sg1" role="listitem"><span class="sg-num">1</span><span class="sg-txt">던지기</span></div>
+    <span class="sg-arrow" aria-hidden="true">›</span>
+    <div class="sg-step" id="sg2" role="listitem"><span class="sg-num">2</span><span class="sg-txt">입질 탭!</span></div>
+    <span class="sg-arrow" aria-hidden="true">›</span>
+    <div class="sg-step" id="sg3" role="listitem"><span class="sg-num">3</span><span class="sg-txt">감아올리기</span></div>
+  </div>
+
   <div class="hud-status">
     <div class="status-chip glass" id="statusChip">📍 방파제 · 🌇 노을 · 🪱 기본 떡밥</div>
     <div class="combo-badge" id="comboBadge">🔥 콤보 ×2</div>
@@ -631,44 +782,35 @@ em{font-style:normal}
 
   <div class="hud-bottom">
     <div class="feedback-area">
-      <div id="castGauge" class="gauge-wrap glass hidden" aria-hidden="true">
-        <div class="gauge-label"><span>캐스팅 파워</span><span id="gaugeHint">노란 <b>황금 구간</b>에서 놓기!</span></div>
-        <div class="gauge-track">
-          <div class="gauge-fill" id="gaugeFill"></div>
-          <div class="gauge-ticks"></div>
-          <div class="gauge-gold" id="gaugeGold"></div>
-          <div class="gauge-needle" id="gaugeNeedle"></div>
-        </div>
-      </div>
-
       <div id="fightPanel" class="fight-panel glass hidden" aria-hidden="true">
         <div class="fight-head">
           <span class="state-pill" id="statePill">🌊 달리는 중</span>
-          <span class="fight-step" id="fightStep">입질 감지</span>
+          <span class="reel-cue" id="reelCue">꾹 눌러 감기</span>
         </div>
-        <div class="meter-row">
-          <span>줄 장력</span>
-          <div class="meter tension" id="tensionMeter"><div class="fill" id="tensionFill"></div></div>
-          <span class="meter-val" id="tensionTxt">28%</span>
+        <div class="big-meter">
+          <div class="bm-head"><span>🧵 줄 장력</span><b id="tensionTxt">20%</b></div>
+          <div class="big-track tension" id="tensionMeter"><div class="fill" id="tensionFill"></div><div class="danger-mark"></div></div>
         </div>
-        <div class="meter-row">
-          <span>끌어내기</span>
-          <div class="meter progress"><div class="fill" id="progressFill"></div></div>
-          <span class="meter-val" id="progressTxt">0%</span>
+        <div class="big-meter">
+          <div class="bm-head"><span>🐟 물고기 체력</span><b id="progressTxt">100%</b></div>
+          <div class="big-track fish"><div class="fill" id="progressFill"></div></div>
         </div>
       </div>
 
       <div id="promptPill" class="prompt-pill glass">
         <span class="p-ico" id="promptIcon" aria-hidden="true">🎣</span>
-        <span id="promptText">화면을 꾹 눌러 캐스팅하세요</span>
+        <span id="promptText">꾹 눌러 파워를 채우고, 노란 칸에서 떼세요!</span>
       </div>
     </div>
 
-    <div id="actionHint" class="action-hint hidden" aria-hidden="true">
-      <span class="a-ico" id="actionIcon">🎣</span>
-      <span class="a-txt" id="actionText">꾹 누르기</span>
-    </div>
+    <button id="mainAction" class="main-action pulse" type="button" aria-label="던지기 (꾹 누르기)">
+      <span class="ma-glow" aria-hidden="true"></span>
+      <span class="ma-ico" id="mainActionIcon" aria-hidden="true">🎣</span>
+      <span class="ma-txt" id="mainActionText">던지기</span>
+      <span class="ma-sub" id="mainActionSub">꾹 누르기</span>
+    </button>
 
+    <div class="dock-label" aria-hidden="true"><span>메뉴</span></div>
     <nav class="dock glass" aria-label="메뉴">
       <button type="button" data-sheet="dex" aria-label="어류 도감 열기"><span class="d-ico" aria-hidden="true">📖</span><span>도감</span></button>
       <button type="button" data-sheet="shop" aria-label="상점 열기"><span class="d-ico" aria-hidden="true">🛒</span><span>상점</span></button>
@@ -676,6 +818,27 @@ em{font-style:normal}
       <button type="button" data-sheet="help" aria-label="도움말 열기"><span class="d-ico" aria-hidden="true">❓</span><span>도움말</span></button>
     </nav>
   </div>
+
+  <div id="castGauge" class="power-ring hidden" aria-hidden="true">
+    <div class="pr-ring">
+      <div class="pr-track"></div>
+      <div class="pr-zone"></div>
+      <div class="pr-fill" id="gaugeFill"></div>
+      <div class="pr-needle" id="gaugeNeedle"></div>
+    </div>
+    <div class="pr-center">
+      <span class="pr-label">캐스팅 파워</span>
+      <b class="pr-msg" id="gaugeHint">노란 칸에서 놓기!</b>
+    </div>
+  </div>
+
+  <button id="biteCall" class="bite-call hidden" type="button" aria-hidden="true" tabindex="-1">
+    <span class="bc-wave" aria-hidden="true"></span>
+    <span class="bc-wave w2" aria-hidden="true"></span>
+    <span class="bc-ico" aria-hidden="true">⚡</span>
+    <span class="bc-txt">입질! <b>지금 탭!</b></span>
+    <span class="bc-time" aria-hidden="true"><i id="biteTimeFill"></i></span>
+  </button>
 </div>
 
 <div id="titleScreen" class="title-screen">
@@ -690,7 +853,7 @@ em{font-style:normal}
     <p class="title-desc">방파제·갯바위·깊은 바다 보트를 오가며<br>스물네 마리 바다 생물과 전설의 대어를 만나보세요.</p>
     <div class="title-stats" id="titleStats"></div>
     <div><button id="startBtn" class="btn-primary" type="button">🎣 낚시 시작하기</button></div>
-    <div class="title-hint">PC · SPACE 또는 마우스 홀드 &nbsp;|&nbsp; 모바일 · 화면 어디든 꾹 누르기</div>
+    <div class="title-hint">① 꾹 눌러 던지기 → ② 입질에 탭! → ③ 꾹 눌러 감기<br>PC · SPACE / 마우스 &nbsp;|&nbsp; 모바일 · 화면 어디든 꾹 누르기</div>
   </div>
 </div>
 
@@ -843,13 +1006,13 @@ const BAITS = {
 const BAIT_ORDER = ['basic', 'worm', 'shrimp', 'lure'];
 
 const RODS = [
-  { name: '대나무 낚싯대', short: '대나무', cost: 0,    zone: 0.14, hookBonus: 0.00, tensionMul: 1.00, bigMul: 1.00,
+  { name: '대나무 낚싯대', short: '대나무', cost: 0,    zone: 0.28, hookBonus: 0.00, tensionMul: 1.00, bigMul: 1.00,
     desc: '할아버지가 물려주신 따뜻한 감성의 대나무 낚싯대. 기본은 충실해요.' },
-  { name: '카본 바다 로드', short: '카본', cost: 800,  zone: 0.18, hookBonus: 0.08, tensionMul: 0.86, bigMul: 1.06,
+  { name: '카본 바다 로드', short: '카본', cost: 800,  zone: 0.32, hookBonus: 0.08, tensionMul: 0.86, bigMul: 1.06,
     desc: '가볍고 탄탄한 카본 로드. 황금 캐스팅 구간이 넓어지고 장력을 견디는 힘이 좋아져요.' },
-  { name: '명품 시마노 로드', short: '명품', cost: 2500, zone: 0.22, hookBonus: 0.16, tensionMul: 0.74, bigMul: 1.12,
+  { name: '명품 시마노 로드', short: '명품', cost: 2500, zone: 0.36, hookBonus: 0.16, tensionMul: 0.74, bigMul: 1.12,
     desc: '바다의 프로들이 애용하는 명품 로드. 챔질 여유와 장력 관리가 한층 편해집니다.' },
-  { name: '용왕의 황금 로드', short: '황금', cost: 7500, zone: 0.26, hookBonus: 0.25, tensionMul: 0.62, bigMul: 1.18,
+  { name: '용왕의 황금 로드', short: '황금', cost: 7500, zone: 0.40, hookBonus: 0.25, tensionMul: 0.62, bigMul: 1.18,
     desc: '은은한 금빛을 뿜는 전설의 낚싯대. 어떤 대어가 물어도 여유롭게 끌어올릴 수 있어요.' }
 ];
 
@@ -1017,6 +1180,7 @@ const G = {
   nibbleHint: 0,
   recoverTimer: 0,
   recoverKind: 'miss',
+  landing: null,
   fightSplashT: 0,
   combo: 0,
   shake: 0,
@@ -1031,8 +1195,9 @@ const G = {
   particles: [],
   ripples: [],
   sceneT: 0,
-  rig: { x: 0, y: 0, angle: 0, bobDy: 0 },
-  pose: { angle: -0.7, bend: 4 },
+  rig: { x: 0, y: 0, angle: 0, bobDy: 0, hopY: 0 },
+  pose: { angle: -0.7, bend: 4, lean: 0, armUp: 0, mouth: 0 },
+  bobLocal: { x: 9999, y: 9999 },
   sheet: null,
   sheetReturnFocus: null,
   reelSfxT: 0,
@@ -1061,12 +1226,12 @@ function computeLayout() {
   const dpr = Math.max(1, window.devicePixelRatio || 1);
   L.W = W; L.H = H; L.dpr = dpr;
   L.portrait = H > W * 1.05;
-  L.horizon = H * (L.portrait ? 0.39 : 0.42);
-  L.waterBottom = H * (L.portrait ? 0.80 : 0.82);
+  L.horizon = H * (L.portrait ? 0.36 : 0.42);
+  L.waterBottom = H * (L.portrait ? 0.65 : 0.82);
   L.scale = clamp(Math.min(W, H) / 800, 0.72, 1.08);
   L.anglerScale = L.scale;
   L.anchor.x = W * (L.portrait ? 0.22 : 0.20);
-  L.anchor.y = H * (L.portrait ? 0.795 : 0.81);
+  L.anchor.y = H * (L.portrait ? 0.60 : 0.81);
   L.bobScale = clamp(L.scale, 0.78, 1.12);
   L.lighthouse.s = clamp(H / 900, 0.72, 1.1);
   L.lighthouse.towerH = H * 0.074;
@@ -1088,13 +1253,13 @@ function getCastTarget(power) {
   const ax = L.anchor.x;
   const x = ax + (L.W * 0.86 - ax) * (0.46 + 0.40 * p);
   const usable = (L.waterBottom - L.horizon);
-  const y = L.horizon + usable * (0.68 - 0.21 * p);
+  const y = L.horizon + usable * (0.62 - 0.20 * p);
   return { x, y };
 }
 
 function getGoldZone() {
   const width = RODS[save.rod].zone;
-  const center = 0.78;
+  const center = 0.72;
   const lo = center - width / 2;
   const hi = lo + width;
   return { lo, hi, center, width };
@@ -1103,10 +1268,13 @@ function getGoldZone() {
 function evaluateCastPower(power) {
   const z = getGoldZone();
   if (power >= z.lo && power <= z.hi) return 'perfect';
-  const pad = Math.max(0.055, z.width * 0.42);
+  const pad = Math.max(0.08, z.width * 0.5);
   if (power >= z.lo - pad && power <= z.hi + pad) return 'good';
   return 'normal';
 }
+
+// 모바일·PC 구분 없이 화면 위의 바다 영역 전체가 조작 영역
+const CHARGE_SWEEP = 1.12; // 게이지 0→100% 왕복 한 번에 걸리는 초
 
 
 /* ══════════════════════════════════════════════════════════════
@@ -2298,9 +2466,9 @@ const GULLS = Array.from({ length: 4 }, () => ({
   x: RND(), y: 0.1 + RND() * 0.58, speed: 0.008 + RND() * 0.012,
   dir: RND() > 0.3 ? 1 : -1, ph: RND() * TAU, sz: 6 + RND() * 5
 }));
-const SCHOOL = Array.from({ length: 6 }, () => ({
-  x: RND(), dy: 0.2 + RND() * 0.62, len: 22 + RND() * 24,
-  dir: RND() > 0.5 ? 1 : -1, speed: 0.008 + RND() * 0.013, ph: RND() * TAU, a: 0.1 + RND() * 0.09
+const SCHOOL = Array.from({ length: 10 }, () => ({
+  x: RND(), dy: 0.12 + RND() * 0.76, len: 20 + RND() * 30,
+  dir: RND() > 0.5 ? 1 : -1, speed: 0.006 + RND() * 0.014, ph: RND() * TAU, a: 0.1 + RND() * 0.12
 }));
 const BIO = Array.from({ length: 16 }, () => ({
   x: 0.5 + RND() * 0.48, dy: 0.5 + RND() * 0.44, r: 1.2 + RND() * 1.6, ph: RND() * TAU
@@ -2325,37 +2493,100 @@ function ensureBackground(pal) {
 
 function renderBackground(ctx, pal) {
   const { W, H, horizon } = L;
-  // 하늘
+  const w = G.timeWeights;
+  const sunX = (0.70 * w.morning + 0.635 * w.sunset + 0.67 * w.night) * W;
+
+  // 하늘 — 밀도 있는 노을 그라데이션
   let g = ctx.createLinearGradient(0, 0, 0, horizon + H * 0.06);
   g.addColorStop(0, pal.skyTop);
+  g.addColorStop(0.18, mixHex(pal.skyTop, pal.skyMid, 0.55));
   g.addColorStop(0.42, pal.skyMid);
-  g.addColorStop(0.78, pal.skyLow);
+  g.addColorStop(0.66, mixHex(pal.skyMid, pal.skyLow, 0.62));
+  g.addColorStop(0.86, pal.skyLow);
   g.addColorStop(1, pal.horizon);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, horizon + H * 0.08);
 
-  // 지평선 근처 은은한 대기광
-  const hz = ctx.createLinearGradient(0, horizon - H * 0.16, 0, horizon + H * 0.02);
-  hz.addColorStop(0, withAlpha(pal.horizon, 0));
-  hz.addColorStop(0.75, withAlpha(pal.horizon, 0.26));
-  hz.addColorStop(1, withAlpha(pal.horizon, 0.4));
-  ctx.fillStyle = hz;
-  ctx.fillRect(0, horizon - H * 0.16, W, H * 0.18);
+  // 태양 쪽 대기 광채 (椭圆 radial)
+  ctx.save();
+  ctx.translate(sunX, horizon - H * 0.1);
+  ctx.scale(1.25, 0.82);
+  const sg = ctx.createRadialGradient(0, 0, 10, 0, 0, Math.max(W, H) * 0.66);
+  sg.addColorStop(0, withAlpha(pal.sunGlow, 0.42));
+  sg.addColorStop(0.24, withAlpha(pal.sunGlow, 0.22));
+  sg.addColorStop(0.55, withAlpha(pal.horizon, 0.1));
+  sg.addColorStop(1, withAlpha(pal.horizon, 0));
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.arc(0, 0, Math.max(W, H) * 0.66, 0, TAU); ctx.fill();
+  ctx.restore();
 
-  // 바다 기본 그라데이션
+  // 옅은 상층 구름 줄무늬 (수채화 느낌)
+  ctx.save();
+  const cr = seededRand(4242);
+  for (let i = 0; i < 9; i++) {
+    const cy = horizon * (0.12 + cr() * 0.6);
+    const cx = cr() * W * 1.1 - W * 0.05;
+    const len = W * (0.16 + cr() * 0.34);
+    const th = (2.2 + cr() * 5.5) * L.scale;
+    const a = (0.05 + cr() * 0.07) * (1 - pal.night * 0.55);
+    const cg = ctx.createLinearGradient(cx - len / 2, 0, cx + len / 2, 0);
+    cg.addColorStop(0, withAlpha(pal.cloudLight, 0));
+    cg.addColorStop(0.45, withAlpha(pal.cloudLight, a));
+    cg.addColorStop(1, withAlpha(pal.cloudLight, 0));
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, len / 2, th, -0.04 + cr() * 0.08, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 지평선 근처 온은한 대기광
+  const hz = ctx.createLinearGradient(0, horizon - H * 0.18, 0, horizon + H * 0.02);
+  hz.addColorStop(0, withAlpha(pal.horizon, 0));
+  hz.addColorStop(0.72, withAlpha(pal.horizon, 0.26));
+  hz.addColorStop(1, withAlpha(pal.horizon, 0.46));
+  ctx.fillStyle = hz;
+  ctx.fillRect(0, horizon - H * 0.18, W, H * 0.2);
+
+  // 바다 기본 그라데이션 (수심에 따라 깊어지는 4단)
   g = ctx.createLinearGradient(0, horizon, 0, H);
-  g.addColorStop(0, pal.seaTop);
-  g.addColorStop(0.32, pal.seaMid);
+  g.addColorStop(0, mixHex(pal.seaTop, pal.horizon, 0.25));
+  g.addColorStop(0.12, pal.seaTop);
+  g.addColorStop(0.38, pal.seaMid);
   g.addColorStop(0.72, pal.seaBot);
-  g.addColorStop(1, mixHex(pal.seaBot, '#020812', 0.35));
+  g.addColorStop(1, mixHex(pal.seaBot, '#020812', 0.4));
   ctx.fillStyle = g;
   ctx.fillRect(0, horizon, W, H - horizon);
 
+  // 태양 아래 수면 반짝임 밑판
+  const rg = ctx.createRadialGradient(sunX, horizon + 4, 2, sunX, horizon + 4, Math.min(W, H) * 0.46);
+  rg.addColorStop(0, withAlpha(pal.refl, 0.34));
+  rg.addColorStop(0.35, withAlpha(pal.refl, 0.12));
+  rg.addColorStop(1, withAlpha(pal.refl, 0));
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, horizon, W, H - horizon);
+
   // 수평선 빛 번짐
-  ctx.fillStyle = withAlpha(pal.halo, 0.42);
-  ctx.fillRect(0, horizon - 1.2, W, 2.6);
-  ctx.fillStyle = withAlpha(pal.refl2, 0.18);
-  ctx.fillRect(0, horizon - 4, W, 8);
+  ctx.fillStyle = withAlpha(pal.halo, 0.46);
+  ctx.fillRect(0, horizon - 1.2, W, 2.8);
+  ctx.fillStyle = withAlpha(pal.refl2, 0.2);
+  ctx.fillRect(0, horizon - 4.5, W, 9);
+
+  // 수평선 근처 잔구름 밴드 (스크린 캐시에 들어가는 정도의 부드러운 털구름)
+  ctx.save();
+  const hb = seededRand(777);
+  for (let i = 0; i < 7; i++) {
+    const bx = hb() * W;
+    const bw = (60 + hb() * 130) * L.scale;
+    const bh = (5 + hb() * 8) * L.scale;
+    const ba = 0.1 + hb() * 0.12;
+    const hg = ctx.createLinearGradient(0, horizon - bh * 2.2, 0, horizon + 2);
+    hg.addColorStop(0, withAlpha(pal.halo, ba * 0.7));
+    hg.addColorStop(1, withAlpha(pal.halo, 0));
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.ellipse(bx, horizon - bh * 0.4, bw, bh * 2.0, 0, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
 
   drawIslands(ctx, pal);
   drawLighthouseTower(ctx, pal);
@@ -2559,10 +2790,43 @@ function drawCelestial(ctx, pal) {
     // 원판
     g = ctx.createRadialGradient(d.x - d.r * 0.25, d.y - d.r * 0.25, d.r * 0.1, d.x, d.y, d.r);
     g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.55, p.sun);
-    g.addColorStop(1, mixHex(p.sun, p.sunGlow, 0.35));
+    g.addColorStop(0.5, p.sun);
+    g.addColorStop(1, mixHex(p.sun, p.sunGlow, 0.42));
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill();
+    // 후광 링 + 렌즈 플레어 (부드러운 이중 링)
+    ctx.strokeStyle = withAlpha(p.sunGlow, 0.3);
+    ctx.lineWidth = Math.max(1.2, d.r * 0.045);
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 1.22 + Math.sin(G.sceneT * 1.1) * d.r * 0.03, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = withAlpha(p.halo, 0.18);
+    ctx.lineWidth = Math.max(1, d.r * 0.03);
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 1.62, 0, TAU); ctx.stroke();
+    // 수평 플레어 빛줄기
+    const fg = ctx.createLinearGradient(d.x - d.r * 4.2, 0, d.x + d.r * 4.2, 0);
+    fg.addColorStop(0, withAlpha(p.sunGlow, 0));
+    fg.addColorStop(0.5, withAlpha(p.refl2, 0.36));
+    fg.addColorStop(1, withAlpha(p.sunGlow, 0));
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * 4.2, Math.max(1.2, d.r * 0.075), 0, 0, TAU); ctx.fill();
+    // 부채꼴 빛살 (은은하게 회전)
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 7; k++) {
+      const ang = G.sceneT * 0.05 + k * (TAU / 7) + 0.3;
+      const len = d.r * (3.4 + (k % 2) * 1.3);
+      const w = 0.08 + (k % 3) * 0.024;
+      const rg2 = ctx.createRadialGradient(0, 0, d.r * 0.6, 0, 0, len);
+      rg2.addColorStop(0, withAlpha(p.sunGlow, 0.14 * a));
+      rg2.addColorStop(1, withAlpha(p.sunGlow, 0));
+      ctx.fillStyle = rg2;
+      ctx.beginPath(); ctx.moveTo(Math.cos(ang - w) * d.r * 0.6, Math.sin(ang - w) * d.r * 0.6);
+      ctx.lineTo(Math.cos(ang - w * 2.4) * len, Math.sin(ang - w * 2.4) * len);
+      ctx.lineTo(Math.cos(ang + w * 2.4) * len, Math.sin(ang + w * 2.4) * len);
+      ctx.lineTo(Math.cos(ang + w) * d.r * 0.6, Math.sin(ang + w) * d.r * 0.6);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
     if (d.t === 'night') {
       // 달의 은은한 무늬
       ctx.fillStyle = withAlpha('#b8c5d8', 0.22);
@@ -2614,21 +2878,35 @@ function drawCloudShape(ctx, cx, cy, s, puffs, pal, alpha) {
   // 아래 그림자 (모든 조각을 하나의 패스로 합쳐 겹침 얼룩 없이)
   ctx.fillStyle = pal.cloudShade;
   ctx.beginPath();
-  for (const p of puffs) { ctx.moveTo(p.x + 2 + p.r * 0.98, p.y + 10); ctx.arc(p.x + 2, p.y + 10, p.r * 0.98, 0, TAU); }
-  ctx.moveTo(94, 17); ctx.ellipse(0, 17, 94, 16, 0, 0, TAU);
+  for (const p of puffs) { ctx.moveTo(p.x + 5 + p.r * 0.98, p.y + 12); ctx.arc(p.x + 5, p.y + 12, p.r * 0.98, 0, TAU); }
+  ctx.moveTo(94, 19); ctx.ellipse(0, 19, 94, 16, 0, 0, TAU);
   ctx.fill();
-  // 본체
-  ctx.fillStyle = pal.cloud;
+  // 본체 — 위는 노을빛, 아래는 장밋빛 그림자 그라데이션
+  const bodyG = ctx.createLinearGradient(0, -46, 0, 26);
+  bodyG.addColorStop(0, pal.cloudLight);
+  bodyG.addColorStop(0.38, pal.cloud);
+  bodyG.addColorStop(1, mixHex(pal.cloud, pal.cloudShade, 0.6));
+  ctx.fillStyle = bodyG;
   ctx.beginPath();
   for (const p of puffs) { ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, TAU); }
   ctx.moveTo(90, 8); ctx.ellipse(0, 8, 90, 20, 0, 0, TAU);
   ctx.fill();
   // 윗면 하이라이트
-  ctx.globalAlpha = alpha * 0.5;
+  ctx.globalAlpha = alpha * 0.62;
   ctx.fillStyle = pal.cloudLight;
   ctx.beginPath();
-  for (const p of puffs) { ctx.moveTo(p.x - 6 + p.r * 0.52, p.y - 7); ctx.arc(p.x - 6, p.y - 7, p.r * 0.52, 0, TAU); }
+  for (const p of puffs) { ctx.moveTo(p.x - 6 + p.r * 0.56, p.y - 8); ctx.arc(p.x - 6, p.y - 8, p.r * 0.56, 0, TAU); }
   ctx.fill();
+  // 따뜻한 림라이트 (위쪽 테두리)
+  ctx.globalAlpha = alpha * 0.75;
+  ctx.strokeStyle = withAlpha(pal.horizon, 0.55);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (const p of puffs) {
+    ctx.moveTo(p.x + Math.cos(Math.PI * 1.12) * p.r * 0.94, p.y + Math.sin(Math.PI * 1.12) * p.r * 0.94);
+    ctx.arc(p.x, p.y, p.r * 0.94, Math.PI * 1.12, Math.PI * 1.88);
+  }
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -2691,27 +2969,45 @@ function drawLighthouseLight(ctx, pal) {
   const len = Math.max(W, L.H) * 0.72;
   for (let k = 0; k < 2; k++) {
     const a = angle + k * Math.PI;
-    const half = 0.07;
-    const g = ctx.createRadialGradient(lx, ly, 2, lx, ly, len);
-    g.addColorStop(0, withAlpha(pal.beam, 0.58 * beamA));
-    g.addColorStop(0.28, withAlpha(pal.beam, 0.2 * beamA));
-    g.addColorStop(1, withAlpha(pal.beam, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(lx, ly);
-    ctx.lineTo(lx + Math.cos(a - half) * len, ly + Math.sin(a - half) * len);
-    ctx.lineTo(lx + Math.cos(a + half) * len, ly + Math.sin(a + half) * len);
-    ctx.closePath();
-    ctx.fill();
+    // 넓고 은은한 빛 · 중간 · 밝은 속날 (3겹 빛줄기)
+    for (const [half, aMul, lMul] of [[0.13, 0.24, 1.0], [0.075, 0.34, 0.92], [0.03, 0.5, 0.84]]) {
+      const g = ctx.createRadialGradient(lx, ly, 2, lx, ly, len * lMul);
+      g.addColorStop(0, withAlpha(pal.beam, 0.58 * beamA * aMul * 1.5));
+      g.addColorStop(0.28, withAlpha(pal.beam, 0.24 * beamA * aMul * 1.4));
+      g.addColorStop(1, withAlpha(pal.beam, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx + Math.cos(a - half) * len * lMul, ly + Math.sin(a - half) * len * lMul);
+      ctx.lineTo(lx + Math.cos(a + half) * len * lMul, ly + Math.sin(a + half) * len * lMul);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // 빛줄기를 따라 흐르는 밝은 소나기 (등대 회전 느낌)
+    const pulse = (G.sceneT * 0.42 + k * 0.5) % 1;
+    const pd = len * (0.15 + pulse * 0.62);
+    const px = lx + Math.cos(a) * pd, py = ly + Math.sin(a) * pd;
+    const pg = ctx.createRadialGradient(px, py, 0, px, py, len * 0.2);
+    pg.addColorStop(0, withAlpha('#fff7dc', 0.34 * beamA * (1 - pulse * 0.7)));
+    pg.addColorStop(1, withAlpha(pal.beam, 0));
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(px, py, len * 0.2, 0, TAU); ctx.fill();
   }
-  // 등롱 코어 글로우
-  const gr = (17 + Math.sin(G.sceneT * 2.4) * 2.2) * sL;
+  // 등롱 코어 글로우 + 렌즈 십자 반짝임
+  const gr = (19 + Math.sin(G.sceneT * 2.4) * 2.4) * sL;
   const rg = ctx.createRadialGradient(lx, ly, 1, lx, ly, gr);
-  rg.addColorStop(0, withAlpha('#fff5cc', 0.95 * Math.min(1, beamA + 0.2)));
-  rg.addColorStop(0.42, withAlpha(pal.beam, 0.5 * beamA));
+  rg.addColorStop(0, withAlpha('#fff8d8', 0.98 * Math.min(1, beamA + 0.25)));
+  rg.addColorStop(0.4, withAlpha(pal.beam, 0.52 * beamA));
   rg.addColorStop(1, withAlpha(pal.beam, 0));
   ctx.fillStyle = rg;
   ctx.beginPath(); ctx.arc(lx, ly, gr, 0, TAU); ctx.fill();
+  const fl = gr * (1.9 + Math.sin(G.sceneT * 3.1) * 0.3);
+  ctx.strokeStyle = withAlpha('#fff8dc', 0.5 * beamA);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(lx - fl, ly); ctx.lineTo(lx + fl, ly);
+  ctx.moveTo(lx, ly - fl); ctx.lineTo(lx, ly + fl);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -2725,59 +3021,110 @@ function drawSeaDynamic(ctx, pal) {
   ctx.save();
 
   // 수평선 부근 잔물결
-  ctx.globalAlpha = 0.5;
-  for (let i = 0; i < 10; i++) {
-    const x = ((i * 197 + t * (6 + i)) % (W + 140)) - 70;
-    const y = horizon + 4 + (i % 3) * 3.4;
-    ctx.fillStyle = withAlpha(pal.refl2, 0.16);
-    ctx.beginPath(); ctx.ellipse(x, y, 15 + (i % 4) * 8, 1.1, 0, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 0.55;
+  for (let i = 0; i < 14; i++) {
+    const x = ((i * 173 + t * (6 + i * 0.8)) % (W + 140)) - 70;
+    const y = horizon + 3.5 + (i % 4) * 3.0;
+    ctx.fillStyle = withAlpha(pal.refl2, 0.15 + (i % 3) * 0.05);
+    ctx.beginPath(); ctx.ellipse(x, y, 12 + (i % 5) * 7, 1.0, 0, 0, TAU); ctx.fill();
+  }
+
+  // 느리게 흐르는 큰 너울 밴드 (입체감)
+  for (let s = 0; s < 4; s++) {
+    const k = (s + 0.7) / 4.6;
+    const y = horizon + Math.pow(k, 1.25) * seaH * 0.82;
+    const off = ((t * (11 + s * 5) + s * 260) % (W + 500)) - 250;
+    const a = 0.055 + s * 0.018;
+    const sg = ctx.createLinearGradient(0, y - 26 * L.scale, 0, y + 26 * L.scale);
+    sg.addColorStop(0, withAlpha(pal.refl2, 0));
+    sg.addColorStop(0.5, withAlpha(pal.refl2, a));
+    sg.addColorStop(1, withAlpha(pal.seaBot, a * 0.7));
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.ellipse(off, y, W * 0.62, (15 + s * 8) * L.scale, 0, 0, TAU);
+    ctx.fill();
   }
 
   // 태양/달의 수면 반사 길
-  const depthH = Math.min(H - horizon, (waterBottom - horizon) * 1.28);
-  for (let i = 0; i < 30; i++) {
-    const k = i / 29;
-    const y = horizon + 5 + Math.pow(k, 1.32) * depthH * 0.94;
-    const spread = (4 + 78 * k) * L.bobScale;
-    const cx = reflX + Math.sin(t * 0.85 + i * 1.9) * (2 + 15 * k);
+  const depthH = Math.min(H - horizon, (waterBottom - horizon) * 1.3);
+  for (let i = 0; i < 34; i++) {
+    const k = i / 33;
+    const y = horizon + 4 + Math.pow(k, 1.3) * depthH * 0.96;
+    const spread = (4 + 86 * k) * L.bobScale;
+    const cx = reflX + Math.sin(t * 0.85 + i * 1.9) * (2 + 16 * k);
     const ww = spread * (0.52 + 0.48 * Math.sin(t * 1.65 + i * 2.3));
-    const hh = (1.3 + 2.9 * k) * L.bobScale;
-    ctx.globalAlpha = clamp01((0.28 + 0.28 * Math.sin(t * 1.15 + i * 1.3)) * (1 - k * 0.3));
+    const hh = (1.4 + 3.1 * k) * L.bobScale;
+    ctx.globalAlpha = clamp01((0.3 + 0.3 * Math.sin(t * 1.15 + i * 1.3)) * (1 - k * 0.28));
     ctx.fillStyle = i % 4 === 0 ? pal.refl2 : pal.refl;
     ctx.beginPath();
     ctx.ellipse(cx, y, Math.max(1.8, ww * 0.5), Math.max(0.65, hh * 0.5), 0, 0, TAU);
     ctx.fill();
   }
+  // 반사 길 위 반짝이는 별 모양 글린트
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 14; i++) {
+    const k = (i + 0.5) / 14;
+    const ph = Math.sin(t * (1.3 + (i % 4) * 0.35) + i * 2.1);
+    if (ph < 0.35) continue;
+    const a = Math.pow((ph - 0.35) / 0.65, 2);
+    const x = reflX + Math.sin(i * 7.3 + t * 0.5) * (10 + 92 * k) * L.bobScale;
+    const y = horizon + 8 + Math.pow(k, 1.25) * depthH * 0.9;
+    const r = (3.5 + 7 * k) * L.bobScale * (0.6 + a);
+    ctx.fillStyle = withAlpha(pal.refl2, 0.85 * a);
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x + r * 0.16, y - r * 0.16, x + r, y);
+    ctx.quadraticCurveTo(x + r * 0.16, y + r * 0.16, x, y + r);
+    ctx.quadraticCurveTo(x - r * 0.16, y + r * 0.16, x - r, y);
+    ctx.quadraticCurveTo(x - r * 0.16, y - r * 0.16, x, y - r);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
 
-  // 물결 선 (원근감 있게 아래로 갈수록 굵게)
+  // 물결 선 (원근감 있게 아래로 갈수록 굵게) — 18층 물결
   ctx.lineCap = 'round';
-  for (let band = 0; band < 14; band++) {
-    const k = (band + 1) / 15;
+  const BANDS = 18;
+  for (let band = 0; band < BANDS; band++) {
+    const k = (band + 1) / (BANDS + 1);
     const yBase = horizon + Math.pow(k, 1.5) * (H - horizon) * 0.985 + 4;
-    const amp = (1.1 + k * 6.2) * L.scale;
-    const wl = (110 + k * 190) * (W / 1000 + 0.35);
+    const amp = (1.0 + k * 6.8) * L.scale;
+    const wl = (100 + k * 210) * (W / 1000 + 0.35);
     const xShift = (t * (11 + k * 25) + band * 83) % (wl * 1.6) - wl * 0.8;
-    const step = Math.max(20, wl * 0.16);
+    const step = Math.max(18, wl * 0.14);
     ctx.beginPath();
     for (let x = -wl; x <= W + wl; x += step) {
       const xx = x + xShift;
       const yy = yBase + Math.sin((xx / wl) * TAU + band * 1.7 + t * (0.75 + k * 0.55)) * amp;
       if (x === -wl) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
     }
-    ctx.strokeStyle = withAlpha(pal.refl2, 0.05 + k * 0.052);
-    ctx.lineWidth = 0.9 + k * 1.5;
+    ctx.strokeStyle = withAlpha(pal.refl2, 0.045 + k * 0.06);
+    ctx.lineWidth = 0.9 + k * 1.6;
     ctx.stroke();
     if (band % 3 === 0) {
       ctx.beginPath();
       for (let x = -wl; x <= W + wl; x += step) {
         const xx = x + xShift + 26;
-        const yy = yBase + 3.2 + Math.sin((xx / wl) * TAU + band * 1.7 + t * (0.75 + k * 0.55)) * amp;
+        const yy = yBase + 3.4 + Math.sin((xx / wl) * TAU + band * 1.7 + t * (0.75 + k * 0.55)) * amp;
         if (x === -wl) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
       }
-      ctx.strokeStyle = withAlpha(pal.seaBot, 0.16);
-      ctx.lineWidth = 1.2 + k * 1.8;
+      ctx.strokeStyle = withAlpha(pal.seaBot, 0.17);
+      ctx.lineWidth = 1.2 + k * 1.9;
       ctx.stroke();
+    }
+    // 가까운 물결엔 파도 마루의 반짝이는 포말 조각
+    if (k > 0.55) {
+      ctx.setLineDash([Math.max(14, wl * 0.09), wl * 0.34]);
+      ctx.lineDashOffset = -t * (26 + k * 40) - band * 37;
+      ctx.beginPath();
+      for (let x = -wl; x <= W + wl; x += step) {
+        const xx = x + xShift;
+        const yy = yBase - (1.5 + k * 2) + Math.sin((xx / wl) * TAU + band * 1.7 + t * (0.75 + k * 0.55)) * amp;
+        if (x === -wl) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.strokeStyle = withAlpha(pal.refl2, 0.14 + (k - 0.55) * 0.22);
+      ctx.lineWidth = 1.0 + k * 1.3;
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
   }
   ctx.restore();
@@ -2804,34 +3151,72 @@ function drawSilhouetteFish(ctx, len, color, tailWag) {
 function drawAmbientFish(ctx, pal) {
   const { W, H, horizon } = L;
   const t = G.sceneT;
-  const top = horizon + 26, bot = H * 0.70;
+  const top = horizon + 24, bot = Math.min(H * 0.74, L.waterBottom - 20 * L.scale);
   for (const f of SCHOOL) {
     let nx = (f.x + t * f.speed * f.dir) % 1;
     if (nx < 0) nx += 1;
     const x = -70 + nx * (W + 140);
-    const y = top + f.dy * (bot - top) + Math.sin(t * 1.25 + f.ph) * 5;
-    const len = f.len * L.scale * (0.8 + W / 2200);
+    const y = top + f.dy * (bot - top) + Math.sin(t * 1.25 + f.ph) * 6;
+    const len = f.len * L.scale * (0.8 + W / 2000);
+    // 물결에 비친 물고기 그림자 — 몸 위에 은은한 빛 테두리
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(f.dir, 1);
-    drawSilhouetteFish(ctx, len, withAlpha(pal.seaBot, f.a), Math.sin(t * 5 + f.ph));
+    drawSilhouetteFish(ctx, len, withAlpha(pal.seaBot, f.a * 1.15), Math.sin(t * 5 + f.ph));
+    drawSilhouetteFish(ctx, len * 0.86, withAlpha(pal.refl2, 0.045), Math.sin(t * 5 + f.ph));
     ctx.restore();
   }
+
+  // 찌 주변 물속의 물고기 그림자 (대기 중엔 주위를 맴돌고, 입질·릴링 중엔 찌 아래에서 몸부림)
+  const b = G.bobber;
+  if (b.visible && b.opacity > 0.3 && (G.phase === 'waiting' || G.phase === 'bite' || G.phase === 'fight')) {
+    const sp = G.pendingFish ? G.pendingFish.sp : (G.fight ? G.fight.sp : null);
+    const rarBig = sp ? (sp.rarity === 'legendary' ? 1.75 : sp.rarity === 'epic' ? 1.42 : sp.rarity === 'rare' ? 1.2 : 1) : 0.88;
+    const len = 70 * rarBig * L.bobScale;
+    const s = L.bobScale;
+    const bx = b.baseX, by = b.baseY;
+    ctx.save();
+    if (G.phase === 'waiting') {
+      const ang = t * 0.85;
+      const fx = bx + Math.cos(ang) * 52 * s;
+      const fy = by + 26 * s + Math.sin(ang) * 12 * s;
+      ctx.translate(fx, fy);
+      ctx.rotate(ang * 0.55 + (Math.cos(ang) > 0 ? 0.15 : Math.PI + 0.15));
+      drawSilhouetteFish(ctx, len, withAlpha(pal.seaBot, 0.3), Math.sin(t * 4.2));
+    } else {
+      const thrash = G.phase === 'fight' ? (G.fight && G.fight.mode === 'tired' ? 5 : 11) : 14;
+      const fx = bx + Math.sin(t * thrash * 0.7) * 16 * s;
+      const fy = by + 24 * s + Math.cos(t * thrash) * 3.5 * s;
+      ctx.translate(fx, fy);
+      ctx.rotate(Math.sin(t * thrash * 0.5) * 0.42 + 0.12);
+      drawSilhouetteFish(ctx, len, withAlpha(pal.seaBot, 0.4), Math.sin(t * thrash));
+      // 물속 보글거림
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 1.6 + i * 0.37) % 1;
+        ctx.fillStyle = withAlpha(pal.refl2, 0.3 * (1 - ph));
+        ctx.beginPath();
+        ctx.arc(-len * 0.3 + i * len * 0.3 + Math.sin(t * 3 + i) * 5 * s, -ph * 18 * s, (1.6 + i * 0.5) * s, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   // 밤 바다의 발광 플랑크톤
   if (pal.night > 0.08) {
     ctx.save();
-    for (const b of BIO) {
-      const x = b.x * W + Math.sin(t * 0.6 + b.ph) * 14;
-      const y = horizon + (H * 0.72 - horizon) * b.dy + Math.cos(t * 0.8 + b.ph * 1.3) * 5;
-      const a = pal.night * (0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.6 + b.ph), 2));
-      const g = ctx.createRadialGradient(x, y, 0, x, y, b.r * 4.2);
+    for (const b2 of BIO) {
+      const x = b2.x * W + Math.sin(t * 0.6 + b2.ph) * 14;
+      const y = horizon + (H * 0.72 - horizon) * b2.dy + Math.cos(t * 0.8 + b2.ph * 1.3) * 5;
+      const a = pal.night * (0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.6 + b2.ph), 2));
+      const g = ctx.createRadialGradient(x, y, 0, x, y, b2.r * 4.2);
       g.addColorStop(0, withAlpha('#9ff0e8', 0.65 * a));
       g.addColorStop(0.35, withAlpha('#5bc9d6', 0.25 * a));
       g.addColorStop(1, withAlpha('#5bc9d6', 0));
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, y, b.r * 4.2, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, b2.r * 4.2, 0, TAU); ctx.fill();
       ctx.fillStyle = withAlpha('#d8fff8', 0.85 * a);
-      ctx.beginPath(); ctx.arc(x, y, b.r * 0.55, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, b2.r * 0.55, 0, TAU); ctx.fill();
     }
     ctx.restore();
   }
@@ -2995,6 +3380,24 @@ function drawBreakwater(ctx, pal, t) {
   // 물에 젖은 어두운 얼룩
   ctx.fillStyle = withAlpha(pal.fgDark, 0.36);
   ctx.beginPath(); ctx.ellipse(deckRX * 0.6, H * 0.94, W * 0.34, H * 0.08, -0.02, 0, TAU); ctx.fill();
+  // 콘크리트 질감 — 반점과 이끼
+  const br = seededRand(913);
+  for (let i = 0; i < 46; i++) {
+    const fx = br() * (deckRX + 20 * s), fy = topL + 30 * s + br() * (H - topL - 24 * s);
+    const r = (1.2 + br() * 4.2) * s;
+    ctx.fillStyle = br() > 0.5 ? withAlpha(pal.fgLight, 0.05 + br() * 0.05) : withAlpha('#000000', 0.07 + br() * 0.07);
+    ctx.beginPath(); ctx.ellipse(fx, fy, r * 1.7, r, br() * 3, 0, TAU); ctx.fill();
+  }
+  // 물가의 젖은 이끼선
+  const mossG = ctx.createLinearGradient(0, H * 0.86, 0, H);
+  mossG.addColorStop(0, withAlpha('#3f6f52', 0));
+  mossG.addColorStop(0.45, withAlpha('#3f6f52', 0.28 + pal.night * -0.1));
+  mossG.addColorStop(1, withAlpha('#1c3324', 0.42));
+  ctx.fillStyle = mossG;
+  ctx.fillRect(0, H * 0.84, deckRX + 40 * s, H * 0.16);
+  // 떠다니는 물빛 반사 조각
+  ctx.fillStyle = withAlpha(pal.refl, 0.1 + Math.sin(t * 1.3) * 0.04);
+  ctx.beginPath(); ctx.ellipse(deckRX * 0.32, H * 0.9, deckRX * 0.3, 5 * s, -0.03, 0, TAU); ctx.fill();
   ctx.restore();
 
   // 윗면 (걷는 면)
@@ -3047,6 +3450,46 @@ function drawBreakwater(ctx, pal, t) {
   }
 
   drawBucketAndCooler(ctx, ax, ay, s, pal, t);
+
+  // 윗면의 햇빛 반점 & 콘크리트 줄눈 질감
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, topL - 2 * s); ctx.lineTo(deckRX, topR); ctx.lineTo(deckRX + 18 * s, topR + 20 * s); ctx.lineTo(0, topL + 28 * s); ctx.closePath(); ctx.clip();
+  const tr = seededRand(331);
+  for (let i = 0; i < 30; i++) {
+    const fx = tr() * deckRX, fy = lerp(topL - 2 * s, topR + 20 * s, tr());
+    ctx.fillStyle = withAlpha(pal.fgLight, 0.04 + tr() * 0.06);
+    ctx.beginPath(); ctx.ellipse(fx, fy, (3 + tr() * 9) * s, (1 + tr() * 2) * s, 0, 0, TAU); ctx.fill();
+  }
+  // 노을빛이 닿은 가장자리 온기
+  const warmG = ctx.createLinearGradient(deckRX * 0.5, topR - 8 * s, deckRX, topR + 24 * s);
+  warmG.addColorStop(0, withAlpha(pal.fgLight, 0));
+  warmG.addColorStop(1, withAlpha(pal.fgLight, 0.22));
+  ctx.fillStyle = warmG; ctx.fillRect(0, topL - 10 * s, deckRX + 20 * s, 60 * s);
+  ctx.restore();
+
+  // 미끼 통 옆에 놓인 밧줄 사리기와 찌통
+  const rx = ax + 62 * s, ry = ay + 2 * s;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.2)';
+  ctx.beginPath(); ctx.ellipse(rx, ry + 6 * s, 19 * s, 5 * s, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = mixHex(pal.hat, '#c9a878', 0.55); ctx.lineWidth = 3.4 * s; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath(); ctx.ellipse(rx, ry - i * 2.2 * s, (16 - i * 3.5) * s, (5.6 - i * 1.2) * s, 0, 0, TAU); ctx.stroke();
+  }
+  ctx.strokeStyle = withAlpha(pal.fgDark, 0.35); ctx.lineWidth = 1 * s;
+  ctx.beginPath(); ctx.ellipse(rx, ry + 1.5 * s, 16 * s, 5.6 * s, 0, 0, TAU); ctx.stroke();
+  // 작은 찌통 (빨간/노란 찌가 뾰족하게)
+  ctx.fillStyle = mixHex(pal.fgSide, '#c9d6dd', 0.35);
+  rrPath(ctx, rx - 46 * s, ry - 12 * s, 15 * s, 17 * s, 3 * s); ctx.fill();
+  ctx.fillStyle = withAlpha(pal.fgDark, 0.4);
+  rrPath(ctx, rx - 47 * s, ry - 14 * s, 17 * s, 4.5 * s, 2 * s); ctx.fill();
+  for (let i = 0; i < 2; i++) {
+    const wob = Math.sin(t * 2 + i) * 1.2 * s;
+    ctx.strokeStyle = i ? '#ffe08a' : '#ff6a55'; ctx.lineWidth = 1.7 * s; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(rx - 42 * s + i * 5 * s, ry - 13 * s); ctx.lineTo(rx - 41 * s + i * 6 * s + wob, ry - 27 * s - i * 3 * s); ctx.stroke();
+  }
+  ctx.restore();
   ctx.restore();
 }
 
@@ -3157,6 +3600,42 @@ function drawRocks(ctx, pal, t) {
   ctx.lineTo(ax + 164 * s, ay + 118 * s); ctx.lineTo(ax + 200 * s, H); ctx.lineTo(ax + 60 * s, H);
   ctx.lineTo(ax + 42 * s, ay + 54 * s); ctx.closePath(); ctx.fill();
 
+  // 바위 결(퇴적층) & 이끼 · 따개비 질감
+  ctx.save();
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+  ctx.closePath(); ctx.clip();
+  const rr2 = seededRand(551);
+  for (let i = 0; i < 7; i++) {
+    const y0 = ay - 8 * s + i * 24 * s + rr2() * 8 * s;
+    ctx.strokeStyle = withAlpha(pal.fgLight, 0.08 + rr2() * 0.06);
+    ctx.lineWidth = (1.2 + rr2() * 1.6) * s;
+    ctx.beginPath();
+    ctx.moveTo(ax - 110 * s, y0 + rr2() * 10 * s);
+    ctx.bezierCurveTo(ax - 40 * s, y0 - 8 * s + rr2() * 16 * s, ax + 40 * s, y0 + rr2() * 16 * s, ax + 170 * s, y0 + 18 * s + rr2() * 10 * s);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 34; i++) {
+    const fx = ax + (rr2() * 2 - 0.45) * 200 * s, fy = ay + (rr2() * 0.9 - 0.15) * 120 * s;
+    const r = (1 + rr2() * 2.6) * s;
+    if (rr2() > 0.62) {
+      ctx.fillStyle = withAlpha('#7f9a55', 0.16 + rr2() * 0.14);
+      ctx.beginPath(); ctx.ellipse(fx, fy, r * 2.3, r * 1.3, rr2() * 3, 0, TAU); ctx.fill();
+    } else {
+      ctx.fillStyle = withAlpha('#f2ead8', 0.2 + rr2() * 0.22);
+      ctx.beginPath(); ctx.arc(fx, fy, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = withAlpha(pal.fgDark, 0.35);
+      ctx.beginPath(); ctx.arc(fx + r * 0.25, fy + r * 0.25, r * 0.45, 0, TAU); ctx.fill();
+    }
+  }
+  // 노을빛이 닿은 윗면 온기
+  const rw = ctx.createLinearGradient(ax - 90 * s, ay - 26 * s, ax + 40 * s, ay + 40 * s);
+  rw.addColorStop(0, withAlpha(pal.fgLight, 0.22));
+  rw.addColorStop(1, withAlpha(pal.fgLight, 0));
+  ctx.fillStyle = rw;
+  ctx.fillRect(ax - 120 * s, ay - 40 * s, 240 * s, 110 * s);
+  ctx.restore();
+
   // 물웅덩이
   ctx.fillStyle = withAlpha(pal.skyLow, 0.55);
   ctx.beginPath(); ctx.ellipse(ax - 66 * s, ay + 36 * s, 22 * s, 6 * s, -0.1, 0, TAU); ctx.fill();
@@ -3238,6 +3717,33 @@ function drawBoatHull(ctx, pal, t) {
   ctx.fillStyle = '#ffd98a'; rrPath(ctx, 153, -36, 10, 13, 3.5); ctx.fill();
   ctx.strokeStyle = withAlpha('#3a2416', 0.85); ctx.lineWidth = 1.8; rrPath(ctx, 153, -36, 10, 13, 3.5); ctx.stroke();
   ctx.fillStyle = '#fff7dd'; ctx.beginPath(); ctx.arc(158, -29, 2.2, 0, TAU); ctx.fill();
+  // 나뭇결 디테일 & 광택
+  ctx.strokeStyle = withAlpha('#fff1d8', 0.14); ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(-108, 15); ctx.quadraticCurveTo(0, 36, 150, 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-96, 26); ctx.quadraticCurveTo(4, 47, 146, 23); ctx.stroke();
+  // 뱃전 반사 하이라이트
+  const rimG = ctx.createLinearGradient(0, 6, 20, 34);
+  rimG.addColorStop(0, withAlpha(pal.fgLight, 0.42));
+  rimG.addColorStop(0.5, withAlpha(pal.fgLight, 0.06));
+  rimG.addColorStop(1, withAlpha(pal.fgLight, 0));
+  ctx.fillStyle = rimG;
+  ctx.beginPath();
+  ctx.moveTo(-126, 13); ctx.bezierCurveTo(-92, 30, 22, 38, 152, 9);
+  ctx.lineTo(148, 17); ctx.bezierCurveTo(22, 45, -90, 37, -122, 20); ctx.closePath(); ctx.fill();
+  // 뱃전 못자국
+  ctx.fillStyle = withAlpha(pal.fgDark, 0.38);
+  for (let i = 0; i < 6; i++) {
+    const nx = -100 + i * 42;
+    ctx.beginPath(); ctx.arc(nx, 20 + Math.sin(i * 1.3) * 4 + i * 2.2, 1.4, 0, TAU); ctx.fill();
+  }
+  // 밤엔 랜턴 불빛이 뱃전을 은은히 물들임
+  if (pal.night > 0.1) {
+    const wl = ctx.createRadialGradient(158, -29, 4, 158, -29, 120);
+    wl.addColorStop(0, withAlpha('#ffd98a', 0.22 * pal.night));
+    wl.addColorStop(1, withAlpha('#ffd98a', 0));
+    ctx.fillStyle = wl;
+    ctx.beginPath(); ctx.ellipse(118, 6, 70, 34, -0.1, 0, TAU); ctx.fill();
+  }
   // 뱃전 이름
   ctx.save();
   ctx.translate(4, 23); ctx.rotate(-0.025);
@@ -3281,67 +3787,103 @@ function updateRigState(t) {
   const isBoat = save.spot === 'boat';
   const bobDy = isBoat ? Math.sin(t * 1.35 + 0.4) * 2.6 + Math.sin(t * 0.63) * 1.2 : 0;
   const bobAngle = isBoat ? Math.sin(t * 1.12) * 0.016 + Math.sin(t * 0.47) * 0.006 : 0;
+  let hopY = 0;
+  if (G.phase === 'landing' && G.landing) {
+    const k = clamp01(G.landing.t / G.landing.dur);
+    hopY = -Math.sin(clamp01(k * 1.15) * Math.PI) * 11 * L.scale;
+  } else if (G.phase === 'catch') {
+    hopY = -Math.abs(Math.sin(t * 4.4)) * 4.5 * L.scale;
+  } else if (G.phase === 'ready' || G.phase === 'waiting') {
+    hopY = Math.sin(t * 1.6) * 0.8 * L.scale; // 살아있는 호흡
+  }
   G.rig.x = L.anchor.x;
   G.rig.y = L.anchor.y + bobDy;
   G.rig.angle = bobAngle;
   G.rig.bobDy = bobDy;
+  G.rig.hopY = hopY;
+
+  // 찌의 낚시꾼 기준 로컬 좌표 (시선 추적용)
+  if (G.bobber.visible) {
+    const s = L.anglerScale;
+    const c = Math.cos(bobAngle), sn = Math.sin(bobAngle);
+    const dx = G.bobber.x - G.rig.x, dy = G.bobber.y - (G.rig.y + hopY);
+    G.bobLocal.x = (dx * c + dy * sn) / s;
+    G.bobLocal.y = (-dx * sn + dy * c) / s;
+  } else {
+    G.bobLocal.x = 9999; G.bobLocal.y = -40;
+  }
 }
 
 function computePose(t) {
-  let angle = -0.70, bend = 3.5;
+  let angle = -0.70, bend = 3.5, lean = 0, mouth = 0, armUp = 0;
   switch (G.phase) {
     case 'charging':
-      angle = -0.70 - G.charging * 0.6 + Math.sin(t * 46) * 0.007;
-      bend = 2.5;
+      angle = -0.70 - G.charging * 0.62 + Math.sin(t * 46) * 0.008;
+      bend = 2.5 + G.charging * 4;
+      lean = -0.025 - G.charging * 0.05;
       break;
     case 'casting': {
       if (G.cast) {
         const k = clamp01(G.cast.t / 0.3);
-        angle = lerp(-1.30, -0.32, easeOutCubic(k));
+        angle = lerp(-1.34, -0.26, easeOutCubic(k));
         const back = clamp01((G.cast.t - 0.3) / 0.32);
         angle = lerp(angle, -0.68, easeInOut(back));
-        bend = 4 + Math.sin(Math.min(1, k) * Math.PI) * 11;
+        bend = 4 + Math.sin(Math.min(1, k) * Math.PI) * 13;
+        lean = Math.sin(Math.min(1, k) * Math.PI) * 0.07 - back * 0.03;
       }
       break;
     }
     case 'waiting':
-      angle = -0.68 + Math.sin(t * 1.4) * 0.02;
-      bend = 5;
+      angle = -0.68 + Math.sin(t * 1.4) * 0.024;
+      bend = 5.5 + Math.sin(t * 1.9) * 1.4 + (G.nibbleHint > 0 ? Math.sin(t * 30) * 2.2 : 0);
       break;
     case 'bite':
-      angle = -0.66 - Math.sin(G.biteElapsed * 38) * 0.022;
-      bend = 7;
+      angle = -0.66 + Math.sin(G.biteElapsed * 40) * 0.036;
+      bend = 11 + Math.sin(G.biteElapsed * 32) * 4;
+      mouth = 1;
       break;
     case 'fight': {
       const f = G.fight;
       if (f) {
         const tn = f.tension / 100;
-        angle = -0.66 + tn * 0.34;
-        if (f.mode === 'run' && !f.jumpActive) angle += Math.sin(t * 22) * 0.018;
-        if (f.jumpActive) angle += Math.sin(t * 40) * 0.032;
-        bend = 8 + tn * 22 + (f.holding ? 5 : 0);
+        angle = -0.66 + tn * 0.36;
+        if (f.mode === 'run' && !f.jumpActive) angle += Math.sin(t * 22) * 0.02;
+        if (f.jumpActive) angle += Math.sin(t * 40) * 0.036;
+        bend = 8 + tn * 26 + (f.holding ? 5 : 0);
+        lean = f.holding ? -tn * 0.06 : tn * 0.04;
+        mouth = tn > 0.78 ? 1 : 0.6;
       }
       break;
     }
-    case 'recover':
-      angle = -0.44; bend = 8;
+    case 'landing':
+      angle = -1.22 + Math.sin(t * 26) * 0.035;
+      bend = 5 + Math.sin(t * 18) * 2;
+      armUp = 1; mouth = 1;
       break;
     case 'catch':
-      angle = -0.58 + Math.sin(t * 2.2) * 0.03; bend = 5;
+      angle = -1.1 + Math.sin(t * 5) * 0.05; bend = 5;
+      armUp = 1; mouth = 1;
+      break;
+    case 'recover':
+      angle = -0.46; bend = 8; lean = 0.03;
       break;
     default:
-      angle = -0.70 + Math.sin(t * 1.2) * 0.022;
-      bend = 3.5;
+      angle = -0.70 + Math.sin(t * 1.2) * 0.024;
+      bend = 3.5 + Math.sin(t * 1.2 + 0.8) * 0.8;
   }
   G.pose.angle = angle;
   G.pose.bend = bend;
+  G.pose.lean = lean;
+  G.pose.mouth = mouth;
+  G.pose.armUp = armUp;
 }
 
 function localToScreen(p) {
   const s = L.anglerScale;
-  const c = Math.cos(G.rig.angle), sn = Math.sin(G.rig.angle);
+  const rot = G.rig.angle + (G.pose.lean || 0);
+  const c = Math.cos(rot), sn = Math.sin(rot);
   const x = p.x * s, y = p.y * s;
-  return { x: G.rig.x + x * c - y * sn, y: G.rig.y + x * sn + y * c };
+  return { x: G.rig.x + x * c - y * sn, y: G.rig.y + (G.rig.hopY || 0) + x * sn + y * c };
 }
 
 function getRodGeometry() {
@@ -3410,19 +3952,48 @@ function drawAnglerBody(ctx, pal, t, geom) {
   ctx.quadraticCurveTo(-8, -122, -8, -112);
   ctx.quadraticCurveTo(-10, -108, -14, -114);
   ctx.closePath(); ctx.fill();
-  // 볼터치
-  ctx.fillStyle = 'rgba(255,125,105,.32)';
-  ctx.beginPath(); ctx.ellipse(15, -103.5, 4.6, 2.8, 0, 0, TAU); ctx.fill();
-  // 눈
-  ctx.fillStyle = '#1d242d';
-  ctx.beginPath(); ctx.arc(8, -110, 1.9, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(16.5, -110, 1.9, 0, TAU); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.85)';
-  ctx.beginPath(); ctx.arc(8.7, -110.7, 0.6, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.arc(17.2, -110.7, 0.6, 0, TAU); ctx.fill();
-  // 미소
+  // 볼터치 & 눈 (찌를 바라보는 시선 · 깜박임 · 웃는 눈)
+  const bx = G.bobLocal.x, by = G.bobLocal.y;
+  let lookX = 0.6 + Math.sin(t * 0.7) * 0.35, lookY = 0.1;
+  if (G.bobber.visible && bx < 9000) {
+    const ang = Math.atan2(by + 106, Math.max(20, bx - 3));
+    lookX = clamp(Math.cos(ang * 0.55) * 1.5, -0.5, 1.6);
+    lookY = clamp(Math.sin(ang * 0.55) * 1.1, -0.9, 1.1);
+  }
+  if (G.phase === 'fight' && G.fight) lookX = 1.1 + Math.sin(t * 12) * 0.25;
+  ctx.fillStyle = 'rgba(255,125,105,.34)';
+  ctx.beginPath(); ctx.ellipse(15.4 + lookX * 0.4, -103.0, 4.8, 2.9, 0, 0, TAU); ctx.fill();
+
+  const happy = G.phase === 'landing' || G.phase === 'catch';
+  const blinking = !happy && (t % 4.3) < 0.12;
+  if (happy) {
+    ctx.strokeStyle = '#1d242d'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    for (const ex of [8.4, 16.8]) {
+      ctx.beginPath(); ctx.arc(ex, -108.4, 3.2, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+    }
+  } else if (blinking) {
+    ctx.strokeStyle = '#1d242d'; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
+    for (const ex of [8.4, 16.8]) { ctx.beginPath(); ctx.moveTo(ex - 2.4, -110); ctx.lineTo(ex + 2.4, -110); ctx.stroke(); }
+  } else {
+    const px = lookX * 1.2, py = lookY * 0.9;
+    ctx.fillStyle = '#1d242d';
+    ctx.beginPath(); ctx.arc(8.4 + px, -110 + py, 2.05, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(16.8 + px, -110 + py, 2.05, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.arc(9.1 + px, -110.7 + py, 0.65, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(17.5 + px, -110.7 + py, 0.65, 0, TAU); ctx.fill();
+  }
+  // 입 (미소 ↔ 놀란 동그란 입 ↔ 활짝 웃음)
   ctx.strokeStyle = '#6d3d2d'; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(11.5, -103.5, 4, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+  if (happy) {
+    ctx.fillStyle = '#7a2e22';
+    ctx.beginPath(); ctx.arc(11.8, -102.8, 3.6, 0, Math.PI); ctx.closePath(); ctx.fill();
+  } else if (G.pose.mouth > 0.55) {
+    ctx.fillStyle = '#6d2d22';
+    ctx.beginPath(); ctx.ellipse(11.8, -102.8, 2.6, 3.2, 0, 0, TAU); ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(11.5, -103.5, 4, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+  }
   // 밀짚모자
   ctx.fillStyle = mixHex(pal.hat, '#000000', 0.22);
   ctx.beginPath(); ctx.ellipse(2, -120, 31, 8, 0, 0, TAU); ctx.fill();
@@ -3448,6 +4019,23 @@ function drawAnglerBody(ctx, pal, t, geom) {
   // 몸통 림라이트
   ctx.strokeStyle = withAlpha(pal.fgLight, 0.4); ctx.lineWidth = 1.8; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(18, -89); ctx.quadraticCurveTo(22, -68, 16, -48); ctx.stroke();
+
+  // 월척 기념 — 반대쪽 팔을 하늘로 번쩍
+  if (G.pose.armUp > 0.1) {
+    const wave = Math.sin(t * 14) * 0.22;
+    ctx.save();
+    ctx.translate(-9, -88);
+    ctx.rotate(-0.7 + wave * 0.4);
+    ctx.strokeStyle = pal.jacketDark; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-6, -30); ctx.stroke();
+    ctx.strokeStyle = pal.jacket; ctx.lineWidth = 6.6;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-6, -30); ctx.stroke();
+    ctx.fillStyle = pal.skin;
+    ctx.beginPath(); ctx.arc(-6.5, -34, 5.4, 0, TAU); ctx.fill();
+    ctx.strokeStyle = withAlpha(pal.fgDark, 0.35); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(-6.5, -34, 5.4, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 function drawRodAndArm(ctx, pal, t, geom) {
@@ -3497,7 +4085,11 @@ function drawRodAndArm(ctx, pal, t, geom) {
   ctx.beginPath(); ctx.arc(hand.x + 3.5, hand.y + 8, 5.3, 0, TAU); ctx.stroke();
   ctx.beginPath(); ctx.arc(hand.x + 3.5, hand.y + 8, 2.1, 0, TAU); ctx.stroke();
   ctx.strokeStyle = '#38485a'; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.moveTo(hand.x + 3.5, hand.y + 8); ctx.lineTo(hand.x + 9, hand.y + 10.5); ctx.stroke();
+  const crank = (G.phase === 'fight' && G.fight && G.fight.holding) ? t * 18 : (G.phase === 'charging' ? t * 7 : 0.6);
+  const kx = hand.x + 3.5 + Math.cos(crank) * 6.2, ky = hand.y + 8 + Math.sin(crank) * 6.2;
+  ctx.beginPath(); ctx.moveTo(hand.x + 3.5, hand.y + 8); ctx.lineTo(kx, ky); ctx.stroke();
+  ctx.fillStyle = '#e7c08a';
+  ctx.beginPath(); ctx.arc(kx, ky, 1.7, 0, TAU); ctx.fill();
 
   // 팔 (소매) & 손
   ctx.strokeStyle = pal.jacketDark; ctx.lineWidth = 10.5;
@@ -3517,16 +4109,18 @@ function qPoint(p0, p1, p2, t) {
 }
 
 function drawRig(ctx, pal, t, geom) {
+  const hop = G.rig.hopY || 0;
+  const lean = G.pose.lean || 0;
   // 보트 선체 먼저
   if (save.spot === 'boat') {
     ctx.save();
-    ctx.translate(G.rig.x, G.rig.y); ctx.rotate(G.rig.angle); ctx.scale(L.anglerScale, L.anglerScale);
+    ctx.translate(G.rig.x, G.rig.y + hop * 0.45); ctx.rotate(G.rig.angle + lean * 0.35); ctx.scale(L.anglerScale, L.anglerScale);
     drawBoatHull(ctx, pal, t);
     ctx.restore();
   }
   // 낚시꾼 + 낚싯대
   ctx.save();
-  ctx.translate(G.rig.x, G.rig.y); ctx.rotate(G.rig.angle); ctx.scale(L.anglerScale, L.anglerScale);
+  ctx.translate(G.rig.x, G.rig.y + hop); ctx.rotate(G.rig.angle + lean); ctx.scale(L.anglerScale, L.anglerScale);
   drawAnglerBody(ctx, pal, t, geom);
   drawRodAndArm(ctx, pal, t, geom);
   ctx.restore();
@@ -3592,8 +4186,8 @@ function updateBobberVisual(t) {
       by += Math.sin(clamp01(k) * Math.PI) * 7 * s;
     }
     if (G.phase === 'bite') {
-      by += 9 * s + Math.sin(t * 26) * 1.4 * s;
-      b.tilt = Math.sin(t * 21) * 0.12;
+      by += 18 * s + Math.sin(t * 26) * 2.4 * s;
+      b.tilt = Math.sin(t * 21) * 0.2;
       b.thrash = 1;
     } else if (G.phase === 'fight' && G.fight) {
       const f = G.fight;
@@ -3613,6 +4207,7 @@ function updateBobberVisual(t) {
 
 function drawFishingLine(ctx, pal, t, geom, geomTip) {
   const b = G.bobber;
+  if (G.phase === 'landing') return;
   if (!b.visible && G.phase !== 'casting') return;
   const endX = b.x, endY = b.y - 13 * L.bobScale;
   const sx = geomTip.x, sy = geomTip.y;
@@ -3796,6 +4391,44 @@ function drawJumpingFish(ctx, pal, t) {
   drawCanvasFish(ctx, x, y, len, f.sp, rot, 1);
 }
 
+/* 월척을 낚아올리는 순간 — 물속에서 낚시꾼 손으로 아치를 그리며 솟아오르는 물고기 */
+function drawLandingFish(ctx, pal, t, geom) {
+  const Ld = G.landing;
+  if (!Ld || G.phase !== 'landing') return;
+  const k = clamp01(Ld.t / Ld.dur);
+  const e = easeOutCubic(k);
+  const s = L.bobScale;
+  const hand = geom.handScreen;
+  const to = { x: hand.x + 8 * L.anglerScale, y: hand.y - 32 * L.anglerScale };
+  const ctrl = { x: (Ld.from.x + to.x) / 2, y: Math.min(Ld.from.y, to.y) - 96 * L.scale };
+  const p = qPoint(Ld.from, ctrl, to, e);
+  const rar = Ld.sp.rarity;
+  const len = (58 + 40 * Ld.ratio) * s * (rar === 'legendary' ? 1.5 : rar === 'epic' ? 1.24 : rar === 'rare' ? 1.1 : 1);
+  const rot = lerp(-0.25, -1.4, e) + Math.sin(t * 21) * 0.14 * (1 - k);
+  ctx.save();
+  // 물보라 궤적
+  ctx.globalAlpha = 0.55 * (1 - k) + 0.14;
+  ctx.fillStyle = withAlpha(pal.refl2, 0.45);
+  for (let i = 1; i <= 5; i++) {
+    const q = qPoint(Ld.from, ctrl, to, clamp01(e - i * 0.055));
+    ctx.beginPath(); ctx.ellipse(q.x, q.y, (15 - i * 2) * s, (5.5 - i * 0.8) * s, 0, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  // 반짝임 궤적
+  for (let i = 1; i <= 6; i++) {
+    const q = qPoint(Ld.from, ctrl, to, clamp01(e - i * 0.075));
+    const a = 0.85 * (1 - k * 0.55) * (0.55 + 0.45 * Math.sin(t * 13 + i * 2));
+    sparkSvgOnCanvas(ctx, q.x + Math.sin(t * 9 + i * 2) * 10 * s, q.y - (i % 3) * 7 * s, (6.5 - i * 0.6) * s, Math.max(0, a));
+  }
+  // 넘기 전 손 밑 그림자
+  ctx.save();
+  ctx.globalAlpha = 0.25 * e;
+  ctx.fillStyle = 'rgba(0,0,0,.7)';
+  ctx.beginPath(); ctx.ellipse(p.x, p.y + 34 * s, len * 0.42, 7 * s, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+  drawCanvasFish(ctx, p.x, p.y, len, Ld.sp, rot, 1);
+}
+
 /* ── 캔버스 리플 · 파티클 ── */
 function drawRipples(ctx) {
   const s = L.bobScale;
@@ -3866,12 +4499,39 @@ function spawnRipple(x, y, opts = {}) {
   if (G.ripples.length > 46) G.ripples.splice(0, G.ripples.length - 46);
 }
 
+const MOTES = Array.from({ length: 13 }, () => ({ x: 0.2 + RND() * 0.66, y: RND(), r: 0.9 + RND() * 2.0, ph: RND() * TAU, sp: 0.014 + RND() * 0.03 }));
+
+/* 노을 빛 속을 떠다니는 작은 먼지·반딧불 같은 빛 알갱이 */
+function drawSunMotes(ctx, pal) {
+  const { W, horizon } = L;
+  const t = G.sceneT;
+  const a0 = 0.55 + pal.night * 0.15;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const m of MOTES) {
+    const nx = (m.x + t * m.sp * 0.35) % 1;
+    const ny = 1 - ((m.y + t * m.sp) % 1);
+    const x = nx * W + Math.sin(t * 0.6 + m.ph) * 16;
+    const y = horizon * 0.3 + ny * (L.waterBottom - horizon * 0.3) + Math.cos(t * 0.5 + m.ph) * 8;
+    const tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.7 + m.ph), 2);
+    const r = m.r * L.bobScale * (0.7 + 0.6 * tw);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+    g.addColorStop(0, withAlpha(pal.refl2, 0.5 * a0 * tw));
+    g.addColorStop(0.4, withAlpha(pal.refl, 0.18 * a0 * tw));
+    g.addColorStop(1, withAlpha(pal.refl, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r * 4, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
 function spawnSplash(x, y, scale = 1, opts = {}) {
   const s = L.bobScale * scale;
   const n = opts.count != null ? opts.count : Math.round(14 * scale);
   const pal = G.palette || PALETTES.sunset;
   spawnRipple(x, y, { r0: 8 * s, vr: 58 * s, maxLife: 0.85, alpha: 0.85, width: 2.0 });
   spawnRipple(x, y, { r0: 3 * s, vr: 36 * s, maxLife: 1.1, alpha: 0.55, width: 1.4 });
+  spawnRipple(x, y, { r0: 14 * s, vr: 74 * s, maxLife: 1.35, alpha: 0.38, width: 1.2 });
   for (let i = 0; i < n; i++) {
     const ang = rand(-Math.PI * 0.92, -Math.PI * 0.08);
     const sp = rand(70, 190) * s;
@@ -3884,32 +4544,49 @@ function spawnSplash(x, y, scale = 1, opts = {}) {
       color: Math.random() < 0.35 ? withAlpha(pal.refl2, 0.9) : '#ffffff'
     });
   }
+  // 잔잔하게 남는 물보라 포말
+  for (let i = 0; i < Math.round(5 * scale); i++) {
+    G.particles.push({
+      type: 'drop', x: x + rand(-14, 14) * s, y: y + rand(-3, 3) * s,
+      vx: rand(-26, 26) * s, vy: rand(-40, -8) * s, g: 60 * s,
+      life: rand(0.6, 1.1), maxLife: 1.1, size: rand(1.6, 3.2) * s,
+      color: withAlpha(pal.refl2, 0.75)
+    });
+  }
   if (opts.gold) {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       G.particles.push({
-        type: 'spark', x: x + rand(-16, 16) * s, y: y + rand(-10, 6) * s,
-        vx: rand(-40, 40) * s, vy: rand(-110, -40) * s, g: 90 * s,
-        life: rand(0.5, 0.95), maxLife: 0.95, size: rand(4, 8) * s,
+        type: 'spark', x: x + rand(-18, 18) * s, y: y + rand(-12, 6) * s,
+        vx: rand(-46, 46) * s, vy: rand(-120, -40) * s, g: 90 * s,
+        life: rand(0.5, 1.0), maxLife: 1.0, size: rand(4, 8.5) * s,
         color: i % 2 ? '#ffe6a0' : '#fff6d0', rot: rand(0, TAU)
       });
     }
   }
-  if (G.particles.length > 240) G.particles.splice(0, G.particles.length - 240);
+  if (G.particles.length > 260) G.particles.splice(0, G.particles.length - 260);
 }
 
 function spawnGoldBurst(x, y, scale = 1) {
   const s = L.bobScale * scale;
-  const colors = ['#ffe6a0', '#ffcf6a', '#fff5d4', '#ffb65c', '#ffe9b8'];
-  for (let i = 0; i < 28; i++) {
+  const colors = ['#ffe6a0', '#ffcf6a', '#fff5d4', '#ffb65c', '#ffe9b8', '#ffd27a'];
+  for (let i = 0; i < 40; i++) {
     const ang = rand(-Math.PI, 0);
-    const sp = rand(90, 330) * s;
+    const sp = rand(90, 360) * s;
     G.particles.push({
       type: i % 3 === 0 ? 'confetti' : 'spark',
-      x: x + rand(-20, 20) * s, y: y + rand(-10, 10) * s,
+      x: x + rand(-24, 24) * s, y: y + rand(-12, 12) * s,
       vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 120 * s,
-      g: rand(220, 380) * s, life: rand(1.0, 1.9), maxLife: 1.9,
-      size: rand(4, 9) * s, color: colors[i % colors.length],
+      g: rand(220, 380) * s, life: rand(1.0, 2.1), maxLife: 2.1,
+      size: rand(4, 9.5) * s, color: colors[i % colors.length],
       rot: rand(0, TAU), vr: rand(-5, 5)
+    });
+  }
+  for (let i = 0; i < 5; i++) {
+    G.particles.push({
+      type: 'glow', x: x + rand(-30, 30) * s, y: y + rand(-16, 10) * s,
+      vx: rand(-14, 14) * s, vy: rand(-42, -12) * s, g: -10 * s,
+      life: rand(0.7, 1.3), maxLife: 1.3, size: rand(10, 20) * s,
+      color: withAlpha('#ffd27a', 0.55)
     });
   }
 }
@@ -4012,11 +4689,13 @@ function renderScene(dt) {
 
   // 물결 파문
   drawRipples(ctx);
-  // 줄 → 점프 물고기 → 찌
+  // 줄 → 점프 물고기 → 낚아올리는 물고기 → 찌
   drawFishingLine(ctx, pal, t, geom, geom.tipScreen);
   drawJumpingFish(ctx, pal, t);
+  drawLandingFish(ctx, pal, t, geom);
   drawBobber(ctx, pal, t);
   drawParticles(ctx);
+  drawSunMotes(ctx, pal);
 
   // 화면 가장자리 살짝 어둡게 (DOM vignette 보완)
   ctx.restore();
@@ -4029,7 +4708,7 @@ function renderScene(dt) {
    ══════════════════════════════════════════════════════════════ */
 function buzz(pattern) {
   try {
-    if (save.sound && navigator.vibrate && !document.hidden) navigator.vibrate(pattern);
+    if (navigator.vibrate && !document.hidden) navigator.vibrate(pattern);
   } catch (e) {}
 }
 
@@ -4090,6 +4769,7 @@ function goReady() {
   G.phase = 'ready';
   G.fight = null;
   G.cast = null;
+  G.landing = null;
   G.charging = 0;
   G.chargeDir = 1;
   G.pendingFish = null;
@@ -4169,11 +4849,11 @@ function landCast() {
   // 입질 예약
   const baitDef = BAITS[G.castBait] || BAITS.basic;
   const spotDef = SPOTS[save.spot] || SPOTS.breakwater;
-  const baseWait = rand(1.12, 2.05) * spotDef.waitMul * baitDef.waitMul;
-  G.nibblesLeft = randInt(1, 3);
+  const baseWait = rand(0.95, 1.75) * spotDef.waitMul * baitDef.waitMul;
+  G.nibblesLeft = randInt(1, 2);
   G.waitElapsed = 0;
-  G.nextNibbleAt = baseWait * rand(0.5, 0.68);
-  G.waitTotal = baseWait + G.nibblesLeft * rand(0.26, 0.36);
+  G.nextNibbleAt = baseWait * rand(0.5, 0.66);
+  G.waitTotal = baseWait + G.nibblesLeft * rand(0.28, 0.38);
   G.nibbleHint = 0;
   UI.refreshHUD();
 }
@@ -4193,21 +4873,27 @@ function startBite() {
   G.phase = 'bite';
   G.biteElapsed = 0;
   const rod = RODS[save.rod];
-  G.biteWindow = 1.02 + rod.hookBonus + (G.castQuality === 'perfect' ? 0.08 : 0);
-  G.bitePerfect = G.biteWindow * (0.48 + rod.hookBonus * 0.25);
+  // 초보자도 놓치지 않도록 입질 타이밍 창을 넉넉하게(약 2초)
+  G.biteWindow = 2.0 + rod.hookBonus + (G.castQuality === 'perfect' ? 0.15 : 0);
+  G.bitePerfect = G.biteWindow * 0.7;
   G.bobber.dipTarget = 1;
   Sound.bite();
-  spawnSplash(G.bobber.baseX, G.bobber.baseY, 0.85, { count: 15 });
-  spawnRipple(G.bobber.baseX, G.bobber.baseY, { r0: 8, vr: 72, maxLife: 0.95, alpha: 0.9, width: 2.2 });
-  G.shake = Math.max(G.shake, 7);
-  buzz(30);
-  UI.toast('찌가 잠겼다! 챔질!', 'gold', 780);
+  spawnSplash(G.bobber.baseX, G.bobber.baseY, 1.25, { count: 22, gold: true });
+  spawnRipple(G.bobber.baseX, G.bobber.baseY, { r0: 8, vr: 88, maxLife: 1.05, alpha: 0.95, width: 2.8 });
+  spawnRipple(G.bobber.baseX, G.bobber.baseY, { r0: 4, vr: 46, maxLife: 1.2, alpha: 0.7, width: 1.8 });
+  G.shake = Math.max(G.shake, 10);
+  buzz([40, 30, 60]);
   UI.refreshHUD();
 }
 
 function earlyStrike() {
+  // 찌가 잠기기 전 탭은 벌하지 않고 부드럽게 알려줘요 (성급한 챔질 스트레스 제거)
   if (G.phase !== 'waiting') return;
-  failAndReset('너무 성급한 챔질! 물고기가 놀라 도망갔어요.', 'early');
+  G.nibbleHint = Math.max(G.nibbleHint, 0.7);
+  Sound.uiSoft();
+  spawnRipple(G.bobber.baseX, G.bobber.baseY, { r0: 5, vr: 30, maxLife: 0.6, alpha: 0.5, width: 1.4 });
+  UI.toast('아직이에요! 찌가 쏙 잠길 때 탭!', 'mint', 850);
+  UI.refreshHUD();
 }
 
 function tryHook() {
@@ -4223,14 +4909,14 @@ function startFight(critical) {
   G.fight = {
     sp: fish.sp, cm: fish.cm, ratio: fish.ratio,
     power: fish.power, difficulty: fish.difficulty,
-    progress: critical ? 5 : 0,
-    tension: critical ? 20 : 28,
+    progress: critical ? 6 : 0,
+    tension: critical ? 16 : 22,
     mode: 'run',
     modeElapsed: 0,
-    modeTimer: rand(1.05, 1.55) + fish.power * 0.8,
-    jumpActive: false, jumpT: 0, jumpResolved: false, jumpDone: false,
-    jumpAt: rand(0.42, 0.88),
-    jumpWill: Math.random() < (0.55 + fish.difficulty * 0.25),
+    modeTimer: rand(1.35, 1.9) + fish.power * 0.6,
+    jumpActive: false, jumpT: 0, jumpResolved: false, jumpDone: false, jumpBrake: false,
+    jumpAt: rand(0.5, 0.95),
+    jumpWill: Math.random() < (0.4 + fish.difficulty * 0.2),
     holding: false, critical
   };
   G.bobber.dipTarget = 1;
@@ -4245,7 +4931,7 @@ function startFight(critical) {
     spawnGoldBurst(G.bobber.baseX, G.bobber.baseY, 0.55);
     buzz([20, 26, 36]);
   } else {
-    UI.toast('🪝 챔질 성공!', 'mint', 750);
+    UI.toast('🪝 챔질 성공! 이제 꾹 눌러 감아요!', 'mint', 900);
     buzz(18);
   }
   UI.refreshHUD();
@@ -4293,9 +4979,30 @@ function failAndReset(msg, kind) {
   UI.refreshHUD();
 }
 
-function finishCatch() {
+function beginLanding() {
   const f = G.fight;
   if (!f) return;
+  G.landing = {
+    sp: f.sp, cm: f.cm, ratio: f.ratio, critical: f.critical,
+    t: 0, dur: 0.95,
+    from: { x: G.bobber.baseX, y: G.bobber.baseY }
+  };
+  G.phase = 'landing';
+  G.pressLatch = false;
+  G.bobber.visible = false;
+  G.bobber.opacity = 0;
+  G.shake = Math.max(G.shake, 6);
+  spawnSplash(G.bobber.baseX, G.bobber.baseY, 1.35, { count: 22, gold: true });
+  spawnGoldBurst(G.bobber.baseX, G.bobber.baseY, 0.8);
+  Sound.jump();
+  UI.toast('월척이다!! 🎣', 'gold', 1000);
+  UI.refreshHUD();
+}
+
+function finishCatch() {
+  const f = G.landing || G.fight;
+  if (!f) return;
+  G.landing = null;
   const sp = f.sp;
   const cm = f.cm;
   const ratio = f.ratio;
@@ -4358,7 +5065,7 @@ function updateGame(dt) {
 
   switch (G.phase) {
     case 'charging': {
-      G.charging += G.chargeDir * dt / 0.8;
+      G.charging += G.chargeDir * dt / CHARGE_SWEEP;
       if (G.charging >= 1) { G.charging = 1; G.chargeDir = -1; }
       if (G.charging <= 0) { G.charging = 0; G.chargeDir = 1; }
       G.castTickSfx -= dt;
@@ -4401,6 +5108,15 @@ function updateGame(dt) {
       updateFight(dt);
       break;
     }
+    case 'landing': {
+      if (G.landing) {
+        G.landing.t += dt;
+        if (G.landing.t >= G.landing.dur) finishCatch();
+      } else {
+        finishCatch();
+      }
+      break;
+    }
     case 'recover': {
       G.recoverTimer -= dt;
       G.bobber.opacity = Math.max(0, G.bobber.opacity - dt * 1.7);
@@ -4426,86 +5142,87 @@ function updateFight(dt) {
   const reel = REELS[save.reel];
   const holding = !!G.pressLatch;
   f.holding = holding;
-  let tensionRate = 0;
-  let progRate = 0;
 
+  /* 물고기가 달리다가(🌊) 지치면(💪) 지렸다가 다시 달림. 가끔 물 위로 점프 */
   if (f.jumpActive) {
-    // 점프 연출은 0.95초 동안 유지. 손을 떼면 즉시 브레이크 성공 → 지침 상태로 전환
     f.jumpT += dt;
     if (!f.jumpResolved) {
-      if (holding) {
-        tensionRate = 42 * f.power * rod.tensionMul;
-        progRate = 0.6;
-      } else {
+      if (!holding) {
+        // 점프 중 손을 떼면 브레이크 성공 → 보너스! 물고기가 바로 지침
         f.jumpResolved = true;
-        f.progress = clamp(f.progress + 5.5, 0, 100);
+        f.jumpBrake = true;
+        f.progress = clamp(f.progress + 6, 0, 100);
         f.mode = 'tired';
         f.modeElapsed = 0;
-        f.modeTimer = Math.max(1.05, rand(1.35, 1.95) - f.power * 0.4);
+        f.modeTimer = Math.max(1.25, rand(1.6, 2.2) - f.power * 0.4);
         UI.toast('💨 브레이크 성공! 물고기가 지쳤어요', 'mint', 950);
         Sound.brake();
-        spawnSplash(G.bobber.baseX, G.bobber.baseY, 0.85, { count: 10, gold: true });
+        spawnSplash(G.bobber.baseX, G.bobber.baseY, 0.95, { count: 12, gold: true });
         buzz(14);
       }
     }
-    if (f.jumpResolved) {
-      if (holding) {
-        tensionRate = 4.4 * f.power * rod.tensionMul;
-        progRate = 17.0 * reel.speedMul / f.difficulty;
-      } else {
-        tensionRate = -17.5 * reel.decayMul;
-        progRate = -0.65;
-      }
+    if (f.jumpT >= 0.95) {
+      if (!f.jumpResolved) f.jumpResolved = true; // 잡고 있었다면 보너스 없이 넘어감
+      f.jumpActive = false;
     }
-    if (f.jumpT >= 0.95) f.jumpActive = false;
   } else {
     f.modeElapsed += dt;
     f.modeTimer -= dt;
     if (f.mode === 'run') {
-      if (holding) {
-        tensionRate = 22.5 * f.power * rod.tensionMul;
-        progRate = 1.2;
-      } else {
-        tensionRate = -15.5 * reel.decayMul;
-        progRate = -1.55;
-      }
       if (f.jumpWill && !f.jumpDone && f.jumpAt <= f.modeElapsed) {
         f.jumpActive = true;
         f.jumpT = 0;
         f.jumpResolved = false;
         f.jumpDone = true;
+        f.jumpBrake = false;
         Sound.jump();
         G.shake = Math.max(G.shake, 8);
-        spawnSplash(G.bobber.baseX, G.bobber.baseY, 1.05, { count: 16 });
-        UI.toast('🌊 물고기가 뛰어오른다! 놓아주세요!', 'alert', 1000);
-        buzz([24, 26, 24]);
+        spawnSplash(G.bobber.baseX, G.bobber.baseY, 1.1, { count: 18 });
+        UI.toast('🌊 물고기가 뛴다! 손을 떼세요!', 'alert', 1000);
+        buzz([30, 26, 30]);
       } else if (f.modeTimer <= 0) {
         f.mode = 'tired';
         f.modeElapsed = 0;
-        f.modeTimer = Math.max(1.05, rand(1.65, 2.15) - f.power * 0.55);
+        f.modeTimer = Math.max(1.35, rand(1.9, 2.5) - f.power * 0.5);
         spawnRipple(G.bobber.baseX, G.bobber.baseY, { r0: 8, vr: 46, maxLife: 0.8, alpha: 0.55, width: 1.8 });
       }
     } else {
-      // tired
-      if (holding) {
-        tensionRate = 4.4 * f.power * rod.tensionMul;
-        progRate = 17.0 * reel.speedMul / f.difficulty;
-      } else {
-        tensionRate = -17.5 * reel.decayMul;
-        progRate = -0.65;
-      }
       if (f.modeTimer <= 0) {
         f.mode = 'run';
         f.modeElapsed = 0;
-        f.modeTimer = rand(1.15, 1.75) + f.power * 0.8;
-        f.jumpWill = Math.random() < (0.55 + f.difficulty * 0.25);
+        f.modeTimer = rand(1.4, 2.0) + f.power * 0.6;
+        f.jumpWill = Math.random() < (0.4 + f.difficulty * 0.2);
         f.jumpDone = false;
-        f.jumpAt = rand(0.38, 0.8);
+        f.jumpAt = rand(0.45, 0.95);
         spawnRipple(G.bobber.baseX, G.bobber.baseY, { r0: 10, vr: 58, maxLife: 0.85, alpha: 0.65, width: 2.0 });
         spawnSplash(G.bobber.baseX, G.bobber.baseY, 0.55, { count: 7 });
         Sound.splash();
       }
     }
+  }
+
+  /* 단순한 규칙: 꾹 누르면 감기고 장력이 오름 · 빨개지면 잠깐 떼면 장력이 내려감 */
+  let tensionRate = 0;
+  let progRate = 0;
+  if (f.jumpActive && !f.jumpResolved) {
+    if (holding) {
+      tensionRate = 24 * f.power * rod.tensionMul; // 점프 중엔 장력만 쭉 오름(한 번의 점프로는 바로 끊기지 않음)
+      progRate = 1.2;
+    } else {
+      tensionRate = -18 * reel.decayMul;
+      progRate = 0;
+    }
+  } else if (holding) {
+    if (f.mode === 'tired') {
+      tensionRate = 6.5 * f.power * rod.tensionMul;
+      progRate = 15.5 * reel.speedMul / f.difficulty;
+    } else {
+      tensionRate = 15.5 * f.power * rod.tensionMul;
+      progRate = 8.0 * reel.speedMul / f.difficulty;
+    }
+  } else {
+    tensionRate = -25 * reel.decayMul;
+    progRate = f.mode === 'tired' ? -0.35 : -0.8;
   }
 
   f.tension = clamp(f.tension + tensionRate * dt, 0, 100);
@@ -4521,7 +5238,7 @@ function updateFight(dt) {
   } else {
     G.reelSfxT = 0;
   }
-  if (f.tension > 82) {
+  if (f.tension > 78) {
     G.creakSfxT -= dt;
     if (G.creakSfxT <= 0) {
       Sound.creak();
@@ -4539,7 +5256,7 @@ function updateFight(dt) {
   }
 
   if (f.tension >= 100) { lineSnap(); return; }
-  if (f.progress >= 100) { finishCatch(); return; }
+  if (f.progress >= 100) { beginLanding(); return; }
 }
 
 /* ── 입력 ── */
@@ -4557,9 +5274,9 @@ function handlePressStart() {
     return true;
   }
   if (G.phase === 'waiting') {
-    G.pressLatch = true;
+    // 아직 입질 전 — 탭해도 실패하지 않고 부드럽게 안내만
     earlyStrike();
-    return true;
+    return false;
   }
   if (G.phase === 'bite') {
     G.pressLatch = true;
@@ -4720,6 +5437,7 @@ function getSnapshot() {
       mode: f.mode, modeTimer: f.modeTimer,
       jumpActive: f.jumpActive, jumpResolved: f.jumpResolved, jumpT: f.jumpT, holding: f.holding, critical: f.critical
     } : null,
+    landing: G.landing ? { id: G.landing.sp.id, t: G.landing.t, dur: G.landing.dur } : null,
     dexCount: Object.keys(save.dex).length,
     dex: JSON.parse(JSON.stringify(save.dex)),
     totalCatches: save.totalCatches,
@@ -4745,9 +5463,13 @@ const UI = (() => {
   let toastTimer = null;
   let coinBumpTimer = null;
   let lastPromptKey = '';
-  let lastHintKey = '';
   let lastStateKey = '';
   let lastGaugeHint = '';
+  let lastGuideKey = '';
+  let lastMainKey = '';
+  let lastCueKey = '';
+  let biteHeld = false;
+  let mainHeld = false;
   let dexFilter = 'all';
   let dexDetail = null;
   let sheetHistory = [];
@@ -4757,9 +5479,11 @@ const UI = (() => {
   function init() {
     [
       'hud', 'coinPill', 'coinCount', 'timeBtn', 'timeIcon', 'soundBtn', 'soundIcon',
-      'statusChip', 'comboBadge', 'castGauge', 'gaugeFill', 'gaugeGold', 'gaugeNeedle', 'gaugeHint',
-      'fightPanel', 'statePill', 'fightStep', 'tensionMeter', 'tensionFill', 'tensionTxt', 'progressFill', 'progressTxt',
-      'promptPill', 'promptIcon', 'promptText', 'actionHint', 'actionIcon', 'actionText',
+      'statusChip', 'comboBadge', 'stepGuide', 'sg1', 'sg2', 'sg3',
+      'castGauge', 'gaugeHint',
+      'fightPanel', 'statePill', 'reelCue', 'tensionMeter', 'tensionFill', 'tensionTxt', 'progressFill', 'progressTxt',
+      'promptPill', 'promptIcon', 'promptText',
+      'mainAction', 'mainActionIcon', 'mainActionText', 'mainActionSub', 'biteCall', 'biteTimeFill',
       'titleScreen', 'titleStats', 'startBtn', 'backdrop', 'sheet', 'sheetTitle', 'sheetClose', 'sheetBody',
       'catchOverlay', 'catchCard', 'catchRarity', 'catchBadge', 'catchArt', 'catchName', 'catchEn', 'catchDesc',
       'catchSize', 'catchRecord', 'catchCoins', 'catchBonus', 'catchDexBtn', 'catchAgainBtn',
@@ -4775,6 +5499,52 @@ const UI = (() => {
     document.querySelectorAll('.dock [data-sheet]').forEach(btn => {
       btn.addEventListener('click', () => { Sound.unlock(); Sound.ui(); openSheet(btn.dataset.sheet); });
     });
+
+    // 메인 조작 버튼 (던지기 / 챔질 / 감기) — 화면 어디를 눌러도 같지만,큰 버튼으로도 조작 가능
+    const mainBtn = el.mainAction;
+    mainBtn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      try { mainBtn.setPointerCapture(e.pointerId); } catch (err) {}
+      if (isBlocked()) return;
+      if (G.phase === 'bite') { Sound.unlock(); Game.handlePressStart(); Game.handlePressEnd(); return; }
+      if (Game.handlePressStart()) { mainHeld = true; mainBtn.classList.add('pressed'); }
+    });
+    const endMain = (e) => {
+      if (!mainHeld) return;
+      mainHeld = false;
+      mainBtn.classList.remove('pressed');
+      try { if (e && e.pointerId != null) mainBtn.releasePointerCapture(e.pointerId); } catch (err) {}
+      Game.handlePressEnd();
+    };
+    mainBtn.addEventListener('pointerup', endMain);
+    mainBtn.addEventListener('pointercancel', endMain);
+    mainBtn.addEventListener('lostpointercapture', () => { if (mainHeld) endMain(null); });
+    mainBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+    mainBtn.addEventListener('click', (e) => { e.preventDefault(); });
+
+    // 입질 콜 (화면 중앙의 큰 '입질! 지금 탭!' 버튼)
+    const biteBtn = el.biteCall;
+    biteBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isBlocked()) return;
+      Sound.unlock();
+      if (Game.handlePressStart()) {
+        biteHeld = true;
+        try { biteBtn.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    });
+    const endBite = () => {
+      if (!biteHeld) return;
+      biteHeld = false;
+      Game.handlePressEnd();
+    };
+    biteBtn.addEventListener('pointerup', endBite);
+    biteBtn.addEventListener('pointercancel', endBite);
+    biteBtn.addEventListener('lostpointercapture', endBite);
+    biteBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+    biteBtn.addEventListener('click', (e) => { e.preventDefault(); });
 
     // 시트 닫기
     el.sheetClose.addEventListener('click', closeSheet);
@@ -4868,8 +5638,10 @@ const UI = (() => {
 
   function refreshGaugeZone() {
     const z = getGoldZone();
-    el.gaugeGold.style.left = (z.lo * 100).toFixed(2) + '%';
-    el.gaugeGold.style.width = ((z.hi - z.lo) * 100).toFixed(2) + '%';
+    if (el.castGauge) {
+      el.castGauge.style.setProperty('--lo', (z.lo * 360).toFixed(1) + 'deg');
+      el.castGauge.style.setProperty('--hi', (z.hi * 360).toFixed(1) + 'deg');
+    }
     lastGaugeHint = '';
   }
 
@@ -4884,24 +5656,45 @@ const UI = (() => {
     el.a11yLive.textContent = text;
   }
 
-  function setActionHint(state) {
-    // state: 'hidden' | 'ready' | 'hold'
-    const key = state;
-    if (key === lastHintKey) return;
-    lastHintKey = key;
-    if (state === 'hidden') {
-      el.actionHint.className = 'action-hint hidden';
-      return;
-    }
-    if (state === 'ready') {
-      el.actionHint.className = 'action-hint pulse';
-      el.actionIcon.textContent = '🎣';
-      el.actionText.textContent = '꾹 누르기';
-    } else if (state === 'hold') {
-      el.actionHint.className = 'action-hint hold';
-      el.actionIcon.textContent = '✨';
-      el.actionText.textContent = '놓기!';
-    }
+  function updateGuide(phase) {
+    let step = 1, bite = false;
+    if (phase === 'waiting') step = 2;
+    else if (phase === 'bite') { step = 2; bite = true; }
+    else if (phase === 'fight') step = 3;
+    else if (phase === 'landing' || phase === 'catch') step = 4;
+    else step = 1;
+    const key = step + (bite ? 'b' : '');
+    if (key === lastGuideKey) return;
+    lastGuideKey = key;
+    ['sg1', 'sg2', 'sg3'].forEach((id, i) => {
+      const node = el[id];
+      if (!node) return;
+      const n = i + 1;
+      node.classList.toggle('active', n === step);
+      node.classList.toggle('done', n < step);
+      node.classList.toggle('bite', bite && n === step);
+      const num = node.querySelector('.sg-num');
+      if (num) num.textContent = n < step ? '✓' : String(n);
+    });
+  }
+
+  function setMainAction(state, icon, text, sub) {
+    const key = state + '|' + icon + '|' + text + '|' + sub;
+    if (key === lastMainKey) return;
+    lastMainKey = key;
+    el.mainAction.className = 'main-action ' + state;
+    el.mainActionIcon.textContent = icon;
+    el.mainActionText.textContent = text;
+    el.mainActionSub.textContent = sub;
+    el.mainAction.setAttribute('aria-label', sub ? `${text} (${sub})` : text);
+  }
+
+  function setReelCue(cls, text) {
+    const key = cls + '|' + text;
+    if (key === lastCueKey) return;
+    lastCueKey = key;
+    el.reelCue.className = 'reel-cue ' + (cls || '');
+    el.reelCue.textContent = text;
   }
 
   function setStatePill(cls, text) {
@@ -4916,91 +5709,127 @@ const UI = (() => {
   function tick(dt) {
     const phase = G.phase;
 
-    // 캐스팅 게이지
+    // 1·2·3 단계 가이드
+    updateGuide(phase);
+
+    // 1단계: 원형 파워 게이지
     if (phase === 'charging') {
-      el.castGauge.classList.remove('hidden');
-      const pct = clamp01(G.charging) * 100;
-      el.gaugeNeedle.style.left = pct.toFixed(2) + '%';
-      el.gaugeFill.style.width = pct.toFixed(2) + '%';
+      if (el.castGauge.classList.contains('hidden')) el.castGauge.classList.remove('hidden');
+      const p = clamp01(G.charging);
       const z = getGoldZone();
-      const inZone = G.charging >= z.lo && G.charging <= z.hi;
-      const hint = inZone ? '지금 놓기! ✨' : '노란 <b>황금 구간</b>에서 놓기!';
-      if (hint !== lastGaugeHint) {
-        lastGaugeHint = hint;
-        el.gaugeHint.innerHTML = hint;
-        el.gaugeHint.style.color = inZone ? '#ffe29a' : '';
-      }
-    } else {
+      const inZone = p >= z.lo && p <= z.hi;
+      el.castGauge.style.setProperty('--pdeg', (p * 360).toFixed(1) + 'deg');
+      el.castGauge.classList.toggle('in-zone', inZone);
+      const hint = inZone ? '지금 놓기! ✨' : '노란 칸에서 놓기!';
+      if (hint !== lastGaugeHint) { lastGaugeHint = hint; el.gaugeHint.textContent = hint; }
+    } else if (!el.castGauge.classList.contains('hidden')) {
       el.castGauge.classList.add('hidden');
+      el.castGauge.classList.remove('in-zone');
     }
 
-    // 릴링 패널 & 프롬프트
+    // 2단계: 입질 콜 버튼 + 남은 시간 바
+    if (phase === 'bite') {
+      if (el.biteCall.classList.contains('hidden')) {
+        el.biteCall.classList.remove('hidden');
+        el.biteCall.setAttribute('aria-hidden', 'false');
+        el.biteCall.style.animation = 'none';
+        void el.biteCall.offsetWidth;
+        el.biteCall.style.animation = '';
+      }
+      const remain = clamp01(1 - G.biteElapsed / G.biteWindow);
+      el.biteTimeFill.style.width = (remain * 100).toFixed(1) + '%';
+    } else if (!el.biteCall.classList.contains('hidden')) {
+      el.biteCall.classList.add('hidden');
+      el.biteCall.setAttribute('aria-hidden', 'true');
+    }
+
+    // 3단계: 릴링 패널 (큰 장력 바 + 물고기 체력 바 + 짧은 안내)
     if (phase === 'fight' && G.fight) {
       const f = G.fight;
-      el.fightPanel.classList.remove('hidden');
+      if (el.fightPanel.classList.contains('hidden')) el.fightPanel.classList.remove('hidden');
       const tension = clamp(f.tension, 0, 100);
-      const progress = clamp(f.progress, 0, 100);
+      const fishHp = clamp(100 - f.progress, 0, 100);
       el.tensionFill.style.width = tension.toFixed(1) + '%';
-      el.progressFill.style.width = progress.toFixed(1) + '%';
+      el.progressFill.style.width = fishHp.toFixed(1) + '%';
       el.tensionTxt.textContent = Math.round(tension) + '%';
-      el.progressTxt.textContent = Math.round(progress) + '%';
-      const danger = tension >= 84;
+      el.progressTxt.textContent = Math.round(fishHp) + '%';
+      const danger = tension >= 80;
+      const jumping = f.jumpActive && !f.jumpResolved;
       el.tensionMeter.classList.toggle('danger', danger);
-      const stepTxt = progress < 38 ? '힘싸움' : progress < 72 ? '끌어올리는 중' : '거의 다 왔어요!';
-      if (el.fightStep.textContent !== stepTxt) el.fightStep.textContent = stepTxt;
 
-      if (f.jumpActive && !f.jumpResolved) {
-        setStatePill('jump', '🪝 뛰어오른다! 놓아주세요!');
-        setPrompt('alert', '🚨', '지금은 손을 떼세요! 장력이 폭발해요!');
-      } else if (f.jumpActive && f.jumpResolved) {
-        setStatePill('tired', '💨 브레이크 성공!');
-        setPrompt('mint', '💪', '브레이크 성공! 이제 꾹 눌러 감아 올리세요!');
+      if (jumping) {
+        setStatePill('jump', '🌊 물고기가 뛴다!');
+        setReelCue('danger', '떼기!');
+        setPrompt('alert', '🚨', '지금은 손을 떼세요! 장력이 오르면 끊어져요');
+        setMainAction('danger', '✋', '떼기!', '물고기가 뛴다!');
       } else if (danger) {
         setStatePill('danger', '🔥 장력 위험!');
-        setPrompt('alert', '🔥', '장력 위험! 잠깐 손을 떼세요!');
+        setReelCue('danger', '잠깐 떼기!');
+        setPrompt('alert', '🔥', '장력이 빨개요! 잠깐 떼면 금방 내려가요');
+        setMainAction('danger', '✋', '떼기!', '장력 빨개짐');
       } else if (f.mode === 'run') {
-        setStatePill('run', '🌊 달리는 중');
-        setPrompt('dim', '🧵', '달리는 중 — 손을 떼면 장력이 풀려요');
+        setStatePill('run', '🌊 물고기가 달리는 중');
+        if (f.holding) {
+          setReelCue('hold', '감는 중!');
+          setPrompt('', '🎣', '감는 중! 장력이 빨개지면 잠깐 떼세요');
+          setMainAction('pressed', '🎣', '감는 중!', '계속 꾹 누르기');
+        } else {
+          setReelCue('', '꾹 눌러 감기');
+          setPrompt('dim', '👇', '꾹 누르면 감겨요! 장력이 빨개지면 떼기');
+          setMainAction('pulse', '🎣', '감기', '꾹 누르기');
+        }
       } else {
-        setStatePill('tired', '💪 지쳤어요! 감아 올리세요!');
-        if (f.holding) setPrompt('mint', '🎣', '감아 올리는 중! 장력을 보며 조절하세요');
-        else setPrompt('mint', '💪', '지금이다! 꾹 눌러 감아 올리세요!');
+        setStatePill('tired', '💪 지쳤어요! 지금이 기회!');
+        if (f.holding) {
+          setReelCue('hold', '감는 중!');
+          setPrompt('mint', '🎣', '감는 중! 장력이 빨개지면 잠깐 떼세요');
+          setMainAction('pressed', '🎣', '감는 중!', '계속 꾹 누르기');
+        } else {
+          setReelCue('', '꾹 눌러 감기');
+          setPrompt('mint', '💪', '지금이 기회! 꾹 눌러 감아올려요');
+          setMainAction('pulse', '🎣', '감기', '꾹 누르기');
+        }
       }
     } else {
-      el.fightPanel.classList.add('hidden');
+      if (!el.fightPanel.classList.contains('hidden')) el.fightPanel.classList.add('hidden');
       el.tensionMeter.classList.remove('danger');
+      lastStateKey = '';
+      lastCueKey = '';
     }
 
-    // 페이즈별 프롬프트 & 액션 링
+    // 페이즈별 프롬프트 & 메인 조작 버튼
     if (phase === 'ready') {
-      setPrompt('', '🎣', '화면을 꾹 눌러 캐스팅하세요');
-      setActionHint('ready');
+      setPrompt('', '🎣', '꾹 눌러 파워를 채우고, 노란 칸에서 떼세요!');
+      setMainAction('pulse', '🎣', '던지기', '꾹 누르기');
     } else if (phase === 'charging') {
       const z = getGoldZone();
       const inZone = G.charging >= z.lo && G.charging <= z.hi;
-      if (inZone) setPrompt('gold', '✨', '지금이다! 노란 구간에서 손 떼기!');
-      else setPrompt('', '🎣', '노란 황금 구간에서 손을 떼세요!');
-      setActionHint('hold');
+      if (inZone) setPrompt('gold', '✨', '지금이다! 노란 칸에서 손 떼기!');
+      else setPrompt('', '🎣', '노란 칸에 오면 손을 떼세요!');
+      setMainAction('pressed', '✋', '놓기!', '노란 칸에서 떼기');
     } else if (phase === 'casting') {
       setPrompt('dim', '🎣', '휙~ 바다로 날아가는 중!');
-      setActionHint('hidden');
+      setMainAction('muted', '🎣', '던지는 중', '');
     } else if (phase === 'waiting') {
       if (G.nibbleHint > 0) setPrompt('mint', '👀', '찌가 콕콕… 아직이에요! 참으세요!');
-      else setPrompt('dim', '👀', '찌를 지켜보세요… 입질을 기다리는 중');
-      setActionHint('hidden');
+      else setPrompt('dim', '👀', '찌를 지켜보세요… 이제 곧 입질!');
+      setMainAction('muted', '👀', '기다리기', '찌를 지켜봐요');
     } else if (phase === 'bite') {
-      setPrompt('gold', '⚡', '지금이다! 화면을 탭해서 챔질!');
-      setActionHint('hidden');
+      setPrompt('gold', '⚡', '입질! 지금 화면을 탭!');
+      setMainAction('bite', '⚡', '챔질!', '지금 탭!');
     } else if (phase === 'fight') {
-      setActionHint('hidden');
+      /* 위 릴링 패널 블록에서 처리 */
+    } else if (phase === 'landing') {
+      setPrompt('gold', '🎣', '월척이다!! 끌어올리는 중!');
+      setMainAction('hidden', '🎣', '', '');
     } else if (phase === 'recover') {
       setPrompt('dim', '💦', '다음 입질을 준비할게요…');
-      setActionHint('hidden');
+      setMainAction('muted', '🎣', '준비 중', '');
     } else if (phase === 'catch') {
       setPrompt('dim', '✨', '멋진 한 마리!');
-      setActionHint('hidden');
+      setMainAction('hidden', '🎣', '', '');
     } else if (phase === 'title') {
-      setActionHint('hidden');
+      setMainAction('hidden', '🎣', '', '');
     }
   }
 
@@ -5376,27 +6205,28 @@ const UI = (() => {
 
   /* ── 도움말 ── */
   function renderHelp() {
-    el.sheetTitle.innerHTML = `❓ 낚시 도움말 <small>3단계 손맛 가이드</small>`;
+    el.sheetTitle.innerHTML = `❓ 낚시 도움말 <small>1·2·3 쉬운 조작</small>`;
     el.sheetBody.innerHTML = `
       <div class="help-step">
-        <div class="help-ico" aria-hidden="true">🎣</div>
-        <div><h4>1단계 · 캐스팅</h4><p>화면을 <b>꾹 누르면 파워 게이지</b>가 오르내려요. <b>노란 황금 구간</b>에서 손을 떼면 <b>황금 캐스팅 ✨</b> — 희귀 이상 어종 확률과 조금 더 큰 물고기 확률이 올라가요! 게이지는 끝에서 다시 내려오니 원하는 순간을 노려보세요.</p></div>
+        <div class="help-ico" aria-hidden="true">1️⃣</div>
+        <div><h4>1단계 · 던지기</h4><p>화면이나 아래 <b>큰 동그라미 [던지기] 버튼</b>을 <b>꾹 누르면 노란 원형 게이지</b>가 돌아요. 바늘이 <b>노란 칸</b>에 들어오면 <b>손을 떼기!</b> 노란 칸이 넓어서 언제 떼도 괜좋아요. 황금 구간에 맞추면 <b>황금 던지기 ✨</b> — 희급 이상 확률이 올라가요.</p></div>
       </div>
       <div class="help-step">
-        <div class="help-ico" aria-hidden="true">⚡</div>
-        <div><h4>2단계 · 입질 &amp; 챔질</h4><p>찌가 <b>콕콕</b>거릴 땐 참으세요. 성급하게 당기면 물고기가 도망가요! 찌가 <b>확 잠기고 [ ! ]</b> 배지가 뜨는 순간 화면을 <b>탭/클릭</b>하면 챔질! 빠를수록 <b>크리티컬(보상 ×1.5)</b>이에요.</p></div>
+        <div class="help-ico" aria-hidden="true">2️⃣</div>
+        <div><h4>2단계 · 입질 → 탭!</h4><p>찌가 콕콕거릴 땐 아직이에요(그냥 기다리면 돼요). 찌가 <b>쏙 잠기고 화면 가운데에 [입질! 지금 탭!]</b>이 뜨면, <b>화면 아무 곳이나 탭!</b> 남은 시간은 버튼 아래 초록 텍이 알려줘요. 빠르게 탭하면 <b>크리티컬(보상 ×1.5)</b>!</p></div>
       </div>
       <div class="help-step">
-        <div class="help-ico" aria-hidden="true">💪</div>
-        <div><h4>3단계 · 릴링 파이팅</h4><p>물고기가 <b>달리거나 뛰어오르면(🌊) 화면에서 손을 떼</b> 장력을 낮추세요. <b>💪 지쳤을 때만 꾹 눌러</b> 감아 올려요. 뛰는 순간 놓아주면 <b>브레이크 성공</b> 보너스! 줄 장력이 <b>100%</b>가 되면 줄이 끊어져요.</p></div>
+        <div class="help-ico" aria-hidden="true">3️⃣</div>
+        <div><h4>3단계 · 꾹 눌러 감기</h4><p><b>꾹 누르면 감기고</b> 줄 장력이 올라가요. 장력이 <b>빨개지면(80%↑) 잠깐 떼기</b> — 금방 내려가요. 버튼과 게이지가 <b>[감는 중!] / [잠깐 떼기!]</b>로 알려줘요. 물고기가 뛰어오르면(🌊) <b>손을 떼면 브레이크 성공!</b> 물고기 체력이 0이 되면 포획!</p></div>
       </div>
       <div class="help-step">
         <div class="help-ico" aria-hidden="true">📖</div>
-        <div><h4>도감 · 상점 · 포인트</h4><p>낚은 물고기는 <b>도감</b>에 기록되고, 최대 크기를 갱신하면 신기록! <b>상점</b>에서 낚싯대·릴 4단계와 떡밥 3종을 구할 수 있어요. <b>포인트</b>를 옮기면 전혀 다른 어종이 기다려요. 모든 기록은 이 기기에 자동 저장돼요.</p></div>
+        <div><h4>메뉴(도감 · 상점 · 포인트 · 도움말)</h4><p>화면 맨 아래 <b>메뉴 바</b>는 조작 버튼과 따로 있어요. <b>도감</b>에서 낚은 물고기 기록을, <b>상점</b>에서 낚싯대·릴 4단계와 떡밥 3종을, <b>포인트</b>에서 새 장소를 구할 수 있어요. 모든 기록은 이 기기에 자동 저장돼요.</p></div>
       </div>
       <div class="help-tip">
-        <b>🎮 조작</b> — PC: <b>SPACE</b> 또는 마우스 홀드 / 모바일: 화면 어디든 꾹 누르기(탭).<br>
-        <b>🌇 시간대</b> — 아침: 일반 어종 활발 · 노을: 희귀 확률↑ · 밤: 영웅·전설 확률↑<br>
+        <b>🎮 조작</b> — PC: <b>SPACE</b> 또는 마우스 클릭·홀드 / 모바일: 화면 아무 곳이나 꾹 누르기(탭).<br>
+        <b>🗺 1·2·3 가이드</b> — 화면 위 가이드의 <b>빛나는 단계</b>만 따라하면 돼요.<br>
+        <b>🌇 시간대</b> — 아침: 일반 활발 · 노을: 희급↑ · 밤: 영웅·전설↑<br>
         <b>🍤 떡밥</b> — 반짝이 루어는 깊은 바다 보트와 밤에 쓰면 최고!
       </div>`;
   }
@@ -5629,7 +6459,7 @@ const UI = (() => {
   // 테스트 · 진단용 (읽기 전용 스냅샷)
   window.__SF = {
     state: getSnapshot,
-    version: '1.0'
+    version: '2.0'
   };
 })();
 
