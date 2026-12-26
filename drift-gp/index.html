@@ -28,8 +28,8 @@
     padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
   #topbar{position:absolute;z-index:26;display:flex;flex-direction:row;gap:7px;
     top:calc(9px + env(safe-area-inset-top,0px));right:calc(9px + env(safe-area-inset-right,0px));}
-  .tbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(160,200,255,.38);padding:0;
-    background:rgba(10,12,32,.62);color:#eaf3ff;font-size:16px;font-weight:900;line-height:1;display:grid;place-items:center;
+  .tbtn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(180,215,255,.5);padding:0;
+    background:rgba(10,12,32,.86);color:#eaf3ff;font-size:16px;font-weight:900;line-height:1;display:grid;place-items:center;
     box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16);
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
   .tbtn:active{transform:scale(.92)}
@@ -44,35 +44,42 @@
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap}
   #rotateBadge.hidden{display:none}
 
-  /* ---------- touch controls ---------- */
+  /* ---------- touch controls (big translucent steering pads) ---------- */
   #touch{position:absolute;inset:0;z-index:14;pointer-events:none;display:none}
   body.touch.racing #touch{display:block}
-  #touch .tleft{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
-    display:flex;gap:12px;align-items:flex-end;pointer-events:none}
-  #touch .tright{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
-    display:flex;gap:12px;align-items:flex-end;pointer-events:none}
+  #touch .tleft{position:absolute;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    width:56%;height:clamp(132px,24vh,214px);
+    display:flex;gap:8px;align-items:stretch;pointer-events:none}
+  #touch .tright{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    display:flex;gap:10px;align-items:flex-end;pointer-events:none}
   .tbtnL,.tDrift,.tItem{pointer-events:auto;touch-action:none;padding:0;display:grid;place-items:center;position:relative;
-    border-radius:50%;color:#fff;font-weight:900;letter-spacing:.02em;
-    border:2px solid rgba(190,225,255,.55);
-    background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),rgba(20,26,60,.42) 62%,rgba(10,14,36,.55));
-    box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28);
+    color:#fff;font-weight:900;letter-spacing:.02em;
+    border:2px solid rgba(190,225,255,.5);
+    box-shadow:0 8px 22px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.26);
     -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
-    transition:transform .06s ease, background .08s ease, box-shadow .08s ease;}
-  .tbtnL{width:84px;height:84px;font-size:30px}
-  .tDrift{width:106px;height:106px;font-size:17px;
-    background:radial-gradient(circle at 50% 30%,rgba(255,190,120,.34),rgba(60,24,70,.5) 62%,rgba(24,10,44,.6))}
-  .tItem{width:72px;height:72px;font-size:30px;
-    background:radial-gradient(circle at 50% 30%,rgba(120,220,255,.3),rgba(14,34,70,.5) 62%,rgba(8,18,46,.6))}
-  .tbtnL.on,.tDrift.on,.tItem.on{transform:scale(.93);
-    box-shadow:0 0 0 3px rgba(120,220,255,.5),0 0 26px rgba(120,220,255,.55),inset 0 1px 0 rgba(255,255,255,.3);
-    background:radial-gradient(circle at 50% 30%,rgba(140,230,255,.5),rgba(30,60,120,.55) 62%,rgba(12,26,66,.65))}
-  .tDrift.charge1{box-shadow:0 0 0 3px rgba(90,190,255,.7),0 0 22px rgba(90,190,255,.6)}
-  .tDrift.charge2{box-shadow:0 0 0 3px rgba(255,170,60,.8),0 0 24px rgba(255,160,50,.65)}
-  .tDrift.charge3{box-shadow:0 0 0 3px rgba(190,110,255,.9),0 0 28px rgba(180,100,255,.75)}
-  .tItem .ico{font-size:32px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-  .tItem.empty{opacity:.55}
+    transition:transform .06s ease, background .08s ease, box-shadow .08s ease, opacity .1s ease;}
+  .tbtnL{flex:1;height:100%;min-width:0;border-radius:30px;font-size:clamp(30px,10vw,52px);line-height:1;
+    background:linear-gradient(180deg,rgba(160,215,255,.26),rgba(24,34,80,.28) 55%,rgba(10,16,44,.44));}
+  .tbtnL::after{content:'';position:absolute;left:16%;right:16%;bottom:9px;height:5px;border-radius:4px;background:rgba(255,255,255,.24)}
+  .tDrift{width:118px;height:118px;border-radius:50%;font-size:18px;border-color:rgba(255,214,150,.68);
+    background:radial-gradient(circle at 50% 28%,rgba(255,190,120,.44),rgba(74,28,86,.56) 60%,rgba(26,10,46,.68))}
+  .tItem{width:66px;height:66px;border-radius:50%;font-size:28px;
+    background:radial-gradient(circle at 50% 30%,rgba(120,220,255,.36),rgba(14,34,70,.54) 62%,rgba(8,18,46,.64))}
+  .tbtnL.on{transform:scale(.965);
+    box-shadow:0 0 0 3px rgba(120,220,255,.68),0 0 30px rgba(120,220,255,.5),inset 0 1px 0 rgba(255,255,255,.3);
+    background:linear-gradient(180deg,rgba(140,230,255,.58),rgba(30,70,140,.52) 60%,rgba(12,26,66,.6))}
+  .tDrift.on{transform:scale(.92);
+    box-shadow:0 0 0 3px rgba(255,222,150,.65),0 0 28px rgba(255,190,110,.55),inset 0 1px 0 rgba(255,255,255,.3);
+    background:radial-gradient(circle at 50% 28%,rgba(255,216,150,.62),rgba(90,40,112,.62) 62%,rgba(30,12,56,.72))}
+  .tItem.on{transform:scale(.92);
+    box-shadow:0 0 0 3px rgba(120,220,255,.55),0 0 26px rgba(120,220,255,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+  .tDrift.charge1{box-shadow:0 0 0 3px rgba(90,190,255,.75),0 0 26px rgba(90,190,255,.65)}
+  .tDrift.charge2{box-shadow:0 0 0 3px rgba(255,170,60,.85),0 0 28px rgba(255,160,50,.7)}
+  .tDrift.charge3{box-shadow:0 0 0 3px rgba(190,110,255,.95),0 0 32px rgba(180,100,255,.8)}
+  .tItem .ico{font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+  .tItem.empty{opacity:.62}
   .tItem.pulse{animation:itemPulse .5s ease infinite alternate}
-  @keyframes itemPulse{from{box-shadow:0 0 0 0 rgba(255,210,110,.0)}to{box-shadow:0 0 0 4px rgba(255,210,110,.55),0 0 24px rgba(255,200,90,.6)}}
+  @keyframes itemPulse{from{box-shadow:0 0 0 0 rgba(255,210,110,.0)}to{box-shadow:0 0 0 4px rgba(255,210,110,.55),0 0 26px rgba(255,200,90,.65)}}
 
   /* ---------- screens ---------- */
   .screen{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
@@ -230,19 +237,23 @@
     .res-rank{font-size:46px}
     .res-row{padding:4px 8px;font-size:12.5px}
     .btn{padding:9px 12px;font-size:14px}
-    .tbtnL{width:70px;height:70px;font-size:25px}
-    .tDrift{width:88px;height:88px;font-size:14px}
-    .tItem{width:60px;height:60px;font-size:24px}
-    .tItem .ico{font-size:26px}
+    #touch .tleft{height:112px;width:52%}
+    .tbtnL{font-size:30px}
+    .tDrift{width:86px;height:86px;font-size:14px}
+    .tItem{width:52px;height:52px;font-size:22px}
+    .tItem .ico{font-size:24px}
   }
   @media (orientation:portrait) and (max-width:620px){
-    #touch .tright{flex-direction:column;align-items:flex-end;gap:8px}
-    #touch .tleft{gap:8px}
-    .tbtnL{width:72px;height:72px;font-size:26px}
-    .tDrift{width:90px;height:90px;font-size:15px}
-    .tItem{width:58px;height:58px;font-size:24px}
-    .tItem .ico{font-size:26px}
-    #rotateBadge{top:calc(66px + env(safe-area-inset-top,0px));font-size:11px;padding:5px 11px}
+    #touch .tright{flex-direction:column;align-items:center;gap:8px}
+    #rotateBadge{top:calc(86px + env(safe-area-inset-top,0px));font-size:11px;padding:5px 11px}
+  }
+  /* landscape phones: slim side pads so the kart in the centre stays clear */
+  @media (orientation:landscape){
+    #touch .tleft{width:32%;height:clamp(78px,24vh,132px);left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+    .tbtnL{border-radius:22px;font-size:30px}
+    .tDrift{width:92px;height:92px;font-size:15px}
+    .tItem{width:56px;height:56px;font-size:24px}
+    .tItem .ico{font-size:24px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -293,8 +304,8 @@
         </button>
       </div>
       <div class="hint-row">
-        <span>PC <kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd> 조향 · <kbd>↑</kbd>/<kbd>W</kbd> 가속 · <kbd>Shift</kbd>/<kbd>Space</kbd> 드리프트 · <kbd>E</kbd>/<kbd>Z</kbd> 아이템</span>
-        <span>모바일 화면 버튼</span>
+        <span>PC <kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd> 조향 · <kbd>Shift</kbd>/<kbd>Space</kbd> 드리프트 · <kbd>E</kbd>/<kbd>Z</kbd> 아이템 (자동 가속 기본 켜짐 · <kbd>↓</kbd> 브레이크)</span>
+        <span>모바일 하단 좌우 패드로 조향, 드리프트 버튼을 누른 채 코너를 돌면 미니터보!</span>
       </div>
       <div class="best-strip" id="bestStrip"></div>
     </div>
@@ -338,6 +349,10 @@
         <button id="pauseResume" class="btn primary">계속 달리기</button>
         <button id="pauseRestart" class="btn">이 레이스 다시 시작</button>
         <button id="pauseQuit" class="btn">타이틀로 나가기</button>
+        <div class="btn-row">
+          <button id="pauseAuto" class="btn small">자동 가속: 켜짐</button>
+          <button id="pauseHaptic" class="btn small">진동: 켜짐</button>
+        </div>
         <div class="btn-row">
           <button id="pauseSfx" class="btn small">효과음: 켜짐</button>
           <button id="pauseMusic" class="btn small">음악: 켜짐</button>
@@ -413,7 +428,7 @@ const Store = {
   data: {
     bestLap: {}, bestTotal: {}, bestLapTime: {}, gpBest: {},
     driver: 'daenggu', diff: 'normal', muted: false, sfx: true, music: true,
-    seen: false
+    autoAccel: true, haptics: true, seen: false
   },
   load() {
     try {
@@ -427,6 +442,8 @@ const Store = {
     if (!this.data.bestTotal) this.data.bestTotal = {};
     if (!this.data.bestLapTime) this.data.bestLapTime = {};
     if (!this.data.gpBest) this.data.gpBest = {};
+    if (this.data.autoAccel == null) this.data.autoAccel = true;
+    if (this.data.haptics == null) this.data.haptics = true;
   },
   save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(this.data)); } catch (e) { }
@@ -436,6 +453,10 @@ Store.load();
 
 /* ---------------- view / camera ---------------- */
 const ROAD_W = 2000;         // road half width in world units
+const WALL_X = ROAD_W * 1.30;       // guardrail world x — right at the outer edge of the rumble strip
+const KART_HALF = 230;              // kart half-width used for wall contact
+const KART_LIMIT = WALL_X - KART_HALF; // kart centre cannot pass this (wall collision clamp)
+const RAIL_H = 300;                 // guardrail height in world units
 const SEG_LEN = 200;         // segment length in world units
 const DRAW_DIST = 170;       // segments drawn ahead
 const CAM_FOLLOW = 0.82;     // how much the camera pans with the player
@@ -456,9 +477,9 @@ function computeView() {
   const vfov = 64 * Math.PI / 180, hfovMax = 98 * Math.PI / 180;
   const F = Math.min((H / 2) / Math.tan(vfov / 2), (W / 2) / Math.tan(hfovMax / 2));
   view.F = F;
-  view.horizonY = H * (portrait ? 0.36 : 0.42);
-  const targetRow = H * (portrait ? 0.65 : 0.79);
-  const halfW = W * (portrait ? 0.84 : 0.56);
+  view.horizonY = H * (portrait ? 0.30 : 0.40);
+  const targetRow = H * (portrait ? 0.70 : 0.80);
+  const halfW = W * (portrait ? 0.82 : 0.56);
   view.roadHalfPx = halfW;
   view.camH = (targetRow - view.horizonY) * ROAD_W / halfW;
   view.camDist = ROAD_W * F / halfW;
@@ -480,6 +501,15 @@ function resizeCanvas() {
   if (typeof Art !== 'undefined' && Art.onResize) Art.onResize();
   if (typeof onViewChanged === 'function') onViewChanged();
 }
+
+/* ---------------- haptics (vibration feedback, toggleable) ---------------- */
+const Haptic = {
+  on() { return Store.data.haptics !== false && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; },
+  play(pattern) {
+    if (!this.on()) return;
+    try { navigator.vibrate(pattern); } catch (e) { }
+  }
+};
 
 /* ---------------- input ---------------- */
 const keyState = { left: false, right: false, up: false, down: false, drift: false };
@@ -561,8 +591,44 @@ function initTouchControls() {
     if (!touchFirstDone) { touchFirstDone = true; if (typeof onTouchFirst === 'function') onTouchFirst(); }
     if (typeof AudioSys !== 'undefined') AudioSys.unlock();
   };
-  bindHoldButton($('#tLeft'), () => { touchState.left = true; firstTouch(); }, () => { touchState.left = false; });
-  bindHoldButton($('#tRight'), () => { touchState.right = true; firstTouch(); }, () => { touchState.right = false; });
+  // big translucent steering pads: press left/right zone, slide across the middle to switch direction
+  const padMap = new Map(); // pointerId -> 'left' | 'right'
+  const padSideAt = (x) => {
+    const a = $('#tLeft'), b = $('#tRight');
+    if (!a || !b) return x > window.innerWidth * 0.5 ? 'right' : 'left';
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const mid = ((ra.left + ra.right) * 0.5 + (rb.left + rb.right) * 0.5) * 0.5;
+    return x < mid ? 'left' : 'right';
+  };
+  const applyPads = () => {
+    let l = false, r = false;
+    padMap.forEach((v) => { if (v === 'left') l = true; else r = true; });
+    touchState.left = l; touchState.right = r;
+    const lEl = $('#tLeft'), rEl = $('#tRight');
+    if (lEl) lEl.classList.toggle('on', l);
+    if (rEl) rEl.classList.toggle('on', r);
+  };
+  const bindPad = (el) => {
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      padMap.set(e.pointerId, padSideAt(e.clientX));
+      try { el.setPointerCapture(e.pointerId); } catch (_) { }
+      applyPads(); firstTouch();
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!padMap.has(e.pointerId)) return;
+      const s = padSideAt(e.clientX);
+      if (padMap.get(e.pointerId) !== s) { padMap.set(e.pointerId, s); applyPads(); }
+    });
+    const up = (e) => { if (!padMap.has(e.pointerId)) return; padMap.delete(e.pointerId); applyPads(); };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    el.addEventListener('dragstart', (e) => e.preventDefault());
+  };
+  bindPad($('#tLeft')); bindPad($('#tRight'));
   bindHoldButton($('#tDrift'), () => { touchState.drift = true; firstTouch(); }, () => { touchState.drift = false; });
   bindHoldButton($('#tItem'), () => { IN.itemPressed = true; IN.anyPressed = true; firstTouch(); }, null);
   // iOS Safari: stop page pinch / bounce
@@ -1420,6 +1486,7 @@ const THEMES = {
     lane: [255, 236, 205], edge: [255, 248, 235],
     ground: [232, 184, 124], groundAlt: [219, 166, 105],
     shoulder: [255, 222, 170],
+    railA: [255, 246, 234], railB: [255, 88, 96], railTop: [124, 74, 150], railGlow: [255, 224, 150],
     weather: 'motes', music: 'sunset'
   },
   neon: {
@@ -1430,6 +1497,7 @@ const THEMES = {
     lane: [200, 182, 255], edge: [130, 235, 255],
     ground: [12, 14, 38], groundAlt: [18, 21, 52],
     shoulder: [30, 28, 70],
+    railA: [0, 229, 255], railB: [255, 61, 240], railTop: [92, 140, 255], railGlow: [120, 240, 255],
     weather: 'neon', music: 'neon'
   },
   frost: {
@@ -1440,6 +1508,7 @@ const THEMES = {
     lane: [232, 245, 255], edge: [255, 255, 255],
     ground: [235, 245, 255], groundAlt: [215, 232, 252],
     shoulder: [190, 216, 246],
+    railA: [255, 122, 89], railB: [244, 250, 255], railTop: [92, 132, 184], railGlow: [210, 244, 255],
     weather: 'snow', music: 'frost'
   }
 };
@@ -1462,7 +1531,7 @@ function leafShape(g, x0, y0, ang, len, width, droop) {
 const SCENERY = {
   /* ============ SUNSET BEACH ============ */
   palm1: {
-    w: 440, h: 580, worldH: 6000,
+    w: 440, h: 580, worldH: 6000, footPx: 52,
     draw(g) {
       g.lineJoin = 'round'; g.lineCap = 'round';
       g.strokeStyle = '#2a1a2c'; g.lineWidth = 42; g.beginPath(); g.moveTo(200, 576); g.quadraticCurveTo(150, 360, 238, 180); g.stroke();
@@ -1486,7 +1555,7 @@ const SCENERY = {
     }
   },
   palm2: {
-    w: 480, h: 540, worldH: 5200,
+    w: 480, h: 540, worldH: 5200, footPx: 52,
     draw(g) {
       g.lineJoin = 'round'; g.lineCap = 'round';
       g.strokeStyle = '#2a1a2c'; g.lineWidth = 40; g.beginPath(); g.moveTo(270, 536); g.quadraticCurveTo(300, 340, 190, 176); g.stroke();
@@ -1504,7 +1573,7 @@ const SCENERY = {
     }
   },
   torch: {
-    w: 180, h: 420, worldH: 2500,
+    w: 180, h: 420, worldH: 2500, footPx: 48,
     draw(g) {
       const cx = 90;
       const glow = g.createRadialGradient(cx, 108, 6, cx, 108, 86);
@@ -1521,7 +1590,7 @@ const SCENERY = {
     }
   },
   umbrella: {
-    w: 360, h: 380, worldH: 2400,
+    w: 360, h: 380, worldH: 2400, footPx: 60,
     draw(g) {
       const cx = 180;
       g.fillStyle = 'rgba(80,40,20,.18)'; g.beginPath(); g.ellipse(cx + 26, 360, 120, 20, 0, 0, TAU); g.fill();
@@ -1537,7 +1606,7 @@ const SCENERY = {
     }
   },
   surfboard: {
-    w: 300, h: 400, worldH: 2500,
+    w: 300, h: 400, worldH: 2500, footPx: 70,
     draw(g) {
       const boards = [[80, 210, '#ff6f9c', '#fff'], [150, 190, '#5fd8ff', '#fff'], [220, 220, '#ffd24a', '#ff7a3c']];
       for (const [x, top, c1, c2] of boards) {
@@ -1551,7 +1620,7 @@ const SCENERY = {
     }
   },
   hut: {
-    w: 560, h: 460, worldH: 4200,
+    w: 560, h: 460, worldH: 4200, footPx: 230,
     draw(g) {
       g.lineJoin = 'round';
       // wall
@@ -1575,7 +1644,7 @@ const SCENERY = {
     }
   },
   grandstand: {
-    w: 800, h: 420, worldH: 4300,
+    w: 800, h: 420, worldH: 4300, footPx: 388,
     draw(g) {
       // back wall
       rr(g, 40, 150, 720, 250, 10); g.fillStyle = '#3d3d68'; g.fill(); g.strokeStyle = '#1b1631'; g.lineWidth = 8; g.stroke();
@@ -1605,7 +1674,7 @@ const SCENERY = {
     }
   },
   rock: {
-    w: 320, h: 200, worldH: 1150,
+    w: 320, h: 200, worldH: 1150, footPx: 185,
     draw(g) {
       for (const [x, y, rw, rh, c] of [[90, 160, 80, 62, '#a68a86'], [190, 150, 100, 78, '#bf9d95'], [270, 170, 56, 44, '#8d7572']]) {
         g.beginPath(); g.ellipse(x, y, rw, rh, 0, Math.PI, TAU); g.lineTo(x + rw, 190); g.lineTo(x - rw, 190); g.closePath();
@@ -1615,7 +1684,7 @@ const SCENERY = {
     }
   },
   flag: {
-    w: 200, h: 380, worldH: 2600,
+    w: 200, h: 380, worldH: 2600, footPx: 50,
     draw(g) {
       g.strokeStyle = '#2a1a2c'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(30, 376); g.lineTo(30, 20); g.stroke();
       g.strokeStyle = '#f4ead8'; g.lineWidth = 6; g.beginPath(); g.moveTo(30, 376); g.lineTo(30, 20); g.stroke();
@@ -1629,11 +1698,11 @@ const SCENERY = {
     }
   },
   arch_sunset: {
-    w: 1000, h: 520, worldW: 5000,
+    w: 1000, h: 520, worldW: 7600,
     draw(g) {
       g.lineJoin = 'round';
       // pillars
-      for (const x of [70, 830]) {
+      for (const x of [10, 890]) {
         rr(g, x, 120, 100, 400, 16);
         const pg = g.createLinearGradient(0, 120, 0, 520); pg.addColorStop(0, '#ffb15c'); pg.addColorStop(1, '#c23a6c');
         g.fillStyle = pg; g.fill(); g.strokeStyle = '#1b1631'; g.lineWidth = 10; g.stroke();
@@ -1662,7 +1731,7 @@ const SCENERY = {
 
   /* ============ NEON CITY ============ */
   lamp: {
-    w: 220, h: 560, worldH: 4800,
+    w: 220, h: 560, worldH: 4800, footPx: 72,
     draw(g) {
       g.lineCap = 'round';
       g.strokeStyle = '#0c1030'; g.lineWidth = 18; g.beginPath(); g.moveTo(70, 556); g.lineTo(70, 110); g.quadraticCurveTo(70, 56, 126, 56); g.lineTo(168, 56); g.stroke();
@@ -1679,7 +1748,7 @@ const SCENERY = {
     }
   },
   tower1: {
-    w: 340, h: 700, worldH: 15000,
+    w: 340, h: 700, worldH: 15000, footPx: 162,
     draw(g) {
       rr(g, 40, 90, 260, 610, 12);
       const bg = g.createLinearGradient(0, 90, 0, 700); bg.addColorStop(0, '#1a1b4a'); bg.addColorStop(1, '#0a0b26');
@@ -1707,7 +1776,7 @@ const SCENERY = {
     }
   },
   tower2: {
-    w: 300, h: 640, worldH: 13000,
+    w: 300, h: 640, worldH: 13000, footPx: 150,
     draw(g) {
       rr(g, 40, 140, 220, 500, 10); g.fillStyle = '#141540'; g.fill(); g.strokeStyle = '#050616'; g.lineWidth = 8; g.stroke();
       rr(g, 80, 70, 140, 80, 10); g.fillStyle = '#1b1c54'; g.fill(); g.strokeStyle = '#050616'; g.lineWidth = 8; g.stroke();
@@ -1725,7 +1794,7 @@ const SCENERY = {
     }
   },
   billboard1: {
-    w: 480, h: 400, worldH: 5200,
+    w: 480, h: 400, worldH: 5200, footPx: 155,
     draw(g) {
       g.fillStyle = '#0c1030'; g.fillRect(100, 230, 20, 170); g.fillRect(360, 230, 20, 170);
       rr(g, 30, 20, 420, 240, 18);
@@ -1742,7 +1811,7 @@ const SCENERY = {
     }
   },
   billboard2: {
-    w: 460, h: 380, worldH: 4800,
+    w: 460, h: 380, worldH: 4800, footPx: 140,
     draw(g) {
       g.fillStyle = '#0c1030'; g.fillRect(110, 220, 18, 160); g.fillRect(330, 220, 18, 160);
       rr(g, 24, 20, 412, 220, 18);
@@ -1755,10 +1824,10 @@ const SCENERY = {
     }
   },
   neon_arch: {
-    w: 1000, h: 520, worldW: 5000,
+    w: 1000, h: 520, worldW: 7600,
     draw(g) {
       g.lineJoin = 'round';
-      for (const x of [70, 830]) {
+      for (const x of [10, 890]) {
         rr(g, x, 120, 100, 400, 16); g.fillStyle = '#12143c'; g.fill(); g.strokeStyle = '#050616'; g.lineWidth = 10; g.stroke();
         g.fillStyle = '#00e5ff'; g.fillRect(x + 16, 150, 12, 350); g.fillStyle = '#ff3df0'; g.fillRect(x + 72, 150, 12, 350);
       }
@@ -1771,7 +1840,7 @@ const SCENERY = {
     }
   },
   vending: {
-    w: 240, h: 360, worldH: 3000,
+    w: 240, h: 360, worldH: 3000, footPx: 112,
     draw(g) {
       rr(g, 30, 30, 180, 320, 14); g.fillStyle = '#1a1f55'; g.fill(); g.strokeStyle = '#050616'; g.lineWidth = 8; g.stroke();
       rr(g, 46, 50, 148, 150, 8); g.fillStyle = '#7df0ff'; g.fill();
@@ -1781,7 +1850,7 @@ const SCENERY = {
     }
   },
   cone: {
-    w: 140, h: 170, worldH: 950,
+    w: 140, h: 170, worldH: 950, footPx: 80,
     draw(g) {
       poly(g, [[70, 16], [112, 150], [28, 150]]); g.fillStyle = '#ff7a2e'; g.fill(); g.strokeStyle = '#3a1a0a'; g.lineWidth = 6; g.stroke();
       g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(52, 78); g.lineTo(88, 78); g.lineTo(96, 104); g.lineTo(44, 104); g.closePath(); g.fill();
@@ -1789,7 +1858,7 @@ const SCENERY = {
     }
   },
   holo: {
-    w: 320, h: 420, worldH: 4200,
+    w: 320, h: 420, worldH: 4200, footPx: 120,
     draw(g) {
       for (let i = 0; i < 3; i++) {
         const rx = 120 - i * 26, ry = 150 - i * 34;
@@ -1805,7 +1874,7 @@ const SCENERY = {
 
   /* ============ FROST ALPS ============ */
   pine1: {
-    w: 360, h: 580, worldH: 6000,
+    w: 360, h: 580, worldH: 6000, footPx: 52,
     draw(g) {
       g.fillStyle = '#5a3a22'; rr(g, 158, 470, 44, 108, 8); g.fill(); g.strokeStyle = '#1b2a2a'; g.lineWidth = 6; g.stroke();
       const tiers = [[290, 140, 96], [220, 210, 74], [140, 290, 52], [70, 350, 30]];
@@ -1818,7 +1887,7 @@ const SCENERY = {
     }
   },
   pine2: {
-    w: 320, h: 520, worldH: 5200,
+    w: 320, h: 520, worldH: 5200, footPx: 44,
     draw(g) {
       g.fillStyle = '#5a3a22'; rr(g, 140, 420, 40, 96, 8); g.fill(); g.strokeStyle = '#1b2a2a'; g.lineWidth = 6; g.stroke();
       const tiers = [[250, 130, 88], [180, 200, 66], [110, 270, 46]];
@@ -1829,7 +1898,7 @@ const SCENERY = {
     }
   },
   snowman: {
-    w: 320, h: 400, worldH: 2600,
+    w: 320, h: 400, worldH: 2600, footPx: 115,
     draw(g) {
       const balls = [[160, 320, 72], [160, 220, 54], [160, 136, 42]];
       for (const [x, y, r] of balls) {
@@ -1856,7 +1925,7 @@ const SCENERY = {
     }
   },
   crystal: {
-    w: 260, h: 380, worldH: 3000,
+    w: 260, h: 380, worldH: 3000, footPx: 120,
     draw(g) {
       const shards = [[70, 360, 30, 150, '#6fd0ff'], [130, 360, 46, 250, '#9fe6ff'], [196, 360, 32, 180, '#58b8f0']];
       for (const [x, yb, hw, hh, c] of shards) {
@@ -1870,7 +1939,7 @@ const SCENERY = {
     }
   },
   lodge: {
-    w: 620, h: 470, worldH: 4800,
+    w: 620, h: 470, worldH: 4800, footPx: 308,
     draw(g) {
       g.lineJoin = 'round';
       // body
@@ -1896,7 +1965,7 @@ const SCENERY = {
     }
   },
   sign: {
-    w: 220, h: 340, worldH: 2400,
+    w: 220, h: 340, worldH: 2400, footPx: 46,
     draw(g) {
       rr(g, 100, 120, 20, 220, 6); g.fillStyle = '#6a4630'; g.fill(); g.strokeStyle = '#2a1a14'; g.lineWidth = 6; g.stroke();
       poly(g, [[24, 46], [196, 46], [196, 120], [24, 120], [24, 120]]);
@@ -1908,7 +1977,7 @@ const SCENERY = {
     }
   },
   snowmound: {
-    w: 320, h: 160, worldH: 900,
+    w: 320, h: 160, worldH: 900, footPx: 170,
     draw(g) {
       g.beginPath(); g.ellipse(160, 150, 150, 110, 0, Math.PI, TAU); g.closePath();
       const mg = g.createLinearGradient(0, 40, 0, 160); mg.addColorStop(0, '#ffffff'); mg.addColorStop(1, '#bfd8f2');
@@ -1917,10 +1986,10 @@ const SCENERY = {
     }
   },
   ice_arch: {
-    w: 1000, h: 520, worldW: 5000,
+    w: 1000, h: 520, worldW: 7600,
     draw(g) {
       g.lineJoin = 'round';
-      for (const x of [70, 830]) {
+      for (const x of [10, 890]) {
         rr(g, x, 120, 100, 400, 18);
         const pg = g.createLinearGradient(x, 120, x + 100, 520); pg.addColorStop(0, '#e8f9ff'); pg.addColorStop(0.5, '#7fc8f5'); pg.addColorStop(1, '#2a78c8');
         g.fillStyle = pg; g.fill(); g.strokeStyle = '#17407a'; g.lineWidth = 10; g.stroke();
@@ -1949,7 +2018,7 @@ function mixRgb(a, b, t) {
 function buildThemePalettes(theme) {
   const fog = theme.fog;
   const pal = { levels: [] };
-  const keys = ['road', 'roadAlt', 'rumbleA', 'rumbleB', 'lane', 'edge', 'ground', 'groundAlt', 'shoulder'];
+  const keys = ['road', 'roadAlt', 'rumbleA', 'rumbleB', 'lane', 'edge', 'ground', 'groundAlt', 'shoulder', 'railA', 'railB', 'railTop', 'railGlow'];
   for (let l = 0; l < FOG_STEPS; l++) {
     const t = Math.pow(l / (FOG_STEPS - 1), 1.25);
     const o = {};
@@ -1998,12 +2067,31 @@ function buildBgLayers(themeId) {
       // retro stripes on the lower disc
       g.fillStyle = 'rgba(255,130,90,.5)';
       for (let i = 0; i < 5; i++) g.fillRect(sx - sr, sy - sr * 0.1 + i * sr * 0.14, sr * 2, sr * 0.035 + i * sr * 0.008);
-      // clouds
+      // soft sun rays + halo rings (synthwave bloom)
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) {
+        g.strokeStyle = 'rgba(255,225,170,' + (0.15 - i * 0.04) + ')';
+        g.lineWidth = sr * 0.03; g.beginPath(); g.arc(sx, sy, sr * (1.3 + i * 0.3), 0, TAU); g.stroke();
+      }
+      for (let i = 0; i < 18; i++) {
+        const a = -Math.PI + (i / 17) * Math.PI;
+        const len = sr * (2.1 + 0.55 * Math.sin(i * 2.3));
+        const rg2 = g.createLinearGradient(sx, sy, sx + Math.cos(a) * len, sy + Math.sin(a) * len);
+        rg2.addColorStop(0, 'rgba(255,220,150,.15)'); rg2.addColorStop(1, 'rgba(255,180,120,0)');
+        g.strokeStyle = rg2; g.lineWidth = sr * 0.08;
+        g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a) * len, sy + Math.sin(a) * len); g.stroke();
+      }
+      g.restore();
+      // clouds (layered puffs with lit rims)
       for (let i = 0; i < 7; i++) {
         const cx = ((i * 0.19 + 0.07) % 1) * W, cy = hz * (0.22 + rnd(i + 7) * 0.42), cw = W * (0.12 + rnd(i + 77) * 0.14);
-        g.fillStyle = ['rgba(255,170,150,.30)', 'rgba(190,120,190,.28)', 'rgba(255,200,150,.26)'][i % 3];
+        g.fillStyle = ['rgba(255,150,140,.26)', 'rgba(170,105,190,.24)', 'rgba(255,190,140,.22)'][i % 3];
         g.beginPath(); g.ellipse(cx, cy, cw, cw * 0.13, 0, 0, TAU); g.fill();
         g.beginPath(); g.ellipse(cx + cw * 0.3, cy - cw * 0.06, cw * 0.6, cw * 0.11, 0, 0, TAU); g.fill();
+        g.beginPath(); g.ellipse(cx - cw * 0.42, cy + cw * 0.03, cw * 0.42, cw * 0.085, 0, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,226,190,.22)';
+        g.beginPath(); g.ellipse(cx + cw * 0.28, cy - cw * 0.115, cw * 0.46, cw * 0.045, 0, 0, TAU); g.fill();
       }
       // birds
       g.strokeStyle = 'rgba(60,30,70,.55)'; g.lineWidth = 3 * s;
@@ -2036,6 +2124,21 @@ function buildBgLayers(themeId) {
       const hg = g.createLinearGradient(0, hz - H * 0.2, 0, hz);
       hg.addColorStop(0, 'rgba(255,60,220,0)'); hg.addColorStop(0.7, 'rgba(255,60,200,.22)'); hg.addColorStop(1, 'rgba(0,229,255,.32)');
       g.fillStyle = hg; g.fillRect(0, hz - H * 0.2, W, H * 0.2);
+      // sweeping neon searchlights from the skyline
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 6; i++) {
+        const bx = W * (0.08 + i * 0.17), tilt = -0.55 + i * 0.22;
+        const tx = bx + Math.sin(tilt) * H * 0.72, ty = hz - Math.cos(tilt) * H * 0.72;
+        const beam = g.createLinearGradient(bx, hz, tx, ty);
+        beam.addColorStop(0, i % 2 ? 'rgba(0,229,255,.22)' : 'rgba(255,61,240,.20)'); beam.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = beam;
+        g.beginPath(); g.moveTo(bx - 5 * s, hz); g.lineTo(bx + 5 * s, hz); g.lineTo(tx + 34 * s, ty); g.lineTo(tx - 34 * s, ty); g.closePath(); g.fill();
+      }
+      g.restore();
+      // distant skyline glow just above the horizon
+      const sk = g.createLinearGradient(0, hz - H * 0.09, 0, hz);
+      sk.addColorStop(0, 'rgba(120,90,255,0)'); sk.addColorStop(1, 'rgba(160,110,255,.28)');
+      g.fillStyle = sk; g.fillRect(0, hz - H * 0.09, W, H * 0.09);
     } else {
       const gr = g.createLinearGradient(0, 0, 0, hz + 4);
       gr.addColorStop(0, '#061d3c'); gr.addColorStop(0.35, '#12406f'); gr.addColorStop(0.68, '#3a7cb5'); gr.addColorStop(1, '#c2e6ff');
@@ -2064,6 +2167,15 @@ function buildBgLayers(themeId) {
         g.closePath(); g.fill();
       }
       g.globalCompositeOperation = 'source-over';
+      // pale arctic sun + horizon mist
+      const ax = W * 0.72, ay = hz * 0.46, ar = H * 0.07;
+      const aglow = g.createRadialGradient(ax, ay, ar * 0.2, ax, ay, ar * 5);
+      aglow.addColorStop(0, 'rgba(255,255,255,.85)'); aglow.addColorStop(0.3, 'rgba(210,240,255,.35)'); aglow.addColorStop(1, 'rgba(180,220,255,0)');
+      g.fillStyle = aglow; g.beginPath(); g.arc(ax, ay, ar * 5, 0, TAU); g.fill();
+      g.fillStyle = '#fffdf2'; g.beginPath(); g.arc(ax, ay, ar, 0, TAU); g.fill();
+      const mist = g.createLinearGradient(0, hz - H * 0.12, 0, hz);
+      mist.addColorStop(0, 'rgba(240,250,255,0)'); mist.addColorStop(1, 'rgba(240,250,255,.42)');
+      g.fillStyle = mist; g.fillRect(0, hz - H * 0.12, W, H * 0.12);
     }
   });
 
@@ -2106,6 +2218,11 @@ function buildBgLayers(themeId) {
           const bx = (i / 26) * W + (pass ? W * 0.012 : 0);
           g.fillStyle = col;
           g.fillRect(bx, nh - bh, bw, bh);
+          // neon rim light on the rooftop
+          g.save(); g.shadowColor = pass === 0 ? '#00e5ff' : '#ff3df0'; g.shadowBlur = 10 * s;
+          g.fillStyle = pass === 0 ? 'rgba(0,229,255,.55)' : 'rgba(255,61,240,.5)';
+          g.fillRect(bx, nh - bh, bw, 3 * s);
+          g.restore();
           // windows
           g.fillStyle = pass === 0 ? 'rgba(120,200,255,.35)' : 'rgba(255,120,220,.35)';
           const cols = Math.max(1, Math.floor(bw / (9 * s))), rows = Math.floor(bh / (12 * s));
@@ -2387,7 +2504,16 @@ function decorateTrack(track) {
   const rng = mkRng(N * 7 + theme.length * 131 + 17);
   const add = (i, key, offset, scale) => {
     i = ((Math.round(i) % N) + N) % N;
-    segs[i].sprites.push({ key, offset, scale: scale || 1 });
+    const sc = scale || 1;
+    const def = SCENERY[key];
+    if (def && def.footPx != null && offset !== 0) {
+      // keep every roadside object's base footprint strictly outside the guardrail
+      const worldW = def.worldW || (def.worldH || 1000) * def.w / def.h;
+      const foot = (def.footPx / def.w) * worldW * sc;
+      const minOff = (WALL_X + 80 + foot) / ROAD_W;
+      if (Math.abs(offset) < minOff) offset = Math.sign(offset) * minOff;
+    }
+    segs[i].sprites.push({ key, offset, scale: sc });
   };
   const LONG = ['palm1', 'palm2'];
 
@@ -2541,19 +2667,18 @@ const MAX_SPEED = 10200;      // units / s
 const ACCEL = 5400;
 const BRAKE = 15000;
 const DRAG = 2400;
-const OFFROAD_MAX = 4300;
-const OFFROAD_DRAG = 8200;
-const STEER_ACC = 13500;
-const MAX_VX = 3400;
-const VX_FRICTION = 5.2;
-const CURVE_FORCE = 2450;
-const DRIFT_SLIDE = 3500;
-const DRIFT_VX_MAX = 5000;
+const OFFROAD_MAX = 4600;
+const OFFROAD_DRAG = 7200;
+const STEER_ACC = 15800;
+const MAX_VX = 3000;
+const VX_FRICTION = 6.4;
+const CURVE_FORCE = 1700;
+const DRIFT_SLIDE = 3100;
+const DRIFT_VX_MAX = 4300;
 const DRIFT_ANGLE = 0.44;
-const TIER_T = [0, 0.45, 0.95, 1.5];
+const TIER_T = [0, 0.38, 0.8, 1.25];
 const TIER_BOOST = [0, 0.6, 1.0, 1.55];
 const TIER_POW = [1, 1.24, 1.33, 1.44];
-const WALL_X = ROAD_W * 1.58;
 const KART_LEN = 430;
 const GP_POINTS = [10, 7, 5, 3, 2, 1];
 
@@ -2696,6 +2821,7 @@ function useItem(race, r) {
     r.boostPow = 1.5;
     r.speed = Math.max(r.speed, MAX_SPEED * 0.86);
     if (!race.isDemo) AudioSys.sfx.boost();
+    if (r.isPlayer && !race.isDemo) Haptic.play([30, 22, 44]);
     race.ev('boost', { isPlayer: r.isPlayer, big: true });
     if (r.isPlayer) race.msg('코멧 터보!', '', '#ffd36b', 1.0);
   } else if (kind === 'trap') {
@@ -2726,6 +2852,7 @@ function endDrift(race, r, cancelled) {
     r.boostPow = TIER_POW[tier];
     r.speed = Math.max(r.speed, Math.min(r.speed * 1.035, MAX_SPEED * r.maxMul * r.boostPow));
     if (!race.isDemo) AudioSys.sfx.miniturbo(tier);
+    if (r.isPlayer && !race.isDemo) Haptic.play(tier >= 3 ? [22, 20, 40] : (tier === 2 ? [24, 18, 26] : 18));
     race.ev('miniturbo', { tier, isPlayer: r.isPlayer });
     if (r.isPlayer) {
       race.msg(tier === 3 ? '미니터보 최고 등급!' : (tier === 2 ? '미니터보 2단!' : '미니터보!'), '', tier === 3 ? '#c58bff' : (tier === 2 ? '#ffb347' : '#6fd0ff'), 0.9);
@@ -2748,6 +2875,7 @@ function spinOut(race, r, reason) {
   r.speed *= 0.32;
   r.vx *= 0.2;
   if (!race.isDemo) { AudioSys.sfx.hit(); if (r.isPlayer) AudioSys.sfx.spin(); }
+  if (r.isPlayer && !race.isDemo) Haptic.play([60, 30, 60]);
   race.ev('hit', { isPlayer: r.isPlayer, x: r.px, P: r.P });
   if (r.isPlayer) { race.shake = Math.max(race.shake, 14); race.msg(reason || '휘청!', '', '#ff7a7a', 1.0); }
 }
@@ -2761,6 +2889,7 @@ function stepKart(race, r, ctrl, dt) {
   if (r.itemReadyFlash > 0) r.itemReadyFlash -= dt;
   if (r.rankFlash > 0) r.rankFlash -= dt;
   if (r.bumpCd > 0) r.bumpCd -= dt;
+  if (r.wallCd > 0) r.wallCd -= dt;
   if (r.shieldTime > 0) r.shieldTime -= dt;
 
   // item roulette
@@ -2771,7 +2900,7 @@ function stepKart(race, r, ctrl, dt) {
     if (r.itemRoll <= 0) {
       r.item = rollItemFor(r.rank);
       r.itemRoll = 0; r.itemReadyFlash = 0.7;
-      if (r.isPlayer && !race.isDemo) AudioSys.sfx.itemReady();
+      if (r.isPlayer && !race.isDemo) { AudioSys.sfx.itemReady(); Haptic.play(16); }
       if (r.isPlayer) race.ev('itemReady', { kind: r.item });
     }
   }
@@ -2818,13 +2947,35 @@ function stepKart(race, r, ctrl, dt) {
   const sp = clamp(r.speed / MAX_SPEED, 0, 1.6);
 
   // --- steering / drift
-  const steer = clamp(ctrl.steer || 0, -1, 1);
-  if (Math.abs(steer) > 0.1) r.lastSteer = Math.sign(steer);
-  r.steerVis += (steer - r.steerVis) * Math.min(1, dt * 10);
+  const rawSteer = clamp(ctrl.steer || 0, -1, 1);
+  let steer = rawSteer;
+  // ---- natural cornering assist (player only): lighter oversteer, auto follow, edge recovery
+  if (ctrl.assist) {
+    const segA = trackSegAt(track, r.P + 1500);
+    const lineX = clamp(segA.curve * 300, -ROAD_W * 0.5, ROAD_W * 0.5);
+    if (r.drifting) {
+      // hold the drift button and the kart carves the corner along the inside line
+      const hold = clamp((lineX - r.px) / 950, -0.62, 0.62);
+      steer = clamp(rawSteer * 0.55 + hold * 0.92, -1, 1);
+    } else if (Math.abs(rawSteer) < 0.12) {
+      // hands-off: gently follow the bend and drift back toward the road centre
+      const hold = clamp((lineX * 0.8 - r.px) / 780, -0.65, 0.65);
+      steer = clamp(rawSteer + hold * 0.16 * (0.45 + 0.55 * Math.min(1, sp)), -0.42, 0.42);
+    }
+    if (Math.abs(r.px) > ROAD_W * 0.94) {
+      steer = clamp(steer - Math.sign(r.px) * clamp((Math.abs(r.px) - ROAD_W * 0.94) / 620, 0, 0.4), -1, 1);
+    }
+  }
+  if (Math.abs(rawSteer) > 0.1) r.lastSteer = Math.sign(rawSteer);
+  r.steerVis += (rawSteer - r.steerVis) * Math.min(1, dt * 10);
 
   if (!r.drifting) {
-    if (ctrl.drift && r.speed > MAX_SPEED * 0.32 && !r.offroad) {
-      const dir = steer !== 0 ? Math.sign(steer) : r.lastSteer;
+    if (ctrl.drift && r.speed > MAX_SPEED * 0.26 && !r.offroad) {
+      let dir = rawSteer !== 0 ? Math.sign(rawSteer) : 0;
+      if (!dir) {
+        const cA = trackSegAt(track, r.P + 1400).curve;
+        dir = Math.abs(cA) > 0.25 ? Math.sign(cA) : r.lastSteer;
+      }
       if (dir !== 0) {
         r.drifting = true; r.driftDir = dir; r.driftCharge = 0; r.driftTier = 0; r.driftAngle = 0; r.hopT = 0.2;
         race.ev('driftStart', { isPlayer: r.isPlayer });
@@ -2835,55 +2986,79 @@ function stepKart(race, r, ctrl, dt) {
   if (r.drifting) {
     r.driftAngle += (r.driftDir * DRIFT_ANGLE - r.driftAngle) * Math.min(1, dt * 11);
     const inward = steer * r.driftDir;
-    r.driftCharge += dt * (inward > 0.15 ? 1.25 : 0.9);
+    r.driftCharge += dt * (inward > 0.12 ? 1.25 : 0.95);
     const t = tierOf(r.driftCharge);
     if (t > r.driftTier) {
       r.driftTier = t;
       race.ev('driftTier', { tier: t, isPlayer: r.isPlayer });
-      if (r.isPlayer && !race.isDemo) AudioSys.sfx.tick();
+      if (r.isPlayer && !race.isDemo) { AudioSys.sfx.tick(); Haptic.play(12); }
     }
     if (!ctrl.drift) endDrift(race, r, false);
-    else if (r.speed < MAX_SPEED * 0.2 || r.offroad) endDrift(race, r, true);
+    // drifting over the shoulder still works, only a very slow kart cancels it
+    else if (r.speed < MAX_SPEED * 0.16) endDrift(race, r, true);
   }
   if (!r.drifting) r.driftAngle += (0 - r.driftAngle) * Math.min(1, dt * 13);
 
   // lateral velocity
   if (r.drifting) {
     const d = r.driftDir;
-    const tight = 1 + steer * d * 0.6;
-    r.vx += d * DRIFT_SLIDE * (0.42 + 0.58 * sp) * tight * r.handMul * dt;
-    r.vx *= Math.exp(-VX_FRICTION * dt * 0.3);
+    const tight = 1 + steer * d * 0.5;
+    r.vx += d * DRIFT_SLIDE * (0.42 + 0.54 * sp) * tight * r.handMul * dt;
+    r.vx *= Math.exp(-VX_FRICTION * dt * 0.44);
   } else {
-    if (steer !== 0) r.vx += steer * STEER_ACC * (0.5 + 0.5 * Math.min(1, sp)) * r.handMul * dt;
-    r.vx *= Math.exp(-VX_FRICTION * dt * 0.55);
+    if (steer !== 0) r.vx += steer * STEER_ACC * (0.55 + 0.45 * Math.min(1, sp)) * r.handMul * dt;
+    r.vx *= Math.exp(-VX_FRICTION * dt * 0.66);
   }
   // centrifugal
   r.vx -= seg.curve * CURVE_FORCE * Math.min(1.3, sp * sp) * dt;
 
-  const maxVx = (r.drifting ? DRIFT_VX_MAX : MAX_VX) * (0.4 + 0.6 * Math.min(1, sp));
+  const maxVx = (r.drifting ? DRIFT_VX_MAX : MAX_VX) * (0.42 + 0.58 * Math.min(1, sp));
   r.vx = clamp(r.vx, -maxVx, maxVx);
   r.px += r.vx * dt;
 
   r.P += r.speed * dt;
   clampKartToWalls(race, r, dt);
+  if (Math.abs(r.px) > (r.maxAbsPx || 0)) r.maxAbsPx = Math.abs(r.px);
 
   // lap crossing
   checkLap(race, r);
 }
 
 function clampKartToWalls(race, r, dt) {
-  if (Math.abs(r.px) > WALL_X) {
-    const s = Math.sign(r.px);
-    r.px = s * WALL_X;
-    if (Math.abs(r.vx) > 400) {
-      r.vx = -r.vx * 0.25;
-      r.speed *= 0.74;
-      if (r.drifting) endDrift(race, r, true);
-      if (r.isPlayer && !race.isDemo) { race.shake = Math.max(race.shake, 9); if (r.bumpCd <= 0) { AudioSys.sfx.bump(); r.bumpCd = 0.35; } }
-      race.ev('wall', { isPlayer: r.isPlayer, x: s });
-    } else {
-      r.vx = 0;
+  const lim = KART_LIMIT;
+  const absX = Math.abs(r.px);
+  if (absX <= lim) return false;
+  const s = Math.sign(r.px) || 1;
+  r.px = s * lim;                       // hard clamp: the kart can never leave the track
+  const hitV = r.vx * s;                // outward speed into the guardrail
+  if (hitV > 140) {
+    const impact = clamp((hitV + Math.max(0, r.speed) * 0.05) / 2600, 0.1, 1);
+    r.vx = -s * Math.max(560, hitV * 0.32);   // bounce back toward the road
+    r.speed *= (1 - 0.09 * impact);
+    if (r.drifting && impact > 0.5) endDrift(race, r, true);
+    if (!(r.wallCd > 0) && r.spinTime <= 0) {
+      r.wallCd = 0.16;
+      r.wallHits = (r.wallHits || 0) + 1;
+      r.lastWallImpact = impact;
+      race.ev('wall', { isPlayer: r.isPlayer, side: s, impact, x: r.px, P: r.P });
+      if (r.isPlayer && !race.isDemo) {
+        race.shake = Math.max(race.shake, 4 + 10 * impact);
+        if (r.bumpCd <= 0) { AudioSys.sfx.bump(); r.bumpCd = 0.26; }
+        Haptic.play(impact > 0.5 ? [26, 18, 32] : 18);
+        if (typeof Render !== 'undefined' && Render.spawnWallFx) Render.spawnWallFx(race, r, s, impact);
+      }
     }
+  } else if (r.vx * s > 0) {
+    r.vx = -s * 240;                    // resting against the rail: low inward push
+  }
+  return true;
+}
+
+// final safety pass: even after kart-vs-kart shoves nobody may sit outside the guardrail
+function enforceTrackBounds(race) {
+  for (const r of race.racers) {
+    if (r.px > KART_LIMIT) { r.px = KART_LIMIT; if (r.vx > 0) r.vx = -Math.abs(r.vx) * 0.3; }
+    else if (r.px < -KART_LIMIT) { r.px = -KART_LIMIT; if (r.vx < 0) r.vx = Math.abs(r.vx) * 0.3; }
   }
 }
 
@@ -3165,10 +3340,10 @@ function updateRace(race, dt, inp) {
     const cur = Math.ceil(race.cd);
     if (cur !== prev && cur >= 1 && cur <= 3) { if (!race.isDemo) AudioSys.sfx.countdown(cur); race.cdShown = cur; }
     // start boost window: press accelerate when 0.12..0.9 sec remain
-    if (race.cd > 0.1 && race.cd < 0.95 && inp && inp.up && !race.startBoostUsed && !race.wheelSpinTriggered) {
+    if (race.cd > 0.1 && race.cd < 0.95 && inp && (inp.press || inp.up) && !race.startBoostUsed && !race.wheelSpinTriggered) {
       race.startBoostUsed = true;
     }
-    if (race.cd > 1.15 && inp && inp.up && !race.wheelSpinTriggered && !race.startBoostUsed && !race.isDemo && !IS_TOUCH) {
+    if (race.cd > 1.15 && inp && (inp.press || inp.up) && !race.wheelSpinTriggered && !race.startBoostUsed && !race.isDemo && !IS_TOUCH) {
       race.wheelSpinTriggered = true; // pressed too early
     }
     if (race.cd <= 0) {
@@ -3210,7 +3385,8 @@ function updateRace(race, dt, inp) {
       steer: inp.steer,
       accel: inp.up,
       brake: inp.down,
-      drift: inp.drift
+      drift: inp.drift,
+      assist: true
     };
     if (inp.itemPressed) useItem(race, p);
   }
@@ -3233,6 +3409,7 @@ function updateRace(race, dt, inp) {
 
   updateItems(race, dt);
   resolveCollisions(race, dt);
+  enforceTrackBounds(race);
 
   // ---- ranking
   const order = race.racers.slice().sort((a, b) => {
@@ -3345,6 +3522,28 @@ const Render = (() => {
     fx.skid.clear();
     fx.snow.length = 0; fx.motes.length = 0;
     bgX = 0; fx.lastTier = 0;
+  }
+
+  // wall-collision sparks & dust (called from the physics clamp when the player scrapes a guardrail)
+  let lastPlayerScr = { x: 0, y: 0, w: 90 };
+  function spawnWallFx(race, r, side, impact) {
+    const w = lastPlayerScr.w || 90;
+    const bx = lastPlayerScr.x + side * w * 0.42, by = lastPlayerScr.y - w * 0.14;
+    const n = Math.round(8 + 16 * impact);
+    for (let i = 0; i < n; i++) {
+      fx.particles.push({
+        type: 'spark', x: bx + (Math.random() - 0.5) * w * 0.18, y: by + (Math.random() - 0.5) * w * 0.22,
+        vx: -side * (90 + Math.random() * 260) + (Math.random() - 0.5) * 80, vy: -(80 + Math.random() * 280),
+        g: 760, life: 0.24 + Math.random() * 0.3, maxLife: 0.55, size: 1.6 + Math.random() * 2.4 + impact * 1.8,
+        color: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? '#ffd36b' : '#ff9a4d'), glow: true
+      });
+    }
+    for (let i = 0; i < 4 + 4 * impact; i++) {
+      fx.particles.push({
+        type: 'smoke', x: bx, y: by + w * 0.08, vx: -side * (20 + Math.random() * 70), vy: -30 - Math.random() * 40, g: -30,
+        life: 0.4 + Math.random() * 0.3, maxLife: 0.7, size: w * 0.08, color: 'rgba(240,225,205,'
+      });
+    }
   }
 
   /* ---------- helpers ---------- */
@@ -3474,6 +3673,7 @@ const Render = (() => {
     for (let n = 0; n < DRAW_DIST; n++) {
       const idx = (baseIdx + n) % N;
       if (frame.lap[idx] !== frameCount || !frame.vis[idx]) continue;
+      const looped = idx < baseIdx;
       const sx1 = frame.x1[idx], sy1 = frame.y1[idx], w1 = frame.w1[idx];
       const sx2 = frame.x2[idx], sy2 = frame.y2[idx], w2 = frame.w2[idx];
       if (w1 < 1.5) continue;
@@ -3495,6 +3695,24 @@ const Render = (() => {
       ctx.fillStyle = roadCol;
       quad(sx1 - w1, sy1, sx1 + w1, sy1, sx2 + w2, sy2, sx2 - w2, sy2);
 
+      // asphalt detail: tyre-wear bands + deterministic surface patches (near/mid only)
+      if (w1 > 42 && frame.fog[idx] < 7) {
+        ctx.fillStyle = 'rgba(8,8,22,.11)';
+        for (const lane of [-0.56, 0.56]) {
+          quad(sx1 + w1 * (lane - 0.095), sy1, sx1 + w1 * (lane + 0.095), sy1, sx2 + w2 * (lane + 0.095), sy2, sx2 + w2 * (lane - 0.095), sy2);
+        }
+        const hsh = ((idx * 2654435761) >>> 0) / 4294967296;
+        if (hsh < 0.5) {
+          const px0 = (hsh - 0.25) * 2.4;
+          ctx.fillStyle = 'rgba(255,255,255,.06)';
+          quad(sx1 + (px0 - 0.085) * w1, sy1, sx1 + (px0 + 0.085) * w1, sy1, sx2 + (px0 + 0.085) * w2, sy2, sx2 + (px0 - 0.085) * w2, sy2);
+        }
+        // slight sheen near the inner edge line
+        ctx.fillStyle = 'rgba(255,255,255,.05)';
+        quad(sx1 - w1 * 0.86, sy1, sx1 - w1 * 0.80, sy1, sx2 - w2 * 0.80, sy2, sx2 - w2 * 0.86, sy2);
+        quad(sx1 + w1 * 0.80, sy1, sx1 + w1 * 0.86, sy1, sx2 + w2 * 0.86, sy2, sx2 + w2 * 0.80, sy2);
+      }
+
       // edge lines
       if (w1 > 14) {
         ctx.fillStyle = Lp.edge;
@@ -3507,21 +3725,24 @@ const Render = (() => {
         ctx.fillStyle = Lp.lane;
         quad(sx1 - w1 * 0.028, sy1, sx1 + w1 * 0.028, sy1, sx2 + w2 * 0.028, sy2, sx2 - w2 * 0.028, sy2);
       }
-      // start / finish checker
-      if (idx === 0 || idx === 1) {
-        const cols = 12;
-        for (let r = 0; r < 2; r++) {
-          for (let c = 0; c < cols; c++) {
-            const f0 = c / cols, f1 = (c + 1) / cols, g0 = r / 2, g1 = (r + 1) / 2;
-            ctx.fillStyle = ((r + c) % 2 === 0) ? '#ffffff' : '#16162a';
-            const nx0 = lerp(sx1 - w1, sx1 + w1, f0), nx1 = lerp(sx1 - w1, sx1 + w1, f1);
-            const fx0 = lerp(sx2 - w2, sx2 + w2, f0), fx1 = lerp(sx2 - w2, sx2 + w2, f1);
-            const pA = [lerp(nx0, fx0, g0), lerp(sy1, sy2, g0)];
-            const pB = [lerp(nx1, fx1, g0), lerp(sy1, sy2, g0)];
-            const pC = [lerp(nx1, fx1, g1), lerp(sy1, sy2, g1)];
-            const pD = [lerp(nx0, fx0, g1), lerp(sy1, sy2, g1)];
-            quad(pA[0], pA[1], pB[0], pB[1], pC[0], pC[1], pD[0], pD[1]);
+      // start / finish checker — a single thin band, drawn only while it is AHEAD of the player
+      // (so crossing the line never floods the bottom of the screen with a giant checker floor)
+      if (idx === 0) {
+        let pz = posP; if (pz < camPos) pz += L;
+        const zLine = (looped ? L : 0);
+        if (zLine >= pz - 30 && w1 > 12) {
+          const cols = 16, rows = 3;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const f0 = c / cols, f1 = (c + 1) / cols, g0 = r / rows, g1 = (r + 1) / rows;
+              ctx.fillStyle = ((r + c) % 2 === 0) ? '#ffffff' : '#16162a';
+              const nx0 = lerp(sx1 - w1, sx1 + w1, f0), nx1 = lerp(sx1 - w1, sx1 + w1, f1);
+              const fx0 = lerp(sx2 - w2, sx2 + w2, f0), fx1 = lerp(sx2 - w2, sx2 + w2, f1);
+              quad(lerp(nx0, fx0, g0), lerp(sy1, sy2, g0), lerp(nx1, fx1, g0), lerp(sy1, sy2, g0), lerp(nx1, fx1, g1), lerp(sy1, sy2, g1), lerp(nx0, fx0, g1), lerp(sy1, sy2, g1));
+            }
           }
+          ctx.fillStyle = 'rgba(255,255,255,.7)';
+          quad(sx1 - w1, sy1, sx1 + w1, sy1, sx2 + w2, sy2, sx2 - w2, sy2);
         }
       }
 
@@ -3543,6 +3764,7 @@ const Render = (() => {
     }
 
     /* ---------- headlight / horizon fog band ---------- */
+    const tw = now * 0.001;
     const fogCol = 'rgba(' + TH.fog[0] + ',' + TH.fog[1] + ',' + TH.fog[2] + ',';
     const fg = ctx.createLinearGradient(0, horizon - 2, 0, horizon + H * 0.16);
     fg.addColorStop(0, fogCol + '0.75)');
@@ -3550,6 +3772,54 @@ const Render = (() => {
     fg.addColorStop(1, fogCol + '0)');
     ctx.fillStyle = fg;
     ctx.fillRect(0, horizon - 2, W, H * 0.16 + 2);
+
+    /* ---------- pass 3: guardrails along both road edges (far → near) ---------- */
+    for (let n = DRAW_DIST - 1; n >= 0; n--) {
+      const idx = (baseIdx + n) % N;
+      if (frame.lap[idx] !== frameCount || !frame.vis[idx]) continue;
+      const sx1 = frame.x1[idx], sy1 = frame.y1[idx], w1 = frame.w1[idx], s1 = frame.s1[idx];
+      const sx2 = frame.x2[idx], sy2 = frame.y2[idx], w2 = frame.w2[idx], s2 = frame.s2[idx];
+      if (w1 < 2.5) continue;
+      const Lp = pal[frame.fog[idx]];
+      const fogA = 1 - (frame.fog[idx] / (FOG_STEPS - 1)) * 0.9;
+      const rh1 = RAIL_H * s1, rh2 = RAIL_H * s2;
+      const stripe = (Math.floor(idx / 2) % 2) === 0;
+      const faceCol = stripe ? Lp.railA : Lp.railB;
+      const topCol = Lp.railTop;
+      const hiCol = Lp.railGlow;
+      ctx.globalAlpha = fogA;
+      for (const sd of [-1, 1]) {
+        const bx1 = sx1 + sd * w1 * 1.30, bx2 = sx2 + sd * w2 * 1.30;
+        // inner face (the wall the kart cannot pass)
+        ctx.fillStyle = faceCol;
+        quad(bx1, sy1, bx1, sy1 - rh1, bx2, sy2 - rh2, bx2, sy2);
+        // top face
+        ctx.fillStyle = topCol;
+        const ox1 = bx1 + sd * w1 * 0.07, ox2 = bx2 + sd * w2 * 0.07;
+        quad(bx1, sy1 - rh1, ox1, sy1 - rh1, ox2, sy2 - rh2, bx2, sy2 - rh2);
+        // glowing cap line along the top edge
+        ctx.fillStyle = hiCol;
+        quad(bx1, sy1 - rh1, bx1 + sd * w1 * 0.035, sy1 - rh1, bx2 + sd * w2 * 0.035, sy2 - rh2, bx2, sy2 - rh2);
+        quad(bx1, sy1 - rh1 + rh1 * 0.12, bx1, sy1 - rh1, bx2, sy2 - rh2, bx2, sy2 - rh2 + rh2 * 0.12);
+        // ground shadow at the base
+        ctx.fillStyle = 'rgba(4,4,16,.32)';
+        quad(bx1, sy1, bx1 - sd * w1 * 0.06, sy1, bx2 - sd * w2 * 0.07, sy2, bx2, sy2);
+        // support post every 3 segments
+        if (idx % 3 === 0 && w1 > 12) {
+          ctx.fillStyle = topCol;
+          const pw = Math.max(1, w1 * 0.055);
+          ctx.fillRect(bx1 - (sd < 0 ? pw : 0), sy1 - rh1, pw, rh1);
+        }
+        // reflector studs every 6 segments
+        if (idx % 6 === 0 && w1 > 16) {
+          ctx.globalAlpha = fogA * (0.62 + 0.38 * Math.sin(tw * 5 + idx * 0.7));
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(bx1 + sd * w1 * 0.035, sy1 - rh1 * 0.82, Math.max(1.2, w1 * 0.022), 0, TAU); ctx.fill();
+          ctx.globalAlpha = fogA;
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
 
     /* ---------- dynamic objects by segment ---------- */
     const dynBySeg = new Map();
@@ -3580,7 +3850,6 @@ const Render = (() => {
     })());
 
     /* ---------- sprites & karts (far → near) ---------- */
-    const tw = now * 0.001;
     for (let n = DRAW_DIST - 1; n >= 0; n--) {
       const idx = (baseIdx + n) % N;
       if (frame.lap[idx] !== frameCount || !frame.vis[idx]) continue;
@@ -3645,6 +3914,7 @@ const Render = (() => {
       const py1 = lerp(frame.y1[pIdx], frame.y2[pIdx], pFrac);
       const ps = lerp(frame.s1[pIdx], frame.s2[pIdx], pFrac);
       const kx = px1 + p.px * ps;
+      lastPlayerScr = { x: kx, y: py1, w: 600 * ps };
       drawKart(p, kx, py1, ps, 1, H * 2, true, race, dt);
     }
 
@@ -3695,31 +3965,69 @@ const Render = (() => {
     const useClip = clipY < cy + 10;
     if (useClip) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, view.W, Math.max(0, clipY)); ctx.clip(); }
 
-    // shadow
-    ctx.globalAlpha = alpha * 0.34;
+    // shadow (soft double layer)
+    ctx.globalAlpha = alpha * 0.20;
     ctx.fillStyle = '#05040e';
-    ctx.beginPath(); ctx.ellipse(cx, cy + w * 0.03, w * 0.42, w * 0.12, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + w * 0.015, cy + w * 0.045, w * 0.5, w * 0.155, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = alpha * 0.38;
+    ctx.beginPath(); ctx.ellipse(cx, cy + w * 0.03, w * 0.41, w * 0.115, 0, 0, TAU); ctx.fill();
     ctx.globalAlpha = alpha;
 
-    // boost flames behind the kart
+    // drift under-glow heat ring on the road (tier coloured)
+    if (r.drifting && r.spinTime <= 0) {
+      const tier = r.driftTier;
+      const gc = tier === 3 ? '199,122,255' : (tier === 2 ? '255,171,61' : (tier === 1 ? '87,200,255' : '223,233,255'));
+      const gy = cy + w * 0.01;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const og = ctx.createRadialGradient(cx, gy, 1, cx, gy, w * 0.64);
+      og.addColorStop(0, 'rgba(' + gc + ',' + (0.42 + 0.13 * tier) + ')');
+      og.addColorStop(0.45, 'rgba(' + gc + ',0.17)');
+      og.addColorStop(1, 'rgba(' + gc + ',0)');
+      ctx.fillStyle = og; ctx.beginPath(); ctx.ellipse(cx, gy, w * 0.64, w * 0.2, 0, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    // boost flames behind the kart (layered afterburner + embers)
     if (r.boostTime > 0 && r.spinTime <= 0) {
       const tw = performance.now() * 0.001;
+      const bp = clamp(r.boostTime * 2.4, 0.35, 1);
       for (const sd of [-1, 1]) {
         const fxX = cx + sd * w * 0.1;
-        const fy = cy - h * 0.1;
-        const len = h * (0.38 + Math.random() * 0.22) * clamp(r.boostTime * 3, 0.4, 1);
-        const fw = w * 0.075;
-        const gl = ctx.createRadialGradient(fxX, fy, 1, fxX, fy, len * 0.9);
-        gl.addColorStop(0, 'rgba(255,240,170,.85)'); gl.addColorStop(0.4, 'rgba(255,150,50,.5)'); gl.addColorStop(1, 'rgba(255,90,40,0)');
-        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(fxX, fy, len * 0.9, 0, TAU); ctx.fill();
+        const fy = cy - h * 0.085;
+        const len = h * (0.50 + Math.random() * 0.22) * bp;
+        const fw = w * 0.07;
+        const gl = ctx.createRadialGradient(fxX, fy, 1, fxX, fy, len * 0.95);
+        gl.addColorStop(0, 'rgba(255,236,170,.75)'); gl.addColorStop(0.4, 'rgba(255,140,60,.42)'); gl.addColorStop(1, 'rgba(255,70,40,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(fxX, fy, len * 0.95, 0, TAU); ctx.fill();
+        // cool outer flame
         ctx.beginPath();
-        ctx.moveTo(fxX - fw, fy);
-        ctx.quadraticCurveTo(fxX - fw * 1.1, fy + len * 0.5, fxX + Math.sin(tw * 40 + sd) * fw * 0.4, fy + len);
-        ctx.quadraticCurveTo(fxX + fw * 1.1, fy + len * 0.5, fxX + fw, fy);
+        ctx.moveTo(fxX - fw * 1.15, fy);
+        ctx.quadraticCurveTo(fxX - fw * 1.4, fy + len * 0.55, fxX + Math.sin(tw * 46 + sd * 2) * fw * 0.5, fy + len * 1.08);
+        ctx.quadraticCurveTo(fxX + fw * 1.4, fy + len * 0.55, fxX + fw * 1.15, fy);
         ctx.closePath();
-        const fg = ctx.createLinearGradient(fxX, fy, fxX, fy + len);
-        fg.addColorStop(0, '#ffffff'); fg.addColorStop(0.3, '#ffe27a'); fg.addColorStop(0.65, '#ff9a2e'); fg.addColorStop(1, 'rgba(255,70,40,0)');
+        const fgB = ctx.createLinearGradient(fxX, fy, fxX, fy + len * 1.1);
+        fgB.addColorStop(0, 'rgba(200,240,255,.95)'); fgB.addColorStop(0.35, 'rgba(110,170,255,.72)'); fgB.addColorStop(1, 'rgba(90,60,255,0)');
+        ctx.fillStyle = fgB; ctx.fill();
+        // hot core
+        ctx.beginPath();
+        ctx.moveTo(fxX - fw * 0.72, fy);
+        ctx.quadraticCurveTo(fxX - fw * 0.8, fy + len * 0.35, fxX + Math.sin(tw * 40 + sd) * fw * 0.3, fy + len * 0.72);
+        ctx.quadraticCurveTo(fxX + fw * 0.8, fy + len * 0.35, fxX + fw * 0.72, fy);
+        ctx.closePath();
+        const fg = ctx.createLinearGradient(fxX, fy, fxX, fy + len * 0.75);
+        fg.addColorStop(0, '#ffffff'); fg.addColorStop(0.32, '#ffe27a'); fg.addColorStop(0.68, '#ff9a2e'); fg.addColorStop(1, 'rgba(255,70,40,0)');
         ctx.fillStyle = fg; ctx.fill();
+      }
+      // embers
+      const eN = Math.random() < 0.7 ? 2 : 1;
+      for (let i = 0; i < eN; i++) {
+        fx.particles.push({
+          type: 'spark', x: cx + (Math.random() - 0.5) * w * 0.3, y: cy - h * 0.08,
+          vx: (Math.random() - 0.5) * 120 - r.vx * 0.012, vy: 60 + Math.random() * 160,
+          g: -60, life: 0.25 + Math.random() * 0.2, maxLife: 0.45, size: 1.2 + Math.random() * 1.8,
+          color: i === 0 ? '#ffe27a' : '#ffb347', glow: true
+        });
       }
     }
 
@@ -3747,6 +4055,22 @@ const Render = (() => {
       ctx.rotate(rot);
     }
     ctx.drawImage(tex, -w / 2, -h * 0.94, w, h);
+    // spinning rear-wheel motion blur (fast / drifting)
+    if (r.speed > MAX_SPEED * 0.22 && r.spinTime <= 0) {
+      const spin = performance.now() * 0.001 * (r.speed / MAX_SPEED) * 26;
+      const wy = -h * 0.14, wr = w * 0.075;
+      ctx.strokeStyle = 'rgba(225,238,255,' + (r.drifting ? 0.55 : 0.32) + ')';
+      ctx.lineWidth = Math.max(1, w * 0.013);
+      ctx.lineCap = 'round';
+      for (const sd of [-1, 1]) {
+        const wx = sd * w * 0.25;
+        const a0 = spin * (sd > 0 ? 1 : -1) * (r.drifting ? 1.7 : 1);
+        for (let k = 0; k < 3; k++) {
+          const a = a0 + k * TAU / 3;
+          ctx.beginPath(); ctx.arc(wx, wy, wr, a, a + 0.9); ctx.stroke();
+        }
+      }
+    }
     ctx.restore();
 
     // shield bubble
@@ -3770,21 +4094,21 @@ const Render = (() => {
     if (r.drifting && r.spinTime <= 0 && !r.offroad) {
       const tier = r.driftTier;
       const col = tier === 3 ? '#c77aff' : (tier === 2 ? '#ffab3d' : (tier === 1 ? '#57c8ff' : '#dfe9ff'));
-      const n = tier === 0 ? 1 : (tier === 1 ? 2 : (tier === 2 ? 3 : 4));
+      const n = tier === 0 ? 2 : (tier === 1 ? 3 : (tier === 2 ? 4 : 6));
       for (let i = 0; i < n; i++) {
         const sd = r.driftDir >= 0 ? -1 : 1; // sparks fly out from the outside rear wheel
         fx.particles.push({
-          type: 'spark', x: cx + sd * w * (0.2 + Math.random() * 0.14), y: cy - h * 0.08 + Math.random() * h * 0.06,
-          vx: sd * (60 + Math.random() * 190) - r.vx * 0.01, vy: -(60 + Math.random() * 200),
-          g: 620, life: 0.3 + Math.random() * 0.25, maxLife: 0.55, size: (1.6 + Math.random() * 2.2) * (tier + 1) * Math.max(0.8, w / 190),
-          color: col, glow: tier >= 2
+          type: 'spark', x: cx + sd * w * (0.2 + Math.random() * 0.16), y: cy - h * 0.06 + Math.random() * h * 0.05,
+          vx: sd * (120 + Math.random() * 360) - r.vx * 0.012, vy: -(80 + Math.random() * 300),
+          g: 720, life: 0.26 + Math.random() * 0.26, maxLife: 0.55, size: (1.7 + Math.random() * 2.1) * (tier * 0.42 + 1) * clamp(w / 170, 0.42, 1.45),
+          color: (tier >= 1 && i === 0) ? '#ffffff' : col, glow: tier >= 1
         });
       }
-      if (Math.random() < 0.38) {
+      if (Math.random() < 0.55) {
         fx.particles.push({
           type: 'smoke', x: cx + (Math.random() - 0.5) * w * 0.55, y: cy - Math.random() * h * 0.1,
           vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 40, g: -40,
-          life: 0.45 + Math.random() * 0.25, maxLife: 0.75, size: w * (0.05 + Math.random() * 0.04), color: 'rgba(235,240,250,'
+          life: 0.45 + Math.random() * 0.25, maxLife: 0.75, size: w * (0.06 + Math.random() * 0.04), color: 'rgba(235,240,250,'
         });
       }
     }
@@ -3856,13 +4180,20 @@ const Render = (() => {
       pt.x += pt.vx * dt; pt.y += pt.vy * dt;
       const a = clamp(pt.life / pt.maxLife, 0, 1);
       if (pt.type === 'spark') {
-        ctx.fillStyle = pt.color;
+        ctx.globalCompositeOperation = 'lighter';
+        const tx = pt.x - pt.vx * 0.03, ty = pt.y - pt.vy * 0.03;
+        ctx.lineCap = 'round';
         if (pt.glow) {
-          ctx.globalAlpha = a * 0.32;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * 2.6 * (0.5 + a * 0.6), 0, TAU); ctx.fill();
-          ctx.globalAlpha = a;
-        } else ctx.globalAlpha = a;
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * (0.5 + a * 0.6), 0, TAU); ctx.fill();
+          ctx.globalAlpha = a * 0.34;
+          ctx.strokeStyle = pt.color; ctx.lineWidth = pt.size * 3.4;
+          ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(tx, ty); ctx.stroke();
+        }
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = pt.color; ctx.lineWidth = pt.size * 1.15;
+        ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * 0.55, 0, TAU); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
       } else {
         const r = pt.size * (1.5 - a * 0.55);
         ctx.globalAlpha = a * 0.34;
@@ -3916,23 +4247,30 @@ const Render = (() => {
 
     // speed lines while boosting / very fast
     const boost = p.boostTime > 0 ? 1 : 0;
-    const spF = clamp((p.speed / MAX_SPEED - 0.93) * 6, 0, 1);
-    const amount = Math.max(boost, spF * 0.55);
+    const spF = clamp((p.speed / MAX_SPEED - 0.9) * 5.5, 0, 1);
+    const amount = Math.max(boost, spF * 0.5);
     if (amount > 0.05) {
       ctx.save();
-      ctx.strokeStyle = boost ? 'rgba(255,240,200,' : 'rgba(220,235,255,';
+      ctx.globalCompositeOperation = 'lighter';
       ctx.lineCap = 'round';
-      const cx0 = W / 2, cy0 = view.horizonY + H * 0.2;
-      for (let i = 0; i < 22; i++) {
+      const cx0 = W / 2, cy0 = view.horizonY + H * 0.16;
+      const R = Math.hypot(W, H) * 0.5;
+      const nLines = boost ? 36 : 16;
+      for (let i = 0; i < nLines; i++) {
         const a = Math.random() * TAU;
-        const r0 = Math.min(W, H) * (0.42 + Math.random() * 0.3);
-        const len = Math.min(W, H) * (0.06 + Math.random() * 0.12) * amount;
-        ctx.globalAlpha = (0.15 + Math.random() * 0.3) * amount;
-        ctx.lineWidth = 1.5 + Math.random() * 2.5;
-        ctx.beginPath();
-        ctx.moveTo(cx0 + Math.cos(a) * r0, cy0 + Math.sin(a) * r0);
-        ctx.lineTo(cx0 + Math.cos(a) * (r0 + len), cy0 + Math.sin(a) * (r0 + len));
-        ctx.stroke();
+        const r0 = R * (0.42 + Math.random() * 0.46);
+        const len = R * (0.08 + Math.random() * 0.16) * amount;
+        const x0 = cx0 + Math.cos(a) * r0, y0 = cy0 + Math.sin(a) * r0;
+        const x1 = cx0 + Math.cos(a) * (r0 + len), y1 = cy0 + Math.sin(a) * (r0 + len);
+        ctx.globalAlpha = (0.12 + Math.random() * 0.32) * amount;
+        ctx.strokeStyle = boost ? (i % 3 === 0 ? '#9fdcff' : '#fff0c0') : '#e1f0ff';
+        ctx.lineWidth = 1.4 + Math.random() * 2.6;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+      if (boost) {
+        const vg = ctx.createRadialGradient(cx0, cy0, Math.min(W, H) * 0.22, cx0, cy0, Math.hypot(W, H) * 0.62);
+        vg.addColorStop(0, 'rgba(120,190,255,0)'); vg.addColorStop(0.72, 'rgba(80,150,255,.06)'); vg.addColorStop(1, 'rgba(90,170,255,.30)');
+        ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
       }
       ctx.restore();
       ctx.globalAlpha = 1;
@@ -3947,56 +4285,75 @@ const Render = (() => {
     const p = race.player;
     const k = clamp(Math.min(W, H * 1.7) / 820, 0.72, 1.22);
     const touchUI = IS_TOUCH;
+    const topH = 62 * k;
     ctx.save();
     ctx.textBaseline = 'middle';
 
+    /* ---- readability scrims (top HUD band / bottom controls band) ---- */
+    {
+      const sh = safe.t + topH + 26 * k;
+      const sg = ctx.createLinearGradient(0, 0, 0, sh);
+      sg.addColorStop(0, 'rgba(4,6,18,.62)');
+      sg.addColorStop(0.62, 'rgba(4,6,18,.30)');
+      sg.addColorStop(1, 'rgba(4,6,18,0)');
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, sh);
+      if (touchUI) {
+        const bh = view.portrait ? 200 : 120;
+        const bg = ctx.createLinearGradient(0, H - safe.b - bh, 0, H);
+        bg.addColorStop(0, 'rgba(4,6,18,0)'); bg.addColorStop(1, 'rgba(4,6,18,.40)');
+        ctx.fillStyle = bg; ctx.fillRect(0, H - safe.b - bh, W, bh + safe.b);
+      }
+    }
+
     /* ---- position badge (top-left) ---- */
     {
-      const bx = 10 + safe.l, by = 10 + safe.t;
-      const bw = 104 * k, bh = 66 * k;
-      roundRectFill(bx, by, bw, bh, 16 * k, 'rgba(8,10,28,.62)', 'rgba(170,210,255,.28)', 1.5);
+      const bx = 8 + safe.l, by = 8 + safe.t;
+      const bw = 96 * k, bh = topH;
+      roundRectFill(bx, by, bw, bh, 16 * k, 'rgba(8,10,30,.88)', 'rgba(170,210,255,.36)', 1.4);
       const rank = p.rank;
       const col = rank === 1 ? '#ffd36b' : (rank === 2 ? '#d8e4f8' : (rank === 3 ? '#f0a468' : '#eef4ff'));
+      roundRectFill(bx + 5 * k, by + 10 * k, 4 * k, bh - 20 * k, 2 * k, col, null, 0);
       ctx.fillStyle = col;
-      ctx.font = '900 italic ' + Math.round(34 * k) + 'px system-ui, "Apple SD Gothic Neo", sans-serif';
+      ctx.font = '900 italic ' + Math.round(31 * k) + 'px system-ui, "Apple SD Gothic Neo", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(ordinal(rank), bx + 12 * k, by + 26 * k);
-      ctx.font = '800 ' + Math.round(12.5 * k) + 'px system-ui, sans-serif';
+      ctx.fillText(ordinal(rank), bx + 15 * k, by + 24 * k);
+      ctx.font = '800 ' + Math.round(12 * k) + 'px system-ui, sans-serif';
       ctx.fillStyle = '#b9c8ea';
       const lapNo = clamp(p.lapsDone + 1, 1, race.totalLaps);
-      ctx.fillText('LAP ' + lapNo + '/' + race.totalLaps, bx + 12 * k, by + 50 * k);
+      ctx.fillText('LAP ' + lapNo + '/' + race.totalLaps, bx + 15 * k, by + 46 * k);
       // rank arrow flash
       if (p.rankFlash > 0) {
         ctx.globalAlpha = clamp(p.rankFlash / 0.6, 0, 1);
         ctx.fillStyle = p.rankArrowUp ? '#6ff0a8' : '#ff8b8b';
-        starPath(ctx, bx + bw - 16 * k, by + 18 * k, 5, 9 * k, 4 * k, 0); ctx.fill();
+        starPath(ctx, bx + bw - 15 * k, by + 17 * k, 5, 9 * k, 4 * k, 0); ctx.fill();
         ctx.globalAlpha = 1;
       }
     }
 
-    /* ---- timer (top-center-left) ---- */
+    /* ---- timer + best lap ---- */
     {
-      const tx = 10 + safe.l + (IS_TOUCH ? 118 * k : 120 * k) + 16 * k;
-      const ty = 10 + safe.t;
+      const tx = 8 + safe.l + 96 * k + 8 * k;
+      const ty = 8 + safe.t;
+      roundRectFill(tx, ty, 148 * k, topH, 14 * k, 'rgba(8,10,30,.88)', 'rgba(170,210,255,.26)', 1.2);
       ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(8,10,28,.5)';
-      roundRectFill(tx - 8 * k, ty, 152 * k, 66 * k, 14 * k, 'rgba(8,10,28,.5)', 'rgba(170,210,255,.2)', 1.2);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 ' + Math.round(27 * k) + 'px ui-monospace, "SF Mono", Menlo, monospace';
-      ctx.fillText(fmtClock(race.time * 1000), tx + 2 * k, ty + 24 * k);
-      ctx.font = '800 ' + Math.round(12 * k) + 'px system-ui, sans-serif';
+      ctx.font = '900 ' + Math.round(25 * k) + 'px ui-monospace, "SF Mono", Menlo, monospace';
+      ctx.fillText(fmtClock(race.time * 1000), tx + 10 * k, ty + 23 * k);
+      ctx.font = '800 ' + Math.round(11 * k) + 'px system-ui, sans-serif';
       ctx.fillStyle = '#b9c8ea';
       const bestTxt = p.bestLap != null ? fmtTime(p.bestLap) : '--:--';
-      ctx.fillText('BEST LAP  ', tx + 2 * k, ty + 49 * k);
+      ctx.fillText('BEST', tx + 10 * k, ty + 45 * k);
       ctx.fillStyle = '#ffe08a';
-      ctx.fillText(bestTxt, tx + 70 * k, ty + 49 * k);
+      ctx.fillText(bestTxt, tx + 44 * k, ty + 45 * k);
     }
 
-    /* ---- minimap (top-right) ---- */
+    /* ---- minimap (top-right, below the round buttons) ---- */
+    const mm = { x: 0, y: 0, w: 0, h: 0 };
     {
-      const mw = (view.portrait ? 100 : 128) * k, mh = mw * 0.88;
-      const mx = W - mw - 10 - safe.r, my = 52 + safe.t;
-      roundRectFill(mx, my, mw, mh, 14 * k, 'rgba(8,10,28,.58)', 'rgba(170,210,255,.26)', 1.5);
+      const mw = (view.portrait ? 92 : 124) * k, mh = mw * 0.9;
+      const mx = W - mw - 8 - safe.r, my = 8 + safe.t + topH + 8 * k;
+      mm.x = mx; mm.y = my; mm.w = mw; mm.h = mh;
+      roundRectFill(mx, my, mw, mh, 14 * k, 'rgba(8,10,30,.90)', 'rgba(170,210,255,.34)', 1.5);
       const pad = 10 * k;
       const sM = Math.min(mw - pad * 2, mh - pad * 2);
       const ox = mx + (mw - sM) / 2, oy = my + (mh - sM) / 2;
@@ -4029,12 +4386,12 @@ const Render = (() => {
       }
     }
 
-    /* ---- item slot (below minimap) ---- */
-    if (!race.isTime) {
-      const sz = 58 * k;
-      const ix = W - sz - 10 - safe.r, iy = 52 + safe.t + 128 * k * 0.88 + 8 * k;
+    /* ---- item slot (desktop only — on touch the DOM item button shows it) ---- */
+    if (!race.isTime && !touchUI) {
+      const sz = 54 * k;
+      const ix = W - sz - 8 - safe.r, iy = mm.y + mm.h + 8 * k;
       const ready = p.item && p.itemRoll <= 0;
-      roundRectFill(ix, iy, sz, sz, 14 * k, ready ? 'rgba(40,32,70,.72)' : 'rgba(8,10,28,.52)', ready ? 'rgba(255,210,110,.85)' : 'rgba(170,210,255,.24)', ready ? 2.5 : 1.5);
+      roundRectFill(ix, iy, sz, sz, 14 * k, ready ? 'rgba(40,32,70,.92)' : 'rgba(8,10,30,.86)', ready ? 'rgba(255,210,110,.85)' : 'rgba(170,210,255,.26)', ready ? 2.5 : 1.5);
       if (p.itemRoll > 0) {
         const icon = Art.items[ITEM_KINDS[p.rouletteIdx]];
         const jx = Math.sin(tw * 40) * 2 * k;
@@ -4043,42 +4400,68 @@ const Render = (() => {
         const pulse = ready ? 1 + Math.sin(tw * 7) * 0.05 : 1;
         ctx.drawImage(Art.items[p.item], ix + sz * 0.5 - sz * 0.36 * pulse, iy + sz * 0.5 - sz * 0.36 * pulse, sz * 0.72 * pulse, sz * 0.72 * pulse);
       } else {
-        ctx.fillStyle = 'rgba(190,210,255,.3)';
+        ctx.fillStyle = 'rgba(190,210,255,.4)';
         ctx.font = '900 ' + Math.round(22 * k) + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('?', ix + sz / 2, iy + sz / 2 + 1);
       }
-      if (!touchUI) {
-        ctx.font = '800 ' + Math.round(10.5 * k) + 'px system-ui, sans-serif';
-        ctx.fillStyle = 'rgba(210,225,255,.75)'; ctx.textAlign = 'right';
-        ctx.fillText('아이템  E / Z', W - 10 - safe.r, iy + sz + 11 * k);
+      ctx.font = '800 ' + Math.round(10.5 * k) + 'px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(210,225,255,.8)'; ctx.textAlign = 'right';
+      ctx.fillText('아이템  E / Z', W - 8 - safe.r, iy + sz + 11 * k);
+    }
+
+    /* ---- status chips: boost / shield ---- */
+    {
+      let cy2 = (touchUI ? 8 + safe.t + topH + 8 * k : mm.y + mm.h + 8 * k);
+      const cx2 = 8 + safe.l;
+      ctx.textAlign = 'left';
+      ctx.font = '900 ' + Math.round(11.5 * k) + 'px system-ui, sans-serif';
+      if (p.boostTime > 0) {
+        roundRectFill(cx2, cy2, 70 * k, 22 * k, 11 * k, 'rgba(60,30,10,.82)', 'rgba(255,200,110,.65)', 1.2);
+        ctx.fillStyle = '#ffd36b'; ctx.fillText('🔥 터보', cx2 + 8 * k, cy2 + 12 * k);
+        cy2 += 26 * k;
+      }
+      if (p.shieldTime > 0) {
+        roundRectFill(cx2, cy2, 70 * k, 22 * k, 11 * k, 'rgba(10,40,60,.82)', 'rgba(140,220,255,.65)', 1.2);
+        ctx.fillStyle = '#9fe8ff'; ctx.fillText('🛡️ 실드', cx2 + 8 * k, cy2 + 12 * k);
       }
     }
 
-    /* ---- drift charge bar (bottom-center) ---- */
+    /* ---- drift charge bar (just above the touch pads) ---- */
     {
-      const bw = 232 * k, bh = 15 * k;
-      const barBottom = (touchUI && view.portrait) ? 176 : 28;
+      const bw = 236 * k, bh = 14 * k;
+      const padH = touchUI && view.portrait ? clamp(H * 0.24, 132, 214) : 0;
+      const barBottom = touchUI ? (view.portrait ? padH + 8 + 16 : 14) : 26;
       const bx = W / 2 - bw / 2, by = H - barBottom - safe.b - bh;
-      roundRectFill(bx, by, bw, bh, bh / 2, 'rgba(8,10,28,.6)', 'rgba(170,210,255,.3)', 1.5);
+      const glowOn = p.drifting && p.driftCharge > 0.05;
+      if (glowOn) {
+        const gc = p.driftTier === 3 ? '199,122,255' : (p.driftTier === 2 ? '255,171,61' : '87,200,255');
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const gg = ctx.createLinearGradient(bx, by, bx + bw, by);
+        gg.addColorStop(0, 'rgba(' + gc + ',0)'); gg.addColorStop(0.5, 'rgba(' + gc + ',.55)'); gg.addColorStop(1, 'rgba(' + gc + ',0)');
+        ctx.fillStyle = gg; ctx.fillRect(bx - 16 * k, by - 5 * k, bw + 32 * k, bh + 10 * k);
+        ctx.restore();
+      }
+      roundRectFill(bx, by, bw, bh, bh / 2, 'rgba(8,10,30,.74)', 'rgba(170,210,255,.36)', 1.5);
       const maxC = TIER_T[3];
       const frac = clamp(p.driftCharge / maxC, 0, 1);
       if (frac > 0.001) {
         const grd = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-        grd.addColorStop(0, '#57c8ff'); grd.addColorStop(0.34, '#57c8ff');
-        grd.addColorStop(0.4, '#ffab3d'); grd.addColorStop(0.62, '#ffab3d');
-        grd.addColorStop(0.68, '#c77aff'); grd.addColorStop(1, '#c77aff');
+        grd.addColorStop(0, '#57c8ff'); grd.addColorStop(0.3, '#57c8ff');
+        grd.addColorStop(0.38, '#ffab3d'); grd.addColorStop(0.58, '#ffab3d');
+        grd.addColorStop(0.66, '#ffd36b'); grd.addColorStop(0.8, '#c77aff'); grd.addColorStop(1, '#e0b3ff');
         roundRectFill(bx + 2, by + 2, Math.max(bh - 4, (bw - 4) * frac), bh - 4, (bh - 4) / 2, grd, null, 0);
       }
       // ticks
-      ctx.fillStyle = 'rgba(8,10,28,.75)';
+      ctx.fillStyle = 'rgba(8,10,30,.8)';
       for (const t of [TIER_T[1], TIER_T[2], TIER_T[3]]) {
         const tx = bx + 2 + (bw - 4) * (t / maxC);
         ctx.fillRect(tx - 1.5, by + 1, 3, bh - 2);
       }
       ctx.textAlign = 'center';
       ctx.font = '800 ' + Math.round(11 * k) + 'px system-ui, sans-serif';
-      ctx.fillStyle = p.drifting ? (p.driftTier === 3 ? '#d9b3ff' : (p.driftTier === 2 ? '#ffc67a' : (p.driftTier === 1 ? '#8fd8ff' : '#dfe9ff'))) : 'rgba(190,210,255,.65)';
-      ctx.fillText(p.drifting ? (p.driftTier === 0 ? 'DRIFT…' : '미니터보 ' + p.driftTier + '단! 놓으면 발사') : '드리프트 게이지', W / 2, by - 10 * k);
+      ctx.fillStyle = p.drifting ? (p.driftTier === 3 ? '#d9b3ff' : (p.driftTier === 2 ? '#ffc67a' : (p.driftTier === 1 ? '#8fd8ff' : '#dfe9ff'))) : 'rgba(205,222,255,.8)';
+      ctx.fillText(p.drifting ? (p.driftTier === 0 ? 'DRIFT…' : '미니터보 ' + p.driftTier + '단! 놓으면 발사') : '드리프트 게이지', W / 2, (touchUI && !view.portrait) ? by - 11 * k : by + bh + 12 * k);
     }
 
     /* ---- speedometer (desktop) ---- */
@@ -4111,35 +4494,47 @@ const Render = (() => {
       if (p.shieldTime > 0) { ctx.fillStyle = '#9fe8ff'; ctx.font = '900 ' + Math.round(12 * k) + 'px system-ui, sans-serif'; ctx.fillText('🛡️ SHIELD', sx, ty2); }
     }
 
-    /* ---- countdown / GO ---- */
+    /* ---- countdown / GO (centre plate so the text never fights the gate or skyline) ---- */
     ctx.textAlign = 'center';
+    const cdCx = W / 2, cdCy = H * (view.portrait ? 0.40 : 0.43);
+    const cdPlate = () => {
+      const r0 = Math.min(W * 0.5, H * 0.30);
+      const bgd = ctx.createRadialGradient(cdCx, cdCy, r0 * 0.1, cdCx, cdCy, r0);
+      bgd.addColorStop(0, 'rgba(6,8,24,.78)'); bgd.addColorStop(0.55, 'rgba(6,8,24,.52)'); bgd.addColorStop(1, 'rgba(6,8,24,0)');
+      ctx.fillStyle = bgd; ctx.beginPath(); ctx.ellipse(cdCx, cdCy, r0 * 1.25, r0 * 0.95, 0, 0, TAU); ctx.fill();
+    };
     if (race.phase === 'countdown') {
       const n = clamp(Math.ceil(race.cd), 1, 3);
       const frac = race.cd - Math.floor(race.cd);      // 1 → 0 within the second
       const sc = 1.5 - 0.5 * easeOut(clamp(1 - frac, 0, 1));
-      const cx0 = W / 2, cy0 = H * 0.34;
+      cdPlate();
+      const fs = Math.round(Math.min(W * 0.42, H * 0.26));
       ctx.save();
-      ctx.translate(cx0, cy0); ctx.scale(sc, sc);
-      ctx.font = '900 italic ' + Math.round(Math.min(W, H * 1.5) * 0.30) + 'px system-ui, "Apple SD Gothic Neo", sans-serif';
-      ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(10,10,30,.8)'; ctx.strokeText(String(n), 0, 0);
-      const g = ctx.createLinearGradient(0, -70, 0, 70); g.addColorStop(0, '#fff6c9'); g.addColorStop(0.5, '#ffd36b'); g.addColorStop(1, '#ff8a3c');
+      ctx.translate(cdCx, cdCy); ctx.scale(sc, sc);
+      ctx.font = '900 italic ' + fs + 'px system-ui, "Apple SD Gothic Neo", sans-serif';
+      ctx.lineWidth = Math.max(8, fs * 0.09); ctx.strokeStyle = 'rgba(8,8,26,.9)'; ctx.strokeText(String(n), 0, 0);
+      const g = ctx.createLinearGradient(0, -fs * 0.6, 0, fs * 0.6); g.addColorStop(0, '#fff6c9'); g.addColorStop(0.5, '#ffd36b'); g.addColorStop(1, '#ff8a3c');
       ctx.fillStyle = g; ctx.fillText(String(n), 0, 0);
       ctx.restore();
       // start boost hint
-      ctx.font = '800 ' + Math.round(15 * k) + 'px system-ui, sans-serif';
-      ctx.fillStyle = race.startBoostUsed ? '#8ff0b0' : '#dfe9ff';
-      const hint = race.startBoostUsed ? '스타트 부스트 준비 완료!' : (race.wheelSpinTriggered ? '너무 빨라요! "1" 다음에 출발!' : (IS_TOUCH ? '출발 직전에 가속을 누르면 스타트 부스트!' : '"1"이 사라질 때 ↑(가속)를 누르면 스타트 부스트!'));
-      ctx.fillText(hint, W / 2, H * 0.34 + Math.min(W, H * 1.5) * 0.20 + 22 * k);
+      ctx.font = '800 ' + Math.round(12.5 * k) + 'px system-ui, sans-serif';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,8,26,.85)';
+      const hint = race.startBoostUsed ? '스타트 부스트 준비 완료!' : (race.wheelSpinTriggered ? '너무 빨라요! "1" 다음에 출발!' : (IS_TOUCH ? '1초 남았을 때 좌우 패드 → 스타트 부스트!' : '"1"이 사라질 때 ↑(가속)를 누르면 스타트 부스트!'));
+      ctx.strokeText(hint, W / 2, cdCy + fs * 0.66);
+      ctx.fillStyle = race.startBoostUsed ? '#8ff0b0' : '#eef4ff';
+      ctx.fillText(hint, W / 2, cdCy + fs * 0.66);
     }
     if (race.goFlash > 0) {
       const a = clamp(race.goFlash / 1.0, 0, 1);
       const sc = 1 + (1 - a) * 0.4;
+      cdPlate();
+      const fs = Math.round(Math.min(W * 0.42, H * 0.26) * 0.86);
       ctx.save();
       ctx.globalAlpha = clamp(a * 2, 0, 1);
-      ctx.translate(W / 2, H * 0.34); ctx.scale(sc, sc);
-      ctx.font = '900 italic ' + Math.round(Math.min(W, H * 1.5) * 0.26) + 'px system-ui, "Apple SD Gothic Neo", sans-serif';
-      ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(10,10,30,.8)'; ctx.strokeText('GO!', 0, 0);
-      const g = ctx.createLinearGradient(0, -60, 0, 60); g.addColorStop(0, '#e8fff2'); g.addColorStop(0.5, '#7cf2b0'); g.addColorStop(1, '#22c58b');
+      ctx.translate(cdCx, cdCy); ctx.scale(sc, sc);
+      ctx.font = '900 italic ' + fs + 'px system-ui, "Apple SD Gothic Neo", sans-serif';
+      ctx.lineWidth = Math.max(8, fs * 0.1); ctx.strokeStyle = 'rgba(8,8,26,.9)'; ctx.strokeText('GO!', 0, 0);
+      const g = ctx.createLinearGradient(0, -fs * 0.5, 0, fs * 0.5); g.addColorStop(0, '#e8fff2'); g.addColorStop(0.5, '#7cf2b0'); g.addColorStop(1, '#22c58b');
       ctx.fillStyle = g; ctx.fillText('GO!', 0, 0);
       ctx.restore();
     }
@@ -4173,18 +4568,18 @@ const Render = (() => {
     if (race.isTime) {
       ctx.textAlign = 'right';
       ctx.font = '800 ' + Math.round(12.5 * k) + 'px ui-monospace, Menlo, monospace';
-      ctx.fillStyle = 'rgba(223,233,255,.85)';
-      const lx = W - 12 - safe.r;
-      let ly = 56 + safe.t;
-      ctx.fillText('타임어택 · 3랩', lx, ly - 14 * k);
-      p.lapTimes.forEach((t, i) => { ctx.fillText((i + 1) + '랩  ' + fmtTime(t), lx, ly + i * 17 * k); });
+      ctx.fillStyle = 'rgba(223,233,255,.9)';
+      const lx = W - 10 - safe.r;
+      let ly = mm.y + mm.h + 24 * k;
+      ctx.fillText('타임어택 · ' + race.totalLaps + '랩', lx, ly);
+      p.lapTimes.forEach((t, i) => { ctx.fillText((i + 1) + '랩  ' + fmtTime(t), lx, ly + (i + 1) * 18 * k); });
     }
 
     ctx.restore();
   }
 
   return {
-    frame: draw, onResize, resetFx, readSafeArea,
+    frame: draw, onResize, resetFx, readSafeArea, spawnWallFx,
     get particles() { return fx.particles; },
     fx
   };
@@ -4429,6 +4824,8 @@ function togglePause() {
 function refreshPauseButtons() {
   $('#pauseSfx').textContent = '효과음: ' + (Store.data.sfx !== false ? '켜짐' : '꺼짐');
   $('#pauseMusic').textContent = '음악: ' + (Store.data.music !== false ? '켜짐' : '꺼짐');
+  const pa = $('#pauseAuto'); if (pa) pa.textContent = '자동 가속: ' + (Store.data.autoAccel !== false ? '켜짐' : '꺼짐');
+  const ph = $('#pauseHaptic'); if (ph) ph.textContent = '진동: ' + (Store.data.haptics !== false ? '켜짐' : '꺼짐');
   $('#btnMute').textContent = Store.data.muted ? '🔇' : '🔊';
   $('#btnMute').classList.toggle('off', !!Store.data.muted);
 }
@@ -4644,10 +5041,11 @@ function loop(ts) {
   if (Game.state === 'race' && Game.race) {
     const race = Game.race;
     if (!Game.paused) {
-      const accel = IS_TOUCH
-        ? (race.phase === 'countdown' ? (touchState.drift || touchState.right || touchState.left) : true)
-        : IN.up;
-      const inp = { steer: IN.steer, up: accel, down: IS_TOUCH ? false : IN.down, drift: IN.drift, itemPressed: IN.itemPressed };
+      const autoAccel = Store.data.autoAccel !== false;
+      const press = IS_TOUCH ? (touchState.drift || touchState.right || touchState.left) : IN.up;
+      // auto-accel only kicks in after GO — during the countdown only a real press counts (start boost / wheelspin)
+      const accel = race.phase === 'countdown' ? press : (IS_TOUCH ? (autoAccel || press) : (autoAccel || IN.up));
+      const inp = { steer: IN.steer, press, up: accel, down: IS_TOUCH ? false : IN.down, drift: IN.drift, itemPressed: IN.itemPressed };
       let remaining = Math.min(dtReal, 0.05) * Game.timeScale;
       let first = true, guard = 0;
       while (remaining > 0.0001 && guard++ < 40) {
@@ -4673,6 +5071,9 @@ function loop(ts) {
         AudioSys.setRumble(p.offroad && p.speed > 1500 ? 0.9 : 0);
       }
       syncTouchUI(race);
+      // the rotate hint only stays during the countdown and the first few seconds of racing
+      const rb = $('#rotateBadge');
+      if (rb) rb.classList.toggle('hidden', !(IS_TOUCH && view.portrait && !Game.paused && (race.phase === 'countdown' || race.time < 6)));
 
       if (race.phase === 'done') {
         onRaceDone();
@@ -4700,6 +5101,8 @@ function initEventHandlers() {
   $('#pauseQuit').addEventListener('click', () => { Game.paused = false; goTitle(); });
   $('#pauseSfx').addEventListener('click', () => { Store.data.sfx = !(Store.data.sfx !== false); Store.save(); AudioSys.setSfx(Store.data.sfx); refreshPauseButtons(); });
   $('#pauseMusic').addEventListener('click', () => { Store.data.music = !(Store.data.music !== false); Store.save(); AudioSys.setMusic(Store.data.music); refreshPauseButtons(); });
+  $('#pauseAuto').addEventListener('click', () => { Store.data.autoAccel = !(Store.data.autoAccel !== false); Store.save(); AudioSys.sfx.select(); refreshPauseButtons(); });
+  $('#pauseHaptic').addEventListener('click', () => { Store.data.haptics = !(Store.data.haptics !== false); Store.save(); AudioSys.sfx.select(); refreshPauseButtons(); if (Store.data.haptics !== false) Haptic.play(24); });
 
   window.addEventListener('resize', resizeCanvas);
   window.addEventListener('orientationchange', () => { setTimeout(resizeCanvas, 180); setTimeout(resizeCanvas, 500); });
@@ -4759,6 +5162,9 @@ window.__drift = {
       lapTimes: p.lapTimes.slice(), bestLap: p.bestLap, finished: p.finished, finishTime: p.finishTime, offroad: p.offroad,
       racers: r.racers.length, projectiles: r.projectiles.length, traps: r.traps.length,
       startBoostUsed: r.startBoostUsed, wheelSpin: r.wheelSpinTriggered,
+      wallHits: p.wallHits || 0, wallCd: p.wallCd || 0, maxAbsPx: p.maxAbsPx || 0, vx: p.vx,
+      KART_LIMIT, WALL_X, RAIL_H, autoAccel: Store.data.autoAccel !== false, haptics: Store.data.haptics !== false,
+      assist: p.assistLog || null,
       curveNow: trackSegAt(r.track, p.P + 60).curve, curveAhead: trackSegAt(r.track, p.P + 1300).curve,
       standings: raceStandings(r).map((s) => ({ rank: s.rank, name: s.driver.name, isPlayer: s.isPlayer, P: Math.round(s.racer.P), finished: s.finished, time: s.time, pts: s.points })),
       touch: IS_TOUCH, particles: Render.particles.length
@@ -4766,6 +5172,25 @@ window.__drift = {
   },
   setTimeScale(x) { Game.timeScale = Number(x) || 1; },
   setAutopilot(b) { if (Game.race) Game.race.autopilot = !!b; },
+  setAuto(b) { Store.data.autoAccel = !!b; Store.save(); refreshPauseButtons(); },
+  setHaptic(b) { Store.data.haptics = !!b; Store.save(); refreshPauseButtons(); },
+  warp(P, px) { const r = Game.race; if (!r) return; r.player.P = P; r.player.prevP = P; if (px != null) { r.player.px = px; r.player.vx = 0; r.player.maxAbsPx = Math.abs(px); } },
+  colliders() {
+    // returns every roadside sprite with its inner edge in ROAD_W units (for the collision/placement audit)
+    const out = [];
+    for (const id of TRACK_LIST) {
+      const t = TRACKS[id]; let minInner = 1e9, worst = null;
+      for (const seg of t.segments) for (const sp of seg.sprites) {
+        const def = SCENERY[sp.key]; if (!def || def.footPx == null) continue;
+        const ww = def.worldW || (def.worldH || 1000) * def.w / def.h;
+        const foot = (def.footPx / def.w) * ww * sp.scale;
+        const inner = Math.abs(sp.offset) * ROAD_W - foot;
+        if (inner < minInner) { minInner = inner; worst = sp.key; }
+      }
+      out.push({ track: id, minInnerWorldX: Math.round(minInner), worst, limitEdgeWorldX: KART_LIMIT + KART_HALF, wallX: WALL_X });
+    }
+    return out;
+  },
   startRace(trackId, mode, driverId, diff) {
     Game.mode = mode || 'quick'; Game.trackId = trackId || 'sunset';
     if (driverId) Game.driverId = driverId;
