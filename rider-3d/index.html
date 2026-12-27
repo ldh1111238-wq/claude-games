@@ -6531,13 +6531,21 @@ function placeGltfLamps(world) {
   const rv = def.roadsV.reduce((a, r) => Math.abs(r.x - sp.x) < Math.abs(a.x - sp.x) ? r : a, def.roadsV[0]);
   const grp = new T.Group(); grp.name = 'gltfLamps';
   const sc = 1.42; let n = 0;
-  for (const k of [1.5, 3.1]) for (const side of [-1, 1]) {
-    const x = rv.x + side * (rv.w / 2 + 1.75), z = sp.z + k * 12.5 + (side > 0 ? 2.2 : 0);
-    if (nearColliders(x, z, 0.9).length) continue;
-    const o = ASSETS.lampGltf.clone(true);
-    o.position.set(x, 0.16, z); o.scale.setScalar(sc);
-    o.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-    grp.add(o); n++;
+  const blocked = (x, z, pad) => { const cs = world.colliders || []; for (let i = 0; i < cs.length; i++) { const c = cs[i]; if (x > c.x1 - pad && x < c.x2 + pad && z > c.z1 - pad && z < c.z2 + pad) return true; } return false; };
+  for (const side of [-1, 1]) {
+    const x = rv.x + side * (rv.w / 2 + 2.15); // 보도 위, 연석에서 약 2m
+    let placed = 0;
+    for (let k = 0; k <= 12 && placed < 2; k++) {
+      const z = sp.z + 9 + k * 5.5;
+      if (blocked(x, z, 0.9)) continue;
+      // 절차 가로등 기둥(~w/2+1.1)과 너무 가까우면 건너뜀
+      let clash = false; for (const lp of world.lampPositions || []) { if (Math.abs(lp.x - x) < 2.2 && Math.abs(lp.z - z) < 2.2) { clash = true; break; } }
+      if (clash) continue;
+      const o = ASSETS.lampGltf.clone(true);
+      o.position.set(x, 0.16, z); o.scale.setScalar(sc);
+      o.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+      grp.add(o); n++; placed++;
+    }
   }
   G.gltfLamps = grp; G.gltfLampCount = n; G.scene.add(grp);
 }
