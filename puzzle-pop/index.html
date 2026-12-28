@@ -565,7 +565,51 @@ const Store = {
 };
 
 /* ============================================================
-   2. 효과음 — 파일 없이 Web Audio로 그 자리에서 합성
+   1.5 햅틱 — 안드로이드·갤럭시는 진동, 진동이 없는 기기(아이폰 Safari)는
+   화면의 아주 짧은 마이크로 셰이크로 부드럽게 보완합니다.
+   ============================================================ */
+const Haptics = (() => {
+  let last = 0;
+  let lastPat = false;
+  let canVib = false;
+  try { canVib = !!(navigator && typeof navigator.vibrate === 'function'); } catch (e) { canVib = false; }
+  let visualOK = false;
+  try { visualOK = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { visualOK = false; }
+  function visual(ms) {
+    if (!visualOK) return;
+    const el = document.getElementById('app');
+    if (!el || typeof el.animate !== 'function') return;
+    try {
+      el.animate(
+        [
+          { transform: 'translate3d(0,0,0)' },
+          { transform: 'translate3d(1.6px,-1.1px,0)' },
+          { transform: 'translate3d(-1.4px,1px,0)' },
+          { transform: 'translate3d(0,0,0)' },
+        ],
+        { duration: Math.max(90, Math.min(220, ms || 120)), easing: 'ease-out' }
+      );
+    } catch (e) { /* 시각 보완도 안 되면 조용히 넘어갑니다 */ }
+  }
+  function fire(pattern, gap) {
+    const now = performance.now();
+    const pat = Array.isArray(pattern);
+    const minGap = gap != null ? gap : pat ? 90 : 55;
+    if (now - last < minGap && (!pat || lastPat)) return;
+    last = now;
+    lastPat = pat;
+    const list = pat ? pattern : [pattern || 10];
+    const total = list.reduce((a, b) => a + b, 0);
+    if (canVib) {
+      try { if (navigator.vibrate(list) !== false) return; } catch (e) { /* 진동 미지원 */ }
+    }
+    visual(total);
+  }
+  return { fire, canVib: () => canVib };
+})();
+
+/* ============================================================
+   2. 효과음 · 배경음악 — 파일 없이 Web Audio로 그 자리에서 합성
    첫 터치/클릭/키 입력에서 켜지고, 음소거는 저장됩니다.
    ============================================================ */
 const Sfx = (() => {
@@ -619,6 +663,7 @@ const Sfx = (() => {
       s.start(0);
       warmed = true;
     }
+    bgmStart();
   }
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
     window.addEventListener(ev, unlock, { capture: true, passive: true });
@@ -702,6 +747,78 @@ const Sfx = (() => {
     tone(f * 2.01, at, dur * 0.6, { gain: gain * 0.4 });
     tone(f * 3.02, at, dur * 0.3, { gain: gain * 0.16 });
   };
+
+  /* ---------- 배경음악: 통통 튀는 말랑 마림바·칼림바 루프 (C–Am–F–G) ---------- */
+  const BGM_BPM = 112;
+  const BGM_STEP = 60 / BGM_BPM / 2; /* 8분음표 간격 */
+  const BGM_CH = { C: [48, 52, 55], Am: [45, 48, 52], F: [41, 45, 48], G: [43, 47, 50], Dm: [38, 41, 45] };
+  const BGM_BARS = [
+    { c: 'C', root: 48, mel: ['E5', '.', 'G5', 'C6', '.', 'G5', 'E5', '.'] },
+    { c: 'Am', root: 45, mel: ['A4', '.', 'C5', 'E5', '.', 'A5', 'G5', 'E5'] },
+    { c: 'F', root: 41, mel: ['F5', '.', 'A5', 'C6', '.', 'A5', 'G5', '.'] },
+    { c: 'G', root: 43, mel: ['D5', '.', 'G5', 'B5', '.', 'D6', 'B5', 'G5'] },
+    { c: 'C', root: 48, mel: ['E5', '.', 'G5', 'C6', '.', 'E6', 'D6', 'C6'] },
+    { c: 'Am', root: 45, mel: ['A4', '.', 'C5', 'E5', '.', 'A5', 'C6', 'A5'] },
+    { c: 'Dm', root: 38, mel: ['D5', 'F5', 'A5', '.', 'D6', '.', 'C6', 'A5'] },
+    { c: 'G', root: 43, mel: ['G5', '.', 'B5', 'D6', '.', 'B5', 'A5', 'G5'] },
+  ];
+  const BGM_SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, 'A#': 10, 'A': 9, 'B': 11 };
+  const mNote = (s) => {
+    const m = /^([A-G])(\d)$/.exec(s);
+    return m ? 440 * Math.pow(2, (BGM_SEMI[m[1]] + (Number(m[2]) + 1) * 12 - 69) / 12) : 0;
+  };
+  const mHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function mallet(f, at, gain, dur) {
+    tone(f, at, dur, { gain, attack: 0.003 });
+    tone(f * 2, at, dur * 0.45, { gain: gain * 0.22, type: 'triangle' });
+  }
+  function kalimba(f, at, gain) {
+    tone(f, at, 0.2, { gain, type: 'triangle', attack: 0.002 });
+    tone(f * 4.01, at, 0.08, { gain: gain * 0.28, type: 'sine' });
+  }
+  let bgmTimer = null;
+  let bgmNext = 0;
+  let bgmStep = 0;
+  let bgmLive = false;
+  function bgmTick() {
+    if (!ac || ac.state !== 'running') return;
+    const now = ac.currentTime;
+    if (document.hidden) { bgmNext = now + 0.08; return; }
+    if (bgmNext < now - 0.05) bgmNext = now + 0.05;
+    while (bgmNext < now + 0.3) {
+      const at = Math.max(0, bgmNext - now);
+      const st = bgmStep % 64;
+      const bar = BGM_BARS[Math.floor(st / 8)];
+      const k = st % 8;
+      const tok = bar.mel[k];
+      if (tok !== '.') {
+        const f = mNote(tok);
+        mallet(f, at, 0.08, 0.34);
+        if (k % 4 === 0) kalimba(f * 2, at + 0.004, 0.032);
+      }
+      if (k === 0 || k === 4) {
+        const r = mHz(bar.root - 12);
+        tone(r, at, 0.26, { gain: 0.13, type: 'triangle', attack: 0.004 });
+        tone(r * 2, at, 0.14, { gain: 0.035, type: 'sine' });
+        tone(150, at, 0.1, { to: 62, gain: 0.06, glide: 0.07 });
+      }
+      if (k === 2 || k === 6) {
+        BGM_CH[bar.c].forEach((m, i) => tone(mHz(m + 12), at, 0.18, { gain: 0.028 - i * 0.004, type: 'triangle' }));
+      }
+      if (k % 2 === 1) hiss(at, 0.035, { f: 6200, q: 1.6, gain: 0.016, attack: 0.002 });
+      bgmStep++;
+      bgmNext += BGM_STEP;
+    }
+  }
+  function bgmStart() {
+    if (bgmLive || !ac) return;
+    bgmLive = true;
+    bgmStep = 0;
+    bgmNext = ac.currentTime + 0.12;
+    clearInterval(bgmTimer);
+    bgmTimer = setInterval(bgmTick, 50);
+    bgmTick();
+  }
 
   const bank = {
     click: () => tone(520, 0, 0.07, { to: 760, gain: 0.13 }),
@@ -819,14 +936,26 @@ const Sfx = (() => {
   /* 같은 소리가 한꺼번에 몰리면 솎아냅니다 (초) */
   const GAP = { land: 0.045, blip: 0.028, pop: 0.03, ice: 0.05, crunch: 0.05, squish: 0.05, line: 0.05, boom: 0.06 };
 
+  /* 소리 이름 → 햅틱: 짧은 터치·스왑 10ms, 매칭 15~18ms, 콤보·특수블록·피버는 [20, 30, 35] 패턴 */
+  const HAP = {
+    click: 10, tap: 10, lift: 10, swap: 10, open: 10, hint: 10, undo: 10, slide: 8,
+    nope: 14, land: 12, ice: 12, squish: 12,
+    pop: 18, blip: 14, place: 16, merge: 18, link: 15, crunch: 16,
+    combo: [20, 30, 35], special: [20, 30, 35], line: [20, 30, 35], boom: [20, 30, 35], rainbow: [20, 30, 35], fever: [20, 30, 35],
+    feverEnd: 14, tick: 8, ready: 12, go: 18, timeup: [30, 40, 60], star: 16, clear: [25, 35, 25, 35, 60], fail: 60, shuffle: 16,
+  };
+  const HAP_GAP = { tick: 300, star: 110, clear: 200, timeup: 200, fail: 200, combo: 130, special: 130, line: 130, boom: 130, rainbow: 150, fever: 150, pop: 65, blip: 55 };
+
   function play(name, arg) {
+    const hp = HAP[name];
+    if (hp) Haptics.fire(hp, HAP_GAP[name]); /* 소리 음소거와 별개로 진동은 따로 동작 */
     if (!ac || ac.state !== 'running' || Store.data.mute) return;
     const now = ac.currentTime;
     if (GAP[name] && now - (lastAt[name] || -1) < GAP[name]) return;
     lastAt[name] = now;
     bank[name](arg);
   }
-  return { play, setMute, unlock, state: () => (ac ? ac.state : 'none') };
+  return { play, setMute, unlock, state: () => (ac ? ac.state : 'none'), bgm: () => bgmStep, haptics: Haptics };
 })();
 
 /* ============================================================

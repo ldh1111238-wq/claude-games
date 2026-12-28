@@ -1221,7 +1221,26 @@ const Stage = {
   base(c = this.c) { c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); PX = this.dpr; }
 };
 /* 안드로이드 기기의 짧은 진동 손맛 */
-function buzz(ms) { if (typeof Save === 'undefined' || !Save.d || !Save.d.vib || !navigator.vibrate || !Au.ctx) return; try { navigator.vibrate(ms); } catch (e) { /* 진동 미지원 */ } }
+/* 햅틱: 안드로이드·갤럭시는 진동, 진동이 없는 기기(아이폰 Safari)는 짧은 화면 마이크로 셰이크로 보완 */
+let _vibLast = 0, _vibPat = false;
+function hapVisual(ms) {
+  try {
+    if (typeof matchMedia !== 'function' || !matchMedia('(pointer: coarse)').matches) return;
+    const el = document.getElementById('app') || document.getElementById('stage');
+    if (!el || typeof el.animate !== 'function') return;
+    el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(1.5px,-1px,0)' }, { transform: 'translate3d(-1.3px,1px,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: Math.max(90, Math.min(220, ms || 120)), easing: 'ease-out' });
+  } catch (e) { /* 보완 효과도 지원하지 않으면 조용히 넘어갑니다 */ }
+}
+function buzz(ms, gap) {
+  if (typeof Save === 'undefined' || !Save.d || !Save.d.vib) return;
+  const pat = Array.isArray(ms), list = pat ? ms : [ms || 10];
+  const now = performance.now(), minGap = gap != null ? gap : pat ? 110 : 45;
+  if (now - _vibLast < minGap && (!pat || _vibPat)) return;
+  _vibLast = now; _vibPat = pat;
+  let ok = false;
+  try { if (navigator && typeof navigator.vibrate === 'function') ok = navigator.vibrate(list) !== false; } catch (e) { ok = false; }
+  if (!ok) hapVisual(list.reduce((a, b) => a + b, 0));
+}
 const calmMotion = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
 /* ---------- 파티클 스프라이트 ---------- */
@@ -1314,7 +1333,7 @@ class Fx {
     if (this.slowT > 0) { this.slowT -= dt; this.ts = damp(this.ts, this.slowS, 26, dt); } else this.ts = damp(this.ts, 1, 7, dt);
     return dt * this.ts;
   }
-  hit(t = 0.06) { this.stopT = Math.max(this.stopT, t); buzz(Math.round(t * 260)); }
+  hit(t = 0.06) { this.stopT = Math.max(this.stopT, t); } /* 진동은 Sfx.play 이름별 햅틱 표가 맡습니다 */
   slow(s = 0.35, d = 0.3) { this.slowS = s; this.slowT = d; }
   shake(v = 0.4) { this.trauma = Math.min(1, this.trauma + v); }
   flash(c = '#ffffff', a = 0.6, d = 0.25) { this.fl = { c, a, d, t: 0 }; }
@@ -2020,12 +2039,23 @@ const Bgm = {
 
 /* ---------- 효과음 ---------- */
 const PENTA = [0, 2, 4, 7, 9];
+/* 소리 이름 → 햅틱: 입력 탭 10ms · 점프/아이템 18ms · 충돌/실패 60ms 또는 [40,25,45] · 신기록 축하 패턴 */
+const HAP = {
+  click: 10, on: 10, off: 10, back: 10, deny: 14, empty: 12, tick: 8, count: 10, go: 16, fuse: 12,
+  jump: 18, jump2: 18, spring: 18, dodge: 18, boost: 18, slice: 16, splash: 18,
+  perfect: 16, combo: 16, star: 16, place: 14, block: 16, bubble: 16, wind: 12, whoosh: 12, release: 12, swim: 12,
+  land: 14, soft: 12, snow: 14, beat: 12, poof: 14, alert: 25, zap: 30,
+  crash: [40, 25, 45], swallow: [40, 25, 45], miss: 60, boom: 60,
+  record: [25, 35, 25, 35, 45], unlock: [25, 35, 25, 35, 45], fanfare: [30, 40, 30, 40, 80], win: [30, 40, 30, 40, 80],
+};
+const HAP_GAP = { tick: 250, star: 110, record: 400, fanfare: 300, unlock: 300, win: 300, crash: 200, miss: 250, boom: 250, swallow: 200 };
 const Sfx = {
   last: {},
   /* 효과음도 지금 나오는 곡의 조성에 맞춰 울린다 */
   ks() { return Bgm.key > 6 ? Bgm.key - 12 : Bgm.key; },
   deg(n) { const i = clamp(n - 1, 0, 14); return hz(60 + this.ks() + PENTA[i % 5] + Math.floor(i / 5) * 12); },
   play(k, n = 1) {
+    const hp = HAP[k]; if (hp) buzz(hp, HAP_GAP[k]);
     const x = Au.ctx; if (!x || !Au.sfxOn || x.state !== 'running') return; const t = x.currentTime + 0.001; if (t - (this.last[k] || -1) < 0.03) return; this.last[k] = t;
     const y = this.y && this.y.x === x ? this.y : (this.y = new Synth(x, Au.sfx, Au.rvS, Au.noise)), F = this[k + '_']; if (F) F.call(this, y, t, n);
   },
