@@ -35,7 +35,7 @@ export class UI {
   note(title, text, color, sub, ic) { const n = $('#note'); n.querySelector('b').innerHTML = (ic || `<i style="background:${color}"></i>`) + `<span>${esc(title)}</span>`; n.querySelector('p').textContent = text; n.querySelector('small').textContent = sub || ''; n.classList.add('on'); this.noteAt = this.g.t; clearTimeout(this.nt); this.nt = setTimeout(() => this.hideNote(), 8500); } hideNote() { $('#note').classList.remove('on'); this.noteAt = 0; }
   goal(t, c, sub) { const g = $('#goal'); g.style.opacity = t ? 1 : 0; const i = g.querySelector('i'); i.style.background = c; i.style.color = c; g.querySelector('span').textContent = t; g.querySelector('small').textContent = sub || ''; }
   async card(small, big, sec = 2.6, cls = '') { const c = $('#card'); c.className = cls; c.querySelector('small').textContent = small; c.querySelector('b').textContent = big; c.classList.add('on'); this.cardOn = true; await new Promise(r => setTimeout(r, sec * 1000)); c.classList.remove('on'); this.cardOn = false; }
-  fade(on) { $('#fade').classList.toggle('on', on); return new Promise(r => setTimeout(r, this.g.auto ? 10 : 750)); }
+  fade(on) { $('#fade').classList.toggle('on', on); return new Promise(r => setTimeout(r, this.g.auto ? 10 : 900)); }
   /* 종이 창 */
   get open() { return ['#book', '#menu', '#ent', '#old'].some(s => !$(s).hidden); }
   closeSheets() { for (const s of ['#book', '#menu']) if (!$(s).hidden) { $(s).hidden = true; this.g.fx('close'); } this.g.resume(); }

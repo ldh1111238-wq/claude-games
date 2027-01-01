@@ -242,7 +242,7 @@ export class Dog {
 
   /* s: speed, vy, ground(bool), turn, sniff, look(Vector3|null), mode, groundAt, cam */
   update(dt, s) {
-    this.t += dt; this.actT += dt; this.barkT += dt; const T = this.t, p = this.p, b = this.b, sp = s.speed, run = smooth(2.6, 5.4, sp), trot = smooth(1.5, 2.8, sp), mv = smooth(.05, .5, sp), mode = s.mode || 'stand', air = !s.ground;
+    this.t += dt; this.actT += dt; this.barkT += dt; const T = this.t, p = this.p, b = this.b, sp = s.speed, run = smooth(2.4, 4.4, sp), trot = smooth(1.2, 2.5, sp), mv = smooth(.05, .5, sp), mode = s.mode || 'stand', air = !s.ground;
     const q = { hy: 0, hz: 0, hp: 0, hr: 0, sp: 0, sy: 0, np: 0, ny: 0, dp: 0, dy: 0, dr: 0, jaw: .0, tp: 0, tc: 0, ea: 0, eb: 0 };
     // 걸음새
     const stride = lerp(lerp(.50, .86, trot), 1.65, run), duty = lerp(lerp(.62, .47, trot), .30, run); if (!air) this.ph = (this.ph + sp * dt / stride) % 1; const ph = this.ph;

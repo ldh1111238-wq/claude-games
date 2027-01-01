@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-o
 <canvas id="gl" tabindex="0" aria-label="율무의 산책 게임 화면"></canvas>
 
 <style>
-#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:space-between;padding:calc(clamp(26px,7vh,76px) + var(--t)) calc(clamp(22px,6vw,92px) + var(--r)) calc(clamp(22px,5vh,56px) + var(--bt)) calc(clamp(22px,6vw,92px) + var(--l));background:linear-gradient(180deg,#5a6fb0 0%,#c98aa4 34%,#ffa56c 58%,#ffce8f 66%,#5f7f8c 66.4%,#2f5862 100%);transition:background-color .1s,opacity .7s}
+#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:space-between;padding:calc(clamp(26px,7vh,76px) + var(--t)) calc(clamp(22px,6vw,92px) + var(--r)) calc(clamp(22px,5vh,56px) + var(--bt)) calc(clamp(22px,6vw,92px) + var(--l));background:linear-gradient(180deg,#5a6fb0 0%,#c98aa4 34%,#ffa56c 58%,#ffce8f 66%,#5f7f8c 66.4%,#2f5862 100%);transition:background-color .1s,opacity .85s}
 .live #title{background:linear-gradient(180deg,rgba(20,34,58,.34) 0%,rgba(20,34,58,0) 40%,rgba(20,34,58,0) 62%,rgba(14,30,40,.46) 100%)}
 #title h1{font-size:clamp(58px,min(17.5vw,17vh),150px);line-height:1.04;letter-spacing:-.045em;color:#fff;text-shadow:0 .03em .18em rgba(40,30,50,.38)}
 #title h1 span{display:block}
@@ -144,7 +144,7 @@ kbd{display:inline-block;min-width:1.9em;padding:0 .5em;text-align:center;font:4
 #card.hi{padding-bottom:36vh}
 #card small{font-size:clamp(16px,2vw,20px)}
 #card b{font-size:clamp(42px,min(11vw,13vh),92px);line-height:1.15;letter-spacing:-.04em}
-#fade{position:absolute;inset:0;background:#0f2a30;opacity:0;pointer-events:none;transition:opacity .7s}
+#fade{position:absolute;inset:0;background:#fbe9d9;opacity:0;pointer-events:none;transition:opacity .9s}
 #fade.on{opacity:1}
 @media (max-height:520px){#card.hi{padding-bottom:14vh}.cine .bar{height:16px}#talk{bottom:calc(24px + var(--bt));width:min(620px,74vw)}#talk .box{padding:9px 22px 11px}#talk b{font-size:14px;margin-bottom:0}#talk p{font-size:17px;line-height:1.5;min-height:1.5em}#talk .nx{bottom:9px}#talk.nar{bottom:calc(34px + var(--bt))}#talk.nar p{font-size:19px}}
 #skip{position:absolute;right:calc(14px + var(--r));top:calc(12px + var(--t));pointer-events:auto;min-height:44px;padding:0 18px;border-radius:22px;color:#fff;background:rgba(18,44,54,.55);font-size:15px;opacity:0;visibility:hidden;transition:opacity .3s}
