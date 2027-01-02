@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>말랑 퍼즐 팝</title>
-<meta name="claude:search" content="말랑 퍼즐 팝(POP POP PARADISE)은 누구나 쉽게 즐기는 캐주얼 퍼즐 게임입니다. 24스테이지 캔디 어드벤처(6×6 큼직한 매치3 퍼즐)와 사천성 짝맞추기 두 가지를 카드로 골라 바로 플레이합니다. 쨍한 고대비 캔디 블록과 서로 다른 10가지 그림 패를 캔버스로 직접 그렸고, 터치·마우스·키보드로 조작하며 최고 기록과 별은 기기에 저장됩니다. A match-3 and casual puzzle arcade.">
+<meta name="claude:search" content="말랑 퍼즐 팝(POP POP PARADISE)은 누구나 쉽게 즐기는 캐주얼 퍼즐 게임입니다. 24스테이지 캔디 어드벤처(7×7 황금 비율 매치3 퍼즐)와 사천성 짝맞추기 두 가지를 카드로 골라 바로 플레이합니다. 말랑한 마카롱·주엘 톤 젤리 캔디와 서로 다른 10가지 그림 패를 캔버스로 직접 그렸고, 터치·마우스·키보드로 조작하며 최고 기록과 별은 기기에 저장됩니다. A match-3 and casual puzzle arcade.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFE3EC">
 <meta name="format-detection" content="telephone=no">
@@ -1320,15 +1320,17 @@ const PAL = {
   caramel: { hi: '#FFE2B4', lt: '#F5B66C', md: '#DC8D3E', dp: '#B5652A', sh: '#7B3E1C' },
   navy: { hi: '#CFD6FF', lt: '#8E99DE', md: '#5F6BBE', dp: '#434C98', sh: '#2C2F68' },
   slate: { hi: '#F3F0F7', lt: '#DAD3E4', md: '#C0B6D0', dp: '#9C90B2', sh: '#6B5F85' },
-  /* ----- 쨍한 고대비 색 (캔디 어드벤처·사천성 패) ----- */
-  red: { hi: '#FFE3E7', lt: '#FF7588', md: '#FF1F3D', dp: '#D40026', sh: '#7E0016' },
-  orange: { hi: '#FFEFD9', lt: '#FFB25A', md: '#FF7A00', dp: '#D45300', sh: '#8A3200' },
-  sun: { hi: '#FFFBD1', lt: '#FFE853', md: '#FFC400', dp: '#E29600', sh: '#8F5A00' },
-  emerald: { hi: '#D9FFE8', lt: '#5AF08F', md: '#00C853', dp: '#00913C', sh: '#005C25' },
-  azure: { hi: '#D9F5FF', lt: '#5CD2FF', md: '#009BF0', dp: '#0070BF', sh: '#003C70' },
-  violet: { hi: '#F0E3FF', lt: '#C28EFF', md: '#8A2BFF', dp: '#6610D4', sh: '#3D068C' },
-  magenta: { hi: '#FFE0F0', lt: '#FF8AC4', md: '#FF2E8A', dp: '#CC0068', sh: '#7E0040' },
-  turquoise: { hi: '#D9FEFF', lt: '#5FEAFF', md: '#00C8E8', dp: '#0090B4', sh: '#00566B' },
+  /* ----- 말랑 마카롱-주엘 팔레트 (캔디 어드벤처·사천성 패) ----- */
+  red: { hi: '#FFE8EC', lt: '#FFA3B2', md: '#FF647E', dp: '#E74663', sh: '#B32749' },
+  orange: { hi: '#FFF3E4', lt: '#FFC28F', md: '#FF9A62', dp: '#EE7B44', sh: '#B55324' },
+  sun: { hi: '#FFFAE0', lt: '#FFEA9C', md: '#FFD65E', dp: '#EEB236', sh: '#A67815' },
+  emerald: { hi: '#E2FBEF', lt: '#96EFC4', md: '#4ED897', dp: '#25B377', sh: '#0E7B50' },
+  azure: { hi: '#E6F5FF', lt: '#A2D9FF', md: '#5FB7F6', dp: '#3591E0', sh: '#1B5DA4' },
+  violet: { hi: '#F4EEFF', lt: '#D0BCFF', md: '#AB8DF5', dp: '#8566DC', sh: '#563AA4' },
+  magenta: { hi: '#FFEBF4', lt: '#FFABCE', md: '#F872A8', dp: '#DF528E', sh: '#A62C64' },
+  turquoise: { hi: '#E4FAFB', lt: '#A1E9EF', md: '#5BCED9', dp: '#35AABB', sh: '#187080' },
+  choco: { hi: '#F8EFE2', lt: '#DBB98F', md: '#B98C60', dp: '#976B42', sh: '#614023' },
+  slate: { hi: '#F2F1F9', lt: '#D2D1E4', md: '#AAA8C4', dp: '#8280A0', sh: '#535170' },
 };
 
 function makeCanvas(w, h) {
@@ -1655,16 +1657,14 @@ const Face = {
       c.lineTo(x - r * 0.7 * s, y + r * 0.75);
       c.stroke();
     } else {
-      Shape.dot(c, x, y, r * 0.92, r * 1.12);
-      c.fillStyle = '#FFFFFF';
-      Shape.dot(c, x - r * 0.26, y - r * 0.42, r * 0.4, r * 0.44);
-      c.fillStyle = 'rgba(255,255,255,.75)';
-      Shape.dot(c, x + r * 0.3, y + r * 0.46, r * 0.2);
+      Shape.dot(c, x, y, r * 0.96, r * 1.08);
+      c.fillStyle = 'rgba(255,255,255,.85)';
+      Shape.dot(c, x - r * 0.28, y - r * 0.36, r * 0.32);
     }
   },
   mouth(c, x, y, s, kind) {
     c.strokeStyle = INK;
-    c.lineWidth = s * 0.27;
+    c.lineWidth = Math.max(1.7, s * 0.42);
     c.lineCap = 'round';
     c.lineJoin = 'round';
     c.beginPath();
@@ -1709,7 +1709,7 @@ const Face = {
       c.stroke();
     }
   },
-  blush(c, x, y, r, color = 'rgba(255,96,140,.42)') {
+  blush(c, x, y, r, color = 'rgba(255,105,135,.32)') {
     c.fillStyle = color;
     Shape.dot(c, x, y, r * 1.25, r * 0.78);
   },
@@ -1737,7 +1737,7 @@ const Face = {
 const ANIMALS = ['rabbit', 'bear', 'chick', 'frog', 'elephant', 'cat'];
 const ANIMAL_PAL = { rabbit: 'pink', bear: 'apricot', chick: 'lemon', frog: 'mint', elephant: 'sky', cat: 'lavender' };
 const CANDIES = ['heart', 'cube', 'star', 'clover', 'drop', 'gem'];
-/* 쨍하고 선명한 고대비 캔디 색: 빨강·주황·노랑·초록·하늘·보라 */
+/* 말랑 마카롱-주엘 캔디 색: 딸기 코랄·오렌지 피치·레몬 허니·민트 에메랄드·블루베리 스카이·그레이프 라벤더 */
 const CANDY_PAL = { heart: 'red', cube: 'orange', star: 'sun', clover: 'emerald', drop: 'azure', gem: 'violet' };
 const CANDY_NAME = { heart: '하트', cube: '캐러멜', star: '별', clover: '클로버', drop: '물방울', gem: '보석' };
 
@@ -1843,7 +1843,7 @@ const Art = (() => {
     const c = out;
     c.save();
     c.setTransform(k, 0, 0, k, ox, oy);
-    Face.full(c, 50, 51, { gap: 10, r: 5, mouth: big ? 'open' : 'smile', ms: 4.6 }, mood);
+    Face.full(c, 50, 51, { gap: 9, r: 4.2, mouth: big ? 'open' : 'smile', ms: 3.8 }, mood);
     c.fillStyle = '#FFFFFF';
     S.spark(c, 84, 18, 11);
     S.spark(c, 13, 78, 8);
@@ -1866,9 +1866,9 @@ const Art = (() => {
         S.dot(c, 67, 25, 5.4, 16, 0.13);
       },
       face(c, mood) {
-        Face.full(c, 50, 63, { gap: 17, r: 6.6, mouth: 'w', my: 11, ms: 5.4 }, mood);
+        Face.full(c, 50, 63, { gap: 13.5, r: 4.9, mouth: 'w', my: 10.5, ms: 4.2 }, mood);
         c.fillStyle = '#D93A73';
-        S.dot(c, 50, 69.6, 3.6, 2.7);
+        S.dot(c, 50, 69.4, 3.0, 2.2);
       },
     },
     bear: {
@@ -1887,11 +1887,11 @@ const Art = (() => {
         S.dot(c, 50, 70, 17.5, 13);
       },
       face(c, mood) {
-        Face.full(c, 50, 54, { gap: 19, r: 6.6, mouth: 'w', my: 17, ms: 5.2 }, mood);
+        Face.full(c, 50, 54, { gap: 15, r: 4.9, mouth: 'w', my: 14.6, ms: 4.0 }, mood);
         c.fillStyle = INK;
-        S.dot(c, 50, 65.4, 5.4, 3.9);
+        S.dot(c, 50, 64.6, 4.4, 3.2);
         c.fillStyle = 'rgba(255,255,255,.7)';
-        S.dot(c, 48.6, 64.2, 1.6, 1);
+        S.dot(c, 48.7, 63.7, 1.4, 0.9);
       },
     },
     chick: {
@@ -1906,7 +1906,7 @@ const Art = (() => {
       },
       spot: [29, 36],
       face(c, mood) {
-        Face.full(c, 50, 53, { gap: 18, r: 6.8, my: 99, ms: 0.01 }, mood);
+        Face.full(c, 50, 53, { gap: 14, r: 5.0, my: 99, ms: 0.01 }, mood);
         c.fillStyle = '#E8772E';
         S.path(c, 'M41 62C45 58 55 58 59 62C56 69 53 72 50 72C47 72 44 69 41 62Z', 2.4);
         c.fillStyle = '#FFB066';
@@ -1924,14 +1924,14 @@ const Art = (() => {
       face(c, mood) {
         for (const x of [27, 73]) {
           c.fillStyle = 'rgba(255,255,255,.95)';
-          S.dot(c, x, 32, 12);
-          Face.eye(c, x + (x < 50 ? 1.6 : -1.6), 33, 7.4, mood, x > 50);
+          S.dot(c, x, 32, 11);
+          Face.eye(c, x + (x < 50 ? 1.4 : -1.4), 33, 5.6, mood, x > 50);
         }
-        Face.blush(c, 19, 66, 6.4);
-        Face.blush(c, 81, 66, 6.4);
-        if (mood === 'joy') Face.mouth(c, 50, 62, 11, 'open');
-        else if (mood === 'oops') Face.mouth(c, 50, 63, 9, 'frown');
-        else S.line(c, 'M31 63C38 76 62 76 69 63', 3.4, INK);
+        Face.blush(c, 19, 66, 5.2);
+        Face.blush(c, 81, 66, 5.2);
+        if (mood === 'joy') Face.mouth(c, 50, 62, 8, 'open');
+        else if (mood === 'oops') Face.mouth(c, 50, 63, 7, 'frown');
+        else S.line(c, 'M31 63C38 76 62 76 69 63', 2.8, INK);
         c.fillStyle = 'rgba(31,110,80,.6)';
         S.dot(c, 46, 55, 1.4);
         S.dot(c, 54, 55, 1.4);
@@ -1954,7 +1954,7 @@ const Art = (() => {
         S.dot(c, 86, 48, 10, 14, -0.16);
       },
       face(c, mood) {
-        Face.full(c, 50, 48, { gap: 15.5, r: 6.4, my: 99, ms: 0.01 }, mood);
+        Face.full(c, 50, 48, { gap: 12.5, r: 4.8, my: 99, ms: 0.01 }, mood);
         S.line(c, 'M44 68C48 70 53 70 56.6 68M44.6 77C48 79.4 52 79.6 55.4 77.6', 2, 'rgba(30,108,175,.5)');
       },
     },
@@ -1973,202 +1973,180 @@ const Art = (() => {
         S.line(c, 'M50 30L50 40M41 32L42.6 39M59 32L57.4 39', 3.4, 'rgba(110,72,200,.55)');
       },
       face(c, mood) {
-        Face.full(c, 50, 59, { gap: 19, r: 6.8, mouth: 'w', my: 12.4, ms: 5.6 }, mood);
+        Face.full(c, 50, 59, { gap: 15, r: 5.0, mouth: 'w', my: 11.5, ms: 4.4 }, mood);
         c.fillStyle = '#E0578E';
-        S.dot(c, 50, 68.6, 3.4, 2.5);
+        S.dot(c, 50, 68.4, 2.9, 2.1);
         S.line(c, 'M7 62L18 64M8 71L18.6 70M93 62L82 64M92 71L81.4 70', 2, 'rgba(90,59,170,.5)');
       },
     },
   };
 
-  /* ---------- 쨍한 캔디 6종: 모양·색·표정이 모두 다릅니다 ---------- */
+  /* ---------- 말랑 미니멀 캔디 6종: 앙증맞은 점눈·볼터치·단순한 미소 ---------- */
   const CF = {
-    /* 반짝이는 흰 눈동자 */
-    eye(c, x, y, r, flip) {
-      c.fillStyle = '#FFFFFF';
-      Shape.dot(c, x, y, r * 1.04, r * 1.16);
+    /* 작고 동그란 점눈 + 반짝이 한 점 */
+    eye(c, x, y, r) {
       c.fillStyle = INK;
-      Shape.dot(c, x + (flip ? -0.14 : 0.14) * r, y + 0.12 * r, r * 0.6, r * 0.74);
-      c.fillStyle = 'rgba(255,255,255,.96)';
-      Shape.dot(c, x - 0.26 * r, y - 0.36 * r, r * 0.3, r * 0.32);
+      Shape.dot(c, x, y, r * 0.98, r * 1.1);
+      c.fillStyle = 'rgba(255,255,255,.88)';
+      Shape.dot(c, x - r * 0.3, y - r * 0.38, r * 0.34);
     },
+    /* 접은 웃는 눈(^) · 감은 눈(︶) */
     arc(c, x, y, r, up) {
       c.strokeStyle = INK;
-      c.lineWidth = r * 0.6;
+      c.lineWidth = Math.max(1.5, r * 0.46);
       c.lineCap = 'round';
       c.lineJoin = 'round';
       c.beginPath();
-      if (up) c.arc(x, y + r * 0.5, r * 1.02, Math.PI + 0.42, TAU - 0.42);
-      else c.arc(x, y - r * 0.4, r * 1.0, 0.36, Math.PI - 0.36);
+      if (up) c.arc(x, y + r * 0.52, r * 1.05, Math.PI + 0.5, TAU - 0.5);
+      else c.arc(x, y - r * 0.42, r * 1.05, 0.42, Math.PI - 0.42);
       c.stroke();
     },
     blush(c, x, y, r) {
-      c.fillStyle = 'rgba(255,255,255,.42)';
-      Shape.dot(c, x, y, r * 1.25, r * 0.76);
+      c.fillStyle = 'rgba(255,105,135,.30)';
+      Shape.dot(c, x, y, r * 1.35, r * 0.82);
     },
-    /* 기분(mood)별 눈: 기본이면 false를 돌려 각 캔디 고유 얼굴을 그리게 합니다 */
-    moodEyes(c, mood, lx, rx, y, r) {
-      if (mood === 'blink') {
-        CF.arc(c, lx, y, r, false);
-        CF.arc(c, rx, y, r, false);
-        return false;
+    /* 작고 단순한 입: smile · w · o · open · frown */
+    mouth(c, x, y, s, kind) {
+      c.strokeStyle = INK;
+      c.lineWidth = Math.max(1.5, s * 0.46);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      if (kind === 'open') {
+        c.fillStyle = '#B24A6A';
+        c.beginPath();
+        c.moveTo(x - s * 0.8, y - s * 0.12);
+        c.quadraticCurveTo(x, y + s * 1.1, x + s * 0.8, y - s * 0.12);
+        c.quadraticCurveTo(x, y - s * 0.3, x - s * 0.8, y - s * 0.12);
+        c.closePath();
+        c.fill();
+        return;
       }
+      if (kind === 'o') {
+        c.fillStyle = '#B24A6A';
+        Shape.dot(c, x, y + s * 0.32, s * 0.4, s * 0.5);
+        return;
+      }
+      c.beginPath();
+      if (kind === 'w') {
+        c.moveTo(x - s, y);
+        c.quadraticCurveTo(x - s * 0.5, y + s * 0.78, x, y + s * 0.04);
+        c.quadraticCurveTo(x + s * 0.5, y + s * 0.78, x + s, y);
+      } else if (kind === 'frown') {
+        c.moveTo(x - s * 0.68, y + s * 0.6);
+        c.quadraticCurveTo(x, y - s * 0.12, x + s * 0.68, y + s * 0.6);
+      } else {
+        c.moveTo(x - s * 0.78, y);
+        c.quadraticCurveTo(x, y + s * 0.86, x + s * 0.78, y);
+      }
+      c.stroke();
+    },
+    /* 기분(mood)별 얼굴 한 벌. 기분이 없으면 각 캔디 고유 입 모양으로 그립니다 */
+    face(c, mood, o = {}) {
+      const y = o.y === undefined ? 50 : o.y;
+      const gap = o.gap || 11;
+      const r = o.r || 4.4;
+      const my = o.my === undefined ? y + 7.6 : o.my;
+      const ms = o.ms || 4.2;
+      const bx = o.bx || 18.5;
+      const by = o.by === undefined ? y + 7.2 : o.by;
+      const br = o.br || 5.2;
+      const mouth = o.mouth || 'smile';
+      CF.blush(c, 50 - bx, by, br);
+      CF.blush(c, 50 + bx, by, br);
       if (mood === 'joy') {
-        CF.arc(c, lx, y, r, true);
-        CF.arc(c, rx, y, r, true);
-        return false;
+        CF.arc(c, 50 - gap, y, r, true);
+        CF.arc(c, 50 + gap, y, r, true);
+        CF.mouth(c, 50, my, ms, 'open');
+        return;
       }
       if (mood === 'oops') {
-        Face.eye(c, lx, y, r, 'oops', false);
-        Face.eye(c, rx, y, r, 'oops', true);
-        return false;
+        CF.arc(c, 50 - gap, y, r, false);
+        CF.arc(c, 50 + gap, y, r, false);
+        CF.mouth(c, 50, my, ms, 'frown');
+        return;
       }
-      return true;
+      if (mood === 'blink') {
+        CF.arc(c, 50 - gap, y, r, false);
+        CF.arc(c, 50 + gap, y, r, false);
+        CF.mouth(c, 50, my, ms, mouth === 'w' || mouth === 'o' ? mouth : 'smile');
+        return;
+      }
+      CF.eye(c, 50 - gap, y, r);
+      CF.eye(c, 50 + gap, y, r);
+      CF.mouth(c, 50, my, ms, mouth);
     },
   };
   const CANDY = {
     heart: {
-      /* 빨강 하트: 초롱초롱 흰 눈 + 방긋 미소 */
-      box: [6, 8, 94, 93], outline: [3.6, '#7E0016'],
+      /* 딸기 코랄 하트: 둥글넓적한 실루엣 + 방긋 미소 */
+      box: [10, 10, 90, 90],
       mask(c) {
-        S.path(c, 'M50 88C25 70 9 54 9 35C9 20 20 11 32 11C40 11 47 15 50 24C53 15 60 11 68 11C80 11 91 20 91 35C91 54 75 70 50 88Z', 6);
+        S.path(c, 'M50 86C28 69 13 53 13 36C13 22 23 14 34 14C41 14 47 18 50 26C53 18 59 14 66 14C77 14 87 22 87 36C87 53 72 69 50 86Z', 5);
       },
-      spot: [25, 27],
+      spot: [29, 30, 0.62],
       face(c, mood) {
-        const y = 47, gap = 13.5, r = 7.6;
-        if (CF.moodEyes(c, mood, 50 - gap, 50 + gap, y, r)) {
-          CF.blush(c, 50 - 22, y + 10, 7.6);
-          CF.blush(c, 50 + 22, y + 10, 7.6);
-          CF.eye(c, 50 - gap, y, r, false);
-          CF.eye(c, 50 + gap, y, r, true);
-          Face.mouth(c, 50, y + 13, 7.6, 'smile');
-        } else Face.mouth(c, 50, y + 13, 7.6, mood === 'joy' ? 'open' : mood === 'oops' ? 'frown' : 'smile');
+        CF.face(c, mood, { y: 48, gap: 10.5, r: 4.3, my: 56, ms: 4.0, bx: 18, by: 55.5, br: 5.0, mouth: 'smile' });
       },
     },
     cube: {
-      /* 주황 캐러멜 네모: 한쪽 윙크 + 메롱 */
-      box: [9, 10, 91, 92], outline: [3.6, '#8A3200'],
+      /* 오렌지 피치 캐러멜 네모: 말랑한 둥근 네모 + 고양이 입(w) */
+      box: [12, 12, 88, 88],
       mask(c) {
-        S.puff(c, 50, 51, 41.5, 40.5, 4.6);
+        S.puff(c, 50, 50, 38, 38, 4.4);
       },
-      spot: [25, 24],
+      spot: [29, 29, 0.62],
       face(c, mood) {
-        const y = 49, gap = 14, r = 7.4;
-        if (mood === 'blink' || mood === 'joy' || mood === 'oops') {
-          CF.moodEyes(c, mood, 50 - gap, 50 + gap, y, r);
-          Face.mouth(c, 50, y + 13, 8, mood === 'joy' ? 'open' : mood === 'oops' ? 'frown' : 'smile');
-          return;
-        }
-        CF.eye(c, 50 - gap, y, r, false);
-        CF.arc(c, 50 + gap, y, r, true); /* 윙크 */
-        Face.mouth(c, 50, y + 13, 8.6, 'tongue');
+        CF.face(c, mood, { y: 47, gap: 11, r: 4.3, my: 56, ms: 4.3, bx: 19, by: 55, br: 5.2, mouth: 'w' });
       },
     },
     star: {
-      /* 쨍한 노랑 별: 놀란 동그란 눈 + 동그란 입 */
-      box: [4, 4, 96, 94], outline: [3.6, '#8F5A00'],
+      /* 레몬 허니골드 별: 앙증맞은 동그란 입(o) */
+      box: [8, 8, 92, 92],
       mask(c) {
-        S.poly(c, S.starPts(50, 53, 40, 24.5), 17);
+        S.poly(c, S.starPts(50, 53, 38, 23.5), 13);
       },
-      spot: [40, 25, 0.8],
+      spot: [42, 27, 0.55],
       face(c, mood) {
-        const y = 50, gap = 12.5, r = 8;
-        if (CF.moodEyes(c, mood, 50 - gap, 50 + gap, y, r)) {
-          CF.blush(c, 50 - 21, y + 11, 6.6);
-          CF.blush(c, 50 + 21, y + 11, 6.6);
-          CF.eye(c, 50 - gap, y, r, false);
-          CF.eye(c, 50 + gap, y, r, true);
-          Face.mouth(c, 50, y + 14, 4.6, 'o');
-        } else Face.mouth(c, 50, y + 14, 6.4, mood === 'joy' ? 'open' : mood === 'oops' ? 'frown' : 'o');
+        CF.face(c, mood, { y: 50, gap: 10, r: 4.2, my: 59, ms: 3.8, bx: 17, by: 57, br: 4.6, mouth: 'o' });
       },
     },
     clover: {
-      /* 에메랄드 클로버: 웃는 눈(^ ^) + 새초롬 미소 */
-      box: [7, 8, 93, 94], outline: [3.6, '#005C25'],
+      /* 민트 에메랄드 클로버: 네 잎 실루엣 + 볼터치 넉넉한 미소 */
+      box: [10, 10, 90, 90],
       mask(c) {
-        for (const [x, y] of [[30, 31], [70, 31], [30, 71], [70, 71]]) S.dot(c, x, y, 23.5);
-        S.box(c, 28, 28, 44, 46, 10);
+        for (const [x, y] of [[32, 32], [68, 32], [32, 68], [68, 68]]) S.dot(c, x, y, 21.5);
+        S.box(c, 30, 30, 40, 40, 10);
       },
-      spot: [24, 24, 0.9],
+      spot: [29, 28, 0.58],
       face(c, mood) {
-        const y = 50, gap = 13.5, r = 8;
-        if (mood === 'oops') {
-          CF.moodEyes(c, mood, 50 - gap, 50 + gap, y, r);
-          Face.mouth(c, 50, y + 13, 7, 'frown');
-          return;
-        }
-        if (mood === 'joy') {
-          CF.arc(c, 50 - gap, y, r, true);
-          CF.arc(c, 50 + gap, y, r, true);
-          Face.mouth(c, 50, y + 12, 7.4, 'open');
-          return;
-        }
-        /* 기본·눈깜빡: 감은 듯 웃는 눈 */
-        CF.arc(c, 50 - gap, y + 1, r, true);
-        CF.arc(c, 50 + gap, y + 1, r, true);
-        CF.blush(c, 50 - 22, y + 11, 6.6);
-        CF.blush(c, 50 + 22, y + 11, 6.6);
-        Face.mouth(c, 50, y + 13, 6.4, 'w');
+        CF.face(c, mood, { y: 50, gap: 11, r: 4.3, my: 59, ms: 4.0, bx: 19, by: 57.5, br: 5.4, mouth: 'smile' });
       },
     },
     drop: {
-      /* 하늘색 물방울: 동그란 눈 + 앵두 입 */
-      box: [12, 3, 88, 96], outline: [3.6, '#003C70'],
+      /* 블루베리 스카이 물방울: 작은 앵두 입(o) */
+      box: [14, 6, 86, 94],
       mask(c) {
-        S.path(c, 'M50 10C58 27 82 43 82 63C82 80 68 90 50 90C32 90 18 80 18 63C18 43 42 27 50 10Z', 8);
+        S.path(c, 'M50 12C58 28 78 44 78 62C78 78 66 88 50 88C34 88 22 78 22 62C22 44 42 28 50 12Z', 7);
       },
-      spot: [31, 45],
+      spot: [31, 48, 0.58],
       face(c, mood) {
-        const y = 61, gap = 13.5, r = 7.8;
-        if (CF.moodEyes(c, mood, 50 - gap, 50 + gap, y, r)) {
-          CF.blush(c, 50 - 22, y + 11, 7);
-          CF.blush(c, 50 + 22, y + 11, 7);
-          CF.eye(c, 50 - gap, y, r, false);
-          CF.eye(c, 50 + gap, y, r, true);
-          Face.mouth(c, 50, y + 13, 4.4, 'o');
-        } else Face.mouth(c, 50, y + 13, 6, mood === 'joy' ? 'open' : mood === 'oops' ? 'frown' : 'o');
+        CF.face(c, mood, { y: 62, gap: 10.5, r: 4.2, my: 70, ms: 3.7, bx: 18.5, by: 68.5, br: 4.8, mouth: 'o' });
       },
     },
     gem: {
-      /* 보라 보석: 자신만만한 눈썹 + 비스듬 미소 */
-      box: [7, 7, 93, 95], outline: [3.6, '#3D068C'],
+      /* 그레이프 라벤더 보석: 부드러운 육각 실루엣 + 은은한 면 */
+      box: [11, 11, 89, 89],
       mask(c) {
         const p = [];
-        for (let i = 0; i < 6; i++) p.push([50 + Math.cos((i / 6) * TAU + Math.PI / 6) * 38.5, 51 + Math.sin((i / 6) * TAU + Math.PI / 6) * 39]);
-        S.poly(c, p, 11);
+        for (let i = 0; i < 6; i++) p.push([50 + Math.cos((i / 6) * TAU + Math.PI / 6) * 37, 50 + Math.sin((i / 6) * TAU + Math.PI / 6) * 37.5]);
+        S.poly(c, p, 10);
       },
-      spot: [31, 25, 0.9],
+      spot: [32, 29, 0.6],
       over(c) {
-        S.line(c, 'M50 13L50 33M17 32L35 41M83 32L65 41M17 70L35 62M83 70L65 62M50 89L50 71', 2.6, 'rgba(255,255,255,.38)');
+        S.line(c, 'M50 13.5L50 32M18.5 32L36 41M81.5 32L64 41M18.5 68L36 60M81.5 68L64 60M50 86.5L50 69', 2.2, 'rgba(255,255,255,.24)');
       },
       face(c, mood) {
-        const y = 50, gap = 13.5, r = 7.4;
-        if (CF.moodEyes(c, mood, 50 - gap, 50 + gap, y, r)) {
-          CF.eye(c, 50 - gap, y, r, false);
-          CF.eye(c, 50 + gap, y, r, true);
-          /* 자신만만한 눈썹 + 비스듬 미소 */
-          c.strokeStyle = INK;
-          c.lineWidth = 3.4;
-          c.lineCap = 'round';
-          c.beginPath();
-          c.moveTo(50 - gap - 7.5, y - 10.5);
-          c.lineTo(50 - gap + 5.5, y - 7.4);
-          c.moveTo(50 + gap + 7.5, y - 10.5);
-          c.lineTo(50 + gap - 5.5, y - 7.4);
-          c.stroke();
-          c.beginPath();
-          c.moveTo(43, y + 14.5);
-          c.quadraticCurveTo(51, y + 19, 59, y + 10.5);
-          c.stroke();
-        } else {
-          c.strokeStyle = INK;
-          c.lineWidth = 3.6;
-          c.lineCap = 'round';
-          c.beginPath();
-          c.moveTo(43, y + 12);
-          c.quadraticCurveTo(51, y + 16, 58, y + 9);
-          c.stroke();
-        }
+        CF.face(c, mood, { y: 50, gap: 11.5, r: 4.3, my: 59, ms: 4.1, bx: 19.5, by: 57.5, br: 5.0, mouth: 'smile' });
       },
     },
   };
@@ -2203,8 +2181,11 @@ const Art = (() => {
     Jelly.body(out, kk, x0, y0, def.mask, pal, {
       box: def.box,
       spot: def.spot,
-      outline: def.outline,
-      bubbles: sp ? null : [[72, 72, 3.2], [79, 62, 2], [24, 76, 2.4]],
+      gloss: 0.42,
+      glow: 0.72,
+      rim: 0.55,
+      shadow: 0.34,
+      bubbles: sp ? null : [[70, 72, 2.2], [77, 64, 1.4]],
       over(c) {
         if (def.over) def.over(c);
         if (def.under) def.under(c, pal);
@@ -2262,7 +2243,7 @@ const Art = (() => {
     }
     out.save();
     out.setTransform(k, 0, 0, k, ox, oy);
-    Face.full(out, 50, 66, { gap: 13, r: 5, mouth: 'smile', ms: 4.4, blush: true }, 'blink');
+    Face.full(out, 50, 66, { gap: 10, r: 4.2, mouth: 'smile', ms: 3.8, blush: true }, 'blink');
     out.restore();
   }
   function ice(out, k, ox, oy, hp) {
@@ -2906,17 +2887,17 @@ const Tray = {
   },
   /** 칸 하나의 바닥 */
   cell(c, x, y, s, pal, alt) {
-    c.fillStyle = alt ? pal.hi : Tray.mix(pal.hi, pal.lt, 0.32);
-    c.globalAlpha = 0.92;
-    Shape.box(c, x + s * 0.03, y + s * 0.03, s * 0.94, s * 0.94, s * 0.22);
+    c.fillStyle = alt ? pal.hi : Tray.mix(pal.hi, pal.lt, 0.36);
+    c.globalAlpha = 0.9;
+    Shape.box(c, x + s * 0.06, y + s * 0.06, s * 0.88, s * 0.88, s * 0.27);
     c.globalAlpha = 1;
   },
 };
 
 /** 판 위쪽에 자리가 남으면 캐릭터들이 테두리 너머로 빼꼼 내다봅니다 */
 function drawPeek(c, o) {
-  const size = clamp(o.y * 0.86, 0, clamp((o.x1 - o.x0) * 0.235, 60, 104));
-  if (size < 46) return;
+  const size = clamp(o.y * 0.86, 0, clamp((o.x1 - o.x0) * 0.185, 44, 76));
+  if (size < 40) return;
   c.save();
   c.beginPath();
   c.rect(0, 0, View.w, o.y + 1);
@@ -2927,7 +2908,7 @@ function drawPeek(c, o) {
     const s = size * (i === (n - 1) / 2 ? 1 : 0.86);
     const beat = o.cheer > 0 ? Math.abs(Math.sin(o.t * 9 + i * 0.9)) : 0;
     const mood = o.cheer > 0 ? 'joy' : (o.t * 0.31 + i * 0.37) % 1 < 0.04 ? 'blink' : '';
-    Sprites.draw(c, id, mood, x, o.y - s * 0.26 - beat * s * 0.17, s, View.dpr, 1 - beat * 0.03, 1 + beat * 0.05, beat * (i % 2 ? 0.06 : -0.06));
+    Sprites.draw(c, id, mood, x, o.y - s * 0.22 - beat * s * 0.14, s, View.dpr, 1 - beat * 0.03, 1 + beat * 0.05, beat * (i % 2 ? 0.06 : -0.06));
   });
   c.restore();
 }
@@ -4226,12 +4207,12 @@ class Board3 {
   draw(c) {
     const { e, S } = this;
     if (this.peek) drawPeek(c, { x0: this.X, x1: this.X + S * e.C, y: this.Y - this.pad, list: this.peek, cheer: this.cheer, t: this.time });
-    const size = S * 1.04;
+    const size = S * 0.92;
     const t = this.time;
     const glow = (i, color, a) => {
       c.globalAlpha = a;
       c.fillStyle = color;
-      Shape.box(c, this.X + e.col(i) * S + 1.5, this.Y + e.row(i) * S + 1.5, S - 3, S - 3, S * 0.24);
+      Shape.box(c, this.X + e.col(i) * S + S * 0.07, this.Y + e.row(i) * S + S * 0.07, S * 0.86, S * 0.86, S * 0.26);
       c.globalAlpha = 1;
     };
     if (this.hint) {
@@ -4287,10 +4268,10 @@ class Board3 {
     const ringAt = (i, color, w) => {
       c.strokeStyle = color;
       c.lineWidth = w;
-      Shape.roundPath(c, this.X + e.col(i) * S + 1.5, this.Y + e.row(i) * S + 1.5, S - 3, S - 3, S * 0.24);
+      Shape.roundPath(c, this.X + e.col(i) * S + S * 0.07, this.Y + e.row(i) * S + S * 0.07, S * 0.86, S * 0.86, S * 0.26);
       c.stroke();
     };
-    if (this.sel >= 0) ringAt(this.sel, PAL[THEMES[this.theme].pal].dp, 3);
+    if (this.sel >= 0) ringAt(this.sel, PAL[THEMES[this.theme].pal].md, 2.6);
     if (this.cursor >= 0) {
       ringAt(this.cursor, '#FFFFFF', 6);
       ringAt(this.cursor, INK, 2.6);
@@ -4356,15 +4337,15 @@ class Board3 {
       c.save();
       c.globalAlpha = Math.max(0.08, halo);
       c.strokeStyle = p.sp === 'q' ? '#FFE066' : '#FFFFFF';
-      c.lineWidth = Math.max(2, S * 0.05);
-      Shape.roundPath(c, x - S * 0.45, y - S * 0.45, S * 0.9, S * 0.9, S * 0.26);
+      c.lineWidth = Math.max(1.6, S * 0.038);
+      Shape.roundPath(c, x - S * 0.4, y - S * 0.4, S * 0.8, S * 0.8, S * 0.24);
       c.stroke();
       c.globalAlpha = 1;
       c.fillStyle = p.sp === 'q' ? '#FFE066' : '#FFFFFF';
       const tw = 0.5 + 0.5 * Math.sin(t * 5 + p.id * 2.3);
-      const rr = S * (0.06 + 0.07 * tw);
-      Shape.spark(c, x + Math.cos(t * 1.7 + p.id) * S * 0.36, y - S * 0.37 + Math.sin(t * 2.3 + p.id) * S * 0.05, rr);
-      Shape.spark(c, x - S * 0.37, y + S * 0.33 + Math.cos(t * 2 + p.id) * S * 0.05, rr * 0.8);
+      const rr = S * (0.05 + 0.06 * tw);
+      Shape.spark(c, x + Math.cos(t * 1.7 + p.id) * S * 0.33, y - S * 0.34 + Math.sin(t * 2.3 + p.id) * S * 0.05, rr);
+      Shape.spark(c, x - S * 0.34, y + S * 0.31 + Math.cos(t * 2 + p.id) * S * 0.05, rr * 0.8);
       c.restore();
     }
     const img = this.spriteOf(p);
@@ -4777,13 +4758,14 @@ const row = (...kids) => el('div', { class: 'hrow' }, kids);
 const starsFor = (score, steps) => steps.filter((s) => score >= s).length;
 
 /* ============================================================
-   13. 어드벤처 스테이지 24개 (4개 세계 × 6) — 큼직한 6×6 판
+   13. 어드벤처 스테이지 24개 (4개 세계 × 6) — 7×7 황금 비율 판
    칸 기호: . 보통  # 빈 곳  j 젤리  J 두 겹 젤리  i 얼음  I 두 겹 얼음
             b 쿠키  B 크림 쿠키(두 번)  k 얼음+젤리  K 두 겹 얼음+젤리
    미션: score 점수 · jelly 젤리 · ice 얼음 · block 쿠키 · sp 특수 블록 만들기
          · c0~c5 캔디 모으기 (c0 하트 c1 캐러멜 c2 별 c3 클로버 c4 물방울 c5 보석)
-   8×8 판을 6×6으로 줄여 블록 하나하나가 훨씬 크고 탭하기 편합니다.
-   이동 횟수와 별 점수는 6×6 판에서 봇 시뮬레이션으로 맞췄습니다.
+   6×6은 너무 뭉툭하고 8×8은 너무 촘촘해서, 가운데 7×7에 칸 여백을 넉넉히 둬
+   캐릭터가 아담하고 시원하게 보입니다. 이동 횟수와 별 점수는 7×7 판에서
+   봇 시뮬레이션으로 맞췄습니다.
    ============================================================ */
 const WORLDS = [
   { name: '마시멜로 언덕', c: ['#ffd9e6', '#ff9fc0', '#e95a8d', '#a82f63'], sky: ['#ffeef4', '#ffdbe7'], buddy: 'rabbit' },
@@ -4793,60 +4775,60 @@ const WORLDS = [
 ];
 const STAGES = [
   /* ----- 마시멜로 언덕: 기본기 ----- */
-  { n: '첫 말랑', kinds: 5, moves: 14, goals: { score: 2800 }, star: [2800, 4000, 5600],
-    map: ['......', '......', '......', '......', '......', '......'] },
-  { n: '하트 모으기', kinds: 5, moves: 16, goals: { c0: 12 }, star: [2500, 6000, 9000],
-    map: ['##..##', '#....#', '......', '......', '#....#', '##..##'] },
-  { n: '젤리 방석', kinds: 5, moves: 20, goals: { jelly: 1 }, star: [3000, 5000, 9500],
-    map: ['......', '..jj..', '..jj..', '..jj..', '..jj..', '......'] },
-  { n: '별과 물방울', kinds: 5, moves: 18, goals: { c2: 12, c4: 12 }, star: [2500, 7000, 10500],
-    map: ['#....#', '......', '......', '......', '......', '#....#'] },
-  { n: '꽁꽁 얼음띠', kinds: 5, moves: 22, goals: { ice: 1 }, star: [3000, 6000, 11000],
-    map: ['......', '......', '.iiii.', '.iiii.', '......', '......'] },
+  { n: '첫 말랑', kinds: 5, moves: 16, goals: { score: 2800 }, star: [2800, 4200, 6000],
+    map: ['.......', '.......', '.......', '.......', '.......', '.......', '.......'] },
+  { n: '하트 모으기', kinds: 5, moves: 18, goals: { c0: 12 }, star: [2500, 6000, 9000],
+    map: ['##...##', '#.....#', '.......', '.......', '.......', '#.....#', '##...##'] },
+  { n: '젤리 방석', kinds: 5, moves: 24, goals: { jelly: 1 }, star: [3000, 5500, 10000],
+    map: ['.......', '..jjj..', '.jjjjj.', '.jjjjj.', '.jjjjj.', '..jjj..', '.......'] },
+  { n: '별과 물방울', kinds: 5, moves: 20, goals: { c2: 12, c4: 12 }, star: [2500, 7000, 10500],
+    map: ['#.....#', '.......', '.......', '.......', '.......', '.......', '#.....#'] },
+  { n: '꽁꽁 얼음띠', kinds: 5, moves: 20, goals: { ice: 1 }, star: [3000, 6000, 11000],
+    map: ['.......', '.......', '..iii..', '.iiiii.', '..iii..', '.......', '.......'] },
   { n: '바삭 쿠키벽', kinds: 5, moves: 20, goals: { block: 1 }, star: [3000, 4500, 8000],
-    map: ['......', '......', '.bbbb.', '.bbbb.', '......', '......'] },
+    map: ['.......', '.......', '..bbb..', '..bbb..', '..bbb..', '.......', '.......'] },
 
   /* ----- 젤리 호수: 젤리와 모양 ----- */
-  { n: '호숫가 산책', kinds: 5, moves: 26, goals: { jelly: 1 }, star: [3500, 11500, 18500],
-    map: ['jjjjjj', 'j....j', 'j....j', 'j....j', 'j....j', 'jjjjjj'] },
+  { n: '호숫가 산책', kinds: 5, moves: 28, goals: { jelly: 1 }, star: [3500, 11500, 18500],
+    map: ['jjjjjjj', 'j.....j', 'j.....j', 'j.....j', 'j.....j', 'j.....j', 'jjjjjjj'] },
   { n: '클로버 밭', kinds: 6, moves: 23, goals: { c3: 10, c5: 10 }, star: [2500, 7500, 11000],
-    map: ['..##..', '......', '......', '......', '......', '..##..'] },
-  { n: '언 호수', kinds: 5, moves: 22, goals: { ice: 1, jelly: 1 }, star: [3500, 9000, 15500],
-    map: ['......', '.jjjj.', '.jkkj.', '.jkkj.', '.jjjj.', '......'] },
-  { n: '쿠키 징검다리', kinds: 5, moves: 18, goals: { block: 1, score: 5000 }, star: [5000, 6000, 9000],
-    map: ['......', '.b..b.', '......', '..bb..', '......', '.b..b.'] },
-  { n: '특별한 캔디', kinds: 5, moves: 20, goals: { sp: 3, score: 5000 }, star: [5000, 6000, 9500],
-    map: ['##..##', '......', '......', '......', '......', '##..##'] },
-  { n: '두 겹 젤리', kinds: 5, moves: 22, goals: { jelly: 1 }, star: [5000, 9500, 14000],
-    map: ['......', '.jjjj.', '.jJJj.', '.jJJj.', '.jjjj.', '......'] },
+    map: ['..###..', '.......', '.......', '.......', '.......', '.......', '..###..'] },
+  { n: '언 호수', kinds: 5, moves: 30, goals: { ice: 1, jelly: 1 }, star: [3500, 9000, 15500],
+    map: ['.......', '.jjjjj.', '.jkkkj.', '.jkkkj.', '.jkkkj.', '.jjjjj.', '.......'] },
+  { n: '쿠키 징검다리', kinds: 5, moves: 20, goals: { block: 1, score: 5000 }, star: [5000, 7000, 10000],
+    map: ['.......', '.b...b.', '.......', '..bbb..', '.......', '.b...b.', '.......'] },
+  { n: '특별한 캔디', kinds: 5, moves: 22, goals: { sp: 3, score: 5000 }, star: [5000, 6500, 10000],
+    map: ['##...##', '.......', '.......', '.......', '.......', '.......', '##...##'] },
+  { n: '두 겹 젤리', kinds: 5, moves: 26, goals: { jelly: 1 }, star: [5000, 9500, 14000],
+    map: ['.......', '.jjjjj.', '.jJJJj.', '.jJJJj.', '.jJJJj.', '.jjjjj.', '.......'] },
 
   /* ----- 쿠키 계곡: 장애물 ----- */
   { n: '크림 쿠키', kinds: 5, moves: 20, goals: { block: 1 }, star: [3000, 5500, 10500],
-    map: ['......', '......', '.B..B.', '......', '.B..B.', '......'] },
-  { n: '얼음 기둥', kinds: 5, moves: 25, goals: { ice: 1 }, star: [3000, 7500, 13500],
-    map: ['......', '......', '..i.i.', '..I.I.', '..I.I.', '..i.i.'] },
+    map: ['.......', '.......', '.B...B.', '.......', '.B...B.', '.......', '.......'] },
+  { n: '얼음 기둥', kinds: 5, moves: 27, goals: { ice: 1 }, star: [3000, 7500, 13500],
+    map: ['.......', '.......', '..i.i..', '..I.I..', '..I.I..', '..i.i..', '.......'] },
   { n: '세 가지 맛', kinds: 6, moves: 22, goals: { c0: 10, c1: 10, c4: 10 }, star: [3000, 8000, 11500],
-    map: ['#....#', '......', '......', '..bb..', '......', '#....#'] },
-  { n: '하트 계곡', kinds: 5, moves: 22, goals: { jelly: 1 }, star: [2500, 8500, 13000],
-    map: ['.jj.jj', 'jjjjjj', 'jjjjjj', '.jjjj.', '..jj..', '......'] },
-  { n: '얼음 쿠키', kinds: 5, moves: 24, goals: { ice: 1, block: 1 }, star: [4000, 7500, 14500],
-    map: ['......', '.iiii.', '.bbbb.', '.bbbb.', '.iiii.', '......'] },
-  { n: '크림 폭포', kinds: 5, moves: 20, goals: { jelly: 1, block: 1 }, star: [4000, 6000, 10000],
-    map: ['......', '..BB..', '..BB..', '.jjjj.', '.jjjj.', '......'] },
+    map: ['#.....#', '.......', '...b...', '..bbb..', '...b...', '.......', '#.....#'] },
+  { n: '하트 계곡', kinds: 5, moves: 24, goals: { jelly: 1 }, star: [2500, 8500, 13000],
+    map: ['.......', '.jj.jj.', 'jjjjjjj', 'jjjjjjj', '.jjjjj.', '..jjj..', '...j...'] },
+  { n: '얼음 쿠키', kinds: 5, moves: 26, goals: { ice: 1, block: 1 }, star: [4000, 7500, 14500],
+    map: ['.......', '.......', '.iiiii.', '.bbbbb.', '.bbbbb.', '.iiiii.', '.......'] },
+  { n: '크림 폭포', kinds: 5, moves: 24, goals: { jelly: 1, block: 1 }, star: [4000, 6000, 10000],
+    map: ['.......', '..BBB..', '..BBB..', '.jjjjj.', '.jjjjj.', '.jjjjj.', '.......'] },
 
   /* ----- 별사탕 하늘: 종합 ----- */
-  { n: '별자리 모으기', kinds: 5, moves: 25, goals: { c2: 14, jelly: 1 }, star: [3000, 9000, 12000],
-    map: ['..##..', '......', '.jjjj.', '..##..', '..##..', '.jjjj.'] },
-  { n: '구름 얼음성', kinds: 5, moves: 27, goals: { ice: 1, jelly: 1 }, star: [4000, 12500, 17500],
-    map: ['......', '.kkkk.', '.kJJk.', '.kJJk.', '.kkkk.', '......'] },
-  { n: '달콤한 폭풍', kinds: 5, moves: 20, goals: { score: 10000, sp: 2 }, star: [10000, 11000, 13500],
-    map: ['#....#', '..jj..', '.jjjj.', '.jjjj.', '..jj..', '#....#'] },
-  { n: '쿠키 요새', kinds: 5, moves: 20, goals: { block: 1, jelly: 1 }, star: [4000, 8000, 11500],
-    map: ['......', '.B..B.', '.bJJb.', '.bJJb.', '.B..B.', '......'] },
-  { n: '무지개 다리', kinds: 6, moves: 28, goals: { c0: 10, c3: 10, ice: 1 }, star: [2500, 10000, 14500],
-    map: ['##..##', '......', '.iiii.', '.iiii.', '......', '##..##'] },
-  { n: '말랑 파라다이스', kinds: 5, moves: 26, goals: { jelly: 1, ice: 1, block: 1 }, star: [6000, 12000, 18000],
-    map: ['.jjjj.', '.jBBj.', '.iJJi.', '.iJJi.', '.jBBj.', '.jjjj.'] },
+  { n: '별자리 모으기', kinds: 5, moves: 26, goals: { c2: 14, jelly: 1 }, star: [3000, 9000, 12000],
+    map: ['..###..', '.......', '.jjjjj.', '..###..', '.jjjjj.', '.......', '..###..'] },
+  { n: '구름 얼음성', kinds: 5, moves: 30, goals: { ice: 1, jelly: 1 }, star: [4000, 12500, 17500],
+    map: ['.......', '.kkkkk.', '.kJJJk.', '.kJJJk.', '.kJJJk.', '.kkkkk.', '.......'] },
+  { n: '달콤한 폭풍', kinds: 5, moves: 24, goals: { score: 10000, sp: 2 }, star: [10000, 11500, 14000],
+    map: ['#.....#', '..jjj..', '.jjjjj.', '.jjjjj.', '.jjjjj.', '..jjj..', '#.....#'] },
+  { n: '쿠키 요새', kinds: 5, moves: 22, goals: { block: 1, jelly: 1 }, star: [4000, 8000, 11500],
+    map: ['.......', '.B...B.', '.bJJJb.', '.bJJJb.', '.bJJJb.', '.B...B.', '.......'] },
+  { n: '무지개 다리', kinds: 6, moves: 30, goals: { c0: 10, c3: 10, ice: 1 }, star: [2500, 10000, 14500],
+    map: ['##...##', '.......', '.iiiii.', '.iiiii.', '.iiiii.', '.......', '##...##'] },
+  { n: '말랑 파라다이스', kinds: 5, moves: 28, goals: { jelly: 1, ice: 1, block: 1 }, star: [6000, 12000, 18000],
+    map: ['.......', '.jjjjj.', '.jBBBj.', '.iJJJi.', '.iJJJi.', '.jjjjj.', '.......'] },
 ];
 
 /** 스테이지 글자 지도 → 엔진 칸 */
@@ -5537,7 +5519,7 @@ class StageGame extends Game {
 }
 
 /* ============================================================
-   16. 🀄 사천성 짝맞추기 — 쨍한 10가지 그림 패
+   16. 🀄 사천성 짝맞추기 — 깔끔한 미니멀 벡터 10가지 그림 패
    ============================================================ */
 /** 화면과 무관한 규칙. g: 칸마다 그림 번호(-1은 빈칸) */
 class LinkRules {
@@ -5665,7 +5647,7 @@ class LinkRules {
 }
 
 /* ============================================================
-   16-2. 🀄 사천성 짝맞추기 — 쨍한 10가지 그림 패
+   16-2. 🀄 사천성 짝맞추기 — 깔끔한 미니멀 벡터 10가지 그림 패
    ============================================================ */
 const LINK_ROUNDS = [
   { R: 5, C: 6, kinds: 6 },
@@ -5676,161 +5658,185 @@ const LINK_ROUNDS = [
 ];
 const linkRound = (n) => LINK_ROUNDS[n - 1] || LINK_ROUNDS[LINK_ROUNDS.length - 1];
 
-/* ---------- 패 그림 10종: 저마다 다른 배경 틴트·굵은 테두리·완전히 다른 그림 ----------
-   배경·그림·테두리 색을 모두 다르게 맞춰 0.3초 만에 짝이 눈에 들어오게 합니다. */
-const LINK_OUT = '#2B1530';
+/* ---------- 패 그림 10종: 깔끔한 플랫+입체 미니멀 벡터 ----------
+   파스텔 틴트 카드 위에 같은 색 계열의 얇은 테두리와 정돈된 그림.
+   색조와 실루엣을 모두 다르게 맞춰 한눈에 짝이 구분됩니다. */
+const LINK_OUT = '#5A4A6E';
 const LINK_TILES = [
   {
-    name: '딸기', pal: 'red', tint: ['#FFF4F5', '#FFD0D7'], edge: '#E00026', dot: '#FFB0BC',
+    name: '딸기', pal: 'red', tint: ['#FFF6F7', '#FFE2E7'], edge: '#E2667C', dot: '#FFC9D1',
     draw(c) {
-      let g = c.createRadialGradient(36, 38, 4, 50, 56, 48);
-      g.addColorStop(0, '#FF7082'); g.addColorStop(0.5, '#FF1F3D'); g.addColorStop(1, '#C00020');
-      c.fillStyle = '#18B84C'; c.strokeStyle = '#0A6227'; c.lineWidth = 5; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(50, 32); c.lineTo(30, 12); c.lineTo(45, 17); c.lineTo(50, 4); c.lineTo(55, 17); c.lineTo(70, 12); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = g; c.strokeStyle = LINK_OUT; c.lineWidth = 5.5;
-      c.beginPath(); c.moveTo(50, 93); c.bezierCurveTo(15, 79, 9, 47, 23, 33); c.bezierCurveTo(34, 22, 46, 25, 50, 34); c.bezierCurveTo(54, 25, 66, 22, 77, 33); c.bezierCurveTo(91, 47, 85, 79, 50, 93); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#FFF4B0';
-      for (const [x, y] of [[36, 48], [50, 44], [64, 48], [29, 62], [43, 60], [57, 60], [71, 62], [37, 74], [50, 77], [63, 74]]) { c.beginPath(); c.ellipse(x, y, 2.5, 3.8, 0, 0, TAU); c.fill(); }
-      c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(31, 43, 6.5, 4, -0.6, 0, TAU); c.fill();
+      /* 잎 */
+      c.fillStyle = '#74C186'; c.strokeStyle = '#4E9C64'; c.lineWidth = 3.2; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(50, 36); c.quadraticCurveTo(45, 22, 29, 16); c.quadraticCurveTo(40, 29, 45, 40); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(50, 36); c.quadraticCurveTo(55, 22, 71, 16); c.quadraticCurveTo(60, 29, 55, 40); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(50, 34); c.quadraticCurveTo(48, 20, 50, 9); c.quadraticCurveTo(57, 21, 54, 34); c.closePath(); c.fill(); c.stroke();
+      /* 열매 */
+      let g = c.createLinearGradient(0, 28, 0, 92);
+      g.addColorStop(0, '#FFA3AF'); g.addColorStop(0.55, '#F4717F'); g.addColorStop(1, '#E05A70');
+      c.fillStyle = g; c.strokeStyle = '#C24A60'; c.lineWidth = 3.4;
+      c.beginPath(); c.moveTo(50, 92); c.bezierCurveTo(22, 78, 16, 54, 26, 41); c.bezierCurveTo(35, 30, 46, 33, 50, 41); c.bezierCurveTo(54, 33, 65, 30, 74, 41); c.bezierCurveTo(84, 54, 78, 78, 50, 92); c.closePath(); c.fill(); c.stroke();
+      /* 씨 */
+      c.fillStyle = '#FFEAB8';
+      for (const [x, y] of [[36, 55], [50, 51], [64, 55], [31, 69], [44, 67], [57, 67], [69, 69], [42, 80], [51, 83], [60, 80]]) { c.beginPath(); c.ellipse(x, y, 1.9, 2.9, 0, 0, TAU); c.fill(); }
+      c.fillStyle = 'rgba(255,255,255,.46)'; c.beginPath(); c.ellipse(34, 49, 6.4, 3.6, -0.55, 0, TAU); c.fill();
     },
   },
   {
-    name: '번개', pal: 'sun', tint: ['#FFFCEC', '#FFEE9C'], edge: '#D98A00', dot: '#FFE066',
+    name: '번개', pal: 'sun', tint: ['#FFFCEE', '#FFF1C6'], edge: '#D9A52A', dot: '#FFE58F',
     draw(c) {
-      let g = c.createLinearGradient(0, 6, 0, 94);
-      g.addColorStop(0, '#FFF06A'); g.addColorStop(0.5, '#FFD000'); g.addColorStop(1, '#FFA200');
-      c.fillStyle = g; c.strokeStyle = '#6E3C00'; c.lineWidth = 5.5; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(62, 5); c.lineTo(20, 55); c.lineTo(43, 55); c.lineTo(32, 95); c.lineTo(82, 39); c.lineTo(57, 39); c.lineTo(73, 5); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.8)';
-      c.beginPath(); c.moveTo(58, 14); c.lineTo(35, 45); c.lineTo(45, 45); c.closePath(); c.fill();
+      let g = c.createLinearGradient(0, 8, 0, 94);
+      g.addColorStop(0, '#FFE992'); g.addColorStop(0.5, '#FACB52'); g.addColorStop(1, '#E9A831');
+      c.fillStyle = g; c.strokeStyle = '#C48C1E'; c.lineWidth = 3.4; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(61, 8); c.lineTo(24, 54); c.lineTo(45, 54); c.lineTo(35, 92); c.lineTo(78, 42); c.lineTo(56, 42); c.lineTo(72, 8); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.55)';
+      c.beginPath(); c.moveTo(58, 16); c.lineTo(36, 47); c.lineTo(45, 47); c.closePath(); c.fill();
     },
   },
   {
-    name: '고래', pal: 'azure', tint: ['#EFF8FF', '#C4E2FF'], edge: '#0B5BD8', dot: '#9CCBFF',
+    name: '고래', pal: 'azure', tint: ['#F0F7FF', '#D7E9FF'], edge: '#5A93D9', dot: '#B4D5FA',
     draw(c) {
-      let g = c.createLinearGradient(0, 24, 0, 88);
-      g.addColorStop(0, '#53A6FF'); g.addColorStop(0.55, '#1E6BFF'); g.addColorStop(1, '#0B3CC0');
-      c.fillStyle = '#1E6BFF'; c.strokeStyle = LINK_OUT; c.lineWidth = 5.5; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(74, 58); c.lineTo(96, 36); c.quadraticCurveTo(101, 56, 92, 68); c.lineTo(80, 68); c.closePath(); c.fill(); c.stroke();
+      /* 꼬리 */
+      c.fillStyle = '#6BA2EA'; c.strokeStyle = '#3F72BE'; c.lineWidth = 3.4; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(72, 60); c.quadraticCurveTo(85, 45, 94, 41); c.quadraticCurveTo(93, 60, 82, 70); c.closePath(); c.fill(); c.stroke();
+      /* 몸통 */
+      let g = c.createLinearGradient(0, 28, 0, 88);
+      g.addColorStop(0, '#93C6F6'); g.addColorStop(0.55, '#6BA4EC'); g.addColorStop(1, '#4F88DE');
       c.fillStyle = g;
-      c.beginPath(); c.moveTo(6, 60); c.bezierCurveTo(6, 39, 27, 26, 50, 26); c.bezierCurveTo(70, 26, 82, 38, 87, 53); c.bezierCurveTo(87, 73, 66, 88, 43, 88); c.bezierCurveTo(21, 88, 6, 78, 6, 60); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(10, 62); c.bezierCurveTo(10, 42, 30, 30, 50, 30); c.bezierCurveTo(68, 30, 80, 42, 84, 56); c.bezierCurveTo(84, 74, 64, 86, 44, 86); c.bezierCurveTo(24, 86, 10, 78, 10, 62); c.closePath(); c.fill(); c.stroke();
+      /* 배 */
       c.save();
-      c.beginPath(); c.moveTo(6, 60); c.bezierCurveTo(6, 78, 21, 88, 43, 88); c.bezierCurveTo(60, 88, 75, 82, 84, 68); c.bezierCurveTo(62, 76, 30, 73, 6, 60); c.closePath();
-      c.fillStyle = 'rgba(255,255,255,.88)'; c.fill(); c.restore();
-      c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(30, 53, 7.5, 0, TAU); c.fill();
-      c.fillStyle = '#10203A'; c.beginPath(); c.arc(31.5, 54, 3.8, 0, TAU); c.fill();
-      c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(29.5, 51, 1.6, 0, TAU); c.fill();
-      c.fillStyle = '#7FE0FF'; c.strokeStyle = '#0B3CC0'; c.lineWidth = 3.5;
-      for (const [x, y, r] of [[42, 15, 5], [54, 20, 4], [32, 20, 4]]) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke(); }
+      c.beginPath(); c.moveTo(10, 62); c.bezierCurveTo(10, 78, 24, 86, 44, 86); c.bezierCurveTo(60, 86, 74, 80, 82, 68); c.bezierCurveTo(62, 76, 32, 74, 10, 62); c.closePath();
+      c.fillStyle = 'rgba(255,255,255,.8)'; c.fill(); c.restore();
+      /* 점눈 */
+      c.fillStyle = '#33476E'; c.beginPath(); c.arc(32, 54, 3.5, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(31, 53, 1.2, 0, TAU); c.fill();
+      /* 분수 */
+      c.fillStyle = '#A6DBF8';
+      for (const [x, y, r] of [[43, 22, 4.2], [53, 15, 3.4], [33, 24, 3.0]]) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
     },
   },
   {
-    name: '선인장', pal: 'emerald', tint: ['#F0FFF5', '#BDF3D0'], edge: '#058A3E', dot: '#8CE5AD',
+    name: '선인장', pal: 'emerald', tint: ['#F2FBF4', '#D5F0DE'], edge: '#54A97A', dot: '#A8DFBC',
     draw(c) {
-      c.fillStyle = '#F08A2A'; c.strokeStyle = LINK_OUT; c.lineWidth = 5.2; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(30, 70); c.lineTo(70, 70); c.lineTo(63, 94); c.lineTo(37, 94); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#D96A12'; c.beginPath(); c.moveTo(30, 70); c.lineTo(70, 70); c.lineTo(68, 78); c.lineTo(32, 78); c.closePath(); c.fill();
-      c.strokeStyle = LINK_OUT; c.lineCap = 'round'; c.lineWidth = 17;
-      c.beginPath(); c.moveTo(40, 56); c.lineTo(25, 56); c.lineTo(25, 42); c.moveTo(60, 50); c.lineTo(75, 50); c.lineTo(75, 35); c.stroke();
-      c.strokeStyle = '#10B858'; c.lineWidth = 9.5;
-      c.beginPath(); c.moveTo(40, 56); c.lineTo(25, 56); c.lineTo(25, 42); c.moveTo(60, 50); c.lineTo(75, 50); c.lineTo(75, 35); c.stroke();
-      c.fillStyle = '#0FBF5E'; c.strokeStyle = LINK_OUT; c.lineWidth = 5.2;
-      Shape.roundPath(c, 40, 22, 20, 50, 10); c.fill(); c.stroke();
-      c.fillStyle = '#DFFFE9';
-      for (const [x, y] of [[46, 36], [54, 44], [46, 52], [54, 60]]) { c.beginPath(); c.arc(x, y, 1.8, 0, TAU); c.fill(); }
-      c.strokeStyle = '#7A1A46'; c.lineWidth = 3.6;
-      for (const [x, y] of [[50, 12], [40, 19], [60, 19]]) { c.fillStyle = '#FF3E8F'; c.beginPath(); c.arc(x, y, 6, 0, TAU); c.fill(); c.stroke(); }
-      c.fillStyle = '#FFE24D'; c.beginPath(); c.arc(50, 19, 3.6, 0, TAU); c.fill();
+      /* 화분 */
+      let g = c.createLinearGradient(0, 68, 0, 94);
+      g.addColorStop(0, '#F3BF96'); g.addColorStop(1, '#DE9668');
+      c.fillStyle = g; c.strokeStyle = '#B97A50'; c.lineWidth = 3.2; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(31, 68); c.lineTo(69, 68); c.lineTo(63, 93); c.lineTo(37, 93); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2.4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(36, 74); c.lineTo(64, 74); c.stroke();
+      /* 팔 + 몸통 */
+      c.strokeStyle = '#3F8E5C'; c.lineWidth = 17; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(40, 58); c.lineTo(27, 58); c.lineTo(27, 45); c.moveTo(60, 52); c.lineTo(73, 52); c.lineTo(73, 38); c.stroke();
+      c.strokeStyle = '#7BCB92'; c.lineWidth = 11;
+      c.beginPath(); c.moveTo(40, 58); c.lineTo(27, 58); c.lineTo(27, 45); c.moveTo(60, 52); c.lineTo(73, 52); c.lineTo(73, 38); c.stroke();
+      c.fillStyle = '#6DC086'; c.strokeStyle = '#3F8E5C'; c.lineWidth = 3.2;
+      Shape.roundPath(c, 40, 26, 20, 46, 10); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.6)';
+      for (const [x, y] of [[46, 39], [54, 47], [46, 55], [54, 63]]) { c.beginPath(); c.arc(x, y, 1.5, 0, TAU); c.fill(); }
+      /* 꽃 */
+      c.fillStyle = '#F9A3C0'; c.strokeStyle = '#D4709A'; c.lineWidth = 2.6;
+      for (const [x, y] of [[50, 18], [42, 24], [58, 24]]) { c.beginPath(); c.arc(x, y, 5.4, 0, TAU); c.fill(); c.stroke(); }
+      c.fillStyle = '#FFE08A'; c.beginPath(); c.arc(50, 24, 3.2, 0, TAU); c.fill();
     },
   },
   {
-    name: '포도', pal: 'violet', tint: ['#F7F0FF', '#DCC4FF'], edge: '#6413CC', dot: '#BE98FF',
+    name: '포도', pal: 'violet', tint: ['#F7F3FF', '#E7DBFF'], edge: '#8E70DA', dot: '#CFBCF7',
     draw(c) {
-      c.fillStyle = '#16B84C'; c.strokeStyle = '#0A6227'; c.lineWidth = 4.6; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(50, 28); c.quadraticCurveTo(60, 4, 84, 8); c.quadraticCurveTo(82, 28, 56, 32); c.closePath(); c.fill(); c.stroke();
-      for (const [x, y] of [[36, 34], [64, 34], [25, 50], [50, 50], [75, 50], [36, 66], [64, 66], [50, 83]]) {
-        let g = c.createRadialGradient(x - 4, y - 5, 1, x, y, 15);
-        g.addColorStop(0, '#CBA6FF'); g.addColorStop(0.5, '#8B2CFF'); g.addColorStop(1, '#560DB8');
-        c.fillStyle = g; c.strokeStyle = '#3A087F'; c.lineWidth = 4.6;
-        c.beginPath(); c.arc(x, y, 13, 0, TAU); c.fill(); c.stroke();
-        c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(x - 4.5, y - 5, 3.6, 2.4, -0.6, 0, TAU); c.fill();
+      c.fillStyle = '#72C088'; c.strokeStyle = '#4A9660'; c.lineWidth = 3.2; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(50, 30); c.quadraticCurveTo(58, 13, 82, 13); c.quadraticCurveTo(80, 32, 56, 36); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = '#4A9660'; c.lineWidth = 3.4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(50, 30); c.lineTo(50, 18); c.stroke();
+      for (const [x, y] of [[36, 38], [64, 38], [25, 54], [50, 54], [75, 54], [37, 70], [63, 70], [50, 85]]) {
+        let g = c.createLinearGradient(x - 8, y - 12, x + 8, y + 12);
+        g.addColorStop(0, '#C4AAF4'); g.addColorStop(0.55, '#A084E6'); g.addColorStop(1, '#8668D4');
+        c.fillStyle = g; c.strokeStyle = '#6C51BC'; c.lineWidth = 2.8;
+        c.beginPath(); c.arc(x, y, 12.2, 0, TAU); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.58)'; c.beginPath(); c.ellipse(x - 4, y - 4.4, 3.4, 2.2, -0.6, 0, TAU); c.fill();
       }
     },
   },
   {
-    name: '당근', pal: 'orange', tint: ['#FFF6EC', '#FFD9B0'], edge: '#D85A00', dot: '#FFBE80',
+    name: '당근', pal: 'orange', tint: ['#FFF7EE', '#FFE6CE'], edge: '#E08F4A', dot: '#FFCCA0',
     draw(c) {
-      c.fillStyle = '#16B84C'; c.strokeStyle = '#0A6227'; c.lineWidth = 4.6; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(50, 32); c.quadraticCurveTo(28, 18, 25, 4); c.quadraticCurveTo(46, 8, 50, 27); c.quadraticCurveTo(54, 8, 75, 4); c.quadraticCurveTo(72, 18, 50, 32); c.closePath(); c.fill(); c.stroke();
-      let g = c.createLinearGradient(32, 30, 68, 94);
-      g.addColorStop(0, '#FFA636'); g.addColorStop(0.5, '#FF7A00'); g.addColorStop(1, '#D24E00');
-      c.fillStyle = g; c.strokeStyle = LINK_OUT; c.lineWidth = 5.4;
-      c.beginPath(); c.moveTo(50, 95); c.bezierCurveTo(28, 75, 26, 46, 35, 32); c.bezierCurveTo(43, 21, 57, 21, 65, 32); c.bezierCurveTo(74, 46, 72, 75, 50, 95); c.closePath(); c.fill(); c.stroke();
-      c.strokeStyle = 'rgba(130,50,0,.6)'; c.lineWidth = 3.4; c.lineCap = 'round';
-      for (const [x1, y1, x2, y2] of [[39, 49, 50, 46], [61, 59, 50, 61], [41, 70, 52, 72]]) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
-      c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(42, 42, 3.4, 7.5, 0.3, 0, TAU); c.fill();
+      c.fillStyle = '#79C694'; c.strokeStyle = '#4E9E6A'; c.lineWidth = 3.2; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(50, 34); c.quadraticCurveTo(32, 22, 30, 8); c.quadraticCurveTo(48, 12, 50, 28); c.quadraticCurveTo(54, 12, 72, 8); c.quadraticCurveTo(68, 22, 50, 34); c.closePath(); c.fill(); c.stroke();
+      let g = c.createLinearGradient(30, 30, 70, 94);
+      g.addColorStop(0, '#FFBC86'); g.addColorStop(0.55, '#F6985E'); g.addColorStop(1, '#E27E46');
+      c.fillStyle = g; c.strokeStyle = '#BC6436'; c.lineWidth = 3.4;
+      c.beginPath(); c.moveTo(50, 92); c.bezierCurveTo(30, 74, 28, 48, 36, 36); c.bezierCurveTo(43, 27, 57, 27, 64, 36); c.bezierCurveTo(72, 48, 70, 74, 50, 92); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(170,84,36,.42)'; c.lineWidth = 2.6; c.lineCap = 'round';
+      for (const [x1, y1, x2, y2] of [[40, 52, 50, 49], [60, 62, 50, 64], [42, 72, 52, 74]]) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+      c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(41, 46, 3.2, 6.4, 0.3, 0, TAU); c.fill();
     },
   },
   {
-    name: '하트', pal: 'magenta', tint: ['#FFF0F8', '#FFC4E1'], edge: '#C40062', dot: '#FF9CCB',
+    name: '하트', pal: 'magenta', tint: ['#FFF2F8', '#FFD9E9'], edge: '#E26FA0', dot: '#FFBFDA',
     draw(c) {
-      let g = c.createLinearGradient(0, 12, 0, 92);
-      g.addColorStop(0, '#FF86C2'); g.addColorStop(0.5, '#FF2E8A'); g.addColorStop(1, '#CC0060');
-      c.fillStyle = g; c.strokeStyle = '#6E0036'; c.lineWidth = 5.5; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(50, 91); c.bezierCurveTo(13, 69, 6, 46, 19, 29); c.bezierCurveTo(31, 13, 46, 19, 50, 32); c.bezierCurveTo(54, 19, 69, 13, 81, 29); c.bezierCurveTo(94, 46, 87, 69, 50, 91); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.78)'; c.beginPath(); c.ellipse(30, 37, 8, 4.6, -0.6, 0, TAU); c.fill();
-      c.fillStyle = '#FFFFFF'; Shape.spark(c, 74, 28, 5.5);
+      let g = c.createLinearGradient(0, 14, 0, 90);
+      g.addColorStop(0, '#FFB2CC'); g.addColorStop(0.5, '#F785B1'); g.addColorStop(1, '#E3669A');
+      c.fillStyle = g; c.strokeStyle = '#C45186'; c.lineWidth = 3.4; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(50, 90); c.bezierCurveTo(16, 68, 10, 46, 22, 31); c.bezierCurveTo(33, 17, 46, 22, 50, 34); c.bezierCurveTo(54, 22, 67, 17, 78, 31); c.bezierCurveTo(90, 46, 84, 68, 50, 90); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(32, 40, 8, 4.6, -0.6, 0, TAU); c.fill();
     },
   },
   {
-    name: '다이아', pal: 'turquoise', tint: ['#EFFDFF', '#B8F1FB'], edge: '#0088A8', dot: '#7FE0EF',
+    name: '다이아', pal: 'turquoise', tint: ['#EEFAFB', '#CDEFF3'], edge: '#4FAEC0', dot: '#A6E3EB',
     draw(c) {
       let g = c.createLinearGradient(0, 16, 0, 92);
-      g.addColorStop(0, '#86F4FF'); g.addColorStop(0.5, '#00C2E8'); g.addColorStop(1, '#0072AA');
-      c.fillStyle = g; c.strokeStyle = '#004058'; c.lineWidth = 5.5; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(28, 18); c.lineTo(72, 18); c.lineTo(93, 40); c.lineTo(50, 93); c.lineTo(7, 40); c.closePath(); c.fill(); c.stroke();
-      c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 3.4;
-      c.beginPath(); c.moveTo(8, 40); c.lineTo(92, 40); c.moveTo(28, 19); c.lineTo(36, 40); c.lineTo(50, 92); c.lineTo(64, 40); c.lineTo(72, 19); c.moveTo(36, 40); c.lineTo(64, 40); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.66)'; c.beginPath(); c.moveTo(31, 22); c.lineTo(48, 22); c.lineTo(39, 36); c.closePath(); c.fill();
+      g.addColorStop(0, '#B7EEF3'); g.addColorStop(0.5, '#70D3DD'); g.addColorStop(1, '#4AB4C5');
+      c.fillStyle = g; c.strokeStyle = '#348EA2'; c.lineWidth = 3.4; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(30, 18); c.lineTo(70, 18); c.lineTo(91, 40); c.lineTo(50, 92); c.lineTo(9, 40); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.8; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(11, 40); c.lineTo(89, 40); c.moveTo(30, 19.5); c.lineTo(37, 40); c.lineTo(50, 90); c.lineTo(63, 40); c.lineTo(70, 19.5); c.moveTo(37, 40); c.lineTo(63, 40); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.62)'; c.beginPath(); c.moveTo(33, 22); c.lineTo(47, 22); c.lineTo(40, 36); c.closePath(); c.fill();
     },
   },
   {
-    name: '도토리', pal: 'choco', tint: ['#FAF1E4', '#E8CCA4'], edge: '#7A4318', dot: '#D3B183',
+    name: '도토리', pal: 'choco', tint: ['#FAF4EB', '#F0DFC9'], edge: '#A07B52', dot: '#DCC1A0',
     draw(c) {
-      let g = c.createLinearGradient(0, 40, 0, 94);
-      g.addColorStop(0, '#D69650'); g.addColorStop(0.5, '#A45E24'); g.addColorStop(1, '#6E3A12');
-      c.fillStyle = g; c.strokeStyle = LINK_OUT; c.lineWidth = 5.4; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(27, 45); c.bezierCurveTo(27, 78, 40, 95, 50, 95); c.bezierCurveTo(60, 95, 73, 78, 73, 45); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = 'rgba(255,214,160,.55)'; c.beginPath(); c.ellipse(39, 64, 3.6, 8.5, 0.25, 0, TAU); c.fill();
-      c.strokeStyle = LINK_OUT; c.lineWidth = 9; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(50, 20); c.lineTo(55, 5); c.stroke();
-      c.strokeStyle = '#9A5A22'; c.lineWidth = 4.6;
-      c.beginPath(); c.moveTo(50, 20); c.lineTo(55, 5); c.stroke();
-      c.fillStyle = '#7A4318'; c.strokeStyle = LINK_OUT; c.lineWidth = 5.4;
-      c.beginPath(); c.moveTo(18, 45); c.bezierCurveTo(18, 21, 35, 15, 50, 15); c.bezierCurveTo(65, 15, 82, 21, 82, 45); c.quadraticCurveTo(50, 54, 18, 45); c.closePath(); c.fill(); c.stroke();
-      c.strokeStyle = 'rgba(255,214,160,.6)'; c.lineWidth = 2.8;
-      for (const x of [32, 44, 56, 68]) { c.beginPath(); c.moveTo(x, 23); c.lineTo(x - 4, 45); c.stroke(); }
+      let g = c.createLinearGradient(0, 42, 0, 94);
+      g.addColorStop(0, '#DEB48A'); g.addColorStop(0.55, '#C3976D'); g.addColorStop(1, '#AA7F56');
+      c.fillStyle = g; c.strokeStyle = '#7E5A38'; c.lineWidth = 3.2; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(28, 46); c.bezierCurveTo(28, 76, 40, 94, 50, 94); c.bezierCurveTo(60, 94, 72, 76, 72, 46); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.36)'; c.beginPath(); c.ellipse(39, 64, 3.2, 7.4, 0.25, 0, TAU); c.fill();
+      c.strokeStyle = '#7E5A38'; c.lineWidth = 3.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(50, 22); c.lineTo(55, 8); c.stroke();
+      c.fillStyle = '#A07B55'; c.strokeStyle = '#7A5A3C'; c.lineWidth = 3.0;
+      c.beginPath(); c.moveTo(20, 46); c.bezierCurveTo(20, 24, 36, 18, 50, 18); c.bezierCurveTo(64, 18, 80, 24, 80, 46); c.quadraticCurveTo(50, 54, 20, 46); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = 2.2;
+      for (const x of [33, 44, 56, 67]) { c.beginPath(); c.moveTo(x, 25); c.lineTo(x - 3, 45); c.stroke(); }
     },
   },
   {
-    name: '고양이', pal: 'slate', tint: ['#F4F0FF', '#D6CDF0'], edge: '#3C2E63', dot: '#B0A2D8',
+    name: '고양이', pal: 'slate', tint: ['#F4F4FA', '#E0E0F2'], edge: '#7576A0', dot: '#B9BADC',
     draw(c) {
-      c.fillStyle = '#2B2530'; c.strokeStyle = '#120C18'; c.lineWidth = 5.4; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(23, 46); c.lineTo(15, 7); c.lineTo(43, 27); c.closePath(); c.fill(); c.stroke();
-      c.beginPath(); c.moveTo(77, 46); c.lineTo(85, 7); c.lineTo(57, 27); c.closePath(); c.fill(); c.stroke();
-      c.beginPath(); c.ellipse(50, 58, 35, 30, 0, 0, TAU); c.fill(); c.stroke();
-      c.fillStyle = '#FF7FB8';
-      c.beginPath(); c.moveTo(25, 37); c.lineTo(21, 17); c.lineTo(36, 29); c.closePath(); c.fill();
-      c.beginPath(); c.moveTo(75, 37); c.lineTo(79, 17); c.lineTo(64, 29); c.closePath(); c.fill();
-      for (const s of [-1, 1]) {
-        c.fillStyle = '#FFD400'; c.beginPath(); c.ellipse(50 + s * 14, 56, 9.5, 11, 0, 0, TAU); c.fill();
-        c.fillStyle = '#1A121F'; c.beginPath(); c.ellipse(50 + s * 14, 56, 2.8, 9.5, 0, 0, TAU); c.fill();
-        c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(50 + s * 14 - 3.6, 50.5, 2.5, 0, TAU); c.fill();
-      }
-      c.fillStyle = '#FF7FB8'; c.beginPath(); c.moveTo(45, 68); c.lineTo(55, 68); c.lineTo(50, 74); c.closePath(); c.fill();
-      c.strokeStyle = '#FFFFFF'; c.lineWidth = 2.8; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(50, 74); c.quadraticCurveTo(45, 80, 39, 76); c.moveTo(50, 74); c.quadraticCurveTo(55, 80, 61, 76); c.stroke();
-      c.beginPath(); c.moveTo(19, 63); c.lineTo(4, 58); c.moveTo(19, 70); c.lineTo(4, 73); c.moveTo(81, 63); c.lineTo(96, 58); c.moveTo(81, 70); c.lineTo(96, 73); c.stroke();
+      c.fillStyle = '#9C9EC2'; c.strokeStyle = '#63658E'; c.lineWidth = 3.4; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(24, 48); c.lineTo(17, 11); c.lineTo(44, 30); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(76, 48); c.lineTo(83, 11); c.lineTo(56, 30); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(50, 58, 34, 29, 0, 0, TAU); c.fill(); c.stroke();
+      c.fillStyle = '#F4B4CE';
+      c.beginPath(); c.moveTo(26, 40); c.lineTo(22, 21); c.lineTo(36, 31); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(74, 40); c.lineTo(78, 21); c.lineTo(64, 31); c.closePath(); c.fill();
+      /* 점눈 */
+      c.fillStyle = '#3A3A5C';
+      c.beginPath(); c.arc(38, 56, 3.6, 0, TAU); c.fill();
+      c.beginPath(); c.arc(62, 56, 3.6, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.85)';
+      c.beginPath(); c.arc(37, 55, 1.2, 0, TAU); c.fill();
+      c.beginPath(); c.arc(61, 55, 1.2, 0, TAU); c.fill();
+      /* 코·입 */
+      c.fillStyle = '#F4A0BE'; c.beginPath(); c.moveTo(46.5, 66); c.lineTo(53.5, 66); c.lineTo(50, 70.5); c.closePath(); c.fill();
+      c.strokeStyle = '#5C5E86'; c.lineWidth = 2.4; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(50, 70.5); c.quadraticCurveTo(46, 76, 41, 73); c.moveTo(50, 70.5); c.quadraticCurveTo(54, 76, 59, 73); c.stroke();
+      /* 수염 */
+      c.strokeStyle = 'rgba(99,101,142,.5)'; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(22, 62); c.lineTo(8, 59); c.moveTo(22, 68); c.lineTo(8, 70); c.moveTo(78, 62); c.lineTo(92, 59); c.moveTo(78, 68); c.lineTo(92, 70); c.stroke();
+      /* 볼터치 */
+      c.fillStyle = 'rgba(244,160,190,.42)';
+      c.beginPath(); c.ellipse(28, 66, 5, 3.2, 0, 0, TAU); c.fill();
+      c.beginPath(); c.ellipse(72, 66, 5, 3.2, 0, 0, TAU); c.fill();
     },
   },
 ];
@@ -5847,40 +5853,42 @@ const LinkArt = (() => {
     const o = img.getContext('2d');
     o.scale(q, q);
     const t = LINK_TILES[kind];
-    const r = w * 0.2;
-    const deep = h * 0.09;
+    const r = w * 0.25;
+    const deep = h * 0.06;
     /* 바닥 그림자 + 아래 두께 */
     o.save();
-    o.shadowColor = 'rgba(35,18,60,.4)';
-    o.shadowBlur = 5 * q;
-    o.shadowOffsetY = 3 * q;
+    o.shadowColor = 'rgba(70,60,110,.20)';
+    o.shadowBlur = 4.5 * q;
+    o.shadowOffsetY = 2.4 * q;
     o.fillStyle = t.edge;
     Shape.box(o, m, m + deep, w, h - deep, r);
     o.restore();
     o.fillStyle = t.edge;
     Shape.box(o, m, m + deep, w, h - deep, r);
-    /* 앞면: 흰색 → 패 고유 틴트 그라데이션 */
+    /* 앞면: 흰색 → 패 고유 파스텔 틴트 */
     let g = o.createLinearGradient(0, m, 0, m + h - deep);
     g.addColorStop(0, '#FFFFFF');
-    g.addColorStop(0.5, t.tint[0]);
+    g.addColorStop(0.45, t.tint[0]);
     g.addColorStop(1, t.tint[1]);
     o.fillStyle = g;
     Shape.box(o, m, m, w, h - deep, r);
-    /* 앞면 모서리 무늬 점 (틴트 색) */
-    o.fillStyle = t.dot;
-    o.globalAlpha = 0.55;
-    for (const [dx, dy] of [[0.2, 0.2], [0.8, 0.22], [0.2, 0.78], [0.8, 0.78]]) Shape.dot(o, m + w * dx, m + (h - deep) * dy, w * 0.045);
-    o.globalAlpha = 1;
-    /* 굵은 테두리 */
-    o.lineWidth = Math.max(2.6, w * 0.082);
-    o.strokeStyle = hot ? '#FFB300' : t.edge;
-    const l = o.lineWidth / 2;
-    Shape.roundPath(o, m + l, m + l + 0.5, w - l * 2, h - deep - l * 2 - 0.5, r - l);
+    /* 은은한 안쪽 흰 테두리 */
+    o.save();
+    o.lineWidth = Math.max(1.2, w * 0.03);
+    o.strokeStyle = 'rgba(255,255,255,.9)';
+    Shape.roundPath(o, m + w * 0.035, m + w * 0.035, w - w * 0.07, h - deep - w * 0.07, r - w * 0.05);
     o.stroke();
-    /* 그림 */
+    o.restore();
+    /* 얇고 깔끔한 톤온톤 테두리 (고른 패는 따뜻한 금빛) */
+    o.lineWidth = hot ? Math.max(2.2, w * 0.062) : Math.max(1.5, w * 0.042);
+    o.strokeStyle = hot ? '#F2A32E' : t.edge;
+    const l = o.lineWidth / 2;
+    Shape.roundPath(o, m + l, m + l + 0.4, w - l * 2, h - deep - l * 2 - 0.4, r - l);
+    o.stroke();
+    /* 그림: 여백을 남기고 아담하게 */
     o.save();
     o.translate(m + w / 2, m + (h - deep) / 2);
-    const s = (Math.min(w, h - deep) * 0.84) / 100;
+    const s = (Math.min(w, h - deep) * 0.76) / 100;
     o.scale(s, s);
     o.translate(-50, -50);
     t.draw(o);
@@ -5992,7 +6000,7 @@ class LinkGame extends Game {
   /* ---------- 배치: 가로·세로 두 방향 중 패가 더 크게 나오는 쪽으로 ---------- */
   layout(w, h) {
     const { R, C } = this.rules;
-    this.pad = 10;
+    this.pad = 8;
     const ring = 0.34;
     const e = this.pad + 3;
     const fit = (cols, rows) => {
@@ -6033,9 +6041,9 @@ class LinkGame extends Game {
     return this.turn ? gx * this.rules.C + gy : gy * this.rules.C + gx;
   }
   drawBase(c) {
-    Tray.draw(c, [[this.X, this.Y, this.bw, this.bh]], this.pad, PAL.azure, this.tw * 0.3);
+    Tray.draw(c, [[this.X, this.Y, this.bw, this.bh]], this.pad, PAL.sky, this.tw * 0.3);
     /* 바닥 무늬: 옅은 점 */
-    c.fillStyle = 'rgba(30,110,220,.12)';
+    c.fillStyle = 'rgba(70,130,210,.10)';
     const { R, C } = this.rules;
     for (let i = 0; i < R * C; i++) {
       const [x, y] = this.posOf(i);
@@ -6046,8 +6054,8 @@ class LinkGame extends Game {
     const { rules, th } = this;
     const q = View.dpr;
     drawPeek(c, { x0: this.X, x1: this.X + this.bw, y: this.Y - this.pad, list: ['bear', 'rabbit', 'frog'], cheer: this.cheer, t: this.time });
-    const w = this.tw * 0.9;
-    const h = th * 0.92;
+    const w = this.tw * 0.86;
+    const h = th * 0.88;
     const shaking = this.shake ? Math.sin(this.shake.t * 60) * 4 * (1 - this.shake.t / 0.3) : 0;
     const order = [];
     for (let i = 0; i < rules.g.length; i++) if (rules.g[i] >= 0) order.push(i);
@@ -6099,10 +6107,10 @@ class LinkGame extends Game {
         c.strokeStyle = '#FFFFFF';
         c.lineWidth = Math.max(4.4, this.tw * 0.12);
         c.stroke();
-        c.strokeStyle = '#FF2E8A';
-        c.lineWidth = Math.max(2.4, this.tw * 0.058);
+        c.strokeStyle = '#EE8FB4';
+        c.lineWidth = Math.max(2.2, this.tw * 0.05);
         c.stroke();
-        c.fillStyle = '#FFE24D';
+        c.fillStyle = '#F6C94C';
         Shape.spark(c, x + w * 0.42, y - h * 0.4, 5 + 3.5 * Math.abs(Math.sin(this.time * 6 + i)));
         c.fillStyle = '#FFFFFF';
         Shape.spark(c, x - w * 0.4, y + h * 0.36, 3 + 2 * Math.abs(Math.sin(this.time * 5 + i)));
@@ -6591,11 +6599,11 @@ function cardArt(id, size) {
   const q = (size * d) / 200;
   const put = (name, x, y, s, rot = 0, mood = '') => Sprites.draw(c, name, mood, x, y, s, q, 1, 1, rot);
   if (id === 'adventure') {
-    /* 쨍한 캔디 4종과 반짝이 */
-    put('star:h', 142, 76, 94, 0.15, 'joy');
-    put('gem:q', 58, 66, 90, -0.16, '');
-    put('heart', 96, 134, 112, 0.05, 'joy');
-    put('clover', 158, 140, 78, 0.1, '');
+    /* 말랑 캔디 4종과 반짝이 */
+    put('star:h', 142, 76, 86, 0.15, 'joy');
+    put('drop', 58, 66, 78, -0.16, '');
+    put('heart', 96, 134, 106, 0.05, 'joy');
+    put('clover', 158, 140, 74, 0.1, '');
     c.fillStyle = '#fff';
     Shape.spark(c, 174, 132, 14);
     Shape.spark(c, 26, 118, 11);
@@ -6603,7 +6611,7 @@ function cardArt(id, size) {
   } else {
     /* 딸기 패 두 장을 빛줄기로 잇는 사천성 */
     const pts = [[54, 80], [54, 30], [150, 30], [150, 122]];
-    for (const [w, col] of [[18, '#FF2E8A'], [11, '#FFE24D'], [4.5, '#FFFFFF']]) {
+    for (const [w, col] of [[16, '#F5A0C0'], [10, '#FFE08A'], [4, '#FFFFFF']]) {
       c.strokeStyle = col;
       c.lineWidth = w;
       c.lineCap = c.lineJoin = 'round';
@@ -6629,8 +6637,8 @@ function cardArt(id, size) {
 }
 
 const CARDS = [
-  { id: 'adventure', name: '캔디 어드벤처', desc: '24스테이지 · 6×6 큼직한 매치3 퍼즐' },
-  { id: 'link', name: '사천성 짝맞추기', desc: '10가지 쨍한 그림 두 개를 이어 팡!' },
+  { id: 'adventure', name: '캔디 어드벤처', desc: '24스테이지 · 7×7 매치3 퍼즐' },
+  { id: 'link', name: '사천성 짝맞추기', desc: '10가지 그림 두 개를 이어 팡!' },
 ];
 
 const Hub = {
