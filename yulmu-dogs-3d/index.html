@@ -5,12 +5,12 @@
 <title>율무독스 3D</title>
 <meta name="claude:search" content="3D puppy-raising game in Korean, an original homage to classic handheld virtual-pet dog games. You care for Yulmu, a fluffy white puppy with caramel ears: feed, bathe, brush, play fetch, train seven tricks by gesture or voice, draw walk routes on a map, enter three contests, dress up and take photo cards. Everything is drawn in code with warm, cozy WebGL scenes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#cfe2f7">
+<meta name="theme-color" content="#f3d9bd">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
-:root{--ink:#5b3f36;--ink2:#8c7063;--cream:#fff6e9;--paper:#fffdf7;--line:#f5dfd0;--pink:#ec7370;--pinkd:#cf5560;--cara:#d59d70;--leaf:#86ab48;--sky:#6fb2ea;--gold:#f3bd4f;--plum:#a692da;--rim:#fffaf0;--sh:rgba(132,92,118,.26);--tx:none;--tx2:none;--wash:none;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);color-scheme:light}
+:root{--ink:#4a3023;--ink2:#86654f;--cream:#fff8ec;--paper:#fffdf8;--line:#f0dfc8;--pink:#ef7fa3;--pinkd:#d2557d;--cara:#c98b57;--leaf:#7aab4f;--sky:#55a9d6;--gold:#f0b435;--plum:#9a78c9;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#cfe2f7;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#f3d9bd;overscroll-behavior:none}
 body{position:fixed;inset:0;font:700 15px/1.45 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;letter-spacing:-.01em;word-break:keep-all}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation;letter-spacing:inherit}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
@@ -27,7 +27,7 @@ svg{display:block;fill:currentColor}
 #hud.off,#dock.off,#side.off{opacity:0;pointer-events:none}
 #hud.off{transform:translateY(-30px)}#dock.off{transform:translateY(60px)}#side.off{transform:translateY(40px)}
 #hud.off *,#dock.off *,#side.off *{pointer-events:none!important}
-.who{display:flex;align-items:center;gap:9px;background:var(--cream);border:3px solid var(--rim);border-radius:30px;padding:3px 15px 3px 3px;box-shadow:0 4px 14px rgba(132,92,118,.22)}
+.who{display:flex;align-items:center;gap:9px;background:var(--cream);border:3px solid #fff;border-radius:30px;padding:3px 15px 3px 3px;box-shadow:0 4px 14px rgba(92,52,28,.22)}
 .who .face{position:relative;width:46px;height:46px;border-radius:50%;flex:none}
 .who .face canvas{width:46px;height:46px;border-radius:50%;display:block}
 .who .lv{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:var(--pink);color:#fff;font-size:13px;line-height:17px;padding:0 7px;border-radius:9px;border:2px solid #fff;white-space:nowrap;font-weight:800}
@@ -35,9 +35,9 @@ svg{display:block;fill:currentColor}
 .who i{font-style:normal;font-size:13px;color:var(--ink2);font-weight:700;margin-left:5px}
 .love{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--pinkd)}
 .love svg{width:14px;height:14px}
-.bar{height:7px;border-radius:5px;background:#f7dfd6;overflow:hidden;width:72px}
+.bar{height:7px;border-radius:5px;background:#f3dccb;overflow:hidden;width:72px}
 .bar>u{display:block;height:100%;border-radius:5px;background:var(--pink);transform-origin:0 50%;transition:width .4s}
-.gs{display:flex;gap:8px;justify-content:center;justify-self:center;background:rgba(255,248,236,.90);border:3px solid var(--rim);border-radius:28px;padding:5px 15px 4px;box-shadow:0 4px 14px rgba(132,92,118,.18)}
+.gs{display:flex;gap:8px;justify-content:center;justify-self:center;background:rgba(255,248,236,.90);border:3px solid #fff;border-radius:28px;padding:5px 15px 4px;box-shadow:0 4px 14px rgba(92,52,28,.18)}
 .ga{width:58px;text-align:center;font-size:13px;line-height:1.1;color:var(--ink)}
 .ga .r{position:relative;width:38px;height:38px;margin:0 auto 2px}
 .ga .r svg.ring{position:absolute;inset:0;width:38px;height:38px;transform:rotate(-90deg);fill:none;stroke-width:4.4;stroke-linecap:round}
@@ -46,119 +46,113 @@ svg{display:block;fill:currentColor}
 .ga.low .r{animation:throb .9s infinite alternate}
 @keyframes throb{to{transform:scale(1.13)}}
 .tr{display:flex;gap:7px;align-items:center;justify-self:end}
-.coin{display:flex;align-items:center;gap:6px;height:42px;background:var(--cream);border:3px solid var(--rim);border-radius:22px;padding:0 13px 0 6px;font-size:17px;font-weight:900;box-shadow:0 4px 14px rgba(132,92,118,.2)}
+.coin{display:flex;align-items:center;gap:6px;height:42px;background:var(--cream);border:3px solid #fff;border-radius:22px;padding:0 13px 0 6px;font-size:17px;font-weight:900;box-shadow:0 4px 14px rgba(92,52,28,.2)}
 .coin svg{width:26px;height:26px}
-.sb{width:44px;height:44px;border-radius:50%;background:var(--cream);border:3px solid var(--rim);display:grid;place-items:center;box-shadow:0 4px 14px rgba(132,92,118,.2);color:var(--ink);transition:transform .12s}
+.sb{width:44px;height:44px;border-radius:50%;background:var(--cream);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(92,52,28,.2);color:var(--ink);transition:transform .12s}
 .sb svg{width:22px;height:22px}.sb:active,.rb:active,.bt:active,.cd:active{transform:scale(.94)}
-.sb.off2{color:#cbb5ae}
+.sb.off2{color:#c3aa97}
 
 /* ── 하단 둥근 메뉴 ── */
 #dock{position:absolute;left:0;right:0;bottom:0;padding:0 calc(var(--sr) + 8px) calc(var(--sb) + 12px) calc(var(--sl) + 8px);display:flex;justify-content:center;gap:clamp(4px,1.6vw,20px);transition:transform .35s,opacity .35s}
 .rb{width:66px;flex:0 1 66px;display:flex;flex-direction:column;align-items:center;position:relative;transition:transform .12s}
-.rb .o{width:58px;height:58px;border-radius:50%;background:var(--c);border:4px solid var(--rim);display:grid;place-items:center;color:#fff;box-shadow:inset 0 -5px 0 rgba(120,60,80,.14),0 5px 14px rgba(132,92,118,.30)}
+.rb .o{width:58px;height:58px;border-radius:50%;background:var(--c);border:4px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:inset 0 -5px 0 rgba(70,30,20,.14),0 5px 14px rgba(92,52,28,.30)}
 .rb .o svg{width:29px;height:29px}
-.rb .t{margin-top:-8px;background:#fff;border-radius:11px;padding:1px 9px;font-size:14px;font-weight:800;line-height:1.4;box-shadow:0 2px 6px rgba(132,92,118,.20);white-space:nowrap}
-.rb .dot{position:absolute;top:0;right:5px;width:15px;height:15px;border-radius:50%;background:#ff5a5a;border:3px solid var(--rim)}
+.rb .t{margin-top:-8px;background:#fff;border-radius:11px;padding:1px 9px;font-size:14px;font-weight:800;line-height:1.4;box-shadow:0 2px 6px rgba(92,52,28,.20);white-space:nowrap}
+.rb .dot{position:absolute;top:0;right:5px;width:15px;height:15px;border-radius:50%;background:#ff5a5a;border:3px solid #fff}
 #side{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 108px);padding:0 calc(var(--sr) + 14px) 0 calc(var(--sl) + 14px);display:flex;justify-content:space-between;align-items:flex-end;transition:transform .35s,opacity .35s}
 #side .l{display:flex;flex-direction:column;gap:8px}
-.call{display:flex;align-items:center;gap:7px;height:56px;padding:0 20px 0 12px;border-radius:30px;border:4px solid var(--rim);background:var(--pink);color:#fff;font-size:19px;font-weight:900;box-shadow:inset 0 -5px 0 rgba(150,40,50,.16),0 6px 16px rgba(190,80,90,.36)}
+.call{display:flex;align-items:center;gap:7px;height:56px;padding:0 20px 0 12px;border-radius:30px;border:4px solid #fff;background:var(--pink);color:#fff;font-size:19px;font-weight:900;box-shadow:inset 0 -5px 0 rgba(120,20,60,.16),0 6px 16px rgba(160,50,90,.36)}
 .call svg{width:30px;height:30px}.call:active{transform:scale(.95)}
 
 /* ── 시트 · 모달 ── */
-#veil{position:absolute;inset:0;background:rgba(104,76,112,.34);opacity:0;transition:opacity .22s}
+#veil{position:absolute;inset:0;background:rgba(74,40,24,.30);opacity:0;transition:opacity .22s}
 #veil.on{opacity:1;pointer-events:auto}
-#sheet{position:absolute;left:50%;bottom:0;width:min(760px,100%);max-height:min(76vh,76dvh);transform:translate(-50%,110%);background:var(--cream);border:4px solid var(--rim);border-bottom:0;border-radius:30px 30px 0 0;box-shadow:0 -8px 30px rgba(132,92,118,.28);display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.2,.9,.3,1.06);visibility:hidden}
+#sheet{position:absolute;left:50%;bottom:0;width:min(760px,100%);max-height:min(76vh,76dvh);transform:translate(-50%,110%);background:var(--cream);border:4px solid #fff;border-bottom:0;border-radius:30px 30px 0 0;box-shadow:0 -8px 30px rgba(92,52,28,.28);display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.2,.9,.3,1.06);visibility:hidden}
 #sheet.on{transform:translate(-50%,0);visibility:visible;pointer-events:auto}
 #sheet>header,.md>header{display:flex;align-items:center;gap:10px;padding:13px 14px 9px 20px}
 #sheet h2,.md h2{margin:0;font-size:21px;font-weight:900;flex:1;line-height:1.2}
 #sheet h2 small,.md h2 small{display:block;font-size:14px;font-weight:700;color:var(--ink2);margin-top:2px}
-.x{width:44px;height:44px;border-radius:50%;background:#fbe3d6;display:grid;place-items:center;flex:none}.x svg{width:20px;height:20px}
+.x{width:44px;height:44px;border-radius:50%;background:#f6e3cd;display:grid;place-items:center;flex:none}.x svg{width:20px;height:20px}
 .body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px calc(var(--sb) + 18px);overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .cd{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;background:var(--paper);border:3px solid var(--line);border-radius:22px;padding:11px 8px 11px;min-width:0;transition:transform .12s;width:100%}
 .cd .o{width:54px;height:54px;border-radius:50%;background:var(--c,#f0a04b);color:#fff;display:grid;place-items:center;margin-bottom:3px}
 .cd .o svg{width:28px;height:28px}
 .cd b{font-size:16px;font-weight:900;line-height:1.25}.cd span{font-size:13px;color:var(--ink2);line-height:1.35}
-.cd.sel{border-color:var(--pink);background:#fff0ec}.cd.dis{opacity:.5}
+.cd.sel{border-color:var(--pink);background:#fff1f4}.cd.dis{opacity:.5}
 .cd .bg{position:absolute;top:7px;right:7px;min-width:25px;height:25px;border-radius:13px;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center;padding:0 7px}
 .cd .pr{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:900;margin-top:3px}.cd .pr svg{width:19px;height:19px}
-.cd .sw{width:58px;height:58px;border-radius:18px;margin-bottom:3px;border:3px solid var(--rim);box-shadow:0 2px 7px rgba(132,92,118,.2);display:grid;place-items:center;color:#fff;overflow:hidden}
-.cd .sw.th{width:84px;height:84px;border-radius:20px}.cd .sw.th svg{width:40px;height:40px}.cd .sw svg{width:32px;height:32px;filter:drop-shadow(0 1px 1px rgba(120,60,80,.35))}
+.cd .sw{width:58px;height:58px;border-radius:18px;margin-bottom:3px;border:3px solid #fff;box-shadow:0 2px 7px rgba(92,52,28,.2);display:grid;place-items:center;color:#fff;overflow:hidden}
+.cd .sw.th{width:84px;height:84px;border-radius:20px}.cd .sw.th svg{width:40px;height:40px}.cd .sw svg{width:32px;height:32px;filter:drop-shadow(0 1px 1px rgba(70,30,10,.35))}
 .sec{font-size:15px;font-weight:900;margin:15px 4px 8px;color:var(--ink2)}.sec:first-child{margin-top:2px}
 .tabs{display:flex;gap:7px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-x;flex:0 0 auto}.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;height:44px;padding:0 17px;border-radius:22px;background:#fbe3d6;font-size:15px;font-weight:800}.tabs button.on{background:var(--ink);color:#fff}
-#modal{position:absolute;inset:0;display:grid;place-items:center;padding:calc(var(--st) + 14px) 14px calc(var(--sb) + 14px);background:rgba(104,76,112,.40);pointer-events:auto}
-.md{width:min(460px,100%);max-height:100%;background:var(--cream);border:4px solid var(--rim);border-radius:30px;box-shadow:0 18px 50px rgba(104,70,100,.40);display:flex;flex-direction:column;overflow:hidden;animation:pop .28s cubic-bezier(.2,1.3,.4,1)}
+.tabs button{flex:none;height:44px;padding:0 17px;border-radius:22px;background:#f6e3cd;font-size:15px;font-weight:800}.tabs button.on{background:var(--ink);color:#fff}
+#modal{position:absolute;inset:0;display:grid;place-items:center;padding:calc(var(--st) + 14px) 14px calc(var(--sb) + 14px);background:rgba(74,40,24,.36);pointer-events:auto}
+.md{width:min(460px,100%);max-height:100%;background:var(--cream);border:4px solid #fff;border-radius:30px;box-shadow:0 18px 50px rgba(70,35,15,.38);display:flex;flex-direction:column;overflow:hidden;animation:pop .28s cubic-bezier(.2,1.3,.4,1)}
 .md.w{width:min(880px,100%)}
 @keyframes pop{from{transform:scale(.86);opacity:0}}
 .md .body{padding:2px 20px 14px;font-size:16px;font-weight:600;line-height:1.55}
 .md footer{display:flex;gap:9px;padding:8px 18px 18px;flex-wrap:wrap}
-.bt{flex:1 1 130px;min-height:50px;border-radius:26px;background:#fbe3d6;font-size:17px;font-weight:900;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s;pointer-events:auto}
-.bt svg{width:22px;height:22px}.bt.p{background:var(--pink);color:#fff;box-shadow:inset 0 -4px 0 rgba(150,40,50,.16)}.bt.g{background:var(--leaf);color:#fff;box-shadow:inset 0 -4px 0 rgba(60,90,20,.18)}.bt[disabled]{opacity:.45;pointer-events:none}
+.bt{flex:1 1 130px;min-height:50px;border-radius:26px;background:#f6e3cd;font-size:17px;font-weight:900;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s;pointer-events:auto}
+.bt svg{width:22px;height:22px}.bt.p{background:var(--pink);color:#fff;box-shadow:inset 0 -4px 0 rgba(120,20,60,.16)}.bt.g{background:var(--leaf);color:#fff;box-shadow:inset 0 -4px 0 rgba(30,70,10,.16)}.bt[disabled]{opacity:.45;pointer-events:none}
 .row{display:flex;align-items:center;gap:12px;padding:9px 2px;border-top:2px solid var(--line);font-size:16px;font-weight:800}.row:first-child{border-top:0}.row>span{flex:1;min-width:0}.row small{display:block;font-size:13px;color:var(--ink2);font-weight:600;line-height:1.35}
-.tg::before{content:"";position:absolute;inset:-7px -4px}.tg{width:62px;height:36px;border-radius:20px;background:#dccfdb;position:relative;transition:background .2s;flex:none}.tg::after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}.tg.on{background:var(--leaf)}.tg.on::after{transform:translateX(26px)}
-.seg{display:flex;gap:5px;flex-wrap:wrap}.seg button{min-height:44px;padding:0 13px;border-radius:20px;background:#fbe3d6;font-size:14px;font-weight:800}.seg button.on{background:var(--ink);color:#fff}
+.tg::before{content:"";position:absolute;inset:-7px -4px}.tg{width:62px;height:36px;border-radius:20px;background:#dcc8b4;position:relative;transition:background .2s;flex:none}.tg::after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}.tg.on{background:var(--leaf)}.tg.on::after{transform:translateX(26px)}
+.seg{display:flex;gap:5px;flex-wrap:wrap}.seg button{min-height:44px;padding:0 13px;border-radius:20px;background:#f6e3cd;font-size:14px;font-weight:800}.seg button.on{background:var(--ink);color:#fff}
 
 /* ── 모드 바 ── */
 #mode{position:absolute;inset:0;display:none}#mode.on{display:block}
 #mode{isolation:isolate}#mbar{z-index:3;position:absolute;left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);top:calc(var(--st) + 10px);display:flex;align-items:center;gap:10px}
 #mbar .ti{flex:1;display:flex;justify-content:center;min-width:0}
-#mbar .ti div{background:var(--cream);border:3px solid var(--rim);border-radius:24px;padding:7px 19px;font-size:16px;font-weight:900;box-shadow:0 4px 14px rgba(132,92,118,.2);text-align:center;line-height:1.3;max-width:100%}
+#mbar .ti div{background:var(--cream);border:3px solid #fff;border-radius:24px;padding:7px 19px;font-size:16px;font-weight:900;box-shadow:0 4px 14px rgba(92,52,28,.2);text-align:center;line-height:1.3;max-width:100%}
 #mbar .ti small{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
 #tools{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 14px);display:flex;justify-content:center;gap:9px;padding:0 10px;flex-wrap:wrap}
-#prog{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 78px);width:min(420px,calc(100% - 40px));background:var(--cream);border:3px solid var(--rim);border-radius:20px;padding:7px 14px 10px;box-shadow:0 4px 14px rgba(132,92,118,.2);font-size:14px;font-weight:800;text-align:center}
+#prog{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 78px);width:min(420px,calc(100% - 40px));background:var(--cream);border:3px solid #fff;border-radius:20px;padding:7px 14px 10px;box-shadow:0 4px 14px rgba(92,52,28,.2);font-size:14px;font-weight:800;text-align:center}
 #prog .bar{width:100%;height:13px;border-radius:8px;margin-top:5px}#prog .bar>u{border-radius:8px;transition:width .15s}
 #toasts{position:absolute;left:0;right:0;top:calc(var(--st) + 130px);display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 16px;z-index:5}
-.to{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff8ec;border-radius:22px;padding:10px 18px 10px 13px;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(90,60,90,.34);animation:toin .3s cubic-bezier(.2,1.4,.4,1);max-width:440px;line-height:1.35}
+.to{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff8ec;border-radius:22px;padding:10px 18px 10px 13px;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(50,22,10,.3);animation:toin .3s cubic-bezier(.2,1.4,.4,1);max-width:440px;line-height:1.35}
 .to svg{width:22px;height:22px;flex:none;color:#ffd05e}.to.out{opacity:0;transform:translateY(-10px);transition:.3s}
 @keyframes toin{from{transform:translateY(-16px) scale(.9);opacity:0}}
-#say{position:absolute;left:0;top:0;background:#fff;border-radius:22px;padding:8px 16px;font-size:17px;font-weight:900;box-shadow:0 5px 16px rgba(132,92,118,.24);white-space:nowrap;opacity:0;transition:opacity .2s;will-change:transform}
+#say{position:absolute;left:0;top:0;background:#fff;border-radius:22px;padding:8px 16px;font-size:17px;font-weight:900;box-shadow:0 5px 16px rgba(92,52,28,.24);white-space:nowrap;opacity:0;transition:opacity .2s;will-change:transform}
 #say::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}#say.on{opacity:1}
 .fly{position:absolute;left:50%;top:44%;display:flex;align-items:center;gap:6px;font-size:30px;font-weight:900;color:#fff;-webkit-text-stroke:5px #8a5418;paint-order:stroke fill;animation:fly 1.25s cubic-bezier(.3,.1,.5,1) forwards}.fly svg{width:36px;height:36px}
 @keyframes fly{0%{transform:translate(-50%,20px) scale(.5);opacity:0}18%{transform:translate(-50%,0) scale(1.15);opacity:1}60%{transform:translate(-50%,-22px) scale(1);opacity:1}100%{transform:translate(-50%,-90px) scale(.8);opacity:0}}
-#fade{position:absolute;inset:0;background-color:#fdeee2;opacity:0;transition:opacity .35s;display:grid;place-items:center;z-index:8}#fade.on{opacity:1;pointer-events:auto}#fade div{font-size:30px;font-weight:900;text-align:center;line-height:1.3}#fade small{display:block;font-size:16px;color:var(--ink2)}
+#fade{position:absolute;inset:0;background:#fff3e2;opacity:0;transition:opacity .35s;display:grid;place-items:center;z-index:8}#fade.on{opacity:1;pointer-events:auto}#fade div{font-size:30px;font-weight:900;text-align:center;line-height:1.3}#fade small{display:block;font-size:16px;color:var(--ink2)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:9}#flash.on{animation:fl .5s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
 
 /* ── 시작 화면 ── */
-#gl{opacity:0;transition:opacity .7s}#gl.on{opacity:1}
-body{background-size:cover;background-position:50% 50%}
-#weave{position:fixed;inset:0;pointer-events:none;background-size:330px 330px}
-#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--st) + min(6.5vh,60px)) 20px calc(var(--sb) + min(5vh,42px));transition:opacity .5s;z-index:7;background:linear-gradient(180deg,rgba(255,250,240,0) 64%,rgba(92,66,96,.30))}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--st) + min(6.5vh,60px)) 20px calc(var(--sb) + min(5vh,42px));transition:opacity .5s;z-index:7;background:linear-gradient(180deg,rgba(255,250,240,0) 64%,rgba(60,40,30,.34))}
 #title.out{opacity:0;pointer-events:none}
-#logo{text-align:center;line-height:1;position:relative}
-#logo canvas{display:block;margin:0 auto}
-#logo.pt b,#logo.pt br,#logo.pt i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#logo b{display:inline-block;font-size:clamp(54px,15.5vw,112px);font-weight:900;letter-spacing:-.055em;color:#fffaf0;-webkit-text-stroke:clamp(11px,3vw,20px) #8a5646;paint-order:stroke fill;filter:drop-shadow(0 clamp(4px,1vw,8px) 0 #6f4338)}
-#logo b span{color:#f5958c}#logo b em{font-style:normal;color:#f9cf66}
-#logo i{display:inline-block;margin-top:clamp(8px,2vw,14px);font-style:normal;font-size:clamp(15px,4vw,22px);font-weight:900;letter-spacing:.04em;color:#8a5646;background:var(--cream);border:3px solid var(--rim);border-radius:20px;padding:5px 18px}
-@media(min-aspect-ratio:5/4){#title{align-items:flex-start;padding-left:calc(var(--sl) + 5.5vw);padding-right:calc(var(--sr) + 20px)}#start{width:min(47vw,660px)!important}}
-#start{display:flex;flex-direction:column;align-items:center;gap:11px;width:100%}
-#go{min-width:min(306px,82vw);height:70px;border-radius:38px 34px 39px 35px/36px 39px 34px 38px;border:5px solid var(--rim);background:var(--pink);color:#fff;font-size:24px;font-weight:900;text-shadow:0 2px 3px rgba(140,40,50,.38);box-shadow:inset 0 3px 2px rgba(255,255,255,.48),inset 0 -7px 4px rgba(150,40,50,.20),0 3px 0 #f4c9b6,0 11px 26px rgba(140,80,110,.42);display:flex;align-items:center;justify-content:center;gap:10px}#go svg{width:32px;height:32px}#go:active{transform:scale(.96)}
-#go[disabled]{background:#dbb3a8;box-shadow:inset 0 3px 2px rgba(255,255,255,.4),0 6px 16px var(--sh)}
-#ld{width:min(300px,80vw);height:18px;border-radius:11px;background:rgba(255,250,240,.82);overflow:hidden;border:3px solid var(--rim);box-shadow:0 3px 10px var(--sh)}#ld>u{display:block;height:100%;width:4%;background:linear-gradient(90deg,#f6a79a,#ec7370);border-radius:8px;transition:width .2s}
+#logo{text-align:center;line-height:1;transform:rotate(-2.5deg)}
+#logo b{display:inline-block;font-size:clamp(54px,15.5vw,112px);font-weight:900;letter-spacing:-.055em;color:#fff;-webkit-text-stroke:clamp(11px,3vw,20px) #8f4d2b;paint-order:stroke fill;filter:drop-shadow(0 clamp(4px,1vw,8px) 0 #6e371d) drop-shadow(0 12px 18px rgba(90,40,15,.35))}
+#logo b span{color:#ffb4cb}#logo b em{font-style:normal;color:#ffd35c}
+#logo i{display:inline-block;margin-top:clamp(8px,2vw,14px);font-style:normal;font-size:clamp(15px,4vw,22px);font-weight:900;letter-spacing:.04em;color:#8f4d2b;background:var(--cream);border:3px solid #fff;border-radius:20px;padding:5px 18px;box-shadow:0 4px 12px rgba(92,52,28,.22)}
+#start{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+#go{min-width:min(300px,82vw);height:68px;border-radius:36px;border:5px solid #fff;background:var(--pink);color:#fff;font-size:24px;font-weight:900;box-shadow:inset 0 -7px 0 rgba(120,20,60,.17),0 9px 24px rgba(120,40,60,.4);display:flex;align-items:center;justify-content:center;gap:10px}#go svg{width:32px;height:32px}#go:active{transform:scale(.96)}
+#go[disabled]{background:#d8b49c;box-shadow:0 6px 16px rgba(92,52,28,.25)}
+#ld{width:min(300px,80vw);height:16px;border-radius:10px;background:rgba(255,255,255,.72);overflow:hidden;border:3px solid #fff}#ld>u{display:block;height:100%;width:4%;background:var(--pink);border-radius:8px;transition:width .2s}
 #title p{margin:0;color:var(--ink);font-size:15px;font-weight:800;text-align:center;background:rgba(255,248,236,.86);border-radius:16px;padding:5px 15px;line-height:1.35}
 
 /* ── 훈련 · 산책 · 대회 ── */
 #gest{position:absolute;inset:0;width:100%;height:100%}
 #cmds{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 12px);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 8px}
-.cm{min-width:82px;flex:0 1 auto;min-height:54px;padding:6px 12px 8px;border-radius:20px;background:var(--cream);border:3px solid var(--rim);box-shadow:0 4px 12px rgba(132,92,118,.22);font-size:16px;font-weight:900;line-height:1.2}.cm .bar{width:100%;height:6px;margin-top:5px}.cm .bar>u{background:var(--plum)}.cm.on{background:var(--plum);color:#fff}.cm.on .bar{background:rgba(255,255,255,.35)}.cm.on .bar>u{background:#fff}
-.pill{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 18px;border-radius:24px;background:var(--cream);border:3px solid var(--rim);box-shadow:0 4px 14px rgba(132,92,118,.22);font-size:16px;font-weight:900}.pill svg{width:22px;height:22px}.pill.on{background:var(--pink);color:#fff}
-.big{min-width:128px;min-height:62px;border-radius:34px;border:4px solid var(--rim);background:var(--c,var(--pink));color:#fff;font-size:20px;font-weight:900;box-shadow:inset 0 -6px 0 rgba(120,60,80,.16),0 6px 16px rgba(132,92,118,.3);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;pointer-events:auto}.big svg{width:28px;height:28px}.big:active{transform:scale(.94)}
+.cm{min-width:82px;flex:0 1 auto;min-height:54px;padding:6px 12px 8px;border-radius:20px;background:var(--cream);border:3px solid #fff;box-shadow:0 4px 12px rgba(92,52,28,.22);font-size:16px;font-weight:900;line-height:1.2}.cm .bar{width:100%;height:6px;margin-top:5px}.cm .bar>u{background:var(--plum)}.cm.on{background:var(--plum);color:#fff}.cm.on .bar{background:rgba(255,255,255,.35)}.cm.on .bar>u{background:#fff}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 18px;border-radius:24px;background:var(--cream);border:3px solid #fff;box-shadow:0 4px 14px rgba(92,52,28,.22);font-size:16px;font-weight:900}.pill svg{width:22px;height:22px}.pill.on{background:var(--pink);color:#fff}
+.big{min-width:128px;min-height:62px;border-radius:34px;border:4px solid #fff;background:var(--c,var(--pink));color:#fff;font-size:20px;font-weight:900;box-shadow:inset 0 -6px 0 rgba(70,30,20,.16),0 6px 16px rgba(92,52,28,.3);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;pointer-events:auto}.big svg{width:28px;height:28px}.big:active{transform:scale(.94)}
 #judge{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:clamp(34px,9vw,58px);font-weight:900;color:#fff;-webkit-text-stroke:9px var(--jc,#d2557d);paint-order:stroke fill;opacity:0}#judge.on{animation:jg 1s}@keyframes jg{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.18);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
-#mapc{width:100%;height:auto;display:block;border-radius:22px;touch-action:none;pointer-events:auto;border:3px solid var(--rim)}
+#mapc{width:100%;height:auto;display:block;border-radius:22px;touch-action:none;pointer-events:auto;border:3px solid #fff}
 .mapw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:720px){.mapw{grid-template-columns:minmax(0,1fr)}}
-.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;border:3px solid var(--line);font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}.chips button.on{border-color:var(--pink);background:#fff0ec}.chips u{width:13px;height:13px;border-radius:50%;background:var(--c)}
-#leash{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 18px);width:min(430px,calc(100% - 28px));background:var(--cream);border:3px solid var(--rim);border-radius:24px;padding:9px 16px 11px;box-shadow:0 4px 14px rgba(132,92,118,.22);font-size:14px;font-weight:800}#leash .lt{display:flex;justify-content:space-between;gap:8px}#leash .tb{height:15px;border-radius:9px;background:linear-gradient(90deg,#9ed07c 0 46%,#ffd35c 46% 76%,#f0735f 76%);margin-top:6px;position:relative}#leash .tb>u{position:absolute;top:-4px;width:23px;height:23px;margin-left:-11px;border-radius:50%;background:#fff;border:5px solid var(--ink);left:20%}
-#wp{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 74px);width:min(360px,calc(100% - 60px));height:17px;border-radius:10px;background:rgba(255,248,236,.9);border:3px solid var(--rim);box-shadow:0 3px 10px rgba(132,92,118,.2)}#wp>u{display:block;height:100%;background:var(--leaf);border-radius:8px}#wp>i{position:absolute;top:-10px;width:30px;height:30px;margin-left:-15px;color:var(--pinkd)}#wp>i svg{width:30px;height:30px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;border:3px solid var(--line);font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}.chips button.on{border-color:var(--pink);background:#fff1f4}.chips u{width:13px;height:13px;border-radius:50%;background:var(--c)}
+#leash{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 18px);width:min(430px,calc(100% - 28px));background:var(--cream);border:3px solid #fff;border-radius:24px;padding:9px 16px 11px;box-shadow:0 4px 14px rgba(92,52,28,.22);font-size:14px;font-weight:800}#leash .lt{display:flex;justify-content:space-between;gap:8px}#leash .tb{height:15px;border-radius:9px;background:linear-gradient(90deg,#9ed07c 0 46%,#ffd35c 46% 76%,#f0735f 76%);margin-top:6px;position:relative}#leash .tb>u{position:absolute;top:-4px;width:23px;height:23px;margin-left:-11px;border-radius:50%;background:#fff;border:5px solid var(--ink);left:20%}
+#wp{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 74px);width:min(360px,calc(100% - 60px));height:17px;border-radius:10px;background:rgba(255,248,236,.9);border:3px solid #fff;box-shadow:0 3px 10px rgba(92,52,28,.2)}#wp>u{display:block;height:100%;background:var(--leaf);border-radius:8px}#wp>i{position:absolute;top:-10px;width:30px;height:30px;margin-left:-15px;color:var(--pinkd)}#wp>i svg{width:30px;height:30px}
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat div{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:9px 12px;font-size:14px;color:var(--ink2);font-weight:700}.stat b{display:block;font-size:21px;color:var(--ink);font-weight:900;line-height:1.2}
-.rank{display:flex;align-items:center;gap:11px;padding:9px 13px;border-radius:17px;background:var(--paper);border:3px solid var(--line);margin-top:7px;font-size:16px;font-weight:800}.rank.me{border-color:var(--pink);background:#fff0ec}.rank i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--c,#d9c4ae);color:#fff;display:grid;place-items:center;font-weight:900}.rank span{flex:1}
+.rank{display:flex;align-items:center;gap:11px;padding:9px 13px;border-radius:17px;background:var(--paper);border:3px solid var(--line);margin-top:7px;font-size:16px;font-weight:800}.rank.me{border-color:var(--pink);background:#fff1f4}.rank i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--c,#d9c4ae);color:#fff;display:grid;place-items:center;font-weight:900}.rank span{flex:1}
 #dial{position:relative;width:230px;height:230px;margin:6px auto}#dial canvas{width:230px;height:230px;display:block}
-.pc{width:100%;border-radius:16px;display:block;box-shadow:0 6px 20px rgba(132,92,118,.26);-webkit-touch-callout:default;pointer-events:auto}
-.frs{display:flex;gap:8px;overflow-x:auto;padding:2px 10px;scrollbar-width:none;pointer-events:auto;touch-action:pan-x;max-width:100%}.frs::-webkit-scrollbar{display:none}.frs button{flex:none;min-height:46px;padding:0 15px;border-radius:22px;background:var(--cream);border:3px solid var(--rim);font-size:15px;font-weight:800;box-shadow:0 3px 10px rgba(132,92,118,.2)}.frs button.on{background:var(--ink);color:#fff}
+.pc{width:100%;border-radius:16px;display:block;box-shadow:0 6px 20px rgba(92,52,28,.26);-webkit-touch-callout:default;pointer-events:auto}
+.frs{display:flex;gap:8px;overflow-x:auto;padding:2px 10px;scrollbar-width:none;pointer-events:auto;touch-action:pan-x;max-width:100%}.frs::-webkit-scrollbar{display:none}.frs button{flex:none;min-height:46px;padding:0 15px;border-radius:22px;background:var(--cream);border:3px solid #fff;font-size:15px;font-weight:800;box-shadow:0 3px 10px rgba(92,52,28,.2)}.frs button.on{background:var(--ink);color:#fff}
 .stack{flex-direction:column;align-items:center;flex-wrap:nowrap!important}
-.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px}.alb img{width:100%;border-radius:12px;display:block;box-shadow:0 3px 9px rgba(132,92,118,.22)}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px}.alb img{width:100%;border-radius:12px;display:block;box-shadow:0 3px 9px rgba(92,52,28,.22)}
 .note{font-size:14px;color:var(--ink2);font-weight:700;line-height:1.5}
-claude-share{display:block;pointer-events:auto;--claude-height:44px;--claude-radius:22px;--claude-background:#fbe3d6;--claude-color:#4a3023}
+claude-share{display:block;pointer-events:auto;--claude-height:44px;--claude-radius:22px;--claude-background:#f6e3cd;--claude-color:#4a3023}
 
 @media(max-width:899px){
  #hud{grid-template-columns:1fr auto;gap:8px}.gs{grid-column:1/-1;width:100%;max-width:440px;padding:5px 6px 4px;gap:2px;justify-content:space-between}.ga{flex:1;width:auto}.who{justify-self:start;padding-right:12px}.bar{width:56px}
@@ -171,25 +165,15 @@ claude-share{display:block;pointer-events:auto;--claude-height:44px;--claude-rad
 @media(max-width:345px){.rb .o{width:47px;height:47px}.rb .o svg{width:25px;height:25px}}
 @media(max-height:520px){.ga{font-size:0;width:40px;flex:none}#side{bottom:calc(var(--sb) + 88px)}.rb .o{width:46px;height:46px}.rb .o svg{width:24px;height:24px}#toasts{top:calc(var(--st) + 74px)}#sheet{max-height:92vh}#logo b{font-size:54px}#title{padding-top:calc(var(--st) + 14px);padding-bottom:calc(var(--sb) + 14px)}#go{height:54px}}
 /* 휴대폰 가로 모드: 도구를 옆으로 옮겨 율무가 가려지지 않게 */
-@media(max-height:520px) and (orientation:landscape){#prog{left:calc(env(safe-area-inset-left,0px) + 12px);transform:none;top:calc(var(--st) + 64px);width:196px;padding:5px 11px 8px}#mapc{max-height:calc(100vh - 172px);width:auto;max-width:100%;margin:0 auto}.mapw{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}#dr{left:auto!important;right:0;transform:none!important;width:54%!important;top:0;border-radius:28px 0 0 28px!important;border:4px solid var(--rim)!important;border-right:0!important;display:flex;flex-direction:column;justify-content:flex-end;padding-top:62px!important}#pc2{left:50%!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;bottom:auto!important;top:54%;transform:translateY(-50%)}#pc2 .frs{flex-wrap:wrap;justify-content:center;gap:6px}#pc2 .frs button{min-height:40px;padding:0 12px;font-size:14px}#pc2 .big{min-height:54px}}
+@media(max-height:520px) and (orientation:landscape){#prog{left:calc(env(safe-area-inset-left,0px) + 12px);transform:none;top:calc(var(--st) + 64px);width:196px;padding:5px 11px 8px}#mapc{max-height:calc(100vh - 172px);width:auto;max-width:100%;margin:0 auto}.mapw{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}#dr{left:auto!important;right:0;transform:none!important;width:54%!important;top:0;border-radius:28px 0 0 28px!important;border:4px solid #fff!important;border-right:0!important;display:flex;flex-direction:column;justify-content:flex-end;padding-top:62px!important}#pc2{left:50%!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;bottom:auto!important;top:54%;transform:translateY(-50%)}#pc2 .frs{flex-wrap:wrap;justify-content:center;gap:6px}#pc2 .frs button{min-height:40px;padding:0 12px;font-size:14px}#pc2 .big{min-height:54px}}
 @media(prefers-reduced-motion:reduce){.ga.low .r,.fly,#judge.on,.to,.md{animation-duration:.01s}}
-
-/* ── 유화 질감 ── 모든 판과 단추에 붓질 타일을 얹고, 위쪽 턱은 밝게·아래쪽은 라벤더 그늘로 물감처럼 도톰하게 */
-.who,.gs,.coin,.sb,.rb .t,#sheet,.md,.pill,.cm,#mbar .ti div,#prog,.x,.cd,.stat div,.rank,#leash,#say,.chips button,.tabs button,.seg button,.bt,.row .bt,.frs button{background-image:var(--tx2)!important;background-size:210px 210px!important}
-.rb .o,.cd .o,.call,.bt.p,.bt.g,.big,.pill.on,.cm.on,.to,#go,.tg,.who .lv,.cd .bg{background-image:var(--tx)!important;background-size:170px 170px!important}
-.rb .o{border-radius:47% 53% 50% 50%/53% 48% 52% 47%;box-shadow:inset 0 3px 2px rgba(255,255,255,.50),inset 0 -5px 3px rgba(120,60,80,.17),0 5px 14px rgba(132,92,118,.34)}.rb:nth-child(2n) .o{border-radius:53% 47% 48% 52%/48% 53% 47% 52%}.rb:nth-child(3n) .o{border-radius:50% 50% 47% 53%/47% 52% 48% 53%}
-.cd .o{border-radius:48% 52% 51% 49%/53% 49% 51% 47%;box-shadow:inset 0 2px 2px rgba(255,255,255,.5),inset 0 -4px 3px rgba(120,60,80,.15)}
-.rb .o svg,.cd .o svg,.call svg,#go svg{filter:drop-shadow(0 1px 1px rgba(120,50,70,.35))}
-.call{box-shadow:inset 0 3px 2px rgba(255,255,255,.46),inset 0 -5px 3px rgba(150,40,50,.20),0 6px 16px rgba(190,80,90,.36)}
-.bt.p,.bt.g,.big{box-shadow:inset 0 2px 2px rgba(255,255,255,.45),inset 0 -5px 3px rgba(120,50,60,.18),0 4px 12px rgba(132,92,118,.24)}
-.bar>u{background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 55%,rgba(120,50,70,.16))}
-#fade{background-image:var(--wash);background-size:cover;background-position:50% 50%}#fade div{color:var(--ink);background:rgba(255,248,236,.88);border-radius:28px;padding:14px 30px}#fade div:empty{display:none}
-#sheet{border-radius:32px 28px 0 0/30px 34px 0 0}.md{border-radius:31px 28px 32px 27px/28px 32px 27px 31px}
+#gl{opacity:0;transition:opacity .7s}#gl.on{opacity:1}
+/* 넓은 화면(가로): 제목은 왼쪽 위, 시작 단추는 왼쪽 아래 */
+@media(min-aspect-ratio:5/4){#title{align-items:flex-start;padding-left:calc(var(--sl) + 5.5vw);padding-right:calc(var(--sr) + 20px)}#start{width:min(47vw,660px)!important}}
 </style>
 </head>
 <body>
 <canvas id="gl" tabindex="0" aria-label="율무가 있는 3D 화면"></canvas>
-<div id="weave" hidden></div>
 <div id="ui">
   <div id="hud" class="off"></div>
   <div id="side" class="off"></div>
@@ -4627,7 +4611,6 @@ void main() {
   #else
   col *= 1. + ( mix( t.g, .5, vCol.w * .8 ) - .5 ) * .34 + ( clump - .5 ) * .20;
   #endif
-  col *= mix( vec3( .905, .900, .965 ), vec3( 1.050, 1.035, 1.000 ), smoothstep( .22, .78, dab * .62 + clump * .38 ) );   /* 붓으로 얹은 듯 크림빛과 라벤더 그늘이 번갈아 */
   #endif
   col = mix( col, col * vec3( .74, .62, .48 ), uDirt * smoothstep( .35, .75, t.b * .6 + noiseless( vP ) ) );
   /* 뿌리는 어둡고 따뜻하게, 끝은 밝게 — 털 사이 그늘 */
@@ -5113,7 +5096,7 @@ class DogModel {
       cc.toArray(nc, i * 3);
     }
     ng.setAttribute('color', new THREE.BufferAttribute(nc, 3));
-    this.nose = new THREE.Mesh(ng, brushK(glossy({ vertexColors: true, roughness: .56, metalness: 0, clearcoat: .55, clearcoatRoughness: .30, envMapIntensity: .85 }), 0)); this.nose.position.copy(lo(sp.h(0, -.0115, .2935))); this.nose.scale.setScalar(hs * NOSE_K); this.nose.castShadow = false; head.add(this.nose);
+    this.nose = new THREE.Mesh(ng, glossy({ vertexColors: true, roughness: .56, metalness: 0, clearcoat: .55, clearcoatRoughness: .30, envMapIntensity: .85 })); this.nose.position.copy(lo(sp.h(0, -.0115, .2935))); this.nose.scale.setScalar(hs * NOSE_K); this.nose.castShadow = false; head.add(this.nose);
     this.nose.add(new THREE.Mesh(mergeGeos([1, -1].map(s => ({ g: new THREE.SphereGeometry(1, 10, 8), m: M4(.0190 * s, -.0062, .0140, 0, -.8 * s, .1 * s, .0090, .0070, .0110) }))), new THREE.MeshBasicMaterial({ color: '#0d0707' })));
     /* 이빨 */
     const tg = new THREE.ConeGeometry(.0036, .0110, 7), sg = new THREE.ConeGeometry(.0025, .0044, 5), tU = [], tD = [], jo = this.rest[B.jaw];
@@ -5122,12 +5105,12 @@ class DogModel {
       p = sp.h(.0220 * s, sp.lipY(.232, .03) - .0035, .232); tD.push({ g: tg, m: M4(p[0] - jo.x, p[1] - jo.y, p[2] - jo.z, 0, 0, 0, hs * .9) });
       for (let i = 0; i < 3; i++) { const lx = (.0034 + i * .0064) * s, lz = .256 - i * i * .0022; p = sp.h(lx, sp.lipY(lz) + .0040, lz); tU.push({ g: sg, m: M4(p[0] - H[0], p[1] - H[1], p[2] - H[2], Math.PI, 0, 0, hs) }); p = sp.h(lx * .85, sp.lipY(lz) - .0035, lz - .006); tD.push({ g: sg, m: M4(p[0] - jo.x, p[1] - jo.y, p[2] - jo.z, 0, 0, 0, hs) }); }
     }
-    const tm = brushK(new THREE.MeshStandardMaterial({ color: '#fff8ea', roughness: .35 }), 0); this.teethU = new THREE.Mesh(mergeGeos(tU), tm); this.teethD = new THREE.Mesh(mergeGeos(tD), tm); head.add(this.teethU); jaw.add(this.teethD);
+    const tm = new THREE.MeshStandardMaterial({ color: '#fff8ea', roughness: .35 }); this.teethU = new THREE.Mesh(mergeGeos(tU), tm); this.teethD = new THREE.Mesh(mergeGeos(tD), tm); head.add(this.teethU); jaw.add(this.teethD);
     /* 혀 — 매 프레임 살짝 휘는 작은 격자 */
     const tgN = this.tgN = [20, 12], g2 = new THREE.BufferGeometry(), tp = new Float32Array((tgN[0] + 1) * (tgN[1] + 1) * 3), ti = [];
     for (let i = 0; i < tgN[0]; i++) for (let j = 0; j < tgN[1]; j++) { const A = i * (tgN[1] + 1) + j, D = A + tgN[1] + 1; ti.push(A, A + 1, D + 1, A, D + 1, D); }
     g2.setAttribute('position', new THREE.BufferAttribute(tp, 3)); g2.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(tp.length), 3)); g2.setIndex(ti); { const c = new THREE.Color(), q = []; for (let i = 0; i <= tgN[0]; i++) for (let j = 0; j <= tgN[1]; j++) { const f = j / tgN[1] * TAU, u = i / tgN[0]; c.set('#a84e58').lerp(new THREE.Color('#ee9a9c'), smooth(.10, .85, u)).lerp(new THREE.Color('#f9b9b4'), smooth(.55, 1, u) * smooth(.2, .9, Math.abs(Math.cos(f))) * .45).multiplyScalar(1 - .30 * Math.exp(-Math.pow(Math.cos(f) / .13, 2)) * (Math.sin(f) > 0 ? 1 : 0) * smooth(1, .8, u)); q.push(c.r, c.g, c.b); } g2.setAttribute('color', new THREE.Float32BufferAttribute(q, 3)); }
-    this.tongue = new THREE.Mesh(g2, brushK(glossy({ vertexColors: true, roughness: .5, clearcoat: .45, clearcoatRoughness: .3, envMapIntensity: .5, side: THREE.DoubleSide }), 0)); this.tongue.frustumCulled = false; jaw.add(this.tongue);
+    this.tongue = new THREE.Mesh(g2, glossy({ vertexColors: true, roughness: .5, clearcoat: .45, clearcoatRoughness: .3, envMapIntensity: .5, side: THREE.DoubleSide })); this.tongue.frustumCulled = false; jaw.add(this.tongue);
     /* 수염 */
     const wp = [], wc = []; const wr = seeded(5);
     const whisker = (b, s, L, up, bk, al) => { let pv = null; for (let k2 = 0; k2 <= 7; k2++) { const t = k2 / 7, x = b[0] + s * L * (t - .10 * t * t), y = b[1] + L * (up * t - .34 * t * t), z = b[2] + L * (bk * t - .22 * t * t); if (pv) { wp.push(...pv, x - H[0], y - H[1], z - H[2]); wc.push(1, 1, 1, al * (1 - (k2 - 1) / 7), 1, 1, 1, al * (1 - t)); } pv = [x - H[0], y - H[1], z - H[2]]; } };
@@ -5224,115 +5207,20 @@ const Q = () => TIERS[GFX.tier];
   C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace(/\* envMapIntensity;/g, '* ( envMapIntensity > .995 && envMapIntensity < 1.005 ? .5 : envMapIntensity * 1.45 );');
 })();
 
-/* ── 파스텔 임파스토 ── 화면 전체를 한 폭의 유화처럼 묶어 주는 세 가지
-   1) 붓질 텍스처: 모든 입체 재질에 '물감을 얹은 결'(톤·색온도 떨림·두께)을 물체에 붙여 입힘 → 카메라가 움직여도 붓질이 흐르지 않음
-   2) 파스텔 톤매핑: 그늘은 라벤더, 밝은 곳은 크림으로 기울고 대비가 부드러움 (모든 화질 공통)
-   3) 후처리(높음·최고): 결을 따라 색을 뭉개는 붓질 + 물감 두께의 빛 */
-const PAINT = {
-  /* R=붓 자국마다 다른 밝기, G·B=두께의 기울기(법선), A=따뜻함↔차가움 */
-  brush() {
-    if (this._b) return this._b; const S = 512, r = seeded(2027), mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c.getContext('2d', { willReadFrequently: true }); }, T = mk(), H = mk(), W = mk(); for (const [g, c] of [[T, '#808080'], [H, '#6a6a6a'], [W, '#808080']]) { g.fillStyle = c; g.fillRect(0, 0, S, S); }
-    const gy = v => { const q = Math.round(clamp(v, 0, 255)); return `rgb(${q},${q},${q})`; };
-    for (let i = 0; i < 620; i++) {
-      const x = r(S), y = r(S), L = r(58, 132), w = r(15, 33), a = r(-.62, .30) + (r() < .16 ? 1.3 : 0), tone = r(40, 215), wa = r(30, 225), seed = r(1e4), pts = []; for (let k = 0; k <= 8; k++) pts.push([lerp(-L / 2, L / 2, k / 8), r(-2.6, 2.6)]);
-      const bow = r(-9, 9), e0 = r(.5, 1), e1 = r(.35, .9);
-      for (const ox of x < 80 ? [0, S] : x > S - 80 ? [0, -S] : [0]) for (const oy of y < 80 ? [0, S] : y > S - 80 ? [0, -S] : [0]) for (const g of [T, H, W]) {
-        g.save(); g.translate(x + ox, y + oy); g.rotate(a); const path = () => { g.beginPath(); pts.forEach(([px, j], k) => { const t = k / 8, hw = w / 2 * Math.pow(Math.sin((.10 + t * .80) * Math.PI), .32) * lerp(e0, e1, t), yy = bow * (1 - Math.pow(t * 2 - 1, 2)) - hw + j; g[k ? 'lineTo' : 'moveTo'](px, yy); }); for (let k = 8; k >= 0; k--) { const t = k / 8, hw = w / 2 * Math.pow(Math.sin((.10 + t * .80) * Math.PI), .32) * lerp(e0, e1, t); g.lineTo(pts[k][0], bow * (1 - Math.pow(t * 2 - 1, 2)) + hw + pts[(k * 3) % 9][1]); } g.closePath(); };
-        path(); if (g === T) { g.globalAlpha = .86; g.fillStyle = gy(tone); g.fill(); } else if (g === W) { g.globalAlpha = .8; g.fillStyle = gy(wa); g.fill(); } else {
-          const m = g.createLinearGradient(0, bow - w / 2, 0, bow + w / 2); m.addColorStop(0, gy(232)); m.addColorStop(.14, gy(178)); m.addColorStop(.5, gy(132)); m.addColorStop(.86, gy(160)); m.addColorStop(1, gy(214)); g.fillStyle = m; g.fill(); g.clip(); const q = seeded(Math.floor(seed)), n = Math.round(w / 2.4); for (let k = 0; k < n; k++) { const yy = bow * .6 + lerp(-w / 2, w / 2, (k + q()) / n); g.strokeStyle = q() < .5 ? `rgba(255,255,255,${q(.10, .34)})` : `rgba(30,30,30,${q(.10, .34)})`; g.lineWidth = q(.8, 2.2); g.beginPath(); g.moveTo(-L / 2, yy + q(-2, 2)); g.quadraticCurveTo(0, yy + bow * .5, L / 2, yy + q(-2, 2)); g.stroke(); }
-          const k = g.createLinearGradient(L / 2 - 16, 0, L / 2, 0); k.addColorStop(0, 'rgba(255,255,255,0)'); k.addColorStop(.7, 'rgba(255,255,255,.55)'); k.addColorStop(1, 'rgba(255,255,255,.15)'); g.fillStyle = k; g.fillRect(L / 2 - 16, -S, 16, S * 2); }
-        g.restore();
-      }
-    }
-    const t = T.getImageData(0, 0, S, S).data, h = H.getImageData(0, 0, S, S).data, w = W.getImageData(0, 0, S, S).data, D = new Uint8Array(S * S * 4), at = (x, y) => h[(((y + S) % S) * S + (x + S) % S) * 4]; let m = 0; for (let i = 0; i < t.length; i += 4) m += t[i]; m = m / (S * S) - 127.5;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4; D[i] = clamp(t[i] - m, 0, 255); D[i + 1] = clamp(127.5 + (at(x + 1, y) - at(x - 1, y)) * .62, 0, 255); D[i + 2] = clamp(127.5 + (at(x, y + 1) - at(x, y - 1)) * .62, 0, 255); D[i + 3] = w[i]; }
-    const q = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); q.wrapS = q.wrapT = THREE.RepeatWrapping; q.minFilter = THREE.LinearMipmapLinearFilter; q.magFilter = THREE.LinearFilter; q.generateMipmaps = true; q.anisotropy = 4; q.needsUpdate = true; return this._b = q;
-  },
-  /* 후처리를 쓰지 않는 기기용: 캔버스 천과 붓질 두께를 미리 그려 둔 반투명 타일. 화면 위에 한 번 덮기만 하므로 거의 공짜 */
-  weave() {
-    if (this._w) return this._w; const S = 512, b = this.brush().image.data, f = this.fiber().image.data, H = new Float32Array(S * S), F = (x, y) => { const X = ((x % 256) + 256) % 256, Y = ((y % 256) + 256) % 256, x0 = X | 0, y0 = Y | 0, x1 = x0 + 1 & 255, y1 = y0 + 1 & 255, u = X - x0, v = Y - y0; return (f[(y0 * 256 + x0) * 4] * (1 - u) + f[(y0 * 256 + x1) * 4] * u) * (1 - v) + (f[(y1 * 256 + x0) * 4] * (1 - u) + f[(y1 * 256 + x1) * 4] * u) * v; };
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const a = -.45 + .5 * Math.sin(x / S * TAU * 2 + Math.sin(y / S * TAU) * 1.2) + .3 * Math.sin(y / S * TAU * 3 + x / S * TAU), c = Math.cos(a) * 2.6, s = Math.sin(a) * 2.6; let h = 0; for (let i = -4; i <= 4; i++) h += F(x * .5 + c * i * .6, y * .5 + s * i * .6); H[y * S + x] = h / 9 / 255; }
-    const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), im = g.createImageData(S, S), D = im.data, at = (x, y) => H[((y + S) % S) * S + (x + S) % S];
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, j = i * 4, rel = (at(x - 2, y - 2) + at(x - 1, y - 2) + at(x - 2, y - 1) - at(x + 2, y + 2) - at(x + 1, y + 2) - at(x + 2, y + 1)) * .30 + ((b[j + 1] - 127.5) * .72 - (b[j + 2] - 127.5) * -.69) / 127.5 * -.34 + (b[j] - 127.5) / 127.5 * .075, p = rel > 0; D[j] = p ? 255 : 104; D[j + 1] = p ? 250 : 84; D[j + 2] = p ? 238 : 128; D[j + 3] = clamp(Math.abs(rel) * (p ? 300 : 210), 0, 96); }
-    g.putImageData(im, 0, 0); return this._w = c;
-  },
-  /* 붓털 골을 만드는 잔 노이즈 타일 */
-  fiber() {
-    if (this._f) return this._f; const S = 256, r = seeded(64), A = Float32Array.from({ length: S * S }, () => r()), D = new Uint8Array(S * S * 4); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const g = (a, b) => A[((y + b + S) % S) * S + (x + a + S) % S], v = g(0, 0) * .5 + (g(1, 0) + g(-1, 0) + g(0, 1) + g(0, -1)) * .125, i = (y * S + x) * 4; D[i] = D[i + 1] = D[i + 2] = clamp(.5 + (v - .5) * 1.5) * 255; D[i + 3] = 255; }
-    const q = new THREE.DataTexture(D, S, S, THREE.RGBAFormat); q.wrapS = q.wrapT = THREE.RepeatWrapping; q.minFilter = q.magFilter = THREE.LinearFilter; q.needsUpdate = true; return this._f = q;
-  },
-  /* three.js 표준 재질 셰이더에 붓질을 끼워 넣음 (WebGL2). 재질의 defines로 세기(BRUSH_K)·크기(BRUSH_S)·끄기(NOBRUSH) 조절 */
-  install() {
-    const L = THREE.ShaderLib.physical; L.uniforms.tBrush = { value: this.brush() };
-    const on = '#if __VERSION__ >= 300 && ! defined( NOBRUSH )\n#define USE_BRUSH\nvarying vec3 vBp, vBn;\n#endif\n';
-    L.vertexShader = L.vertexShader.replace('varying vec3 vViewPosition;', on + 'varying vec3 vViewPosition;').replace('#include <fog_vertex>', `#include <fog_vertex>
-  #ifdef USE_BRUSH
-  { vec3 bs = vec3( length( modelMatrix[ 0 ].xyz ), length( modelMatrix[ 1 ].xyz ), length( modelMatrix[ 2 ].xyz ) ), bq = transformed, bm = objectNormal;
-    #ifdef USE_SKINNING
-      bq = position; bm = normal;
-    #endif
-    #ifdef USE_INSTANCING
-      bq = ( instanceMatrix * vec4( bq, 1. ) ).xyz; bm = mat3( instanceMatrix ) * bm;
-    #endif
-    vBp = bq * bs; vBn = abs( bm ); }
-  #endif`);
-    L.fragmentShader = L.fragmentShader.replace('varying vec3 vViewPosition;', on + `#ifdef USE_BRUSH
-  #ifndef BRUSH_K
-    #define BRUSH_K 1.
-  #endif
-  #ifndef BRUSH_S
-    #define BRUSH_S 1.
-  #endif
-  #ifndef USE_NORMALMAP_OBJECTSPACE
-    uniform mat3 normalMatrix;
-  #endif
-  uniform sampler2D tBrush; vec4 brT; vec3 brU, brV;
-  vec4 brushAt() { vec3 p = vBp * ( .80 * BRUSH_S ), gx = dFdx( p ), gy = dFdy( p );
-    if ( vBn.y > max( vBn.x, vBn.z ) ) { brU = vec3( 1., 0., 0. ); brV = vec3( 0., 0., 1. ); return textureGrad( tBrush, p.xz, gx.xz, gy.xz ); }
-    if ( vBn.x > vBn.z ) { brU = vec3( 0., 0., 1. ); brV = vec3( 0., 1., 0. ); return textureGrad( tBrush, p.zy + .37, gx.zy, gy.zy ); }
-    brU = vec3( 1., 0., 0. ); brV = vec3( 0., 1., 0. ); return textureGrad( tBrush, p.xy + .71, gx.xy, gy.xy ); }
-  #endif
-varying vec3 vViewPosition;`).replace('#include <color_fragment>', `#include <color_fragment>
-  #ifdef USE_BRUSH
-    brT = brushAt(); { float bl = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) ); diffuseColor.rgb *= 1. + ( brT.r - .5 ) * .40 * BRUSH_K; diffuseColor.rgb *= mix( vec3( 1. ), mix( vec3( .93, .985, 1.09 ), vec3( 1.08, .985, .92 ), brT.a ), BRUSH_K ); diffuseColor.rgb += ( brT.a - .5 ) * vec3( .020, .002, -.016 ) * BRUSH_K * sqrt( bl ); diffuseColor.rgb = max( diffuseColor.rgb, 0. ); }
-  #endif`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-  #ifdef USE_BRUSH
-    roughnessFactor = clamp( roughnessFactor * ( 1.02 - .30 * brT.r * BRUSH_K ), .05, 1. );
-  #endif`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-  #ifdef USE_BRUSH
-    { vec2 bn = ( brT.gb * 2. - 1. ) * .74 * BRUSH_K; normal = normalize( normal - normalMatrix * ( brU * bn.x + brV * bn.y ) ); }
-  #endif`);
-    /* 폰: 거친 재질은 반사 대신 이미 읽은 간접광 값을 그대로 써서 환경 텍스처 읽기를 6번에서 2번으로 줄임 (거칠면 두 값이 거의 같음) */
-    if (GFX.mobile) THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'if ( material.roughness > .5 ) radiance += iblIrradiance * RECIPROCAL_PI; else radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );');
-    /* 파스텔 톤매핑: 부드러운 필름 곡선 → 그늘에 라벤더, 밝은 곳에 크림 */
-    THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
-      vec3 c = ACESFilmicToneMapping( color ), g = pow( clamp( c, 0., 1. ), vec3( .4545 ) ); float l = dot( g, vec3( .30, .56, .14 ) ), s = 1. - l;
-      g = mix( g, g * .80 + vec3( .215, .190, .250 ), s * s * .62 ); g += ( vec3( 1., .965, .90 ) - g ) * smoothstep( .55, 1.05, l ) * .20; l = dot( g, vec3( .30, .56, .14 ) );
-      g = l + ( g - l ) * mix( 1.16, 1.04, l ); return pow( clamp( g, 0., 1. ), vec3( 2.2 ) ); }`);
-  },
-};
-/* 재질 붓질 세기 정하기 (k=0이면 끔) */
-const brushK = (m, k, sc) => { m.defines = m.defines || {}; if (!k) m.defines.NOBRUSH = ''; else { m.defines.BRUSH_K = k.toFixed(2); if (sc) m.defines.BRUSH_S = sc.toFixed(2); } return m; };
+/* ── 재질 셰이더 다듬기 ── 휴대폰은 거친 재질의 환경 텍스처 읽기를 줄임(톤매핑은 기본 ACES 필름 곡선) */
 
-/* 파스텔 톤매핑을 거꾸로 풀기: '화면에 이 색으로 보이게' → 장면에 넣을 색 */
-const TM = {
-  c: {},
-  fwd(r, g, b, e) { e /= .6; r *= e; g *= e; b *= e; const a = [.59719 * r + .35458 * g + .04823 * b, .07600 * r + .90834 * g + .01566 * b, .02840 * r + .13383 * g + .83777 * b].map(v => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .4329510) + .238081)), lum = q => q[0] * .30 + q[1] * .56 + q[2] * .14; let q = [1.60475 * a[0] - .53108 * a[1] - .07367 * a[2], -.10208 * a[0] + 1.10813 * a[1] - .00605 * a[2], -.00327 * a[0] - .07276 * a[1] + 1.07602 * a[2]].map(v => Math.pow(clamp(v), .4545)), l = lum(q); const k = (1 - l) * (1 - l) * .62, o = [.215, .190, .250], w = [1, .965, .90], t = smooth(.55, 1.05, l) * .20; q = q.map((v, i) => { v += (v * .80 + o[i] - v) * k; return v + (w[i] - v) * t; }); l = lum(q); const m = lerp(1.16, 1.04, l); return q.map(v => clamp(l + (v - l) * m)); },
-  inv(h, e) { const key = h + e; if (!this.c[key]) { const t = (q => [q >> 16, q >> 8 & 255, q & 255].map(v => v / 255))(new THREE.Color(h).getHex()); let x = t.map(v => v * v * 1.2); for (let n = 0; n < 150; n++) { const y = this.fwd(...x, e); x = x.map((v, i) => clamp(v * Math.pow((t[i] + .01) / (y[i] + .01), 1.6), 1e-4, 40)); } this.c[key] = x; } return new THREE.Color().setRGB(...this.c[key]); },
-};
 /* 시간대·장소별 빛 */
 const MOODS = {
-  day: { amb: ['#fffaf6', 2.25], sun: ['#ffe8cb', 3.5, [-4.6, 2.85, .12]], hemi: ['#f6f6ff', '#f0cfb6', 1.10], fill: ['#f4f5ff', 1.05, [-1.2, 2.4, 4]], bounce: ['#ffd9b4', 9, [-2.2, .55, .2]], lamp: 0, exp: .96, fog: null, eye: 1 },
-  sunset: { amb: ['#ffeee4', 1.95], sun: ['#ffb880', 4.3, [-4.8, 2.1, .12]], hemi: ['#f0e0fa', '#d8a894', .95], fill: ['#ffe4da', 1.0, [-1.2, 2.2, 4]], bounce: ['#ffb488', 11, [-1.6, .55, .2]], lamp: .35, exp: .96, fog: null, eye: .95 },
-  night: { amb: ['#ece8fb', 1.62], sun: ['#9fb4ff', 1.5, [-4.4, 3.2, .3]], hemi: ['#9aa4ee', '#6a5a66', .52], fill: ['#ffd8b4', .85, [2.2, 2.2, 3.6]], bounce: ['#ffc07c', 40, [6.6, 4.0, -3.9]], lamp: 1, exp: 1.10, fog: null, eye: .82 },
-  sleep: { amb: ['#dcd6ee', 2.3], sun: ['#8ea6f4', 1.1, [-4.4, 3.2, .3]], hemi: ['#6470bd', '#33283c', .40], fill: ['#ffb476', .55, [2.4, 2.2, 3.4]], bounce: ['#ffb566', 20, [6.6, 4.0, -3.9]], lamp: .5, exp: .62, fog: null, eye: .7 },
-  out_sunny: { amb: ['#fbf6fa', 1.42], sun: ['#ffeecb', 4.3, [-3.4, 4.5, -2.5]], hemi: ['#cfe2ff', '#b6b27a', .95], fill: ['#f6f1ff', .85, [2, 2.4, 4]], lamp: 0, exp: .82, fog: ['#bcd0f0', 26, 190], eye: 1.05, sky: 'sunny' },
-  out_windy: { amb: ['#f0f0f8', 1.30], sun: ['#ffeccb', 4.3, [-3.8, 3.9, -2.2]], hemi: ['#cfdcf2', '#aeae84', 1.05], fill: ['#f2f0fb', .80, [2, 2.4, 4]], lamp: 0, exp: .88, fog: ['#c2cfe8', 22, 165], eye: 1, sky: 'windy' },
-  out_sunset: { amb: ['#ffe6de', 1.38], sun: ['#ffb768', 6.0, [-2.05, 1.15, -4.2]], hemi: ['#cdbcf0', '#b98a78', 1.10], fill: ['#ffdccf', 1.15, [1.6, 2.0, 4]], lamp: 0, exp: .84, fog: ['#eebfc0', 20, 165], eye: 1, sky: 'sunset' },
-  out_night: { amb: ['#c3c8f6', 1.16], sun: ['#aebfff', 2.0, [-2.6, 3.3, -4.2]], hemi: ['#8a92e6', '#4a4a72', 1.0], fill: ['#ffd2a8', .60, [2, 2, 4]], lamp: 0, exp: 1.02, fog: ['#565a9c', 13, 120], eye: .8, sky: 'night' },
-  /* 시작 화면: 오른쪽 낮은 금빛 해, 라벤더 그늘, 크림빛 되비침 */
-  out_gold: { amb: ['#fff4ee', 2.25], sun: ['#ffdfb6', 6.0, [2.7, 2.7, 1.9]], hemi: ['#e2e2ff', '#d2c486', 1.35], fill: ['#ebe6ff', 1.25, [-3.2, 1.5, 2.2]], lamp: 0, exp: .84, fog: ['#e9d8de', 20, 170], eye: 1.06, sky: 'gold' },
-  show: { amb: ['#fff4f2', 1.55], sun: ['#fff0dc', 2.8, [-1.4, 5.0, 3.6]], hemi: ['#f6e2f0', '#c99a9c', .92], fill: ['#ffeae2', .95, [2.6, 2.2, 4]], lamp: 0, exp: 1.0, fog: null, eye: 1 },
+  day: { amb: ['#f8f5f2', 1.62], sun: ['#ffe2ba', 4.5, [-4.6, 2.85, .12]], hemi: ['#f4f4fa', '#c89d74', .62], fill: ['#f2f4ff', .95, [-1.2, 2.4, 4]], bounce: ['#ffcf98', 9, [-2.2, .55, .2]], lamp: 0, exp: .80, fog: null, eye: 1 },
+  sunset: { amb: ['#ffe8d8', 1.42], sun: ['#ff9844', 5.2, [-4.8, 2.1, .12]], hemi: ['#ffd9bd', '#a5684a', .60], fill: ['#ffdcc6', .85, [-1.2, 2.2, 4]], bounce: ['#ff9f58', 11, [-1.6, .55, .2]], lamp: .35, exp: .82, fog: null, eye: .95 },
+  night: { amb: ['#efe9f2', 1.42], sun: ['#8fa8ff', 1.5, [-4.4, 3.2, .3]], hemi: ['#8b93d8', '#5a4242', .46], fill: ['#ffd0a2', .85, [2.2, 2.2, 3.6]], bounce: ['#ffb566', 40, [6.6, 4.0, -3.9]], lamp: 1, exp: .98, fog: null, eye: .82 },
+  sleep: { amb: ['#dcd6ee', 2.3], sun: ['#8ea6f4', 1.1, [-4.4, 3.2, .3]], hemi: ['#6470bd', '#33283c', .40], fill: ['#ffb476', .55, [2.4, 2.2, 3.4]], bounce: ['#ffb566', 20, [6.6, 4.0, -3.9]], lamp: .5, exp: .54, fog: null, eye: .7 },
+  out_sunny: { amb: ['#f4f7fb', 1.25], sun: ['#fff0d0', 5.3, [-3.4, 4.5, -2.5]], hemi: ['#cfe4ff', '#8a9a58', .95], fill: ['#f2f6ff', .75, [2, 2.4, 4]], lamp: 0, exp: .80, fog: ['#c4dcee', 16, 150], eye: 1.05, sky: 'sunny' },
+  out_windy: { amb: ['#eef2f6', 1.25], sun: ['#ffeccb', 4.4, [-3.8, 3.9, -2.2]], hemi: ['#cadcee', '#8b9160', 1.05], fill: ['#eef3fb', .75, [2, 2.4, 4]], lamp: 0, exp: .88, fog: ['#cddbe6', 14, 130], eye: 1, sky: 'windy' },
+  out_sunset: { amb: ['#ffdcc2', 1.30], sun: ['#ff9a45', 7.2, [-2.05, 1.25, -4.2]], hemi: ['#f3b7a2', '#7c5a40', .95], fill: ['#ffd2b8', 1.05, [1.6, 2.0, 4]], lamp: 0, exp: .84, fog: ['#f5bd85', 12, 125], eye: 1, sky: 'sunset' },
+  out_night: { amb: ['#b9c4f4', 1.10], sun: ['#a4b9ff', 2.0, [-2.6, 3.3, -4.2]], hemi: ['#7788da', '#3a3d58', .95], fill: ['#ffcf9e', .55, [2, 2, 4]], lamp: 0, exp: 1.02, fog: ['#3c4880', 12, 110], eye: .8, sky: 'night' },
+  out_gold: { amb: ['#fff0dc', 1.40], sun: ['#ffbe6a', 6.0, [2.7, 2.7, 1.9]], hemi: ['#cfe0ff', '#b09470', 1.00], fill: ['#ffe4d0', .90, [-3.2, 1.5, 2.2]], lamp: 0, exp: .84, fog: ['#f2c098', 20, 160], eye: 1.06, sky: 'gold' },
+  show: { amb: ['#fff0f2', .95], sun: ['#fff0d8', 2.7, [-1.4, 5.0, 3.6]], hemi: ['#e8c4dc', '#6a3a4a', .62], fill: ['#ffe6de', .85, [2.6, 2.2, 4]], lamp: 0, exp: .94, fog: null, eye: 1 },
 };
 
 const _MC = ['sc', 'hs', 'hg', 'fc', 'sd', 'fd', 'am', 'bc', 'bp'], _MN = ['si', 'hi', 'fi', 'lp', 'ex', 'ey', 'bi'];
@@ -5353,12 +5241,12 @@ const G3 = {                                                                    
     /* 시작 단계: 오래된 휴대폰 칩·내장 그래픽은 한 단계 낮게, 휴대폰은 안쪽 해상도를 살짝 낮게 시작해 여유가 보이면 곧 올림 */
     const weak = GFX.mobile && (/Adreno \(TM\) ([2-5]\d\d|60\d|61[0-5])\b|Mali-(T|4|G31|G51|G52|G57)|PowerVR|Vivante|VideoCore|Tegra/i.test(name) || /Android/i.test(ua) && cores <= 4), igp = /Intel.*(HD|UHD|Iris)|Radeon\(TM\) (Vega|Graphics|R\d)/i.test(name);
     GFX.max = GFX.soft ? 0 : GFX.mobile ? 1 : 3; GFX.tier = GFX.soft ? 0 : GFX.mobile ? (weak ? 0 : 1) : igp || cores < 8 ? 2 : 3; if (!GFX.webgl2) GFX.tier = Math.min(GFX.tier, 1); if (GFX.mobile && aa) TIERS[1].dpr = 2; GFX.def = GFX.tier; GFX.k0 = GFX.soft ? 1 : GFX.mobile ? .86 : igp ? .88 : 1; this.scaleK = GFX.k0;
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; PAINT.install(); r.toneMapping = THREE.CustomToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.info.autoReset = false; r.debug.checkShaderErrors = !!window.__dev; this.r = r; this.canvas = canvas;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; if (GFX.mobile) THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'if ( material.roughness > .5 ) radiance += iblIrradiance * RECIPROCAL_PI; else radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );'); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.info.autoReset = false; r.debug.checkShaderErrors = !!window.__dev; this.r = r; this.canvas = canvas;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(38, 1, .08, 160);
     this.hemi = new THREE.HemisphereLight('#fff', '#a88', 2); this.sun = new THREE.DirectionalLight('#fff', 3); this.fill = new THREE.DirectionalLight('#fff', 1); this.lamp = new THREE.PointLight('#ffb566', 0, 16, 1.7); this.lamp.position.set(6, 3.7, -3.6); this.lp0 = V3(6.6, 4.0, -3.9);
     const s = this.sun; s.castShadow = true; s.shadow.bias = -.0005; s.shadow.normalBias = .016; Object.assign(s.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: .5, far: 22 }); this.shR = 3.4;
     this.scene.add(this.hemi, s, s.target, this.fill, this.fill.target, this.lamp); this.setTier(GFX.tier, true); this._env(); this._post(); this.contact = new Contact(); SH.init(r);
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => { this.lost = false; for (const k of ['rt', 'ra', 'rb', 'rc', 'rd', 'rA', 'rB', 'rD', 'rP', 'rK', 'rT', 'rU']) this[k] = null; this.sun.shadow.map = null; SH.reset(); this.envRT = null; this.pm = null; safe(() => { this._env(); this._rt(); this.contact.reset(); this.envDirty = .2; OUT.repaint(); }); Loop.need = true; });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => { this.lost = false; for (const k of ['rt', 'ra', 'rb', 'rc', 'rd', 'rA', 'rB', 'rD']) this[k] = null; this.sun.shadow.map = null; SH.reset(); this.envRT = null; this.pm = null; safe(() => { this._env(); this._rt(); this.contact.reset(); this.envDirty = .2; OUT.repaint(); }); Loop.need = true; });
     return true;
   },
   /* 간접광 지도를 만드는 도구는 하나만 두고 계속 씀(만들 때마다 흐림 셰이더를 다시 번역하지 않게). 폰은 지도 크기를 절반으로 */
@@ -5403,8 +5291,8 @@ void main() { vec4 p = vec4( position, 1. ); vec3 n = normal;
   /* 지금 장면(방·야외)을 사방으로 찍어 간접광·반사로 사용. hide = 잠시 숨길 것들 */
   capture(y = 1.5) {
     if (this.lost || GFX.soft && !window.__dev) return; const sc = this.scene, r = this.r, h = [], hide = o => { if (o && o.visible) { o.visible = false; h.push(o); } }; for (const o of this.noEnv || []) hide(o); if (typeof Game !== 'undefined') { if (Game.dog) hide(Game.dog.group); for (const f of Game.pals || []) hide(f.m.group); }
-    const env = sc.environment, px = sc.position.clone(), f = this.focus, au = r.shadowMap.autoUpdate, exp = r.toneMappingExposure; try { sc.environment = this.env; if (this.onCapture) this.onCapture(true); if (this.skyM) this.skyM.uniforms.uCap.value = 1; sc.position.set(-f.x, -y, -f.z); sc.updateMatrixWorld(true); r.shadowMap.autoUpdate = false; if (Q().lite && !this.fullCap) this._cheap(true); const t = this._pm().fromScene(sc, .03, .1, 90); if (this.envRT) this.envRT.dispose(); this.envRT = t; sc.environment = t.texture; } catch (e) { sc.environment = env; }
-    this._cheap(false); if (this.onCapture) this.onCapture(false); if (this.skyM) this.skyM.uniforms.uCap.value = 0; sc.position.copy(px); sc.updateMatrixWorld(true); r.shadowMap.autoUpdate = au; r.toneMappingExposure = exp; for (const o of h) o.visible = true; r.setRenderTarget(null);
+    const env = sc.environment, px = sc.position.clone(), f = this.focus, au = r.shadowMap.autoUpdate, exp = r.toneMappingExposure; try { sc.environment = this.env; if (this.onCapture) this.onCapture(true); sc.position.set(-f.x, -y, -f.z); sc.updateMatrixWorld(true); r.shadowMap.autoUpdate = false; if (Q().lite && !this.fullCap) this._cheap(true); const t = this._pm().fromScene(sc, .03, .1, 90); if (this.envRT) this.envRT.dispose(); this.envRT = t; sc.environment = t.texture; } catch (e) { sc.environment = env; }
+    this._cheap(false); if (this.onCapture) this.onCapture(false); sc.position.copy(px); sc.updateMatrixWorld(true); r.shadowMap.autoUpdate = au; r.toneMappingExposure = exp; for (const o of h) o.visible = true; r.setRenderTarget(null);
   },
   setTier(t, first) {
     GFX.tier = clamp(Math.round(t), 0, 3); const q = Q(), s = this.sun; if (s.shadow.mapSize.x !== q.shadow) { s.shadow.mapSize.set(q.shadow, q.shadow); if (s.shadow.map) { s.shadow.map.dispose(); s.shadow.map = null; } }
@@ -5420,7 +5308,7 @@ void main() { vec4 p = vec4( position, 1. ); vec3 n = normal;
   _post() {
     const v = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0., 1. ); }';
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.quad); this.qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.mBright = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() } }, fragmentShader: 'uniform sampler2D t; uniform vec2 px; varying vec2 vUv; void main(){ vec3 c = vec3( 0. ); for( int i = 0; i < 4; i ++ ){ vec2 o = vec2( i == 0 || i == 2 ? -1. : 1., i < 2 ? -1. : 1. ); c += clamp( texture2D( t, vUv + o * px ).rgb, 0., 6. ); } c *= .25; float l = max( c.r, max( c.g, c.b * .42 ) ); gl_FragColor = vec4( c * smoothstep( 1.5, 3.6, l ), 1. ); }' });
+    this.mBright = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() } }, fragmentShader: 'uniform sampler2D t; uniform vec2 px; varying vec2 vUv; void main(){ vec3 c = vec3( 0. ); for( int i = 0; i < 4; i ++ ){ vec2 o = vec2( i == 0 || i == 2 ? -1. : 1., i < 2 ? -1. : 1. ); c += clamp( texture2D( t, vUv + o * px ).rgb, 0., 6. ); } c *= .25; float l = max( c.r, max( c.g, c.b ) ); gl_FragColor = vec4( c * smoothstep( 1.5, 3.6, l ), 1. ); }' });
     this.mBlur = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() } }, fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 c = texture2D( t, vUv ).rgb * .227; c += ( texture2D( t, vUv + d * 1.385 ).rgb + texture2D( t, vUv - d * 1.385 ).rgb ) * .316; c += ( texture2D( t, vUv + d * 3.231 ).rgb + texture2D( t, vUv - d * 3.231 ).rgb ) * .0703; gl_FragColor = vec4( c, 1. ); }' });
     /* 접촉 그늘(화면 공간 AO): 알파 칸의 1/깊이로 구석·틈의 그늘을 계산 */
     const IGN = 'float ign( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( .06711056, .00583715 ) ) ) ); }';
@@ -5439,40 +5327,21 @@ void main() { vec4 p = vec4( position, 1. ); vec3 n = normal;
         for ( int i = 0; i < 20; i ++ ) { float a = float( i ) * 2.39996323 + rot, r = sqrt( ( float( i ) + .5 ) / 20. ); vec4 c = texture2D( t, vUv + vec2( cos( a ) / asp, sin( a ) ) * r * uD.z ); float q = coc( c.a ); if ( c.a < c0.a * .97 ) q = min( q, q0 ); float k = smoothstep( r - .16, r + .10, q ); vec3 h = clamp( c.rgb, 0., 7. ); k *= 1. + .35 * max( max( h.r, h.g ) - 1., 0. ); s += h * k; w += k; }
         gl_FragColor = vec4( s / w, q0 ); }` });
     this.mD2 = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() } }, fragmentShader: 'uniform sampler2D t; uniform vec2 px; varying vec2 vUv; void main(){ vec4 c = texture2D( t, vUv ); vec4 s = c; float w = 1.; for( int i = -1; i <= 1; i ++ ) for( int j = -1; j <= 1; j ++ ){ if( i == 0 && j == 0 ) continue; vec4 q = texture2D( t, vUv + vec2( float( i ), float( j ) ) * px * ( .6 + 1.3 * c.a ) ); float k = smoothstep( .02, .22, min( q.a, c.a ) ); s += q * k; w += k; } gl_FragColor = s / w; }' });
-    /* 합치기: AO·아웃포커스·빛 번짐 → 파스텔 톤 → 알파에는 '율무 쪽인지'(초점 거리와 가까운 정도)를 담아 붓질 세기에 씀 */
-    this.mFinal = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending, uniforms: { t: { value: null }, b1: { value: null }, b2: { value: null }, tA: { value: null }, tD: { value: null }, uD: { value: new THREE.Vector4(3, 0, .02, .1) }, uAO: { value: .9 }, uF: { value: new THREE.Vector2(3, .6) }, k: { value: .30 }, vig: { value: .16 }, toneMappingExposure: { value: 1 } }, fragmentShader: `uniform sampler2D t, b1, b2, tA, tD; uniform float k, vig, uAO; uniform vec2 uF; varying vec2 vUv; ${COC}
-      #include <common>
-      #include <tonemapping_pars_fragment>
-      void main(){ vec4 s = texture2D( t, vUv ); float ao = mix( 1., texture2D( tA, vUv ).r, uAO ); vec3 c = clamp( s.rgb, 0., 60. ); if ( uD.y > .001 ) { vec4 d = texture2D( tD, vUv ); c = mix( c, d.rgb, smoothstep( .03, .30, coc( s.a ) ) ); }
-        c *= mix( vec3( ao ), vec3( 1. ), vec3( .24, .13, .20 ) * ( 1. - ao ) ); c += ( texture2D( b1, vUv ).rgb * .55 + texture2D( b2, vUv ).rgb * .75 ) * k;
-        vec2 q = vUv - .5; float e = smoothstep( .16, .85, dot( q, q ) * 2.2 ); c *= mix( vec3( 1. ), vec3( .80, .74, .86 ), e * vig * 3. ); c = CustomToneMapping( c );
-        c = mix( c * 12.92, 1.055 * pow( max( c, 0. ), vec3( .41666 ) ) - .055, step( .0031308, c ) ); float z = 1. / max( s.a, .004 ), m = smoothstep( uF.y * 1.7, uF.y * .7, abs( z - uF.x ) ); gl_FragColor = vec4( c, m ); }` });
-    /* 결 방향: 색 경계의 기울기를 모아(구조 텐서) 붓이 지나갈 방향을 정함. 밋밋한 곳은 비스듬한 기본 결을 따름 */
-    const FLOW = `vec2 flow( vec3 q, vec2 p ) { float a = .62 + .55 * sin( p.x * 3.1 + sin( p.y * 2.3 ) * 1.4 ) + .35 * sin( p.y * 4.7 + p.x * 1.3 ); vec2 g = vec2( q.x - q.y, 2. * q.z ) + .0016 * vec2( cos( a * 2. + 3.1416 ), sin( a * 2. + 3.1416 ) ); float th = .5 * atan( g.y, g.x ) + 1.5708; return vec2( cos( th ), sin( th ) ); }`;
-    this.mTen = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending, uniforms: { t: { value: null }, px: { value: new THREE.Vector2() } }, fragmentShader: `uniform sampler2D t; uniform vec2 px; varying vec2 vUv; vec3 s( float x, float y ) { return texture2D( t, vUv + vec2( x, y ) * px ).rgb; }
-      void main(){ vec3 a = s( -1., -1. ), b = s( 0., -1. ), c = s( 1., -1. ), d = s( -1., 0. ), e = s( 1., 0. ), f = s( -1., 1. ), g = s( 0., 1. ), h = s( 1., 1. ), gx = ( c + 2. * e + h - a - 2. * d - f ) * .25, gy = ( f + 2. * g + h - a - 2. * b - c ) * .25; gl_FragColor = vec4( dot( gx, gx ), dot( gy, gy ), dot( gx, gy ), 1. ); }` });
-    /* 붓질: 결을 따라 길쭉한 네 구역 중 가장 고른 색을 골라 덮음 → 경계는 또렷, 면은 물감처럼 뭉침 */
-    this.mKuw = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending, uniforms: { t: { value: null }, tT: { value: null }, px: { value: new THREE.Vector2() }, uR: { value: new THREE.Vector2(1.9, 1.15) }, asp: { value: 1 } }, fragmentShader: `uniform sampler2D t, tT; uniform vec2 px, uR; uniform float asp; varying vec2 vUv; ${FLOW}
-      void main(){ vec2 d = flow( texture2D( tT, vUv ).rgb, vec2( vUv.x * asp, vUv.y ) ), n = vec2( -d.y, d.x ); vec4 c0 = texture2D( t, vUv ); float k = mix( 1., .62, c0.a ); vec2 a = d * uR.x * k * px, b = n * uR.y * k * px; vec3 m0 = vec3( 0. ), m1 = m0, m2 = m0, m3 = m0, s0 = m0, s1 = m0, s2 = m0, s3 = m0;
-        for ( int j = -2; j <= 2; j ++ ) for ( int i = -2; i <= 2; i ++ ) { vec3 c = texture2D( t, vUv + a * float( i ) + b * float( j ) ).rgb, q = c * c; if ( i <= 0 && j <= 0 ) { m0 += c; s0 += q; } if ( i >= 0 && j <= 0 ) { m1 += c; s1 += q; } if ( i <= 0 && j >= 0 ) { m2 += c; s2 += q; } if ( i >= 0 && j >= 0 ) { m3 += c; s3 += q; } }
-        m0 /= 9.; m1 /= 9.; m2 /= 9.; m3 /= 9.; vec3 o = vec3( 1. ); vec4 w = .0012 + max( vec4( dot( s0 / 9. - m0 * m0, o ), dot( s1 / 9. - m1 * m1, o ), dot( s2 / 9. - m2 * m2, o ), dot( s3 / 9. - m3 * m3, o ) ), 0. ); w = 1. / ( w * w * w ); w /= w.x + w.y + w.z + w.w; gl_FragColor = vec4( m0 * w.x + m1 * w.y + m2 * w.z + m3 * w.w, c0.a ); }` });
-    /* 마무리: 붓질 위에 물감 두께(색 경계의 턱 + 붓털 골 + 캔버스에 얹힌 큰 자국)를 왼쪽 위 빛으로 도드라지게 */
-    this.mPaint = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending, uniforms: { t: { value: null }, tK: { value: null }, tT: { value: null }, tB: { value: PAINT.brush() }, tN: { value: PAINT.fiber() }, px: { value: new THREE.Vector2() }, asp: { value: 1 }, uQ: { value: new THREE.Vector3(2, 256, 1) }, uT: { value: 0 } }, fragmentShader: `uniform sampler2D t, tK, tT, tB, tN; uniform vec2 px; uniform vec3 uQ; uniform float asp, uT; varying vec2 vUv; ${FLOW}
-      float lum( vec3 c ) { return dot( c, vec3( .30, .56, .14 ) ); }
-      void main(){ vec4 s = texture2D( t, vUv ); vec3 k = texture2D( tK, vUv ).rgb; float m = s.a, bg = 1. - m; vec2 d = flow( texture2D( tT, vUv ).rgb, vec2( vUv.x * asp, vUv.y ) ), p = gl_FragCoord.xy / uQ.x;
-        vec3 c = mix( mix( k, s.rgb, .12 ), s.rgb + ( s.rgb - k ) * .55, m ); float h = 0.; for ( int i = -3; i <= 3; i ++ ) h += texture2D( tN, ( p * .74 + d * float( i ) * 2.9 ) / uQ.y ).r; h /= 7.; float hs = ( h - .5 ) * 2.6;
-        vec2 L = vec2( -.72, .69 ) * px * 1.35 * uQ.x; float e = lum( texture2D( tK, vUv - L ).rgb ) - lum( texture2D( tK, vUv + L ).rgb );
-        vec3 br = texture2D( tB, vec2( p.x * .92 + p.y * .38, p.y * .92 - p.x * .38 ) / 620. ).rgb; vec2 bn = br.gb * 2. - 1.;
-        float rel = e * mix( .80, .24, m ) + ( dFdx( h ) * -.72 + dFdy( h ) * .69 ) * uQ.x * -mix( .30, .16, m ) + dot( bn, vec2( -.72, .69 ) ) * -mix( .125, .014, m ) * uQ.z;
-        float l = lum( c ); c *= 1. + hs * mix( .034, .012, m ) + ( br.r - .5 ) * mix( .070, .008, m ) * uQ.z; c += rel * ( .30 + .70 * l ) * ( rel > 0. ? vec3( 1., .97, .90 ) : vec3( .92, .90, 1. ) );
-        c += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy + uT, vec2( .06711056, .00583715 ) ) ) ) - .5 ) / 255.; gl_FragColor = vec4( c, 1. ); }` });
+    this.mFinal = new THREE.ShaderMaterial({ vertexShader: v, depthTest: false, depthWrite: false, uniforms: { t: { value: null }, b1: { value: null }, b2: { value: null }, tA: { value: null }, tD: { value: null }, uD: { value: new THREE.Vector4(3, 0, .02, .1) }, uAO: { value: .9 }, uT: { value: 0 }, k: { value: .26 }, vig: { value: .30 }, sat: { value: 1.07 } }, fragmentShader: `uniform sampler2D t, b1, b2, tA, tD; uniform float k, vig, uAO, uT, sat; varying vec2 vUv; ${COC}
+      void main(){ vec4 s = texture2D( t, vUv ); float ao = mix( 1., texture2D( tA, vUv ).r, uAO ); vec3 c = clamp( s.rgb, 0., 60. ); if ( uD.y > .001 ) { vec4 d = texture2D( tD, vUv ); c = mix( c, d.rgb, smoothstep( .03, .30, max( coc( s.a ), d.a * .0 ) ) ); }
+        c *= mix( vec3( ao ), vec3( 1. ), vec3( .16, .07, .05 ) * ( 1. - ao ) ); c += ( texture2D( b1, vUv ).rgb * .55 + texture2D( b2, vUv ).rgb * .75 ) * k;
+        vec2 q = vUv - .5; c *= 1. - vig * smoothstep( .16, .85, dot( q, q ) * 2.2 ); gl_FragColor = vec4( c, 1. );
+        #include <tonemapping_fragment>
+        float g = dot( gl_FragColor.rgb, vec3( .299, .587, .114 ) ); gl_FragColor.rgb = mix( vec3( g ), gl_FragColor.rgb, sat );
+        #include <colorspace_fragment>
+        gl_FragColor.rgb += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy + uT, vec2( .06711056, .00583715 ) ) ) ) - .5 ) / 160.; }` });
     this._rt();
   },
   dofA: 0, dofK: 1,
   _rt() {
-    if (!this.quad) return; for (const k of ['rt', 'ra', 'rb', 'rc', 'rd', 'rA', 'rB', 'rD', 'rP', 'rK', 'rT', 'rU']) if (this[k]) { this[k].dispose(); this[k] = null; } if (!GFX.post) return;
+    if (!this.quad) return; for (const k of ['rt', 'ra', 'rb', 'rc', 'rd', 'rA', 'rB', 'rD']) if (this[k]) { this[k].dispose(); this[k] = null; } if (!GFX.post) return;
     const w = Math.max(2, Math.floor(this.w * this.dpr)), h = Math.max(2, Math.floor(this.h * this.dpr)), o = { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false };
-    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }); const a = [w >> 2, h >> 2, w >> 3, h >> 3].map(v => Math.max(2, v)), H = [w >> 1, h >> 1].map(v => Math.max(2, v)); this.ra = new THREE.WebGLRenderTarget(a[0], a[1], o); this.rb = new THREE.WebGLRenderTarget(a[0], a[1], o); this.rc = new THREE.WebGLRenderTarget(a[2], a[3], o); this.rd = new THREE.WebGLRenderTarget(a[2], a[3], o); this.rA = new THREE.WebGLRenderTarget(H[0], H[1], o); this.rB = new THREE.WebGLRenderTarget(H[0], H[1], o); this.rD = new THREE.WebGLRenderTarget(H[0], H[1], o); const u8 = { depthBuffer: false, generateMipmaps: false }; this.rP = new THREE.WebGLRenderTarget(w, h, u8); this.rK = new THREE.WebGLRenderTarget(H[0], H[1], u8); this.rT = new THREE.WebGLRenderTarget(a[0], a[1], o); this.rU = new THREE.WebGLRenderTarget(a[0], a[1], o);
+    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 }); const a = [w >> 2, h >> 2, w >> 3, h >> 3].map(v => Math.max(2, v)), H = [w >> 1, h >> 1].map(v => Math.max(2, v)); this.ra = new THREE.WebGLRenderTarget(a[0], a[1], o); this.rb = new THREE.WebGLRenderTarget(a[0], a[1], o); this.rc = new THREE.WebGLRenderTarget(a[2], a[3], o); this.rd = new THREE.WebGLRenderTarget(a[2], a[3], o); this.rA = new THREE.WebGLRenderTarget(H[0], H[1], o); this.rB = new THREE.WebGLRenderTarget(H[0], H[1], o); this.rD = new THREE.WebGLRenderTarget(H[0], H[1], o);
     /* 이 기기에서 실제로 그려지는지 확인, 안 되면 후처리 없이 */
     const gl = this.r.getContext(); try { this.r.setRenderTarget(this.rt); const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; this.r.setRenderTarget(null); if (!ok) throw 0; } catch (e) { this.r.setRenderTarget(null); GFX.noPost = true; GFX.post = false; this.rt = null; }
   },
@@ -5492,11 +5361,7 @@ void main() { vec4 p = vec4( position, 1. ); vec3 n = normal;
     const B1 = this.mBright.uniforms, B = this.mBlur.uniforms; B1.t.value = this.rt.texture; B1.px.value.set(1 / this.rt.width, 1 / this.rt.height); this._pass(this.mBright, this.ra);
     B.t.value = this.ra.texture; B.d.value.set(1 / this.ra.width, 0); this._pass(this.mBlur, this.rb); B.t.value = this.rb.texture; B.d.value.set(0, 1 / this.ra.height); this._pass(this.mBlur, this.ra);
     B.t.value = this.ra.texture; B.d.value.set(1.6 / this.rc.width, 0); this._pass(this.mBlur, this.rc); B.t.value = this.rc.texture; B.d.value.set(0, 1.6 / this.rc.height); this._pass(this.mBlur, this.rd); B.t.value = this.rd.texture; B.d.value.set(2.6 / this.rc.width, 0); this._pass(this.mBlur, this.rc); B.t.value = this.rc.texture; B.d.value.set(0, 2.6 / this.rc.height); this._pass(this.mBlur, this.rd);
-    F.t.value = this.rt.texture; F.b1.value = this.ra.texture; F.b2.value = this.rd.texture; F.tA.value = this.rA.texture; F.tD.value = this.rD.texture; F.toneMappingExposure.value = r.toneMappingExposure; F.uF.value.set(fd + .10, .62 * (typeof CAM !== 'undefined' ? CAM.sz : 1)); this._pass(this.mFinal, this.rP);
-    const T = this.mTen.uniforms, K = this.mKuw.uniforms, P = this.mPaint.uniforms, asp = this.rP.width / this.rP.height; T.t.value = this.rP.texture; T.px.value.set(.9 / this.rT.width, .9 / this.rT.height); this._pass(this.mTen, this.rT);
-    for (let i = 0; i < 2; i++) { B.t.value = this.rT.texture; B.d.value.set((1 + i * .7) / this.rT.width, 0); this._pass(this.mBlur, this.rU); B.t.value = this.rU.texture; B.d.value.set(0, (1 + i * .7) / this.rT.height); this._pass(this.mBlur, this.rT); }
-    K.t.value = this.rP.texture; K.tT.value = this.rT.texture; K.px.value.set(1 / this.rK.width, 1 / this.rK.height); K.asp.value = asp; const qk = clamp(this.rP.height / 1000, .75, 1.6); K.uR.value.set(1.9 * qk, 1.15 * qk); this._pass(this.mKuw, this.rK);
-    P.t.value = this.rP.texture; P.tK.value = this.rK.texture; P.tT.value = this.rT.texture; P.px.value.set(1 / this.rP.width, 1 / this.rP.height); P.asp.value = asp; P.uQ.value.set(Math.max(1, this.dpr), 256, this.impasto ?? 1); P.uT.value = Math.floor(this.t * 30) % 64 * 5.6; this._pass(this.mPaint, null); r.shadowMap.autoUpdate = sh;
+    F.t.value = this.rt.texture; F.b1.value = this.ra.texture; F.b2.value = this.rd.texture; F.tA.value = this.rA.texture; F.tD.value = this.rD.texture; F.uT.value = Math.floor(this.t * 30) % 64 * 5.6; this._pass(this.mFinal, null); r.shadowMap.autoUpdate = sh;
   },
   /* 분위기 전환 */
   setMood(name, now) {
@@ -5953,7 +5818,7 @@ const TX = {
   },
   wall: (key, a, b, pat) => tex('wall' + key, 512, 512, (g, w, h) => {
     const r = seeded(31); g.fillStyle = a; g.fillRect(0, 0, w, h); speckle(g, w, h, 2600, ['#ffffff', b], .03, .10, 1, 3, r);
-    if (pat === 'stripe') for (let x = 0; x < w; x += 64) { const c = mixHex(a, b, .50); g.fillStyle = c; g.fillRect(x, 0, 32, h); for (let i = 0; i < 26; i++) { const y = r(h), L = r(60, 130), W = r(9, 17), px = x + 16 + r(-7, 7), q = mixHex(c, i % 3 ? '#ffffff' : b, r(.08, .36)); for (const o of [-h, 0, h]) if (Math.abs(y + o - h / 2) < h / 2 + 70) { const k = seeded(i * 7 + x); OIL.dab(g, px, y + o, L, W, Math.PI / 2 + k(-.03, .03), q, k, .6); } } }
+    if (pat === 'stripe') for (let x = 0; x < w; x += 64) { g.fillStyle = rgba(b, .34); g.fillRect(x, 0, 32, h); }
     if (pat === 'flower') for (let i = 0; i < 16; i++) { const x = (i % 4) * 128 + (Math.floor(i / 4) % 2) * 64 + 30, y = Math.floor(i / 4) * 128 + 34; g.save(); g.translate(x, y); g.rotate(r(6)); for (let k = 0; k < 8; k++) { g.rotate(TAU / 8); g.fillStyle = rgba(b, .5); g.beginPath(); g.ellipse(0, -13, 5, 11, 0, 0, TAU); g.fill(); } g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(0, 0, 4.5, 0, TAU); g.fill(); g.restore(); }
     if (pat === 'dot') for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = rgba(b, .5); g.beginPath(); g.arc(x * 64 + (y % 2) * 32 + 16, y * 64 + 32, 5, 0, TAU); g.fill(); }
     if (pat === 'star') for (let i = 0; i < 26; i++) { g.fillStyle = rgba(b, r(.35, .8)); starPath(g, r(w), r(h), r(5, 11), r(2, 4)); g.fill(); }
@@ -6022,44 +5887,6 @@ const spriteAtlas = () => tex('atlas', 512, 512, (g) => {
   at(15, () => { g.fillStyle = '#e88aa8'; pawPath(g, 0, 4, 54); });
 });
 
-/* ── 유화 붓 ── 팔레트 나이프로 얹은 듯한 자국 하나하나로 풍경·꽃을 그리는 캔버스 도구 (창밖 풍경, 벽 그림, 화면 꾸밈에 씀) */
-const OIL = {
-  /* 자국 하나: 가운데 (x,y), 길이 L, 폭 W, 각도 a. 위쪽 턱은 밝게, 아래쪽은 옅은 라벤더 그늘, 붓털 골 두어 줄 */
-  dab(g, x, y, L, W, a, c, r, k = 1) {
-    g.save(); g.translate(x, y); g.rotate(a); const e0 = r(.55, 1), e1 = r(.35, .9), bow = r(-.10, .10) * L, up = [], dn = []; for (let i = 0; i <= 5; i++) { const t = i / 5, hw = W / 2 * Math.pow(Math.sin((.12 + .76 * t) * Math.PI), .35) * lerp(e0, e1, t), m = bow * (1 - (t * 2 - 1) ** 2), px = lerp(-L / 2, L / 2, t) + r(-.03, .03) * L; up.push([px, m - hw + r(-.07, .07) * W]); dn.push([px, m + hw + r(-.07, .07) * W]); }
-    g.fillStyle = c; g.beginPath(); up.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); for (let i = 5; i >= 0; i--) g.lineTo(...dn[i]); g.closePath(); g.fill(); g.lineCap = 'round';
-    if (W > 2.2) { g.globalAlpha = .62 * k; g.strokeStyle = mixHex(c, '#fffaf0', .62); g.lineWidth = Math.max(.6, W * .11); g.beginPath(); up.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1] + W * .05)); g.stroke(); g.globalAlpha = .30 * k; g.strokeStyle = mixHex(c, '#5f4f88', .42); g.beginPath(); dn.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1] - W * .04)); g.stroke(); for (let q = 0; q < 2; q++) { const o = r(-.30, .30) * W; g.globalAlpha = .22 * k; g.strokeStyle = q ? mixHex(c, '#ffffff', .6) : mixHex(c, '#5f4f88', .3); g.lineWidth = Math.max(.5, W * .05); g.beginPath(); g.moveTo(-L * .42, o + bow * .2); g.quadraticCurveTo(0, o + bow, L * .42, o + bow * .2); g.stroke(); } }
-    g.restore();
-  },
-  PAL: {
-    day: { sky: ['#8dc8f9', '#a9d6fb', '#cfe2f4', '#f3ddd8'], cl: ['#ffffff', '#fdf3e4', '#fbd9cc', '#dcc9e6'], sun: '#fff4cf', hill: ['#b7abd9', '#a3b4d6', '#a9c495'], lake: ['#c6d5f2', '#e6d9ea', '#a9c6ef'], grass: ['#a9c25a', '#c9d773', '#8fb152', '#e6df90', '#7fa24c'], ink: 1 },
-    sunset: { sky: ['#84bbf2', '#b4c6f2', '#f5cbc4', '#fdd59a'], cl: ['#fff6e4', '#fde0c0', '#f8aea0', '#c9a0d4'], sun: '#fff3b8', hill: ['#b397d6', '#a49ccd', '#a5ac76'], lake: ['#d9c3e6', '#f7cdb4', '#b6b4e4'], grass: ['#a7ab54', '#cdc069', '#8d9a4c', '#ecd183', '#7c8a48'], ink: 1 },
-    night: { sky: ['#26357e', '#3c4fa2', '#6a6fc0', '#a394d2'], cl: ['#b5b9f0', '#8f93dc', '#6a6cc0', '#4c529c'], sun: '#fff6d4', hill: ['#5d5da8', '#48528f', '#3b5568'], lake: ['#5a68b6', '#7d7cc6', '#454f9a'], grass: ['#3c5f55', '#4c7a62', '#335049', '#6a8f78', '#2c4642'], ink: .6 },
-  },
-  cloud(g, x, y, w, h, P, r, s) { const n = Math.round(8 + w / 16), C = P.cl; for (let i = 0; i < n; i++) { const t = (i + .5) / n, env = Math.pow(Math.sin(Math.PI * clamp(t + r(-.05, .05), .03, .97)), .8), px = x + (t - .5) * w, R = h * (.30 + .42 * env) * r(.8, 1.2), py = y - h * .42 * env * r(.3, 1); for (let q = 0, m = Math.round(6 + R * .5 / s); q < m; q++) { const v = q / m, a = r(TAU), d = Math.sqrt(r()) * R, dx = Math.cos(a) * d * 1.2, dy = Math.sin(a) * d * .8, li = clamp(.55 - dy / R * .55 + r(-.25, .25) + (v - .5) * .3), c = li > .62 ? mixHex(C[1], C[0], (li - .62) * 2.6) : li > .34 ? mixHex(C[2], C[1], (li - .34) * 3.5) : mixHex(C[3], C[2], li * 2.9); this.dab(g, px + dx, py + dy, r(15, 34) * s, r(7, 14) * s, lerp(Math.atan2(Math.abs(dy), dx) + 1.57, 0, .72) * (r() < .5 ? 1 : -1) + r(-.35, .35), c, r, P.ink * .8); } } },
-  /* 작약 한 송이: 바깥 꽃잎부터 안쪽으로 겹쳐 그리고 한가운데 금빛 수술 */
-  peony(g, x, y, R, kind, r, sq = .78) {
-    const K = { coral: ['#c9363f', '#f2675c', '#ff9f8c', '#ffdccb'], cream: ['#e9b184', '#fbdfc4', '#fff3e2', '#ffffff'], blush: ['#dc6c7c', '#f8a5a2', '#ffd0c6', '#fff3ea'] }[kind]; g.save(); g.translate(x, y); g.scale(1, sq);
-    for (const [n, q, w] of [[9, 1, .46], [8, .80, .42], [7, .60, .36], [6, .42, .28]]) { const o = r(TAU); for (let i = 0; i < n; i++) { const a = o + i / n * TAU + r(-.15, .15), L = R * q * r(.88, 1.1), W = R * w * r(.9, 1.15), tone = r(-.15, .15), px = (u, v) => [Math.cos(a) * u - Math.sin(a) * v, Math.sin(a) * u + Math.cos(a) * v], m = g.createRadialGradient(0, 0, L * .18, 0, 0, L); m.addColorStop(0, K[0]); m.addColorStop(clamp(.42 + tone, .2, .7), K[1]); m.addColorStop(.86, K[2]); m.addColorStop(1, mixHex(K[2], K[3], .6)); const P = [[L * .12, -W * .2], [L * .55, -W], [L * .93, -W * .72], [L * r(.90, .98), -W * .30], [L * 1.02, 0], [L * r(.90, .98), W * .34], [L * .92, W * .74], [L * .55, W], [L * .12, W * .2]].map(p => px(...p)); g.fillStyle = m; g.beginPath(); g.moveTo(...P[0]); for (let j = 1; j < P.length; j++) { const p = P[j], q0 = P[j - 1]; g.quadraticCurveTo(q0[0] * 1.03, q0[1] * 1.03, (p[0] + q0[0]) / 2, (p[1] + q0[1]) / 2); } g.lineTo(...P[8]); g.closePath(); g.fill();
-      g.strokeStyle = K[3]; g.globalAlpha = .85; g.lineWidth = Math.max(.7, R * .035); g.beginPath(); for (let j = 2; j < 7; j++) g[j > 2 ? 'lineTo' : 'moveTo'](P[j][0] * .99, P[j][1] * .99); g.stroke(); g.globalAlpha = .25; g.strokeStyle = K[0]; g.lineWidth = Math.max(.5, R * .018); for (const v of [-.35, .1, .45]) { g.beginPath(); g.moveTo(...px(L * .3, W * v * .5)); g.lineTo(...px(L * .8, W * v)); g.stroke(); } g.globalAlpha = 1; } }
-    for (let i = 0; i < 16; i++) { const a = r(TAU), d = Math.sqrt(r()) * R * .22; this.dab(g, Math.cos(a) * d, Math.sin(a) * d, R * .15, R * .07, a, ['#f6b52c', '#ffd867', '#e2951c', '#fff0b0'][i % 4], r); } g.restore();
-  },
-  leaf(g, x, y, L, a, r, P) { const c = P ? P.grass : ['#7fa24c', '#a9c25a', '#5f8a42']; for (const [o, k] of [[-.16, 0], [.16, 1]]) this.dab(g, x + Math.cos(a) * L / 2 - Math.sin(a) * L * o, y + Math.sin(a) * L / 2 + Math.cos(a) * L * o, L, L * .30, a, mixHex(c[k ? 1 : 2], '#4f7f3c', k ? .1 : .35), r, P ? P.ink : 1); },
-  /* 키비주얼 같은 풍경: 하늘(비스듬한 긴 붓) → 뭉게구름 → 해 → 라벤더 언덕 → 호수 → 연둣빛 들판 → 작약 */
-  scene(g, W, H, k = 'day', o = {}) {
-    const P = this.PAL[k], r = seeded(o.seed || 21), s = o.s || Math.min(W, H) / 420, hz = H * (o.hz || .56), skyAt = y => { const t = clamp(y / hz) * 3, i = Math.min(2, Math.floor(t)); return mixHex(P.sky[i], P.sky[i + 1], t - i); }; for (let y = 0; y < hz; y += 4) { g.fillStyle = skyAt(y); g.fillRect(0, y, W, 5); } g.fillStyle = P.grass[0]; g.fillRect(0, hz, W, H - hz);
-    for (let i = 0, n = W * hz / (230 * s * s); i < n; i++) { const y = r(-10, hz), low = smooth(.72, 1, y / hz), c = mixHex(skyAt(y + r(-26, 26) * s), low > .3 && r() < .5 ? P.cl[2] : '#ffffff', low > .3 ? r(0, .45) : r(0, .16)); this.dab(g, r(W), y, r(40, 92) * s, r(5, 12) * s, lerp(-.62, -.02, low) + r(-.12, .12), c, r, .75 * P.ink); }
-    if (k === 'night') for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,246,214,${r(.4, 1)})`; g.beginPath(); g.arc(r(W), r(hz * .8), r(.7, 2) * s, 0, TAU); g.fill(); }
-    const sx = W * (o.sx ?? .70), sy = hz * (k === 'sunset' ? .88 : k === 'night' ? .30 : .30); { const m = g.createRadialGradient(sx, sy, 4, sx, sy, 190 * s); m.addColorStop(0, rgba(P.sun, k === 'day' ? .75 : .95)); m.addColorStop(.3, rgba(k === 'sunset' ? '#ffd68a' : P.sun, .45)); m.addColorStop(1, rgba(P.sun, 0)); g.fillStyle = m; g.fillRect(0, 0, W, hz); g.fillStyle = mixHex(P.sun, '#ffffff', .4); g.beginPath(); g.arc(sx, sy, (k === 'night' ? 20 : 15) * s, 0, TAU); g.fill(); }
-    for (const [x, y, w, h] of o.clouds || [[.86, .52, .46, .30], [.14, .24, .30, .17], [.42, .38, .20, .09], [.30, .68, .26, .10], [.62, .14, .18, .08]]) this.cloud(g, W * x, hz * y, W * w, hz * h, P, r, s * .9);
-    const ridge = (x, i) => hz - H * (.085 - i * .030) * (.62 + .38 * Math.sin(x / W * (5 + i * 3) + i * 2.1 + 1)) - H * .008 * Math.sin(x / W * 23 + i); for (let i = 0; i < 3; i++) { g.fillStyle = P.hill[i]; g.beginPath(); g.moveTo(0, hz + 6); for (let x = 0; x <= W; x += 6) g.lineTo(x, ridge(x, i)); g.lineTo(W, hz + 6); g.fill(); for (let q = 0; q < W / (9 * s); q++) { const x = r(W), y0 = ridge(x, i), y = lerp(y0, hz + 2, r(.05, .9)); this.dab(g, x, y, r(18, 44) * s, r(3.5, 7) * s, r(-.16, .12), mixHex(P.hill[i], r() < .5 ? P.cl[2] : P.hill[(i + 1) % 3], r(0, .42)), r, P.ink * .8); } }
-    const lk = hz + H * .075; g.fillStyle = P.lake[0]; g.fillRect(0, hz + 2, W, lk - hz - 2); for (let i = 0, n = W * (lk - hz) / (34 * s * s); i < n; i++) { const x = r(W), y = r(hz + 2, lk), nr = Math.exp(-Math.pow((x - sx) / (46 * s), 2)); this.dab(g, x, y, r(16, 46) * s, r(2.4, 4.6) * s, r(-.03, .03), r() < nr * .8 ? mixHex(P.sun, '#ffffff', r(.0, .5)) : P.lake[Math.floor(r(3))], r, P.ink * .8); }
-    for (let i = 0, n = W * (H - lk) / (70 * s * s); i < n; i++) { const t = Math.pow(r(), .8), y = lk + t * (H - lk + 8), q = lerp(.55, 1.7, t); this.dab(g, r(W), y, r(13, 26) * s * q, r(4, 8) * s * q, r(-.9, .9) + (r() < .5 ? 1.2 : 0), mixHex(P.grass[Math.floor(r(5))], P.grass[2], t * .35), r, P.ink); }
-    for (let i = 0; i < (o.fl ?? 46); i++) { const t = Math.pow(r(), .55), y = lk + t * (H - lk) * .96 + 3, R = lerp(3.5, 19, t * t) * s * r(.75, 1.2), x = r(W); if (R > 7) for (let q = 0; q < 2; q++) this.leaf(g, x, y + R * .3, R * 1.6, r(.2, 2.9), r, P); if (k === 'night') g.globalAlpha = .72; this.peony(g, x, y, R, ['coral', 'cream', 'blush', 'cream'][Math.floor(r(4))], r); g.globalAlpha = 1; }
-  },
-  /* 붓질로 채운 바탕 */
-  wash(g, W, H, cols, r, s = 1, a = -.5) { g.fillStyle = cols[0]; g.fillRect(0, 0, W, H); for (let i = 0, n = W * H / (190 * s * s); i < n; i++) this.dab(g, r(W), r(H), r(26, 64) * s, r(7, 15) * s, a + r(-.4, .4), cols[Math.floor(r(cols.length))], r, .8); },
-};
 
 /* ───────────────────────── 08. 옷장 — 율무 몸에 딱 맞게 재단되는 3D 의상·액세서리 ─────────────────────────
    옷은 몸의 거리 함수를 조금 부풀려 잘라내므로 성장해도 항상 맞고, 뼈대를 따라 자연스럽게 휘어집니다. */
@@ -6395,8 +6222,18 @@ const INTERIORS = {
   night: { name: '별밤 네이비 거실', price: 420, wall: ['#5d6bae', '#ffe7a4', 'star'], sofa: '#f2d285', pil: ['#f8f0de', '#aab6ee'], cur: '#cdd6f8', rug: ['#a4afe0', '#fff2cf'], wood: ['#d0a177', '#956b4d'], trim: '#f3f2fc' },
   cafe: { name: '캐러멜 카페 거실', price: 420, wall: ['#f8e5cb', '#dfb283', 'dot'], sofa: '#d2936a', pil: ['#fceed6', '#f5bd80'], cur: '#fdf3e2', rug: ['#dfbd95', '#fff3dd'], wood: ['#cb9767', '#8f603c'], trim: '#fff7ea' },
 };
-/* 창밖 풍경 — 호숫가 작약 들판을 유화로 */
-const viewTex = k => tex('view' + k, GFX.mobile ? 768 : 1024, GFX.mobile ? 576 : 768, (g, w, h) => OIL.scene(g, w, h, k, { seed: 27, hz: .60, s: w / 560, sx: k === 'sunset' ? .34 : .66, fl: 60 }));
+/* 창밖 풍경 */
+const viewTex = k => tex('view' + k, 1024, 768, (G, W, H) => { const sm = canvasOf(300, 225, c => { c.scale(300 / W, 225 / H); viewPaint(k, c, W, H); }); G.imageSmoothingEnabled = true; G.imageSmoothingQuality = 'high'; G.drawImage(sm, 0, 0, W, H);
+  const r = seeded(29), C = { day: ['255,255,235', '214,240,170', '255,214,232'], sunset: ['255,236,190', '255,196,120', '255,170,150'], night: ['255,232,170', '170,190,255', '255,200,150'] }[k]; for (let i = 0; i < 64; i++) { const x = r(W), y = H * r(.50, .98), R = r(7, 30), a = r(.06, k === 'night' ? .22 : .26), m = G.createRadialGradient(x, y, R * .5, x, y, R); m.addColorStop(0, `rgba(${C[i % 3]},${a})`); m.addColorStop(.86, `rgba(${C[i % 3]},${a * 1.25})`); m.addColorStop(1, `rgba(${C[i % 3]},0)`); G.fillStyle = m; G.fillRect(x - R, y - R, R * 2, R * 2); } });
+const viewPaint = (k, g, w, h) => {
+  const V = { day: [['#7fbdec', '#cfe9f8', '#fdf3df'], ['#a8c5b4', '#8fb489', '#7ba468'], '#b5cf8a', '#fff'], sunset: [['#f08a62', '#fbb77c', '#ffe3b0'], ['#b98a86', '#a06f5c', '#8a6a42'], '#d8a860', '#ffd8a8'], night: [['#141c46', '#2b3a78', '#5d66a6'], ['#2c3866', '#232d54', '#1b2442'], '#2c3a56', '#6d78b4'] }[k], r = seeded(17);
+  const gr = g.createLinearGradient(0, 0, 0, h * .72); V[0].forEach((c, i) => gr.addColorStop(i / 2, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  if (k === 'night') { for (let i = 0; i < 230; i++) { g.fillStyle = `rgba(255,248,220,${r(.3, 1)})`; g.beginPath(); g.arc(r(w), r(h * .6), r(.6, 2.1), 0, TAU); g.fill(); } g.fillStyle = 'rgba(255,240,200,.22)'; g.beginPath(); g.arc(690, 170, 74, 0, TAU); g.fill(); g.fillStyle = '#fff3cf'; g.beginPath(); g.arc(690, 170, 44, 0, TAU); g.fill(); g.fillStyle = '#2b3a78'; g.globalAlpha = .0; g.globalAlpha = 1; }
+  if (k === 'sunset') { const m = g.createRadialGradient(330, 420, 10, 330, 420, 330); m.addColorStop(0, 'rgba(255,250,215,1)'); m.addColorStop(.16, 'rgba(255,226,150,.85)'); m.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = m; g.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 9; i++) { const x = r(w), y = r(50, 330), s = r(.6, 1.5); for (let q = 0; q < 12; q++) { const R = r(16, 44) * s, px = x + r(-90, 90) * s, py = y + r(-10, 10) * s, m = g.createRadialGradient(px, py - R * .3, 0, px, py, R); m.addColorStop(0, rgba(V[3], k === 'night' ? .16 : .55)); m.addColorStop(1, rgba(V[3], 0)); g.fillStyle = m; g.fillRect(px - R, py - R, R * 2, R * 2); } }
+  V[1].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * (.60 + i * .075) - 34 * Math.sin(x * .006 * (1 + i * .4) + i * 2.1) - 12 * Math.sin(x * .017 + i)); g.lineTo(w, h); g.fill(); if (i > 0) for (let q = 0; q < 34; q++) { const x = r(w), y = h * (.60 + i * .075) - 34 * Math.sin(x * .006 * (1 + i * .4) + i * 2.1) - 12 * Math.sin(x * .017 + i), s = r(9, 20) * (1 + i * .35), dk = k === 'night' ? '#0f1630' : k === 'sunset' ? '#5c4632' : '#33613a'; for (let e = 0; e < 16; e++) { const a = r(TAU), R = Math.sqrt(r()) * s; g.fillStyle = mixHex(c, dk, r(.15, .55)); g.beginPath(); g.arc(x + Math.cos(a) * R * .8, y - s * .7 + Math.sin(a) * R, s * r(.28, .5), 0, TAU); g.fill(); } } });
+  g.fillStyle = V[2]; g.fillRect(0, h * .84, w, h); for (let i = 0; i < 520; i++) { const y = h * r(.80, 1), s = (y / h - .76) * 34; g.fillStyle = k === 'night' ? pick2(r, ['#59669e', '#7a7fb4', '#8c86b8']) : pick2(r, ['#ec86b6', '#fff', '#cf4f97', '#f6bcd6', '#7ca04e']); g.beginPath(); g.arc(r(w), y, s * r(.5, 1.1), 0, TAU); g.fill(); }
+};
 
 const ROOM = {
   g: null, P: { food: V3(2.75, 0, 1.0), water: V3(3.62, 0, 1.0), bed: V3(-2.95, 0, -1.75), basket: V3(-5.7, 0, -2.9), door: V3(5.6, 0, 5.2), home: V3(0, 0, .4) }, toys: {}, B: [-7.3, 7.3, -5.6, 6.1],
@@ -6449,9 +6286,9 @@ const ROOM = {
     const m1 = makePlant('monstera', 3.3, '#fbe3cf', 3); m1.position.set(-6.75, 0, -4.75); const m2 = makePlant('tall', 3.2, '#f2a795', 6); m2.position.set(7.0, 0, 2.9); const s1 = makePlant('small', .4, '#f4a9a0', 2); s1.position.set(-3.6, 2.06, -5.78); const s2 = makePlant('small', .4, '#b6d3f2', 5); s2.position.set(-1.3, 2.06, -5.78); g.add(m1, m2, s1, s2, this._sh(1.9, 1.9, -6.75, -4.75), this._sh(1.7, 1.7, 7.0, 2.9)); this.plants = [m1, m2, s1, s2];
     /* 액자·시계·선반 */
     const art = (k, w, h, f) => new THREE.MeshStandardMaterial({ map: tex('art' + k, 256, Math.round(256 * h / w), f), roughness: .85, normalMap: NM.linen([1, 1]), normalScale: V2(.25) }), fk = new Kit(), pic = (m, w, h, x, y, c) => { for (const [ox, oy, sx, sy] of [[0, h / 2 + .05, w + .20, .10], [0, -h / 2 - .05, w + .20, .10], [-w / 2 - .05, 0, .10, h + .02], [w / 2 + .05, 0, .10, h + .02]]) fk.add(rbox(sx, sy, .11, .018, 3), c, x + ox, y + oy, zb + .075); fk.add(bx, '#fffaf1', x, y, zb + .03, 0, 0, 0, w, h, .03); g.add(mesh(new THREE.PlaneGeometry(w - .22, h - .22), m, x, y, zb + .052)); };
-    pic(art('a', 1.3, 1.6, (c, w, h) => OIL.scene(c, w, h, 'sunset', { seed: 9, s: w / 330, hz: .55, sx: .66, fl: 34, clouds: [[.85, .46, .62, .34], [.20, .22, .44, .20], [.40, .62, .32, .10]] })), 1.3, 1.6, 1.75, 5.15, '#f0cfa2');
-    pic(art('b', 1.5, 1.5, (c, w, h) => { OIL.wash(c, w, h, ['#cfe3f8', '#dfebfa', '#f8e6e2', '#c3dbf6'], seeded(3), .72); c.fillStyle = 'rgba(160,80,80,.25)'; pawPath(c, w / 2 + 3, h / 2 + 6, 80); c.fillStyle = '#f2897d'; pawPath(c, w / 2, h / 2 + 2, 80); c.fillStyle = 'rgba(255,240,228,.55)'; pawPath(c, w / 2 - 5, h / 2 - 5, 62); c.fillStyle = '#f2897d'; pawPath(c, w / 2, h / 2 + 2, 66); c.fillStyle = '#8a5a4a'; c.font = '800 25px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('YULMU', w / 2, h - 20); }), 1.5, 1.5, 3.45, 5.35, '#fdf3e2');
-    pic(art('c', 1.25, 1.5, (c, w, h) => { const r = seeded(8); OIL.wash(c, w, h, ['#fbe9d8', '#fdf3e6', '#f7dccb', '#e9e4f5'], r, .72); for (const [x, y, a] of [[.5, .96, -1.75], [.52, .96, -1.35], [.46, .9, -2.3], [.56, .9, -.85], [.4, .74, -2.8], [.62, .72, -.35]]) OIL.leaf(c, w * x, h * y, w * .36, a, r); for (const [x, y, R, k] of [[.27, .40, .17, 'blush'], [.72, .36, .18, 'cream'], [.49, .22, .15, 'coral'], [.36, .62, .19, 'cream'], [.64, .60, .20, 'coral']]) OIL.peony(c, w * x, h * y, w * R, k, r, .88); }), 1.25, 1.5, 5.10, 5.10, '#cfa57a'); const fkm = fk.mesh({ roughness: .45, envMapIntensity: .5 }); fkm.castShadow = false; g.add(fkm);
+    pic(art('a', 1.3, 1.6, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffd9a8'); gr.addColorStop(1, '#f6a58c'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#fff1c8'; c.beginPath(); c.arc(w * .5, h * .42, 46, 0, TAU); c.fill(); for (const [y, q] of [[.62, '#c98a78'], [.74, '#9c6f66'], [.86, '#6f8f5c']]) { c.fillStyle = q; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 6) c.lineTo(x, h * y - Math.sin(x * .024 + y * 9) * 17); c.lineTo(w, h); c.fill(); } }), 1.3, 1.6, 1.75, 5.15, '#d9b585');
+    pic(art('b', 1.5, 1.5, (c, w, h) => { c.fillStyle = '#fdf4e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8a0b4'; pawPath(c, w / 2, h / 2 + 8, 82); c.fillStyle = '#7a5440'; c.font = '800 25px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('YULMU', w / 2, h - 20); }), 1.5, 1.5, 3.45, 5.35, '#f3e6d2');
+    pic(art('c', 1.25, 1.5, (c, w, h) => { c.fillStyle = '#e9f0e2'; c.fillRect(0, 0, w, h); const r = seeded(8); for (let i = 0; i < 9; i++) { const x = r(30, w - 30), y = r(40, h - 90), q = r(16, 32); c.strokeStyle = '#7f9f62'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + r(-20, 20), h * .8, w / 2 + r(-20, 20), h); c.stroke(); c.save(); c.translate(x, y); c.fillStyle = pick2(r, ['#ec86b6', '#fff', '#cf4f97']); for (let k = 0; k < 8; k++) { c.rotate(TAU / 8); c.beginPath(); c.ellipse(0, -q * .6, q * .24, q * .5, 0, 0, TAU); c.fill(); } c.fillStyle = '#eab23a'; c.beginPath(); c.arc(0, 0, q * .24, 0, TAU); c.fill(); c.restore(); } }), 1.25, 1.5, 5.10, 5.10, '#a9794c'); const fkm = fk.mesh({ roughness: .45, envMapIntensity: .5 }); fkm.castShadow = false; g.add(fkm);
     this.clockT = new THREE.CanvasTexture(canvasOf(128, 128, () => { })); this.clockT.colorSpace = THREE.SRGBColorSpace; const ck = grp(mesh(new THREE.TorusGeometry(.49, .045, 12, 48), mStd('#b98a56', { roughness: .38, envMapIntensity: .6 }), 0, 0, .03), mesh(new THREE.CircleGeometry(.47, 40), new THREE.MeshStandardMaterial({ map: this.clockT, roughness: .6 }), 0, 0, .03)); ck.position.set(6.75, 5.9, zb + .05); g.add(ck); this._clock();
     /* 장난감 바구니 */
     const wick = tex('basket', 256, 128, (c, w, h) => { c.fillStyle = '#b4854f'; c.fillRect(0, 0, w, h); const r = seeded(4); for (let y = 0; y < 8; y++) for (let x = 0; x < 16; x++) { const o = (x + y) % 2, gr = c.createLinearGradient(0, y * 16, 0, y * 16 + 16), t0 = r(-.08, .08); gr.addColorStop(0, mixHex('#c2955c', '#fff', .08 + t0)); gr.addColorStop(.42, mixHex(o ? '#e5bd84' : '#f2d5a4', '#fff', .14 + t0)); gr.addColorStop(1, '#b4854f'); c.fillStyle = gr; rrect(c, x * 16 + (o ? 2 : -3), y * 16 + 1, o ? 12 : 22, 14, 6); c.fill(); } }, { rep: [3, 1] }), bt = new THREE.MeshStandardMaterial({ map: wick, normalMap: NM.weave([.5 * 3, .25]), normalScale: V2(1.1), roughness: .82, side: THREE.DoubleSide, envMapIntensity: .36 }), ba = grp(mesh(new THREE.CylinderGeometry(.72, .60, .72, 56, 1, true), bt, 0, .36, 0), mesh(new THREE.TorusGeometry(.72, .055, 10, 56), new THREE.MeshStandardMaterial({ map: _rep(wick, 12, .25), roughness: .85 }), 0, .72, 0, Math.PI / 2), mesh(new THREE.CircleGeometry(.62, 30), mStd('#c49a66'), 0, .03, 0, -Math.PI / 2)); ba.children[0].castShadow = ba.children[1].castShadow = true; const bb = makeBall(); bb.position.set(.24, .62, .16); bb.scale.setScalar(1.9); const br2 = makeRope(); br2.position.set(-.16, .74, -.05); br2.rotation.set(.3, .6, .8); br2.scale.setScalar(1.7); const bo = makeBone(); bo.position.set(-.10, .70, .30); bo.rotation.set(.5, .3, 1.0); bo.scale.setScalar(1.8); ba.add(bb, br2, bo); ba.position.copy(this.P.basket); g.add(ba, this._sh(2.1, 2.1, -5.7, -2.9)); this.basket = ba;
@@ -6464,7 +6301,7 @@ const ROOM = {
     /* 줄 전구 */
     const n = 22, pts = []; for (let i = 0; i <= 44; i++) { const u = i / 44, x = lerp(.9, 7.6, u); pts.push(V3(x, 7.35 - .34 * Math.abs(Math.sin(u * Math.PI * 3)), zb + .16)); } const wire = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 66, .012, 4), mStd('#8a6a4a')); this.fairyM = new THREE.MeshBasicMaterial({ color: '#ffffff' }); const fi = new THREE.InstancedMesh(GEO.sph(8, 6), this.fairyM, n), MM = new THREE.Matrix4(); for (let i = 0; i < n; i++) { const p = pts[i * 2 + 1] || pts[44]; MM.makeScale(.055, .07, .055).setPosition(p.x, p.y - .07, p.z + .02); fi.setMatrixAt(i, MM); } g.add(wire, fi);
     /* 구석 그늘(간접광이 덜 닿는 모서리) */
-    const aoT = tex('aoStrip', 64, 64, (c, w, h) => { const m = c.createLinearGradient(0, h, 0, 0); for (let i = 0; i <= 10; i++) { const u = i / 10; m.addColorStop(u, `rgba(255,255,255,${(Math.pow(1 - u, 2.2) * .9).toFixed(3)})`); } c.fillStyle = m; c.fillRect(0, 0, w, h); }), aoM = new THREE.MeshBasicMaterial({ map: aoT, color: '#8a6678', transparent: true, opacity: .30, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), strip = (w, h, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), aoM); m.rotation.set(rx, ry, rz, 'YXZ'); m.position.set(x, y, z); m.renderOrder = 1; g.add(m); };
+    const aoT = tex('aoStrip', 64, 64, (c, w, h) => { const m = c.createLinearGradient(0, h, 0, 0); for (let i = 0; i <= 10; i++) { const u = i / 10; m.addColorStop(u, `rgba(255,255,255,${(Math.pow(1 - u, 2.2) * .9).toFixed(3)})`); } c.fillStyle = m; c.fillRect(0, 0, w, h); }), aoM = new THREE.MeshBasicMaterial({ map: aoT, color: '#2c1a10', transparent: true, opacity: .34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), strip = (w, h, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), aoM); m.rotation.set(rx, ry, rz, 'YXZ'); m.position.set(x, y, z); m.renderOrder = 1; g.add(m); };
     strip(W, 1.5, 0, .014, zb + .75, -Math.PI / 2, Math.PI, 0); strip(D, 1.5, -W / 2 + .75, .014, .25, -Math.PI / 2, -Math.PI / 2, 0); strip(D, 1.5, W / 2 - .75, .014, .25, -Math.PI / 2, Math.PI / 2, 0); for (const [a, b] of [[0, 0], [1, Math.PI]]) { strip(W, 1.9, 0, a ? H - .95 : 1.3, zb + .075, 0, 0, b); strip(D, 1.9, -W / 2 + .075, a ? H - .95 : 1.3, .25, 0, Math.PI / 2, b); strip(D, 1.9, W / 2 - .075, a ? H - .95 : 1.3, .25, 0, -Math.PI / 2, b); } strip(H, 1.4, -W / 2 + .7, H / 2, zb + .08, 0, 0, -Math.PI / 2); strip(H, 1.4, W / 2 - .7, H / 2, zb + .08, 0, 0, Math.PI / 2);
     /* 햇살: 창에서 들어오는 빛줄기 */
     this.beamM = new THREE.MeshBasicMaterial({ map: tex('beam', 64, 128, (c, w, h) => { const im = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = Math.pow(Math.sin(x / w * Math.PI), .7) * Math.pow(1 - y / h, .8) * (.7 + .3 * Math.sin(x * .7)) * smooth(0, .06, y / h), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = v * 255; } c.putImageData(im, 0, 0); }), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, color: '#ffdca8', opacity: 0, fog: false }); this.beams = new THREE.Mesh(new THREE.BufferGeometry(), this.beamM); this.beams.renderOrder = 12; g.add(this.beams); G3.noEnv.push(this.beams);
@@ -6480,7 +6317,7 @@ const ROOM = {
     M.throw.color.set(mixHex(T.pil[0], '#fff6ea', .35)); this.fringe2.color.copy(M.throw.color); this.fringeM.color.set(mixHex(T.rug[0], '#ffffff', .25)); G3.envDirty = .05;
   },
   setTime(t, now) {
-    this.time = t; const m = this.sleeping ? 'sleep' : t; G3.setMood(m, now); this.view.map = viewTex(t); this.view.color.setScalar(t === 'day' ? .80 : t === 'sunset' ? .84 : .80); const v = MOODS[t].sun[2]; this.curT = this.sleeping ? 0 : t === 'day' ? .22 : t === 'sunset' ? .20 : 0; this.mats.cur.emissive.set(t === 'sunset' ? '#ffb070' : '#fff0da'); this.beamT = this.sleeping ? 0 : t === 'day' ? .075 : t === 'sunset' ? .15 : .03; const col = t === 'day' ? '#ffe9c4' : t === 'sunset' ? '#ffb37c' : '#aebfff'; this.beamM.color.set(col);
+    this.time = t; const m = this.sleeping ? 'sleep' : t; G3.setMood(m, now); this.view.map = viewTex(t); this.view.color.setScalar(t === 'day' ? 1.75 : t === 'sunset' ? 1.8 : 1.0); const v = MOODS[t].sun[2]; this.curT = this.sleeping ? 0 : t === 'day' ? .22 : t === 'sunset' ? .20 : 0; this.mats.cur.emissive.set(t === 'sunset' ? '#ffb070' : '#fff0da'); this.beamT = this.sleeping ? 0 : t === 'day' ? .075 : t === 'sunset' ? .15 : .03; const col = t === 'day' ? '#ffe9c4' : t === 'sunset' ? '#ffb37c' : '#aebfff'; this.beamM.color.set(col);
     const X = -8, pr = (y, z) => [X - v[0] * y / v[1], .034, z - v[2] * y / v[1]];
     const P = [], U = [], I = []; for (let i = 0; i < 5; i++) { const z0 = -3.4 + i * .98, z1 = z0 + .95, A = [X + .1, 6.5, z0], B1 = [X + .1, 6.5, z1], C = pr(6.5, z1), D = pr(6.5, z0), y0 = 1.9, E = [X + .1, y0, (z0 + z1) / 2], F = pr(y0, (z0 + z1) / 2); const k = P.length / 3; P.push(...A, ...B1, ...C, ...D); U.push(0, 1, 1, 1, 1, 0, 0, 0); I.push(k, k + 1, k + 2, k, k + 2, k + 3); if (i % 2 === 0) { const q = P.length / 3, Zm = (z0 + z1) / 2; P.push(X + .1, 6.5, Zm, ...pr(6.5, Zm), ...F, ...E); U.push(0, 1, 0, 0, 1, 0, 1, 1); I.push(q, q + 1, q + 2, q, q + 2, q + 3); } } const bg = this.beams.geometry; bg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); bg.setIndex(I);
   },
@@ -6503,109 +6340,59 @@ const PLACES = {
 };
 const WEATHER = { sunny: { name: '맑음', mood: 'out_sunny', wind: .35 }, windy: { name: '바람', mood: 'out_windy', wind: 1.25 }, sunset: { name: '노을', mood: 'out_sunset', wind: .5 }, night: { name: '별밤', mood: 'out_night', wind: .3 }, gold: { name: '금빛 노을', mood: 'out_gold', wind: .35 } };
 /* 하늘: 그라데이션·해·언덕은 화면 해상도로 바로 계산하고, 구름만 한 번 구워 둔 텍스처(밀도·명암)를 얹음 */
-/* 여기 적은 색은 '화면에 보일 색'. 톤매핑을 거꾸로 풀어(TM.inv) 장면 색으로 바꿔 씀. clouds=[방위, 고도, 너비, 높이](라디안), sd=하늘에 그려지는 해의 자리 */
 const SKYS = {
-  sunny: { top: '#6fb6f7', mid: '#93cbfb', hor: '#d3e6fa', sun: ['#fff6d8', 1.3], lit: '#fffaf0', pink: '#fbdcd4', shade: '#c3c4ec', hills: ['#a9a9e0', '#93b6d2', '#9cc26a'], seed: 3, band: .42 },
-  windy: { top: '#7fb7ea', mid: '#a5cdf0', hor: '#d9e2f2', sun: ['#fff3dc', .9], lit: '#fbf6f0', pink: '#eddde2', shade: '#bcc0de', hills: ['#aeb0dc', '#9db6cb', '#9ab876'], seed: 9, band: .5 },
-  sunset: { top: '#7dbdf6', mid: '#b4cff6', hor: '#fdd2ac', sun: ['#ffd98a', 3.2], lit: '#fff0d8', pink: '#fcc3b4', shade: '#dba9cf', hills: ['#b7a1d4', '#a9a5cf', '#b7b573'], seed: 5 },
-  night: { top: '#26357e', mid: '#4f62b4', hor: '#a09ad6', sun: ['#e6ecff', .9], lit: '#b9bdf2', pink: '#a19bdb', shade: '#5a62ab', hills: ['#6d6db6', '#545f9c', '#4d6a78'], seed: 6, night: 1 },
-  gold: { top: '#86c5f9', mid: '#b0d7f9', hor: '#fbd8b6', sun: ['#ffdf94', 3.4], lit: '#fdf4e6', pink: '#fbcbb9', shade: '#efb3c3', glow: '#fbcf86', hills: ['#b3a3d2', '#a5b0d6', '#a9b78c'], seed: 12, sd: [.150, .062, -1],
-    clouds: [[.245, .200, .34, .125], [.30, .118, .26, .040], [-.235, .435, .13, .070], [-.13, .52, .22, .055], [-.25, .235, .11, .042], [-.115, .165, .17, .050], [.035, .215, .11, .026], [.25, .385, .15, .070], [.115, .345, .06, .024], [-.30, .33, .05, .02], [.42, .55, .22, .06], [-.50, .28, .30, .09], [-.66, .47, .24, .07], [.60, .33, .26, .09], [.78, .17, .36, .10], [-.85, .17, .32, .08], [1.5, .3, .5, .14], [-1.6, .34, .5, .13], [3.0, .36, .6, .16], [2.3, .2, .4, .1]] },
+  sunny: { top: '#0f4fae', mid: '#3a8fe6', hor: '#aedaf6', sun: ['#fff1cf', 1], cov: .50, op: .95, lit: '#ffffff', shade: '#9db8d8', k: 1.16, hills: ['#8fb3cc', '#6d9c86', '#4f7f48'], seed: 3 },
+  windy: { top: '#2c67ab', mid: '#6aa5d8', hor: '#c9dfee', sun: ['#fff0d6', .7], cov: .40, op: 1, lit: '#fbfcff', shade: '#92a5ba', k: 1.06, hills: ['#a7b9c2', '#869c8d', '#6f8661'], seed: 9 },
+  sunset: { top: '#40519c', mid: '#e08d78', hor: '#ffcf86', sun: ['#ffc26a', 2.2], cov: .47, op: .92, lit: '#ffcfa0', shade: '#8d5f86', k: 1.10, hills: ['#c48f83', '#8d6a5f', '#5f5142'], seed: 5 },
+  night: { top: '#070d2a', mid: '#1c2a5e', hor: '#4a5892', sun: ['#dfe8ff', .9], cov: .55, op: .75, lit: '#7f8fd0', shade: '#1d2752', k: .92, hills: ['#333f74', '#232f58', '#18233f'], seed: 6, night: 1 },
+  gold: { top: '#40519c', mid: '#e08d78', hor: '#ffcf86', sun: ['#ffd28a', 2.4], cov: .46, op: .92, lit: '#ffd9a8', shade: '#8d5f86', k: 1.10, hills: ['#c48f83', '#8d6a5f', '#5f5142'], seed: 12, sd: [.15, .062, -1] },
 };
-/* 구름 자리를 정해 두지 않은 하늘: 지평선 가까이는 낮고 길게, 위로 갈수록 몽실하게 흩뿌림 */
-const cloudList = c => { if (c.clouds) return c.clouds; const r = seeded(c.seed * 13 + 1), L = []; for (let i = 0; i < 20; i++) { const q = i / 20, el = lerp(.10, .95, Math.pow((i * .618) % 1, 1.35)), k = smooth(.05, .5, el), big = r() < .42; L.push([(q * 2 - 1) * Math.PI + r(-.16, .16), el, (big ? r(.34, .52) : r(.12, .26)) * lerp(1.1, 1.35, k), (big ? r(.095, .15) : r(.034, .06)) * lerp(.62, 1.35, k)]); } return L; };
 const SKY_N = `float h1( float n ) { return fract( sin( n ) * 43758.5453 ); } float h2( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
   float n1( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( h1( i ), h1( i + 1. ), f ); }
   float n2( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * f * ( f * ( f * 6. - 15. ) + 10. ); return mix( mix( h2( i ), h2( i + vec2( 1., 0. ) ), f.x ), mix( h2( i + vec2( 0., 1. ) ), h2( i + vec2( 1., 1. ) ), f.x ), f.y ); }
   float fbm( vec2 p ) { float a = .5, s = 0.; for ( int i = 0; i < 7; i ++ ) { s += a * n2( p ); p = mat2( 1.62, 1.18, -1.18, 1.62 ) * p + 3.1; a *= .5; } return s; }`;
-/* 하늘에 그려지는 해의 자리(빛 방향과 따로 둘 수 있음) */
 const sunOf = w => V3(...((SKYS[w] || {}).sd || MOODS[(WEATHER[w] || WEATHER.sunny).mood].sun[2])).normalize();
 const SkyBake = {
-  rt: null, key: '', free() { if (this.rt) this.rt.dispose(); this.rt = null; this.key = ''; },
+  rt: null, key: '',
   get(w) {
     const c = SKYS[w], r = G3.r, big = GFX.tier > 1, W = big ? 2048 : 1024, H = W / 2, key = w + W; if (this.key === key && this.rt) return this.rt.texture; if (this.rt) this.rt.dispose();
     const rt = this.rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, generateMipmaps: false }); this.key = key;
-    const CL = cloudList(c), sd = sunOf(w), m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uS: { value: new THREE.Vector2(Math.atan2(sd.x, -sd.z), Math.asin(sd.y)) }, uN: { value: c.seed }, uL: { value: CL.map(v => new THREE.Vector4(...v)) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0., 1. ); }',
-      fragmentShader: `#define NC ${CL.length}
-      uniform vec2 uS; uniform float uN; uniform vec4 uL[ NC ]; varying vec2 vUv; ${SKY_N}
-      float wrap( float a ) { return mod( a + 3.14159265, 6.2831853 ) - 3.14159265; }
-      void main(){ float az = ( vUv.x - .5 ) * 6.2831853, el = pow( vUv.y, 1.5 ) * 1.5707963, ce = cos( el ); vec2 p = vec2( az, el ); vec2 w = vec2( fbm( vec2( az * ce * 15., el * 15. ) + uN ), fbm( vec2( az * ce * 15., el * 15. ) + uN + 31. ) ) - .5, w2 = vec2( fbm( vec2( az * ce * 52., el * 52. ) + uN ), fbm( vec2( az * ce * 52., el * 52. ) + uN + 17. ) ) - .5;
-        float best = -9., lit = 0., hh = 0.; vec2 nb = vec2( 0. );
-        for ( int k = 0; k < NC; k ++ ) { vec4 c = uL[ k ]; vec2 q = vec2( wrap( az - c.x ) * ce, el - c.y ); q += w * c.w * 1.15 + w2 * c.w * .46; if ( abs( q.x ) > c.z * .95 || abs( q.y ) > c.w * 1.9 ) continue; float s = float( k ) * 17.3 + uN;
-          for ( int i = 0; i < 13; i ++ ) { float fi = float( i ), t = ( fi + .5 ) / 13., a = h1( s + fi * 3.17 ), b = h1( s + fi * 7.71 ), d = h1( s + fi * 1.37 ), pk = .30 + .40 * h1( s + 5. ), env = smoothstep( 0., pk, t ) * smoothstep( 1., pk, t ); vec2 o = vec2( ( t - .5 ) * c.z * .92 + ( a - .5 ) * c.z * .12, c.w * ( -.42 + ( .22 + .92 * b ) * env ) ); float r = c.w * mix( .34, .62, d ) * ( .50 + .62 * env ); vec2 n = ( q - o ) / vec2( r * 1.28, r ); float f = 1. - length( n ); f *= r / c.w * 2.4; f -= smoothstep( -.34, -.62, q.y / c.w ) * .6; if ( f > best ) { best = f; nb = n; hh = q.y / c.w; } } }
-        float den = smoothstep( -.03, .10, best ); vec2 L = normalize( vec2( wrap( uS.x - az ), uS.y - el + .12 ) ), L2 = normalize( L * .55 + vec2( -.18, .85 ) ); lit = .5 + .5 * dot( nb, L2 ); lit = lit * .72 + .28 * smoothstep( -.5, .55, hh ) + w2.x * .30; lit += .22 * smoothstep( .16, .0, best );
-        vec2 q = vec2( az * ce, el ); float ci = fbm( vec2( q.x * 5. + q.y * 7., q.y * 26. - q.x * 10. ) + uN ); ci = smoothstep( .66, .86, ci ) * .42 * smoothstep( .02, .2, el ); float bd = fbm( vec2( q.x * 2.4 + uN, q.y * 44. ) );
-        gl_FragColor = vec4( den, clamp( lit, 0., 1. ), ci, smoothstep( .44, .66, bd ) ); }` });
-    bakePass(m, rt); return rt.texture;
+    const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uS: { value: sunOf(w) }, uC: { value: new THREE.Vector4(c.cov, c.seed, 0, 0) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0., 1. ); }',
+      fragmentShader: `uniform vec3 uS; uniform vec4 uC; varying vec2 vUv; ${SKY_N}
+      float cl( vec2 q ) { vec2 w = vec2( fbm( q * .8 + 4. ), fbm( q * .8 + 9. ) ); float b = fbm( q * .42 + uC.y * 7. ); return fbm( q + ( w - .5 ) * .9 + uC.y * 3. ) * .72 + b * .42; }
+      void main(){ float az = ( vUv.x - .5 ) * 6.2831853, el = pow( vUv.y, 1.5 ) * 1.5707963; vec3 d = vec3( sin( az ) * cos( el ), sin( el ), -cos( az ) * cos( el ) );
+        vec2 q = d.xz / ( d.y + .13 ) * 1.25, sd = normalize( uS.xz - d.xz * .6 ); float n = cl( q ), cov = uC.x + .10 * smoothstep( .35, .9, d.y );
+        float den = smoothstep( cov, cov + .20, n ), l = 0.; for ( int i = 1; i <= 4; i ++ ) l += max( cl( q + sd * float( i ) * .085 ) - cov + .03, 0. ); float lit = exp( -l * 2.9 ) * ( .72 + .28 * smoothstep( cov, cov + .38, n ) );
+        float ci = fbm( vec2( q.x * .55 + q.y * .25, q.y * 2.6 - q.x * .9 ) * .9 + 20. ); ci = smoothstep( .48, .86, ci ) * .5;
+        gl_FragColor = vec4( den, clamp( lit * 1.18, 0., 1. ), ci, 1. ); }` });
+    const sc = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; sc.add(q); const o = r.getRenderTarget(), au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(rt); r.render(sc, cam); r.setRenderTarget(o); r.shadowMap.autoUpdate = au; q.geometry.dispose(); m.dispose(); return rt.texture;
   },
 };
-/* 하늘을 붓 자국으로 칠함: 화소마다 '나를 덮는 맨 위 자국'을 찾아 그 자국 가운데의 색으로 칠하므로, 구름 가장자리까지 팔레트 나이프로 얹은 물감처럼 보임.
-   자국은 하늘에 붙어 있어 고개를 돌려도 흐르지 않음 */
-const STROKE = `vec4 stroke( vec2 p, vec2 cell, float ang, float jit, out float hh ) {
-    float ca = cos( ang ), sa = sin( ang ); vec2 q = vec2( ca * p.x + sa * p.y, -sa * p.x + ca * p.y ) / cell, i0 = floor( q ), bc = q; float bp = -1., bw = 0., id = .5; hh = 0.;
-    for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { vec2 g = i0 + vec2( float( i ), float( j ) ); float r1 = h2( g ), r2 = h2( g + 17.3 ), r3 = h2( g + 41.7 ), pr = fract( r1 * 7.31 + r2 * 3.17 ); if ( pr <= bp ) continue;
-      vec2 c = g + .5 + ( vec2( r1, r2 ) - .5 ) * .95, d = q - c; d.y += d.x * ( r3 - .5 ) * jit * cell.x / cell.y; float ax = abs( d.x ) / mix( .72, 1.02, r2 ), ay = abs( d.y ) / mix( .62, .86, r1 ), e = ax * ax * ax + ay * ay + ( n1( d.y * 11. + r3 * 60. ) - .5 ) * .55 * ax; if ( e < 1. ) { bp = pr; bc = c; bw = d.y / mix( .62, .86, r1 ); id = r3; hh = e; } }
-    bc *= cell; return vec4( ca * bc.x - sa * bc.y, sa * bc.x + ca * bc.y, id, bw ); }`;
-/* 그린 하늘을 텍스처 한 장으로 구워 둠 → 실행 중에는 텍스처 한 번 읽고 해만 얹으므로 폰에서도 가벼움 (좌우는 거울처럼 이어 붙여 이음매가 없음) */
-const SkyPaint = {
-  rt: null, key: '',
-  get(w, o = {}) {
-    const c = SKYS[w] || SKYS.sunny, big = G3.r.capabilities.maxTextureSize >= 4096 && !(GFX.soft && !window.__dev), W = big ? 4096 : 2048, H = GFX.mobile || !big ? W / 4 : W / 2, key = [w, W, H, o.sea, o.lake].join(); if (this.key === key && this.rt) return this.rt.texture; if (this.rt) this.rt.dispose();
-    const ex = MOODS[(WEATHER[w] || WEATHER.sunny).mood].exp, L = k => TM.inv(k, ex), rt = this.rt = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.MirroredRepeatWrapping, generateMipmaps: false }); this.key = key;
-    const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { tC: { value: SkyBake.get(SKYS[w] ? w : 'sunny') }, cT: { value: L(c.top) }, cM: { value: L(c.mid) }, cH: { value: L(c.hor) }, cS: { value: new THREE.Color(c.sun[0]).multiplyScalar(c.sun[1]) }, cG: { value: L(c.glow || c.sun[0]) }, uG: { value: c.glow ? 1 : .35 }, uBd: { value: c.band ?? 1 }, cL: { value: L(c.lit) }, cP: { value: L(c.pink) }, cD: { value: L(c.shade) }, h0: { value: L(c.hills[0]) }, h1c: { value: L(c.hills[1]) }, h2c: { value: L(c.hills[2]) }, uS: { value: sunOf(w) }, uNt: { value: c.night || 0 }, uSea: { value: o.sea ? 1 : 0 }, uLk: { value: o.lake || 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0., 1. ); }',
-    fragmentShader: `uniform sampler2D tC; uniform vec3 cT, cM, cH, cS, cG, cL, cP, cD, h0, h1c, h2c, uS; uniform float uSea, uLk, uNt, uG, uBd; varying vec2 vUv; ${SKY_N} ${STROKE}
-    float ridge( float x, float s ) { return n1( x * 1.3 + s ) * .55 + n1( x * 3.1 + s * 2. ) * .28 + n1( x * 7.7 + s * 3. ) * .12; }
-    float tree( float x, float s ) { float a = n1( x * 46. + s ), b = n1( x * 120. + s * 2. ); return a * .65 + b * .35; }
-    vec4 cloudAt( vec2 p ) { return texture2D( tC, vec2( p.x / 6.2831853 + .5, pow( clamp( p.y / 1.5707963, 0., 1. ), 1. / 1.5 ) ) ); }
-    vec3 dirOf( vec2 p ) { return vec3( sin( p.x ) * cos( p.y ), sin( p.y ), -cos( p.x ) * cos( p.y ) ); }
-    void main(){ float az = ( vUv.x - .5 ) * 3.14159265, el = vUv.y * 1.31 - .06, y = sin( el ), night = uNt; vec3 d = vec3( sin( az ) * cos( el ), y, -cos( az ) * cos( el ) ); vec2 p = vec2( az, el );
-      /* 어떤 붓을 쓸지: 구름이면 짧고 도톰하게 여러 방향으로, 하늘이면 길게 비스듬히, 지평선 가까이는 눕혀서 */
-      float dn = y > 0. ? cloudAt( p ).r : 0., cl0 = step( .30, dn ), low = smoothstep( .17, .05, el ); float hh; vec4 s;
-      if ( cl0 > .5 ) s = stroke( p, vec2( .034, .0150 ), mix( .30 + ( floor( n2( p * 16. ) * 5. ) / 5. - .4 ) * 2.6, .03, low * .8 ), .9, hh ); else s = stroke( p, mix( vec2( .125, .0150 ), vec2( .115, .0072 ), low ), mix( .46 + ( n2( p * 2.2 ) - .5 ) * .5, .012, low ), .16, hh );
-      vec2 q = vec2( s.x, max( s.y, .0005 ) ); vec3 e = dirOf( q ); float sd = max( dot( e, uS ), 0. ), s1 = max( dot( d, uS ), 0. ), yy = e.y, near = exp( -( 1. - sd ) * 14. ); vec4 t = cloudAt( q );
-      vec3 c = mix( cH, cM, smoothstep( .035, .20, yy + ( s.z - .5 ) * .035 ) ); c = mix( c, cT, smoothstep( .16, .55, yy + ( s.z - .5 ) * .06 ) );
-      /* 지평선 위에 눕힌 분홍·크림·금빛 띠구름 */
-      vec3 gl = mix( cP, mix( cH, cL, .5 ), near ); c = mix( c, mix( mix( cD, cP, .55 ), cP, near ), exp( -max( yy, 0. ) * 20. ) * .55 * ( 1. - near * .6 ) * uBd ); c = mix( c, cG, clamp( pow( sd, 90. ) * .95 + pow( sd, 16. ) * .34, 0., 1. ) * uG * smoothstep( .30, .06, yy ) ); c = mix( c, mix( gl, cL, step( .6, s.z ) * .6 ), t.a * smoothstep( .24, .06, yy ) * smoothstep( .004, .03, yy ) * .75 * uBd );
-      if ( night > .5 ) { vec2 g = vec2( az * 42., el * 42. ), i = floor( g ); float k = h2( i ), r0 = length( fract( g ) - .5 - ( vec2( h2( i + 3. ), h2( i + 7. ) ) - .5 ) * .7 ); c += vec3( .95, .92, .80 ) * smoothstep( .15, .03, r0 ) * step( .80, k ) * ( .45 + 1.9 * pow( fract( k * 17. ), 4. ) ) * smoothstep( .03, .3, y ) * ( 1. - dn ); }
-      float fd = smoothstep( .004, .05, yy ); c = mix( c, mix( cL, cP, .30 ), t.b * fd * ( .85 - night * .5 ) );
-      float den = smoothstep( .34, .52, t.r ) * fd * ( 1. - night * .15 ); if ( den > .001 ) { float g = t.g + ( s.z - .5 ) * .34; vec3 cc = mix( cD, cP, smoothstep( .14, .42, g ) ); cc = mix( cc, cL, smoothstep( .38, .66, g ) ); cc = mix( cc, mix( cL, vec3( dot( cL, vec3( .3333 ) ) * 1.15 ), .55 ), smoothstep( .70, 1.0, g ) * .8 ); cc += cS * ( 1. - night ) * ( pow( sd, 30. ) * .10 * ( 1.2 - t.r ) ); c = mix( c, cc, den ); }
-      /* 자국마다 조금씩 다른 물감 + 두께: 위쪽 턱은 빛을 받고 아래쪽 턱은 그늘 */
-      float rg = smoothstep( .48, .94, abs( s.w ) ) * sign( s.w ), br = n1( s.w * 7. + s.z * 90. ) - .5; float amp = mix( .62, 1., den ) * ( 1. - night * .35 ); c *= 1. + ( ( s.z - .5 ) * .10 + br * .05 + rg * .095 - smoothstep( .80, 1., hh ) * .06 ) * amp;
-      /* 멀수록 보랏빛으로 물드는 언덕 세 겹 — 눕힌 붓 자국 */
-      float land = mix( 1., smoothstep( -.55, .10, az ) * smoothstep( 3.1, 2.3, az ), uSea );
-      float ra = mix( -.01, .024 + .050 * ridge( az * 1.5, 3. ), land ), rb = mix( -.01, .010 + .034 * ridge( az * 2.3, 11. ) + .0035 * tree( az, 5. ), land ), rc = mix( mix( -.01, .002 + .022 * ridge( az * 2.6, 23. ) + .0120 * tree( az * .8, 17. ), land ), .0035 + .007 * ridge( az * 4., 29. ) + .0040 * tree( az * .8, 17. ), uLk );
-      if ( y < .11 ) { float h3; vec4 k = stroke( p, vec2( .050, .0058 ), ( n1( az * 9. ) - .5 ) * .34, .5, h3 ); float ky = mix( k.y, el, .5 ), v = ( k.z - .5 ), rl = smoothstep( .48, .94, abs( k.w ) ) * sign( k.w ), aa = .0014, sh = pow( max( dot( normalize( vec3( d.x, .06, d.z ) ), normalize( vec3( uS.x, .06, uS.z ) ) ), 0. ), 24. ); vec3 hz = mix( mix( cH, cP, .35 ), cH * .8 + cS * .12, sh );
-        vec3 a0 = mix( h0, hz, .16 + sh * .30 ) * ( 1. + v * .22 + rl * .07 ), a1 = mix( h1c, hz, .10 + sh * .25 ) * ( 1. + v * .26 + rl * .08 ), a2 = mix( h2c, hz, .06 + sh * .12 ); a2 = mix( a2 * vec3( .70, .84, .86 ), a2 * vec3( 1.16, 1.10, .84 ), smoothstep( -.35, .4, v + ( ky / max( rc, .004 ) - .5 ) * .5 ) ) * ( 1. + rl * .08 );
-        c = mix( c, a0, smoothstep( ra + aa, ra - aa, ky ) ); c = mix( c, a1, smoothstep( rb + aa, rb - aa, ky ) ); c = mix( c, a2, smoothstep( rc + aa, rc - aa, ky ) ); c = mix( c, mix( hz * .98, a2, uLk ), smoothstep( .008, -.012, y ) ); }
-      c = sqrt( clamp( c, 0., 4.5 ) / 4.5 ); c += ( h2( gl_FragCoord.xy * .731 ) - .5 ) / 160.; gl_FragColor = vec4( c, 1. );
-    }` });
-    /* 한 번 더: 자국 가장자리를 다듬고, 물감 두께(턱·붓털 골)를 미리 새겨 둠 → 실행 중 후처리 없이도 유화처럼 보임 */
-    const t0 = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); bakePass(m, t0); SkyBake.free();
-    bakePass(new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: t0.texture }, tN: { value: PAINT.fiber() }, tB: { value: PAINT.brush() }, px: { value: new THREE.Vector2(1 / W, 1 / H) }, uA: { value: new THREE.Vector2(W / Math.PI, H / 1.31) }, uK: { value: c.night ? .6 : 1 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4( position.xy, 0., 1. ); }',
-      fragmentShader: `uniform sampler2D t, tN, tB; uniform vec2 px, uA; uniform float uK; varying vec2 vUv; float lum( vec3 c ) { return dot( c, vec3( .30, .56, .14 ) ); }
-      void main(){ vec3 c = vec3( 0. ), q; float w = 0.; for ( int j = -1; j <= 1; j ++ ) for ( int i = -1; i <= 1; i ++ ) { float k = ( i == 0 ? 2. : 1. ) * ( j == 0 ? 2. : 1. ); c += texture2D( t, vUv + vec2( float( i ), float( j ) ) * px * .9 ).rgb * k; w += k; } c /= w;
-        vec2 L = vec2( -.72, .69 ) * px * 1.6; float e = lum( texture2D( t, vUv - L ).rgb ) - lum( texture2D( t, vUv + L ).rgb ), sm = exp( -e * e * 60. );
-        vec2 p = vUv / px, g = vec2( lum( texture2D( t, vUv + vec2( px.x * 2., 0. ) ).rgb ) - lum( texture2D( t, vUv - vec2( px.x * 2., 0. ) ).rgb ), lum( texture2D( t, vUv + vec2( 0., px.y * 2. ) ).rgb ) - lum( texture2D( t, vUv - vec2( 0., px.y * 2. ) ).rgb ) ); float a = mix( .05, .46, smoothstep( .10, .28, vUv.y ) ) + .25 * sin( vUv.x * 21. + sin( vUv.y * 13. ) ); vec2 d = normalize( vec2( -g.y, g.x ) + vec2( cos( a ), sin( a ) ) * .018 );
-        float h = 0., h2 = 0.; for ( int i = -5; i <= 5; i ++ ) { vec2 o = p + d * float( i ) * 5.2; h += texture2D( tN, o / 980. ).r; h2 += texture2D( tN, ( o + vec2( -.72, .69 ) * 2.6 ) / 980. ).r; } h /= 11.; h2 /= 11.;
-        vec3 br = texture2D( tB, vec2( p.x * .92 + p.y * .38, p.y * .92 - p.x * .38 ) / 900. ).rgb; float rel = ( -e * .55 * sm + ( h2 - h ) * -.62 - dot( br.gb * 2. - 1., vec2( -.72, .69 ) ) * .085 ) * uK;
-        c *= 1. + ( h - .5 ) * .10 * uK + ( br.r - .5 ) * .05 * uK; c += rel * ( .25 + .6 * lum( c ) ) * ( rel > 0. ? vec3( 1., .97, .92 ) : vec3( .92, .92, 1. ) ); gl_FragColor = vec4( clamp( c, 0., 1. ), 1. ); }` }), rt); t0.dispose(); return rt.texture;
-  },
-};
-/* 한 번만 그려서 텍스처로 남기기 */
-function bakePass(m, rt) { const r = G3.r, sc = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; sc.add(q); const o = r.getRenderTarget(), au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(rt); r.render(sc, cam); r.setRenderTarget(o); r.shadowMap.autoUpdate = au; q.geometry.dispose(); m.dispose(); }
-function skyDome(w, o = {}) {
-  const c = SKYS[w] || SKYS.sunny, m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { tP: { value: SkyPaint.get(w, o) }, cS: { value: new THREE.Color(c.sun[0]).multiplyScalar(c.sun[1]) }, uS: { value: sunOf(w) }, uNt: { value: c.night || 0 }, uCap: { value: 0 } },
+function skyDome(w, opt = {}) {
+  const c = SKYS[w] || SKYS.sunny, L = k => new THREE.Color(k), m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { tC: { value: SkyBake.get(SKYS[w] ? w : 'sunny') }, cT: { value: L(c.top) }, cM: { value: L(c.mid) }, cH: { value: L(c.hor) }, cS: { value: L(c.sun[0]).multiplyScalar(c.sun[1]) }, cL: { value: L(c.lit) }, cD: { value: L(c.shade) }, h0: { value: L(c.hills[0]) }, h1c: { value: L(c.hills[1]) }, h2c: { value: L(c.hills[2]) }, uS: { value: sunOf(w) }, uK: { value: new THREE.Vector4(c.k, c.op, c.night || 0, 0) }, uSea: { value: opt.sea ? 1 : 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = ( modelMatrix * vec4( position, 0. ) ).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); gl_Position.z = gl_Position.w * .99999; }',
-    fragmentShader: `uniform sampler2D tP; uniform vec3 cS, uS; uniform float uNt, uCap; varying vec3 vD;
-    void main(){ vec3 d = normalize( vD ); float el = asin( clamp( d.y, -1., 1. ) ), s1 = max( dot( d, uS ), 0. ), night = uNt; vec3 c = texture2D( tP, vec2( atan( d.x, -d.z ) / 3.14159265 + .5, clamp( ( el + .06 ) / 1.31, .002, .998 ) ) ).rgb; c *= c * 4.5;
-      if ( s1 > .9 ) { float up = smoothstep( -.004, .004, d.y ); c += cS * ( pow( s1, 30. ) * .016 + pow( s1, 700. ) * .15 ) * ( 1. - night * .6 ) * up; c = mix( c, cS * .9 + vec3( .5, .42, .22 ) * ( 1. - night ), smoothstep( mix( .99962, .9986, night ), mix( .99976, .9990, night ), s1 ) * ( 1. - .25 * night ) * up ); c += cS * smoothstep( .9997, .9999, s1 ) * mix( 1.2, .9, night ) * up; }
-      if ( uCap > .5 ) c = mix( vec3( dot( c, vec3( .33, .50, .17 ) ) ), c, .42 );
-      gl_FragColor = vec4( max( c, 0. ), gl_FragCoord.w );
+    fragmentShader: `uniform sampler2D tC; uniform vec3 cT, cM, cH, cS, cL, cD, h0, h1c, h2c, uS; uniform vec4 uK; uniform float uSea; varying vec3 vD; ${SKY_N}
+    float ridge( float x, float s ) { return n1( x * 1.3 + s ) * .55 + n1( x * 3.1 + s * 2. ) * .28 + n1( x * 7.7 + s * 3. ) * .12; }
+    float tree( float x, float s ) { float a = n1( x * 46. + s ), b = n1( x * 120. + s * 2. ), c = n1( x * 310. + s ); return a * .55 + b * .30 + c * .15; }
+    void main(){ vec3 d = normalize( vD ); float y = d.y, az = atan( d.x, -d.z ), sd = max( dot( d, uS ), 0. );
+      vec3 c = mix( cH, cM, smoothstep( -.01, .26, y ) ); c = mix( c, cT, smoothstep( .16, .82, y ) ); c = mix( c, cH * 1.06, exp( -max( y, 0. ) * 15. ) * .6 );
+      float night = uK.z; vec3 glow = cS * ( pow( sd, 7. ) * .20 + pow( sd, 48. ) * .42 ); vec3 disc = cS * ( night > .5 ? smoothstep( .99925, .99945, sd ) * 1.5 * ( .82 + .18 * n2( d.xy * 90. ) ) : smoothstep( .9990, .99955, sd ) * 16. );
+      if ( night > .5 ) { vec2 g = vec2( az * 42., asin( clamp( y, -1., 1. ) ) * 42. ), i = floor( g ); float q = h2( i ), r0 = length( fract( g ) - .5 - ( vec2( h2( i + 3. ), h2( i + 7. ) ) - .5 ) * .7 ); c += vec3( .85, .92, 1. ) * smoothstep( .09, .0, r0 ) * step( .80, q ) * ( .35 + 2.2 * pow( fract( q * 17. ), 4. ) ) * smoothstep( .03, .3, y ); vec2 mw = vec2( az + y * .9, y - az * .35 ); c += vec3( .10, .12, .22 ) * smoothstep( .55, .9, fbm( mw * 3.2 ) ) * smoothstep( .1, .6, y ); }
+      c += glow + disc * ( 1. - 0. );
+      if ( y > .002 ) { vec4 t = texture2D( tC, vec2( az / 6.2831853 + .5 + uK.w, pow( asin( min( y, 1. ) ) / 1.5707963, 1. / 1.5 ) ) ); float fd = smoothstep( .004, .12, y );
+        c = mix( c, cL * .92 + cS * .05, t.b * fd * .55 * ( 1. - night * .6 ) ); vec3 cc = mix( cD, cL, t.g ); cc = mix( cc, cH, exp( -y * 9. ) * .55 ); cc += cS * pow( sd, 10. ) * ( .30 + .9 * ( 1. - t.r ) ) * .6; c = mix( c, cc, t.r * fd * uK.y ); }
+      /* 멀수록 옅은 언덕 세 겹 + 나무 윤곽 */
+      float ra = .020 + .050 * ridge( az * 1.2, 3. ), rb = .010 + .040 * ridge( az * 1.9, 11. ) + .0045 * tree( az, 5. ), rc = .004 + .026 * ridge( az * 2.6, 23. ) + .0105 * tree( az * .8, 17. ); float aa = .0011, land = mix( 1., smoothstep( -.55, .10, az ) * smoothstep( 3.1, 2.3, az ), uSea ); ra = mix( -.01, ra, land ); rb = mix( -.01, rb, land ); rc = mix( -.01, rc, land );
+      float la = n2( vec2( az * 30., y * 130. ) ), lb = n2( vec2( az * 90., y * 330. ) ) * .6 + n2( vec2( az * 210., y * 700. ) ) * .4; vec3 hz = mix( cH, cS * .5 + cH * .6, pow( sd, 6. ) * .6 );
+      c = mix( c, mix( h0, hz, .42 ) * ( .94 + .12 * la ), smoothstep( ra + aa, ra - aa, y ) ); c = mix( c, mix( h1c, hz, .24 ) * ( .80 + .36 * lb ), smoothstep( rb + aa, rb - aa, y ) ); c = mix( c, mix( h2c, hz, .10 ) * ( .66 + .62 * lb ) * ( .8 + .2 * smoothstep( 0., rc, y ) ), smoothstep( rc + aa, rc - aa, y ) );
+      c = mix( c, hz * .96, smoothstep( .008, -.012, y ) );
+      gl_FragColor = vec4( c * uK.x, gl_FragCoord.w );
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` });
-  const q = mesh(new THREE.SphereGeometry(70, 32, 20), m); q.frustumCulled = false; q.renderOrder = 6; G3.skyM = m; return q;
+  const o = mesh(new THREE.SphereGeometry(70, 32, 20), m); o.frustumCulled = false; o.renderOrder = -5; return o;
 }
+
 const uWindT = { value: 0 }, uWindA = { value: .4 };
 /* 바람에 흔들리는 재질 */
 function windify(m, amp, pick) {
@@ -6710,16 +6497,18 @@ function seaMat(w) {
       .replace('#include <opaque_fragment>', `{ float fr = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), 4. ); outgoingLight = mix( outgoingLight, outgoingLight * .5 + c3 * .62, fr * .75 * ( 1. - foam ) ); diffuseColor.a = max( diffuseColor.a, fr * .8 * smoothstep( .1, 2., d ) ); }\n#include <opaque_fragment>`);
   }; m.customProgramCacheKey = () => 'sea'; return m;
 }
-/* 노을이 비치는 호수: 눕힌 붓 자국마다 하늘빛·분홍·금빛이 번갈아 얹힘 */
+/* 노을이 비치는 호수: 잔물결과 해의 반짝임 */
 function lakeMat(w) {
-  const c = SKYS[w] || SKYS.gold, ex = MOODS[(WEATHER[w] || WEATHER.gold).mood].exp, L = k => TM.inv(k, ex); return new THREE.ShaderMaterial({ fog: false, uniforms: { uWT: uWindT, cA: { value: L(mixHex(c.mid, '#9aa6e0', .55)) }, cB: { value: L(mixHex(c.hor, c.shade, .45)) }, cC: { value: L(c.pink) }, cS: { value: new THREE.Color(c.sun[0]).multiplyScalar(c.sun[1]) }, uS: { value: sunOf(w) }, uK: { value: 1 } }, vertexShader: 'varying vec3 vW; void main(){ vec4 p = modelMatrix * vec4( position, 1. ); vW = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
-    fragmentShader: `uniform float uWT, uK; uniform vec3 cA, cB, cC, cS, uS; varying vec3 vW; ${SKY_N} ${STROKE}
-    void main(){ vec3 v = normalize( vW - cameraPosition ); vec2 p = vec2( atan( v.x, -v.z ), v.y ); float hh; vec4 s = stroke( p, vec2( .058, .0052 ), 0., .25, hh ); float wv = n2( s.xy * vec2( 13., 120. ) + vec2( uWT * .04, 0. ) );
-      vec3 c = mix( cA, cB, clamp( ( wv - .40 ) * 1.3 + ( s.z - .5 ) * .6, 0., 1. ) ); c = mix( c, cC, step( .80, s.z ) * .6 ); vec2 sd = normalize( uS.xz ); float g = max( dot( sd, vec2( sin( s.x ), -cos( s.x ) ) ), 0. ), gl = pow( g, 1400. ) * .55 + pow( g, 160. ) * .12; c += cS * gl * ( .12 + 1.5 * smoothstep( .45, .85, h1( s.z * 37. + floor( uWT * 1.3 + s.z * 5. ) * .37 ) ) ); c *= 1. + ( s.z - .5 ) * .12 + smoothstep( .45, .95, abs( s.w ) ) * sign( s.w ) * .07; gl_FragColor = vec4( c * uK, gl_FragCoord.w );
+  const c = SKYS[w] || SKYS.gold, L = k => new THREE.Color(k); return new THREE.ShaderMaterial({ fog: false, uniforms: { uWT: uWindT, cA: { value: L(c.mid) }, cB: { value: L(c.hor) }, cS: { value: L(c.sun[0]).multiplyScalar(c.sun[1]) }, uS: { value: sunOf(w) } }, vertexShader: 'varying vec3 vW; void main(){ vec4 p = modelMatrix * vec4( position, 1. ); vW = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
+    fragmentShader: `uniform float uWT; uniform vec3 cA, cB, cS, uS; varying vec3 vW; ${SKY_N}
+    void main(){ vec3 v = normalize( vW - cameraPosition ); vec2 p = vec2( atan( v.x, -v.z ), v.y ); float w1 = n2( p * vec2( 26., 190. ) + vec2( uWT * .05, 0. ) ), w2 = n2( p * vec2( 62., 430. ) + vec2( -uWT * .03, uWT * .02 ) );
+      vec3 c = mix( cA, cB, clamp( ( w1 * .65 + w2 * .35 - .28 ) * 1.7 + .28, 0., 1. ) ); vec2 sd = normalize( uS.xz ); float g = max( dot( sd, vec2( sin( p.x ), -cos( p.x ) ) ), 0. ), gl = pow( g, 1400. ) * 1.4 + pow( g, 120. ) * .20; c += cS * gl * ( .55 + .45 * smoothstep( .45, .80, w1 ) );
+      gl_FragColor = vec4( c, gl_FragCoord.w );
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }` });
 }
+
 /* ── 풀밭 ── 카메라 앞 한 구역을 바둑판처럼 이어 붙여 끝없이 이어지는 풀. 길·발밑은 비키고, 역광이면 빛이 비침 */
 const bladeGeo = (lo = Q().lite) => _g('blades' + (lo ? 'l' : ''), () => { const SG = lo ? 2 : 3;
   const P = [], N = [], T = [], I = [], r = seeded(21); for (let i = 0; i < (lo ? 6 : 7); i++) { const a = r(TAU), d = Math.sqrt(r()) * (lo ? .21 : .15), x = Math.cos(a) * d, z = Math.sin(a) * d, f = r(TAU), L = r(.62, 1.15), w = r(.0085, .0145) * (lo ? 1.75 : 1), ln = r(.10, .42), px = -Math.sin(f) * w, pz = Math.cos(f) * w, dx = Math.cos(f) * ln, dz = Math.sin(f) * ln, b = P.length / 3, id = r(); for (let k = 0; k <= SG; k++) { const t = k / SG, q = t * t, W = 1 - t * t * .9, X = x + dx * q * L * .5, Z = z + dz * q * L * .5, Y = L * (t - .18 * q * ln); const nx = -dx * .5 + Math.cos(f) * .25, nz = -dz * .5 + Math.sin(f) * .25; if (k < SG) { P.push(X - px * W, Y, Z - pz * W, X + px * W, Y, Z + pz * W); N.push(nx, 1, nz, nx, 1, nz); T.push(t, id, t, id); } else { P.push(X, Y, Z); N.push(nx, 1, nz); T.push(t, id); } } for (let k = 0; k < SG - 1; k++) { const e = b + k * 2; I.push(e, e + 1, e + 3, e, e + 3, e + 2); } const e = b + SG * 2; I.push(e - 2, e - 1, e); }
@@ -6865,8 +6654,8 @@ const OUT = {
     for (const b of this.fly) { const u = b.userData, k = t * .5 + u.p; if (u.gull) { const f = Math.sin(t * 4 + u.p) * .38; u.L.rotation.z = f; u.R.rotation.z = -f; const a = t * .22 + u.p; b.position.set(u.c[0] + Math.cos(a) * u.rad, u.h + Math.sin(t * .6 + u.p) * .5, -u.c[1] + Math.sin(a) * u.rad); b.rotation.set(0, -a, 0); } else { const f = Math.abs(Math.sin(t * 11 + u.p)) * 1.25; u.L.rotation.y = -f; u.R.rotation.y = f; const s = u.s + Math.sin(k * .7) * 3, x = this.pathX(s) + u.o + Math.sin(k * 1.3) * 1.2; b.position.set(x, u.h + Math.sin(k * 3.1) * .28, -s); b.rotation.set(-.9, k * 1.1 + Math.sin(k * 2) * .8, 0); } }
     if (this.ambient) this.ambient(dt);
   },
-  /* 그래픽 연결이 끊겼다 돌아오면 구워 둔 하늘 그림이 사라지므로 다시 그림 (휴대폰에서 다른 앱을 쓰다 오면 생기는 일) */
-  repaint() { SkyPaint.rt = SkyBake.rt = null; SkyPaint.key = SkyBake.key = ''; if (this.g && this.dome) this.dome.material.uniforms.tP.value = SkyPaint.get(this.weather, this.skyO); },
+  /* 하늘은 실시간 셰이더라 그래픽 연결이 돌아와도 다시 그릴 그림이 없음 */
+  repaint() { },
   /* 재질은 버리지 않음: 버리면 셰이더도 함께 지워져 산책할 때마다 다시 번역하느라 멈칫함 */
   clear() { if (!this.g) return; SH.drop(this.g); this.g.removeFromParent(); this.g.traverse(o => { if (o.isMesh && o.geometry && !Object.values(_gc).includes(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); this.g = null; this.spin = []; this.upd = []; this.fly = []; this.ambient = null; },
 };
@@ -7795,44 +7584,18 @@ function frame(now) {
   catch (e) { if (window.__dev) console.error(e); if (++Loop.err === 3 && Game.mode !== 'home' && Game.rig) { try { Game.to('home', { now: true }); } catch (e2) { } } }
   Loop.cpu = performance.now() - t0;
 }
-/* ── 유화 글자 ── 글자마다 붓 자국으로 채우고, 위쪽 턱은 밝게·아래쪽은 그늘로 도드라지게. 양옆에 작약 한 송이씩 */
-function paintLogo() {
-  const el = $('#logo'), wide = innerWidth / innerHeight > 1.25, W = wide ? Math.min(innerWidth * .47, innerHeight * 1.02, 660) : Math.min(innerWidth * .97, 640), k = Math.min(devicePixelRatio || 1, 2), fs0 = W * .186, H = fs0 * 2.25, r = seeded(77), fam = 'Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif', c = canvasOf(W * k, H * k, () => { }), g = c.getContext('2d'); c.style.width = W + 'px'; c.style.height = H + 'px'; g.scale(k, k);
-  const T = [['율', 0], ['무', 0], ['독', 1], ['스', 1], ['3', 2], ['D', 2]], C = [['#fffdf6', '#fff3df', '#fde3d6', '#e9e4f6'], ['#f58d84', '#f7a497', '#ee7370', '#fbc0b0'], ['#f9cf66', '#fbdc8c', '#f2b848', '#fdeab4']], f = `900 ${fs0}px ${fam}`; g.font = f; const gap = -fs0 * .085, w = T.map(([t]) => g.measureText(t).width), tot = w.reduce((a, b) => a + b, 0) + gap * 5 + fs0 * .17; let x = (W - tot) / 2; const P = T.map(([t, q], i) => { if (i === 4) x += fs0 * .17; const o = { t, q, x: x + w[i] / 2, y: H * .52 + [.02, -.03, .025, -.02, .02, -.025][i] * fs0, a: [-.055, .03, -.03, .045, -.04, .05][i], w: w[i] }; x += w[i] + gap; return o; });
-  const put = (G, p, fn) => { G.save(); G.translate(p.x, p.y); G.rotate(p.a); G.font = f; G.textAlign = 'center'; G.textBaseline = 'middle'; G.lineJoin = 'round'; fn(G, p.t); G.restore(); };
-  /* 기기마다 글꼴 굵기가 달라서, 가로획 두께를 재어 모자란 만큼만 도톰하게 (아주 굵은 글꼴에서 글자가 뭉개지지 않게) */
-  let fat = .05; safe(() => { const m = canvasOf(120, 120, q => { q.font = `900 100px ${fam}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('ㅡ', 60, 60); }).getContext('2d').getImageData(60, 0, 1, 120).data; let n = 0; for (let i = 3; i < m.length; i += 4) n += m[i] / 25500; fat = clamp(.143 - n, .004, .052); });
-  /* 꽃과 잎은 글자 뒤로 */
-  const fl = (px, py, R, kind, L) => { for (const a of L) OIL.leaf(g, px, py, R * 1.5, a, r); OIL.peony(g, px, py, R, kind, r, .9); }; fl(P[0].x - w[0] * .34, H * .235, fs0 * .27, 'coral', [-2.6, 2.4, -1.1]); fl(P[1].x - w[1] * .44, H * .185, fs0 * .15, 'cream', [-.9]); fl(P[5].x + w[5] * .22, H * .785, fs0 * .25, 'cream', [.55, -.5, 2.2]); fl(P[5].x - w[5] * .40, H * .825, fs0 * .15, 'blush', [2.6]);
-  g.shadowColor = 'rgba(120,80,120,.45)'; g.shadowBlur = fs0 * .10; g.shadowOffsetY = fs0 * .07 * k; for (const p of P) put(g, p, (G, t) => { G.strokeStyle = '#7d4d40'; G.lineWidth = fs0 * .255; G.strokeText(t, 0, 0); }); g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetY = 0;
-  for (const p of P) put(g, p, (G, t) => { G.strokeStyle = '#a56c59'; G.lineWidth = fs0 * .190; G.strokeText(t, -fs0 * .008, -fs0 * .012); });
-  for (const p of P) {
-    const S = fs0 * 1.5, l = canvasOf(S * k, S * k, () => { }), G = l.getContext('2d'), q = { ...p, x: S / 2, y: S / 2 }, col = C[p.q]; G.scale(k, k); G.fillStyle = col[0]; G.fillRect(0, 0, S, S); for (let i = 0; i < 150; i++) OIL.dab(G, r(S), r(S), r(.20, .46) * fs0, r(.055, .12) * fs0, -.5 + r(-.45, .45), col[Math.floor(r(4))], r, .9);
-    const mk = canvasOf(S * k, S * k, () => { }), M = mk.getContext('2d'); M.scale(k, k); put(M, q, (z, t) => { z.lineWidth = fs0 * (p.q < 2 ? fat : Math.min(fat, .016)); z.fillText(t, 0, 0); z.strokeText(t, 0, 0); }); G.globalCompositeOperation = 'destination-in'; G.drawImage(mk, 0, 0, S, S); G.globalCompositeOperation = 'source-atop';
-    /* 턱: 글자를 살짝 밀어 뺀 가장자리만 남겨 위쪽은 희게, 아래쪽은 그늘지게 */ for (const [o, c2] of [[.020, 'rgba(255,255,255,.92)'], [-.022, 'rgba(150,70,90,.40)']]) { const e = canvasOf(S * k, S * k, () => { }), E = e.getContext('2d'); E.scale(k, k); E.drawImage(mk, 0, 0, S, S); E.globalCompositeOperation = 'destination-out'; E.drawImage(mk, fs0 * o * .8, fs0 * o, S, S); E.globalCompositeOperation = 'source-in'; E.fillStyle = c2; E.fillRect(0, 0, S, S); G.drawImage(e, 0, 0, S, S); } g.drawImage(l, p.x - S / 2, p.y - S / 2, S, S);
-  }
-  /* 아래 작은 리본: 크림색 붓 자국 위에 글자 */
-  OIL.dab(g, W / 2, H * .90, W * .46, fs0 * .30, -.012, '#fff6e6', seeded(4), .9); OIL.dab(g, W / 2 + 2, H * .902, W * .42, fs0 * .22, .01, '#fffbf2', seeded(6), .6); g.fillStyle = '#8a5646'; g.font = `900 ${fs0 * .165}px ${fam}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('YULMU DOGS 3D', W / 2, H * .905);
-  $$('canvas', el).forEach(q => q.remove()); el.classList.add('pt'); el.append(c);
-}
-/* 화면 꾸밈용 그림: 3D가 켜지기 전 바탕(작약 들판)과 단추·판에 얹을 붓질 타일 */
-function paintUI() {
-  const R = document.documentElement.style, a = innerWidth / Math.max(innerHeight, 1), H = a < 1 ? 500 : 400, W = Math.round(H * clamp(a, .46, 2.1)); document.body.style.backgroundImage = `url(${canvasOf(W, H, g => OIL.scene(g, W, H, 'sunset', { seed: 33, hz: .57, s: a < 1 ? .95 : .95, sx: .76, fl: a < 1 ? 52 : 70 })).toDataURL('image/jpeg', .84)})`;
-  const w = PAINT.weave(), T = (al, S = 256) => { const c = canvasOf(S, S, g => { g.globalAlpha = al; g.drawImage(w, 0, 0, S, S); }); return `url(${c.toDataURL()})`; }; R.setProperty('--tx', T(.95)); R.setProperty('--tx2', T(.42)); R.setProperty('--wash', `url(${canvasOf(a < 1 ? 300 : 520, a < 1 ? 520 : 300, (g, w2, h) => OIL.wash(g, w2, h, ['#cfe3f8', '#dfebfa', '#fbe3da', '#fdf2e4', '#e6ddf3'], seeded(12), 1.5)).toDataURL('image/jpeg', .85)})`); $('#weave').style.backgroundImage = T(.38, 512);
-}
 async function boot() {
   const go = $('#go'), bar = $('#ld u'), tip = $('#tip'), st = async (p, t) => { bar.style.width = p + '%'; if (t) go.textContent = t; await new Promise(r => setTimeout(r, 16)); };
-  safe(paintUI); safe(paintLogo); await st(5); Photo.warm();
+  await st(5); Photo.warm();
   Store.load(); await st(8);
   if (!G3.init($('#gl'))) { go.textContent = '3D를 켤 수 없어요'; tip.textContent = '이 브라우저에서 WebGL이 꺼져 있어요. 크롬·사파리 최신 버전에서 하드웨어 가속을 켜고 다시 열어 주세요.'; $('#ld').hidden = true; return; }
-  const wv = () => { $('#weave').hidden = !!GFX.post; }; G3.hooks.push(wv); wv();
-  /* 예전 판에서 휴대폰 화질을 높게 고정해 둔 경우, 한 번만 '자동'으로 되돌림 */ if (GFX.mobile && !S.set.q4) { S.set.q4 = 1; S.set.q = 'auto'; } GFX.auto = S.set.q === 'auto'; if (!GFX.auto) { G3.scaleK = 1; G3.setTier(+S.set.q); } await st(18, '거실에 물감을 칠하는 중…'); FX.init(); ROOM.build(S.theme); ROOM.setTime(Game.timeNow(), true); G3.warm(); await st(48, '털을 빗겨 주는 중…'); Game.makeDog(); G3.warm(); await st(70, '꽃밭을 가꾸는 중…'); G3.hooks.push(q => Game.onTier(q)); UI.build(); Input.init(); Game.to('title'); CAM.update(0); await st(88); await G3.ready(9000);
+  /* 예전 판에서 휴대폰 화질을 높게 고정해 둔 경우, 한 번만 '자동'으로 되돌림 */ if (GFX.mobile && !S.set.q4) { S.set.q4 = 1; S.set.q = 'auto'; } GFX.auto = S.set.q === 'auto'; if (!GFX.auto) { G3.scaleK = 1; G3.setTier(+S.set.q); } await st(18, '거실을 정리하는 중…'); FX.init(); ROOM.build(S.theme); ROOM.setTime(Game.timeNow(), true); G3.warm(); await st(48, '털을 빗겨 주는 중…'); Game.makeDog(); G3.warm(); await st(70, '꽃밭을 가꾸는 중…'); G3.hooks.push(q => Game.onTier(q)); UI.build(); Input.init(); Game.to('title'); CAM.update(0); await st(88); await G3.ready(9000);
   /* 로딩 화면 뒤에서 거실을 한 번 통째로 그려(그림·모양을 미리 올려 둠), 시작 단추를 누르면 멈칫 없이 열리게 함 */
   safe(() => { const L = [], v = OUT.g.visible; ROOM.g.visible = true; OUT.g.visible = false; ROOM.g.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; L.push(o); } }); try { G3.render(); } finally { for (const o of L) o.frustumCulled = true; ROOM.g.visible = false; OUT.g.visible = v; } SH.dirty = true; Thumb.badge(); });
   try { Game.update(.016); CAM.update(.016); Game.light(); G3.tick(.016); G3.render(); } catch (e) { if (window.__dev) console.error(e); } $('#gl').classList.add('on'); await st(100); Loop.on(); for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { if (!AutoQ.touched) { AutoQ.touched = true; AutoQ.reset(.6); } }, { capture: true, passive: true });
-  let rt = 0; addEventListener('resize', () => { G3.resize(); clearTimeout(rt); rt = setTimeout(() => { if (!$('#title').hidden) safe(paintLogo); }, 200); }); addEventListener('orientationchange', () => setTimeout(() => G3.resize(), 250)); document.addEventListener('visibilitychange', () => { if (document.hidden) { Loop.off(); Store.save(); if (SND.c && SND.c.state === 'running') safe(() => SND.c.suspend()); } else { const h = (Date.now() - S.last) / 36e5; if (h > .02) { decay(Math.min(h, 72), true); } S.last = Date.now(); if (SND.ready) SND.unlock(); Loop.on(); } }); addEventListener('pagehide', () => { Loop.off(); Store.save(); }); addEventListener('pageshow', () => Loop.on());
+  addEventListener('resize', () => G3.resize()); addEventListener('orientationchange', () => setTimeout(() => G3.resize(), 250)); document.addEventListener('visibilitychange', () => { if (document.hidden) { Loop.off(); Store.save(); if (SND.c && SND.c.state === 'running') safe(() => SND.c.suspend()); } else { const h = (Date.now() - S.last) / 36e5; if (h > .02) { decay(Math.min(h, 72), true); } S.last = Date.now(); if (SND.ready) SND.unlock(); Loop.on(); } }); addEventListener('pagehide', () => { Loop.off(); Store.save(); }); addEventListener('pageshow', () => Loop.on());
   go.disabled = false; $('#ld').style.visibility = 'hidden'; go.innerHTML = `${ic('paw')}${Store.returning ? '율무 만나러 가기' : '율무와 시작하기'}`; tip.textContent = Store.returning ? (Store.away > 1 ? `${Math.floor(Store.away) < 24 ? Math.floor(Store.away) + '시간' : Math.floor(Store.away / 24) + '일'} 만이에요. 율무가 기다리고 있었어요` : '다시 만나서 반가워요') : '쓰다듬고, 던지고, 산책하며 함께 자라요';
-  go.onclick = () => { go.onclick = null; SND.unlock(); SND.jingle(0); $('#title').classList.add('out'); setTimeout(() => { $('#title').hidden = true; document.body.style.backgroundImage = 'none'; }, 520); Game.to('home'); setTimeout(() => Home.call(), 500); if (!Store.returning) setTimeout(() => { if (Game.mode === 'home' && !UI.modalOn) helpPanel(); }, 5200); Store.returning = true; };
+  go.onclick = () => { go.onclick = null; SND.unlock(); SND.jingle(0); $('#title').classList.add('out'); setTimeout(() => { $('#title').hidden = true; }, 520); Game.to('home'); setTimeout(() => Home.call(), 500); if (!Store.returning) setTimeout(() => { if (Game.mode === 'home' && !UI.modalOn) helpPanel(); }, 5200); Store.returning = true; };
 }
 boot();
 </script>
